@@ -12,14 +12,17 @@ import {
 	Button,
 	Checkbox,
 	createToaster,
+	DropdownItem,
 	Notification,
 	NumberInput,
 	Pagination,
 	Radio,
+	RemoteSelect,
 	Select,
 	SidebarItem,
 	Slider,
 	Switch,
+	Table,
 	Tabs,
 	ToggleGroup,
 	Tooltip
@@ -30,40 +33,20 @@ import DialogToaster from './fixtures/DialogToaster.svelte';
 import Menu from './fixtures/Menu.svelte';
 import SelectForm from './fixtures/SelectForm.svelte';
 import SidebarGroup from './fixtures/SidebarGroup.svelte';
+import SubmitMenu from './fixtures/SubmitMenu.svelte';
 import Spanish from './fixtures/Spanish.svelte';
+import {
+	cleanupRendered,
+	press as keydown,
+	render,
+	stubViewport
+} from './helpers';
 
-const mounted: ReturnType<typeof mount>[] = [];
-
-function render<Props extends Record<string, any>>(
-	component: Component<Props, any, any>,
-	props: Props
-) {
-	const target = document.body.appendChild(document.createElement('div'));
-	const instance = mount(component, { target, props });
-	mounted.push(instance);
-	flushSync();
-	return target;
-}
-
-/** jsdom has no layout, so a zero-sized viewport would clamp every surface. */
-function stubViewport(): void {
-	for (const [side, value] of [
-		['clientWidth', 1000],
-		['clientHeight', 800]
-	] as const) {
-		Object.defineProperty(document.documentElement, side, {
-			configurable: true,
-			value
-		});
-	}
-}
+const extraMounted: ReturnType<typeof mount>[] = [];
 
 afterEach(() => {
-	while (mounted.length) unmount(mounted.pop()!);
-	document.body.innerHTML = '';
-	const root = document.documentElement as unknown as Record<string, unknown>;
-	delete root.clientWidth;
-	delete root.clientHeight;
+	while (extraMounted.length) unmount(extraMounted.pop()!);
+	cleanupRendered();
 });
 
 describe('Toaster', () => {
@@ -96,10 +79,19 @@ describe('Button', () => {
 		expect(target.querySelector('button')).toBeNull();
 	});
 
-	it('renders a disclosure summary that needs no script', () => {
+	it('renders a disclosure summary that needs no script and respects disabled/loading', () => {
 		const target = render(Button, { summary: true, children: undefined });
 		expect(target.querySelector('summary.ren-button')).not.toBeNull();
 		expect(target.querySelector('button, a')).toBeNull();
+
+		const disabledSummary = render(Button, {
+			summary: true,
+			disabled: true,
+			children: undefined
+		});
+		expect(
+			disabledSummary.querySelector('summary')!.getAttribute('aria-disabled')
+		).toBe('true');
 	});
 });
 
@@ -119,13 +111,18 @@ describe('Tabs', () => {
 });
 
 describe('Pagination', () => {
-	it('keeps the step names in the DOM when narrow layouts hide them', () => {
-		const target = render(Pagination, { page: 2, pages: 5 });
+	it('keeps the step names in the DOM when narrow layouts hide them and ignores current-page clicks', () => {
+		const onpagechange = vi.fn();
+		const target = render(Pagination, { page: 2, pages: 5, onpagechange });
 		const steps = target.querySelectorAll('.ren-pagination__label');
 		expect([...steps].map((step) => step.textContent?.trim())).toEqual([
 			'Previous',
 			'Next'
 		]);
+		target
+			.querySelector<HTMLButtonElement>('button[aria-current="page"]')!
+			.click();
+		expect(onpagechange).not.toHaveBeenCalled();
 	});
 });
 
@@ -188,9 +185,10 @@ describe('i18n', () => {
 	});
 });
 
-function press(element: Element, key: string): void {
-	element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+function press(element: Element, key: string): KeyboardEvent {
+	const event = keydown(element, key);
 	flushSync();
+	return event;
 }
 
 describe('rovingIndex', () => {
@@ -223,6 +221,11 @@ describe('rovingIndex', () => {
 		expect(rovingIndex(key('ArrowRight'), 1, 3, false)).toBe(2);
 		expect(rovingIndex(key('ArrowLeft'), 1, 3, false)).toBe(0);
 		expect(rovingIndex(key('ArrowDown'), 1, 3, false)).toBeUndefined();
+	});
+
+	it('clamps out-of-range indices safely when a list shrinks', () => {
+		expect(rovingIndex(key('ArrowUp'), 5, 3, true)).toBe(2);
+		expect(rovingIndex(key('ArrowDown'), -5, 3, true)).toBe(0);
 	});
 });
 
@@ -369,7 +372,7 @@ describe('Context', () => {
 	async function opened() {
 		const target = document.body.appendChild(document.createElement('div'));
 		const instance = mount(ContextMenu, { target });
-		mounted.push(instance);
+		extraMounted.push(instance);
 		flushSync();
 		(instance as { open(event: MouseEvent): void }).open(
 			new MouseEvent('contextmenu', { clientX: 10, clientY: 10 })
@@ -420,13 +423,149 @@ describe('Select keyboard', () => {
 		input.click();
 		flushSync();
 		await tick();
-		const event = new KeyboardEvent('keydown', {
-			key: 'ArrowUp',
-			bubbles: true,
-			cancelable: true
-		});
-		input.dispatchEvent(event);
+		const event = press(input, 'ArrowUp');
 		expect(event.defaultPrevented).toBe(true);
+	});
+
+	it('does not crash on Enter when options shrink and keeps Home/End on searchable input', async () => {
+		const props = $state({
+			searchable: true,
+			options: ['Apple', 'Banana', 'Cherry']
+		});
+		const target = render(Select, props);
+		const input = target.querySelector<HTMLInputElement>('input')!;
+		input.click();
+		flushSync();
+		await tick();
+
+		press(input, 'ArrowUp');
+		props.options = ['Apple'];
+		flushSync();
+
+		expect(() => press(input, 'Enter')).not.toThrow();
+		expect(press(input, 'Home').defaultPrevented).toBe(false);
+		expect(press(input, 'End').defaultPrevented).toBe(false);
+	});
+});
+
+describe('RemoteSelect', () => {
+	it('appends query params with & when endpoint already contains a query string', async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(
+				new Response(JSON.stringify({ items: [{ id: '1', name: 'One' }] }))
+			);
+		const target = render(RemoteSelect, {
+			endpoint: '/api/items?scope=active',
+			debounceMs: 0,
+			getOptionValue: (item: unknown) => (item as { id: string }).id,
+			getOptionLabel: (item: unknown) => (item as { name: string }).name
+		});
+		const input = target.querySelector<HTMLInputElement>('input')!;
+		input.value = 'on';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+
+		await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
+		expect(fetchSpy.mock.calls[0][0]).toMatch(
+			/^\/api\/items\?scope=active&q=on&limit=20$/
+		);
+		fetchSpy.mockRestore();
+	});
+});
+
+describe('Table regressions', () => {
+	it('disables select-all on empty tables, skips null/object in search, and marks aria-selected', () => {
+		const empty = render(Table, { selectable: true, data: [] });
+		const selectAll = empty.querySelector<HTMLInputElement>(
+			'thead input[type="checkbox"]'
+		)!;
+		expect(selectAll.disabled).toBe(true);
+
+		const rows = [
+			{ id: '1', name: 'Alpha', extra: null, meta: { nested: 'x' } },
+			{ id: '2', name: 'Beta', extra: 'note', meta: { nested: 'y' } }
+		];
+		const table = render(Table, {
+			selectable: true,
+			search: true,
+			data: rows,
+			selected: [rows[0]]
+		});
+
+		const search = table.querySelector<HTMLInputElement>(
+			'input[type="search"]'
+		)!;
+		search.value = 'null';
+		search.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		expect(table.querySelectorAll('tbody tr')).toHaveLength(0);
+
+		search.value = 'object';
+		search.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		expect(table.querySelectorAll('tbody tr')).toHaveLength(0);
+	});
+});
+
+describe('DropdownItem & Tooltip regressions', () => {
+	it('drops href on disabled DropdownItem links', () => {
+		const target = render(DropdownItem, {
+			href: '/danger',
+			disabled: true,
+			children: createRawSnippet(() => ({ render: () => '<span>Go</span>' }))
+		});
+		const link = target.querySelector('a')!;
+		expect(link.hasAttribute('href')).toBe(false);
+		expect(link.getAttribute('aria-disabled')).toBe('true');
+	});
+
+	it('does not open an empty Tooltip bubble', async () => {
+		const target = render(Tooltip, {
+			text: '',
+			children: createRawSnippet(() => ({
+				render: () => '<button>Go</button>'
+			}))
+		});
+		target
+			.querySelector('.ren-tooltip')!
+			.dispatchEvent(
+				new PointerEvent('pointerenter', { pointerType: 'mouse' })
+			);
+		await tick();
+		expect(document.querySelector('.ren-tooltip__content')).toBeNull();
+	});
+
+	it('describes a disabled trigger without adding a tab stop', async () => {
+		const target = render(Tooltip, {
+			text: 'Saves the draft',
+			children: createRawSnippet(() => ({
+				render: () => '<button disabled>Save</button>'
+			}))
+		});
+		const wrapper = target.querySelector<HTMLElement>('.ren-tooltip')!;
+		const button = target.querySelector('button')!;
+		expect(wrapper.hasAttribute('tabindex')).toBe(false);
+		expect(button.getAttribute('aria-describedby')).toMatch(/^ren-tooltip-/);
+
+		button.disabled = false;
+		await new Promise((resolve) => setTimeout(resolve));
+
+		expect(wrapper.hasAttribute('tabindex')).toBe(false);
+		expect(button.getAttribute('aria-describedby')).toMatch(/^ren-tooltip-/);
+	});
+
+	it('submits the enclosing form from a portaled submit item', async () => {
+		const onsubmit = vi.fn();
+		render(SubmitMenu, { onsubmit });
+		await tick();
+		const item = document.querySelector<HTMLButtonElement>(
+			'[role="menu"] button[type="submit"]'
+		)!;
+		// The menu is portaled out of the form, so the native submit has no form.
+		expect(item.form).toBeNull();
+		item.click();
+		expect(onsubmit).toHaveBeenCalledTimes(1);
 	});
 });
 

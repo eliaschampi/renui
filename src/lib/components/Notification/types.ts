@@ -1,6 +1,6 @@
 import type { RenColor } from '../config';
 
-export type NotificationColor = Exclude<RenColor, 'secondary'>;
+export type NotificationColor = RenColor;
 
 export interface NotificationProps {
 	/** @default "primary" */

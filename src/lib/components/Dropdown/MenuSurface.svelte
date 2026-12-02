@@ -94,6 +94,7 @@
 		gap: var(--ren-space-2xs);
 		max-block-size: inherit;
 		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 
 	.ren-menu--sm {

@@ -49,7 +49,7 @@
 	const i18n = useRenLocale(COPY);
 	let isDragging = $state(false);
 	let isDropTarget = $state(false);
-	let dragCounter = $state(0);
+	let dragCounter = 0;
 	let longPressTimer: ReturnType<typeof setTimeout> | undefined;
 	let longPressTriggered = false;
 	const tagOption = $derived(getDriveTagByHash(file.tag, i18n.t));
@@ -172,6 +172,8 @@
 		}
 	}
 
+	$effect(() => clearLongPress);
+
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Enter') {
 			event.preventDefault();
@@ -197,6 +199,7 @@
 	ontouchstart={handleTouchStart}
 	ontouchend={clearLongPress}
 	ontouchmove={clearLongPress}
+	ontouchcancel={clearLongPress}
 	onkeydown={handleKeydown}
 >
 	<div class="ren-drive-file-card__preview">
@@ -260,11 +263,7 @@
 		border: var(--ren-border-width-thin) solid var(--ren-color-border);
 		border-radius: var(--ren-surface-radius);
 		cursor: pointer;
-		transition:
-			transform var(--ren-duration-fast) var(--ren-easing-default),
-			box-shadow var(--ren-duration-fast) var(--ren-easing-default),
-			border-color var(--ren-duration-fast) var(--ren-easing-default),
-			background-color var(--ren-duration-fast) var(--ren-easing-default);
+		transition: var(--ren-transition-interactive);
 		text-align: left;
 		position: relative;
 		overflow: hidden;
@@ -291,7 +290,7 @@
 	}
 
 	.ren-drive-file-card--dragging {
-		opacity: 0.5;
+		opacity: var(--ren-opacity-disabled);
 	}
 
 	.ren-drive-file-card--drop-target {

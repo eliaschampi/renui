@@ -6,8 +6,8 @@ import type {
 import { CHART_AXIS_STEP } from './chartFormat';
 
 /** Most value-axis intervals; nice steps may need fewer. */
-export const CHART_Y_TICKS = 4;
-export const CHART_MAX_X_LABELS = 7;
+const CHART_Y_TICKS = 4;
+const CHART_MAX_X_LABELS = 7;
 export const CHART_PADDING = {
 	top: 20,
 	right: 12,

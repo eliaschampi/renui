@@ -105,7 +105,7 @@
 	let input: HTMLInputElement | undefined = $state();
 	let listbox: HTMLDivElement | undefined = $state();
 	let focusedIndex = $state(-1);
-	let filterText = $state('');
+	let filterText = $state<string | null>(null);
 
 	const i18n = useRenLocale(COPY);
 	const floating = createFloating(
@@ -145,14 +145,8 @@
 	);
 	const selectedLabel = $derived(selected?.label ?? '');
 	const open = $derived(floating.isOpen);
-	const filtering = $derived(
-		searchable &&
-			open &&
-			filterText !== '' &&
-			filterText.toLowerCase() !== selectedLabel.toLowerCase()
-	);
 	const visible = $derived.by(() => {
-		if (!filtering || searchMode === 'server') return normalized;
+		if (!filterText || searchMode === 'server') return normalized;
 		const query = filterText.toLowerCase();
 		return normalized.filter((opt) => opt.label.toLowerCase().includes(query));
 	});
@@ -180,16 +174,14 @@
 	function openList(direction?: 1 | -1): void {
 		if (disabled || open) return;
 		floating.open();
-		filterText = selectedLabel;
+		filterText = null;
 		const current = selected ? visible.indexOf(selected) : -1;
 		focusedIndex =
 			current >= 0
 				? current
-				: direction === 1
-					? (navigable[0] ?? -1)
-					: direction === -1
-						? (navigable.at(-1) ?? -1)
-						: -1;
+				: direction
+					? (navigable.at(direction > 0 ? 0 : -1) ?? -1)
+					: -1;
 		onopen?.();
 	}
 
@@ -197,7 +189,7 @@
 		if (!open) return;
 		floating.close();
 		focusedIndex = -1;
-		filterText = '';
+		filterText = null;
 		onclose?.();
 	}
 
@@ -211,16 +203,17 @@
 	function clearValue(): void {
 		value = null;
 		onchange?.(null);
-		filterText = '';
+		filterText = null;
 		input?.focus();
 	}
+
+	const optionEl = (index: number) =>
+		listbox?.querySelector<HTMLElement>(`#${CSS.escape(optionId(index))}`);
 
 	async function focusOption(index: number): Promise<void> {
 		focusedIndex = index;
 		await tick();
-		listbox
-			?.querySelector(`#${CSS.escape(optionId(index))}`)
-			?.scrollIntoView({ block: 'nearest' });
+		optionEl(index)?.scrollIntoView({ block: 'nearest' });
 	}
 
 	function handleKeydown(event: KeyboardEvent): void {
@@ -228,14 +221,11 @@
 			case ' ':
 				// Space types in a searchable field; it opens a select-only one.
 				if (searchable) break;
-				event.preventDefault();
-				if (!open) openList();
-				else if (focusedIndex >= 0) choose(visible[focusedIndex]);
-				break;
+			// fallthrough
 			case 'Enter':
 				event.preventDefault();
 				if (!open) openList();
-				else if (focusedIndex >= 0) choose(visible[focusedIndex]);
+				else if (visible[focusedIndex]) choose(visible[focusedIndex]);
 				break;
 			case 'Escape':
 				if (open) event.preventDefault();
@@ -251,6 +241,8 @@
 					if (arrow) openList(event.key === 'ArrowDown' ? 1 : -1);
 					break;
 				}
+				// Let Home/End move the caret inside a searchable text input.
+				if (searchable && (event.key === 'Home' || event.key === 'End')) break;
 				const at = rovingIndex(
 					event,
 					navigable.indexOf(focusedIndex),
@@ -293,11 +285,7 @@
 	// applied); scrolling only the listbox never moves the page.
 	$effect(() => {
 		if (!floating.hasPosition || !listbox) return;
-		const option = untrack(() =>
-			listbox?.querySelector<HTMLElement>(
-				`#${CSS.escape(optionId(focusedIndex))}`
-			)
-		);
+		const option = untrack(() => optionEl(focusedIndex));
 		if (option)
 			listbox.scrollTop =
 				option.offsetTop - (listbox.clientHeight - option.offsetHeight) / 2;
@@ -351,14 +339,14 @@
 			readonly={!searchable}
 			{disabled}
 			placeholder={placeholderText}
-			value={open && searchable ? filterText : selectedLabel}
+			value={filterText ?? selectedLabel}
 			role="combobox"
 			autocomplete="off"
 			aria-expanded={open}
 			aria-controls={open ? listboxId : undefined}
 			aria-haspopup="listbox"
 			aria-autocomplete={searchable ? 'list' : 'none'}
-			aria-activedescendant={focusedIndex > -1
+			aria-activedescendant={visible[focusedIndex]
 				? optionId(focusedIndex)
 				: undefined}
 			aria-label={ariaLabel ?? (label ? undefined : placeholderText)}
@@ -405,7 +393,7 @@
 			style={floating.styleString}
 			transition:scale={{ duration: motion(DURATION_FAST), start: 0.96 }}
 			role={loading || visible.length === 0 ? 'status' : 'listbox'}
-			aria-label={label || placeholderText}
+			aria-label={ariaLabel || label || placeholderText}
 			aria-busy={loading || undefined}
 			onmousedown={(event) => event.preventDefault()}
 		>
@@ -476,7 +464,7 @@
 		color: var(--ren-control-accent);
 	}
 
-	/* Portaled listbox (floating glass surface). */
+	/* Portaled listbox (opaque floating surface). */
 	.ren-select__listbox {
 		--ren-select-font: var(--ren-font-size-base);
 		--ren-select-pad: var(--ren-space-xs) var(--ren-space-sm);

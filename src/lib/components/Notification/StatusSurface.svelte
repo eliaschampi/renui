@@ -85,7 +85,11 @@
 	onpointerenter={() => (hovered = true)}
 	onpointerleave={() => (hovered = false)}
 	onfocusin={() => (focused = true)}
-	onfocusout={() => (focused = false)}
+	onfocusout={(event) => {
+		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+			focused = false;
+		}
+	}}
 	{onoutroend}
 	transition:motion={params}
 >

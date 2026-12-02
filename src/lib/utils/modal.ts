@@ -42,7 +42,7 @@ export function liveRegion(node: HTMLElement): { destroy(): void } {
 }
 
 const focusableSelector =
-	'a[href], area[href], button, input, select, textarea, [tabindex], [contenteditable="true"], summary, audio[controls], video[controls]';
+	'a[href], area[href], button, input, select, textarea, [tabindex], [contenteditable]:not([contenteditable="false"]), summary, audio[controls], video[controls]';
 
 /** Tabbable elements of `node` in Tab order (one per radio group). */
 export function focusable(node: HTMLElement): HTMLElement[] {
@@ -75,7 +75,7 @@ export function focusable(node: HTMLElement): HTMLElement[] {
 		const radio = element as HTMLInputElement;
 		return !radio.name || groups.get(radio.form)?.get(radio.name) === radio;
 	});
-	// eslint-disable-next-line unicorn/no-array-sort
+	// oxlint-disable-next-line unicorn/no-array-sort
 	ordered.sort((a, b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
 	return ordered;
 }
@@ -205,7 +205,7 @@ export function registerModal(
 	}
 	entries.push(entry);
 	// Nested dialogs outrank registration order when mounted in the same update.
-	// eslint-disable-next-line unicorn/no-array-sort
+	// oxlint-disable-next-line unicorn/no-array-sort
 	entries.sort((a, b) =>
 		a.ancestors.includes(b.node)
 			? 1

@@ -1,6 +1,8 @@
 import type { Snippet } from 'svelte';
 
 export interface NavbarProps {
+	/** Accessible label for the `<nav>` landmark */
+	'aria-label'?: string;
 	class?: string;
 
 	/** The menu button was pressed */

@@ -13,21 +13,30 @@ export function getPortalOrigin(node: HTMLElement): HTMLElement | null {
  * for fixed descendants (transform, filter, contain…) would offset fixed
  * layers, so those fall back to the body.
  */
+const FIXED_PROPS = [
+	'transform',
+	'translate',
+	'rotate',
+	'scale',
+	'perspective',
+	'filter',
+	'backdropFilter'
+] as const;
+
 function containsFixed(element: HTMLElement): boolean {
 	const style = getComputedStyle(element);
-	const set = (value: string | undefined) => (value || 'none') !== 'none';
 	return (
-		set(style.transform) ||
-		set(style.perspective) ||
-		set(style.filter) ||
-		set(style.backdropFilter) ||
+		FIXED_PROPS.some((prop) => (style[prop] || 'none') !== 'none') ||
 		/paint|layout|strict|content/.test(style.contain ?? '') ||
-		/transform|perspective|filter/.test(style.willChange ?? '')
+		/transform|translate|rotate|scale|perspective|filter/.test(
+			style.willChange ?? ''
+		)
 	);
 }
 
 function defaultTarget(node: HTMLElement): HTMLElement {
-	const modal = node.parentElement?.closest<HTMLElement>('[aria-modal="true"]');
+	const origin = origins.get(node) ?? node.parentElement;
+	const modal = origin?.closest<HTMLElement>('[aria-modal="true"]');
 	return modal && !containsFixed(modal) ? modal : node.ownerDocument.body;
 }
 
@@ -41,7 +50,6 @@ export function portal(node: HTMLElement, target?: HTMLElement | string) {
 	origins.set(node, node.parentElement);
 	let activeTarget: HTMLElement | null = null;
 	let updateVersion = 0;
-	let destroyed = false;
 
 	function query(next: HTMLElement | string | undefined): HTMLElement | null {
 		if (next === undefined) return defaultTarget(node);
@@ -57,8 +65,8 @@ export function portal(node: HTMLElement, target?: HTMLElement | string) {
 			await tick();
 			resolved = query(next);
 		}
-		if (destroyed || version !== updateVersion || !resolved) return;
-		if (resolved === activeTarget) return;
+		if (version !== updateVersion || !resolved || resolved === activeTarget)
+			return;
 		activeTarget = resolved;
 		resolved.appendChild(node);
 	}
@@ -68,7 +76,6 @@ export function portal(node: HTMLElement, target?: HTMLElement | string) {
 	return {
 		update,
 		destroy() {
-			destroyed = true;
 			updateVersion += 1;
 			node.remove();
 			origins.delete(node);

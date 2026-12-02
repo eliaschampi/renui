@@ -95,7 +95,9 @@
 		color: var(--ren-color-text-muted);
 	}
 
+	/* Above the stretched target so leading controls stay clickable. */
 	.ren-list-item__leading {
+		position: relative;
 		display: inline-flex;
 		flex-shrink: 0;
 	}

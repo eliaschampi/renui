@@ -13,7 +13,7 @@ import Video from '@lucide/svelte/icons/video';
 import type { RenColor } from '../components/config';
 import { renDriveEn } from '../i18n/drive';
 import type { RenDriveMessages, RenFormatLocale } from '../i18n/types';
-import { dateFormat, DEFAULT_LOCALE } from './format';
+import { DEFAULT_LOCALE, formatDate } from './format';
 import type { IconComponent, IconSource } from './icons';
 
 export { formatFileSize } from './file';
@@ -137,18 +137,25 @@ const DRIVE_FILE_COLORS = {
  */
 export const DRIVE_IMAGE_COMPRESSION_THRESHOLD_BYTES = 1 * 1024 * 1024;
 
+function normalizeMimeType(mimeType: string): string {
+	return mimeType.split(';', 1)[0].trim().toLowerCase();
+}
+
 /**
  * Detect DriveFileType from MIME type
  */
 export function detectFileType(mimeType: string): DriveFileType {
-	return isAllowedMimeType(mimeType) ? ALLOWED_MIME_TYPES[mimeType] : 'otr';
+	const key = normalizeMimeType(mimeType);
+	return Object.hasOwn(ALLOWED_MIME_TYPES, key)
+		? ALLOWED_MIME_TYPES[key]
+		: 'otr';
 }
 
 /**
  * Check if MIME type is allowed for upload
  */
 export function isAllowedMimeType(mimeType: string): boolean {
-	return Object.hasOwn(ALLOWED_MIME_TYPES, mimeType);
+	return Object.hasOwn(ALLOWED_MIME_TYPES, normalizeMimeType(mimeType));
 }
 
 /**
@@ -163,8 +170,10 @@ export function normalizeDriveName(value: string): string {
  */
 export function getSafeDriveExtension(originalName: string): string {
 	const extensionIndex = originalName.lastIndexOf('.');
+	// Leading dot only (e.g. `.gitignore`) has no extension.
+	if (extensionIndex <= 0) return '.bin';
 	const cleaned = originalName
-		.slice(extensionIndex < 0 ? originalName.length : extensionIndex)
+		.slice(extensionIndex)
 		.toLowerCase()
 		.replace(/[^a-z0-9.]/g, '');
 
@@ -223,7 +232,8 @@ function hasInvalidDriveNameChars(value: string): boolean {
 			return true;
 		}
 
-		if (char.charCodeAt(0) < 32) {
+		const code = char.charCodeAt(0);
+		if (code < 32 || code === 127) {
 			return true;
 		}
 	}
@@ -272,7 +282,7 @@ export function normalizeDriveFileSize(
 	value: number | string | null | undefined
 ): number {
 	const parsed = Number(value);
-	return Number.isFinite(parsed) ? parsed : 0;
+	return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 }
 
 export type DriveDateFormatter = (value: string) => string;
@@ -306,7 +316,7 @@ export function getDriveServeUrl(
 
 	const query = params.toString();
 	const basePath = options.basePath ?? '/api/drive';
-	const path = `${basePath.replace(/\/$/, '')}/${fileCode}/serve`;
+	const path = `${basePath.replace(/\/+$/, '')}/${encodeURIComponent(fileCode)}/serve`;
 
 	return query ? `${path}?${query}` : path;
 }
@@ -327,9 +337,7 @@ function formatDriveInstant(
 	{ locale, timeZone }: DriveDateLocale,
 	options: Intl.DateTimeFormatOptions
 ): string {
-	const date = new Date(value);
-	if (Number.isNaN(date.getTime())) return '—';
-	return dateFormat(locale, { ...options, timeZone }).format(date);
+	return formatDate(value, { ...options, locale, timeZone }) || '—';
 }
 
 /** Short date ("Oct 16, 2026"); invalid input renders an em dash. */

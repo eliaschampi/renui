@@ -75,8 +75,9 @@
 
 	function add(list: FileList | null | undefined): void {
 		if (disabled || !list?.length) return;
+		const incoming = multiple ? Array.from(list) : [list[0]];
 		const next: FileUploadFile[] = [];
-		for (const file of list) {
+		for (const file of incoming) {
 			const error = validate(file);
 			if (error && oninvalid) {
 				oninvalid(error, file);
@@ -91,7 +92,7 @@
 			});
 		}
 		if (!next.length) return;
-		files = multiple ? [...files, ...next] : next.slice(0, 1);
+		files = multiple ? [...files, ...next] : next;
 		onchange?.(files);
 	}
 
@@ -117,6 +118,8 @@
 <div
 	class={[
 		'ren-file-upload',
+		'ren-tone',
+		invalid && 'ren-tone--danger',
 		dragging && 'ren-file-upload--dragging',
 		disabled && 'ren-file-upload--disabled',
 		invalid && 'ren-file-upload--invalid',
@@ -165,7 +168,12 @@
 	{:else}
 		<ul class="ren-file-upload__list" aria-label={i18n.t.fileUploadList}>
 			{#each files as item (item.id)}
-				<li class="ren-file-upload__item ren-file-upload__item--{item.status}">
+				<li
+					class={[
+						'ren-file-upload__item',
+						`ren-file-upload__item--${item.status}`
+					]}
+				>
 					<span class="ren-file-upload__file-icon" aria-hidden="true">
 						<Icon icon={FileIcon} size="md" />
 					</span>
@@ -198,12 +206,13 @@
 					{/if}
 					{#if item.status === 'uploading' || item.status === 'success'}
 						{@const inProgress = item.status === 'uploading'}
+						{@const pct = Math.min(100, Math.max(0, item.progress || 0))}
 						<span
 							class="ren-file-upload__progress"
-							style:inline-size="{item.progress}%"
+							style:inline-size="{pct}%"
 							role={inProgress ? 'progressbar' : undefined}
 							aria-label={inProgress ? item.file.name : undefined}
-							aria-valuenow={inProgress ? item.progress : undefined}
+							aria-valuenow={inProgress ? pct : undefined}
 							aria-valuemin={inProgress ? 0 : undefined}
 							aria-valuemax={inProgress ? 100 : undefined}
 						></span>
@@ -228,7 +237,6 @@
 
 <style>
 	.ren-file-upload {
-		--ren-control-accent: var(--ren-color-primary);
 		display: flex;
 		flex-direction: column;
 		gap: var(--ren-space-sm);
@@ -249,13 +257,12 @@
 	}
 
 	.ren-file-upload--dragging {
-		background: var(--ren-color-primary-bg);
+		background: var(--ren-tone-soft);
 		transform: scale(var(--ren-interactive-hover-scale));
 	}
 
 	.ren-file-upload--invalid {
-		--ren-control-accent: var(--ren-color-danger);
-		border-color: var(--ren-color-danger);
+		border-color: var(--ren-control-accent);
 	}
 
 	.ren-file-upload--disabled {
@@ -302,7 +309,7 @@
 
 	.ren-file-upload__placeholder:hover .ren-file-upload__glyph {
 		color: var(--ren-control-accent);
-		background: var(--ren-color-primary-bg);
+		background: var(--ren-tone-soft);
 		transform: scale(var(--ren-interactive-zoom-scale));
 	}
 
@@ -442,7 +449,7 @@
 
 	.ren-file-upload__add:hover {
 		color: var(--ren-control-accent);
-		background: var(--ren-color-primary-bg);
+		background: var(--ren-tone-soft);
 		border-color: var(--ren-control-accent);
 	}
 </style>

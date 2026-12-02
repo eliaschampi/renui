@@ -18,4 +18,7 @@ export interface ColorSchemeController {
 	start(): () => void;
 }
 
-export interface ColorSchemeScriptProps extends ColorSchemeOptions {}
+export interface ColorSchemeScriptProps extends ColorSchemeOptions {
+	/** Optional CSP nonce attribute applied to the inline `<script>` tag. */
+	nonce?: string;
+}

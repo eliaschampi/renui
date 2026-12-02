@@ -4,5 +4,6 @@ export type {
 	DropdownItemProps,
 	DropdownPlacement,
 	DropdownProps,
-	DropdownSize
+	DropdownSize,
+	DropdownTriggerProps
 } from './types';

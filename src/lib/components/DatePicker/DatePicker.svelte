@@ -4,10 +4,16 @@
 	const COPY = {
 		clear: en.clear,
 		datePlaceholder: en.datePlaceholder,
-		dateRangePlaceholder: en.dateRangePlaceholder
+		dateRangePlaceholder: en.dateRangePlaceholder,
+		monthPlaceholder: en.monthPlaceholder,
+		monthRangePlaceholder: en.monthRangePlaceholder
 	};
 
 	const MEDIUM: Intl.DateTimeFormatOptions = { dateStyle: 'medium' };
+	const MONTH: Intl.DateTimeFormatOptions = {
+		month: 'long',
+		year: 'numeric'
+	};
 </script>
 
 <script lang="ts">
@@ -18,7 +24,7 @@
 	import '../../styles/floating.css';
 	import { portal } from '../../actions/portal';
 	import { useRenLocale } from '../../i18n';
-	import { parseDate } from '../../utils/date';
+	import { parseDate, parseMonth } from '../../utils/date';
 	import { createFloating } from '../../utils/floating.svelte';
 	import { dateFormat } from '../../utils/format';
 	import { focusable } from '../../utils/modal';
@@ -30,6 +36,7 @@
 
 	let {
 		id: idProp,
+		type = 'date',
 		value = $bindable(''),
 		range = false,
 		start = $bindable(''),
@@ -41,7 +48,7 @@
 		label = '',
 		'aria-label': ariaLabel,
 		placeholder,
-		format = MEDIUM,
+		format,
 		name = '',
 		size = 'md',
 		color = 'primary',
@@ -58,7 +65,7 @@
 	let control: HTMLDivElement | undefined = $state();
 	let input: HTMLInputElement | undefined = $state();
 	let surface: HTMLDivElement | undefined = $state();
-	// Hidden surfaces refuse focus: the day is focused once placed.
+	// Hidden surfaces refuse focus: the active cell is focused once placed.
 	let pendingFocus = $state(false);
 
 	const i18n = useRenLocale(COPY);
@@ -79,26 +86,40 @@
 	const messageId = `ren-date-picker-${uid}-message`;
 
 	const open = $derived(floating.isOpen);
-	const text = $derived.by(() => {
-		const shown = dateFormat(i18n.locale, { ...format, timeZone: 'UTC' });
+	const resolved = $derived.by(() => {
+		const isMonth = type === 'month';
+		const shown = dateFormat(i18n.locale, {
+			...(format ?? (isMonth ? MONTH : MEDIUM)),
+			timeZone: 'UTC'
+		});
+		const parse = isMonth ? parseMonth : parseDate;
 		if (!range) {
-			const date = parseDate(value);
-			return date ? shown.format(date) : '';
+			const date = parse(value);
+			return date
+				? { text: shown.format(date), form: value }
+				: { text: '', form: '' };
 		}
-		const from = parseDate(start);
-		const to = parseDate(end);
-		return from && to ? shown.formatRange(from, to) : '';
+		const from = parse(start);
+		const to = parse(end);
+		return from && to
+			? { text: shown.formatRange(from, to), form: `${start}/${end}` }
+			: { text: '', form: '' };
 	});
-	const formValue = $derived(range ? (text ? `${start}/${end}` : '') : value);
 	const invalid = $derived(Boolean(error));
 	const errorText = $derived(typeof error === 'string' ? error : '');
 	// Repeated on the portaled surface, which does not inherit from the root.
 	const tone = $derived(`ren-tone ren-tone--${invalid ? 'danger' : color}`);
 	const placeholderText = $derived(
 		placeholder ??
-			(range ? i18n.t.dateRangePlaceholder : i18n.t.datePlaceholder)
+			(type === 'month'
+				? range
+					? i18n.t.monthRangePlaceholder
+					: i18n.t.monthPlaceholder
+				: range
+					? i18n.t.dateRangePlaceholder
+					: i18n.t.datePlaceholder)
 	);
-	const showClear = $derived(clearable && !!text && !disabled);
+	const showClear = $derived(clearable && !!resolved.text && !disabled);
 
 	function show(): void {
 		if (disabled || open) return;
@@ -127,9 +148,9 @@
 		if (disabled) close();
 	});
 
-	function handleChange(date: string, last?: string): void {
+	function handleChange(...args: [string, string?]): void {
 		close(true);
-		onchange?.(date, last);
+		onchange?.(...args);
 	}
 
 	function clear(): void {
@@ -159,8 +180,9 @@
 		}
 		if (event.key !== 'Tab' || !surface) return;
 		const elements = focusable(surface);
-		const edge = event.shiftKey ? elements[0] : elements.at(-1);
-		if (document.activeElement !== edge) return;
+		const inside = elements.indexOf(document.activeElement as HTMLElement);
+		const edge = event.shiftKey ? 0 : elements.length - 1;
+		if (inside !== -1 && inside !== edge) return;
 		event.preventDefault();
 		(event.shiftKey ? elements.at(-1) : elements[0])?.focus();
 	}
@@ -190,7 +212,7 @@
 				tabindex="-1"
 				aria-hidden="true"
 				{name}
-				value={formValue}
+				value={resolved.form}
 				{required}
 				{disabled}
 				oninvalid={() => input?.focus()}
@@ -205,7 +227,7 @@
 			readonly
 			{disabled}
 			placeholder={placeholderText}
-			value={text}
+			value={resolved.text}
 			role="combobox"
 			autocomplete="off"
 			aria-haspopup="dialog"
@@ -256,6 +278,7 @@
 			onkeydown={handleSurfaceKeydown}
 		>
 			<Calendar
+				{type}
 				bind:value
 				bind:start
 				bind:end

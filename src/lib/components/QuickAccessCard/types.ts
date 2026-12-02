@@ -6,7 +6,7 @@ export interface QuickAccessCardProps {
 	title: string;
 	/** Description text */
 	description: string;
-	/** Lucide icon name */
+	/** Icon component or registered icon name */
 	icon: IconSource;
 	/** Semantic color */
 	color?: RenColor;

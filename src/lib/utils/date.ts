@@ -1,12 +1,15 @@
 /**
- * Calendar dates (`YYYY-MM-DD`) and times of day (`HH:MM`), the strings
- * native date and time inputs exchange. Dates are zone-free: they live at UTC
- * midnight, so arithmetic never crosses a daylight-saving edge, and ISO
- * strings sort as text, so range checks are string comparisons.
+ * Calendar dates (`YYYY-MM-DD`), months (`YYYY-MM`) and times of day (`HH:MM`),
+ * the strings native date, month and time inputs exchange. Dates and months are
+ * zone-free: they live at UTC midnight, so arithmetic never crosses a
+ * daylight-saving edge, and ISO strings sort as text, so range checks are
+ * string comparisons.
  */
 const DAY_MS = 86_400_000;
 /** `YYYY-MM-DD` shape; `parseDate` also rejects impossible days. */
 export const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** `YYYY-MM` shape; `parseMonth` also rejects months outside 01–12. */
+export const MONTH_ONLY = /^(\d{4})-(\d{2})$/;
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/;
 
 /** Minutes in a day: the exclusive end of the time-of-day scale. */
@@ -25,8 +28,29 @@ export function parseDate(value: string | null | undefined): Date | undefined {
 	return date.getUTCMonth() === month - 1 ? date : undefined;
 }
 
+/** First UTC midnight of a valid `YYYY-MM`; months outside 01–12 fail. */
+export function parseMonth(value: string | null | undefined): Date | undefined {
+	const match = value ? MONTH_ONLY.exec(value) : null;
+	if (!match) return undefined;
+	const year = Number(match[1]);
+	const month = Number(match[2]);
+	if (month < 1 || month > 12) return undefined;
+	const date = new Date(0);
+	date.setUTCFullYear(year, month - 1, 1);
+	return date;
+}
+
 export function toIsoDate(date: Date): string {
 	return date.toISOString().slice(0, 10);
+}
+
+export function toIsoMonth(date: Date): string {
+	return date.toISOString().slice(0, 7);
+}
+
+/** `YYYY-MM` of a zero-based month, comparable with an ISO date prefix. */
+export function monthKey(year: number, month: number): string {
+	return `${year}-${String(month + 1).padStart(2, '0')}`;
 }
 
 export function addDays(date: Date, days: number): Date {

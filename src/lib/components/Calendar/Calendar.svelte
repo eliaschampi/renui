@@ -1,23 +1,31 @@
 <script module lang="ts">
 	import * as en from '../../i18n/en';
+	import { parseDate, parseMonth } from '../../utils/date';
 
 	const COPY = {
 		calendarPrevious: en.calendarPrevious,
 		calendarNext: en.calendarNext,
+		calendarPreviousYear: en.calendarPreviousYear,
+		calendarNextYear: en.calendarNextYear,
 		calendarMonth: en.calendarMonth,
 		calendarYear: en.calendarYear
 	};
 
-	const DAY_KEYS = new Map([
-		['ArrowLeft', -1],
-		['ArrowRight', 1],
-		['ArrowUp', -7],
-		['ArrowDown', 7]
-	]);
+	interface GridCell {
+		key: string;
+		text: string | number;
+		label: string;
+		outside?: boolean;
+	}
 
-	/** `YYYY-MM` of a zero-based month, comparable with an ISO date prefix. */
-	const monthKey = (year: number, month: number) =>
-		`${year}-${String(month + 1).padStart(2, '0')}`;
+	function normalizeBound(
+		value: string | undefined,
+		isMonth: boolean
+	): string | undefined {
+		if (!value) return undefined;
+		if (isMonth && parseMonth(value)) return value;
+		return parseDate(value) ? (isMonth ? value.slice(0, 7) : value) : undefined;
+	}
 </script>
 
 <script lang="ts">
@@ -31,8 +39,9 @@
 		addDays,
 		addMonths,
 		monthGrid,
-		parseDate,
+		monthKey,
 		toIsoDate,
+		toIsoMonth,
 		today,
 		weekStartOf
 	} from '../../utils/date';
@@ -41,6 +50,7 @@
 	import type { CalendarProps } from './types';
 
 	let {
+		type = 'date',
 		value = $bindable(''),
 		range = false,
 		start = $bindable(''),
@@ -65,29 +75,43 @@
 	let anchor = $state('');
 	let hovered = $state('');
 
+	const isMonth = $derived(type === 'month');
 	const now = $derived(today(i18n.timeZone));
-	const clamp = (iso: string) =>
-		min && iso < min ? min : max && iso > max ? max : iso;
-	const blocked = (iso: string) =>
-		(!!min && iso < min) || (!!max && iso > max) || !!isDateDisabled?.(iso);
+	const nowKey = $derived(isMonth ? now.slice(0, 7) : now);
+	const minBound = $derived(normalizeBound(min, isMonth));
+	const maxBound = $derived(normalizeBound(max, isMonth));
+	const minScope = $derived(minBound?.slice(0, isMonth ? 4 : 7));
+	const maxScope = $derived(maxBound?.slice(0, isMonth ? 4 : 7));
 
-	// The roving day, whose month is shown. It follows the selected date (the
-	// range start); arrows, paging, the menus and picks move it while the
-	// selection they were made under stands. A pick records the date it leaves
-	// selected: writing a bound value re-derives what reads it, which would
-	// drop the user's place.
+	const parseKey = (key: string) =>
+		isMonth ? parseMonth(key) : parseDate(key);
+	const toKey = (date: Date) => (isMonth ? toIsoMonth(date) : toIsoDate(date));
+	const clamp = (key: string) =>
+		minBound && key < minBound
+			? minBound
+			: maxBound && key > maxBound
+				? maxBound
+				: key;
+	const blocked = (key: string) =>
+		(!!minBound && key < minBound) ||
+		(!!maxBound && key > maxBound) ||
+		!!isDateDisabled?.(key);
+
+	// The roving cell, whose month (or year) is shown. It follows the selected
+	// value (or range start); arrows, paging, the menus and picks move it while
+	// the selection they were made under stands.
 	const selected = () => (range ? start : value);
-	let moved: { day: string; selection: string } | undefined = $state.raw();
+	let moved: { key: string; selection: string } | undefined = $state.raw();
 	const focused = $derived.by(() => {
-		const date = selected();
-		if (moved?.selection === date) return clamp(moved.day);
-		return clamp(parseDate(date) ? date : now);
+		const key = selected();
+		if (moved?.selection === key && parseKey(moved.key))
+			return clamp(moved.key);
+		return clamp(parseKey(key) ? key : nowKey);
 	});
-	const view = $derived(parseDate(focused) ?? (parseDate(now) as Date));
+	const view = $derived(parseKey(focused) ?? (parseKey(nowKey) as Date));
 	const viewYear = $derived(view.getUTCFullYear());
 	const viewMonth = $derived(view.getUTCMonth());
 	const firstDay = $derived(weekStart ?? weekStartOf(i18n.locale));
-	const weeks = $derived(monthGrid(view, firstDay));
 
 	const formats = $derived.by(() => {
 		const utc = (options: Intl.DateTimeFormatOptions) =>
@@ -95,7 +119,7 @@
 		return {
 			weekday: utc({ weekday: 'short' }),
 			day: utc({ dateStyle: 'full' }),
-			month: utc({ month: 'long' }),
+			month: utc({ month: isMonth ? 'short' : 'long' }),
 			title: utc({ month: 'long', year: 'numeric' })
 		};
 	});
@@ -104,19 +128,43 @@
 			formats.month.format(Date.UTC(2000, month, 1))
 		)
 	);
+	const weeks = $derived(isMonth ? [] : monthGrid(view, firstDay));
+	const rows = $derived.by((): GridCell[][] => {
+		if (isMonth) {
+			return Array.from({ length: 4 }, (_, row) =>
+				Array.from({ length: 3 }, (_, col) => {
+					const month = row * 3 + col;
+					return {
+						key: monthKey(viewYear, month),
+						text: months[month],
+						label: formats.title.format(Date.UTC(viewYear, month, 1))
+					};
+				})
+			);
+		}
+		return weeks.map((week) =>
+			week.map((day) => ({
+				key: toIsoDate(day),
+				text: day.getUTCDate(),
+				label: formats.day.format(day),
+				outside: day.getUTCMonth() !== viewMonth
+			}))
+		);
+	});
+
 	const years = $derived.by(() => {
 		const year = Number(now.slice(0, 4));
-		const first =
-			parseDate(min)?.getUTCFullYear() ??
-			Math.min(year - CALENDAR_YEAR_SPAN, viewYear);
-		const last =
-			parseDate(max)?.getUTCFullYear() ??
-			Math.max(year + CALENDAR_YEAR_SPAN, viewYear);
+		const first = minBound
+			? Number(minBound.slice(0, 4))
+			: Math.min(year - CALENDAR_YEAR_SPAN, viewYear);
+		const last = maxBound
+			? Number(maxBound.slice(0, 4))
+			: Math.max(year + CALENDAR_YEAR_SPAN, viewYear);
 		return Array.from({ length: last - first + 1 }, (_, i) => first + i);
 	});
-	const minMonth = $derived(min?.slice(0, 7));
-	const maxMonth = $derived(max?.slice(0, 7));
-	const shown = $derived(monthKey(viewYear, viewMonth));
+	const scope = $derived(
+		monthKey(viewYear, viewMonth).slice(0, isMonth ? 4 : 7)
+	);
 
 	// Highlighted span: the range being picked (anchor to pointer or focus),
 	// else the bound selection.
@@ -131,23 +179,23 @@
 	});
 
 	function show(date: Date): void {
-		moved = { day: toIsoDate(date), selection: selected() };
+		moved = { key: toKey(date), selection: selected() };
 	}
 
-	function select(iso: string): void {
-		if (disabled || blocked(iso)) return;
-		moved = { day: iso, selection: range ? start : iso };
+	function select(key: string): void {
+		if (disabled || blocked(key)) return;
+		moved = { key, selection: range ? start : key };
 		if (!range) {
-			value = iso;
-			onchange?.(iso);
+			value = key;
+			onchange?.(key);
 		} else if (!anchor) {
-			anchor = iso;
+			anchor = key;
 		} else {
-			const [from, to] = anchor <= iso ? [anchor, iso] : [iso, anchor];
+			const [from, to] = anchor <= key ? [anchor, key] : [key, anchor];
 			anchor = hovered = '';
 			start = from;
 			end = to;
-			moved = { day: iso, selection: from };
+			moved = { key, selection: from };
 			onchange?.(from, to);
 		}
 	}
@@ -155,15 +203,31 @@
 	async function handleKeydown(event: KeyboardEvent): Promise<void> {
 		const { key, shiftKey } = event;
 		let next: Date | undefined;
-		const step = DAY_KEYS.get(key);
-		if (step) next = addDays(view, step);
-		else if (key === 'PageUp' || key === 'PageDown')
-			next = addMonths(view, (key === 'PageUp' ? -1 : 1) * (shiftKey ? 12 : 1));
-		else if (key === 'Home' || key === 'End') {
-			const lead = (view.getUTCDay() - firstDay + 7) % 7;
-			next = addDays(view, key === 'Home' ? -lead : 6 - lead);
+		const cols = isMonth ? 3 : 7;
+		const step =
+			key === 'ArrowLeft'
+				? -1
+				: key === 'ArrowRight'
+					? 1
+					: key === 'ArrowUp'
+						? -cols
+						: key === 'ArrowDown'
+							? cols
+							: 0;
+		if (step) next = isMonth ? addMonths(view, step) : addDays(view, step);
+		else if (key === 'PageUp' || key === 'PageDown') {
+			const unit = (isMonth ? 12 : 1) * (shiftKey ? (isMonth ? 10 : 12) : 1);
+			next = addMonths(view, (key === 'PageUp' ? -1 : 1) * unit);
+		} else if (key === 'Home' || key === 'End') {
+			if (isMonth) {
+				next = addMonths(view, (key === 'Home' ? 0 : 11) - viewMonth);
+			} else {
+				const lead = (view.getUTCDay() - firstDay + 7) % 7;
+				next = addDays(view, key === 'Home' ? -lead : 6 - lead);
+			}
 		}
 		if (!next) return;
+		hovered = '';
 		event.preventDefault();
 		show(next);
 		await tick();
@@ -181,35 +245,37 @@
 >
 	<div class="ren-calendar__header">
 		<span id={titleId} class="ren-sr-only" aria-live="polite">
-			{formats.title.format(view)}
+			{isMonth ? viewYear : formats.title.format(view)}
 		</span>
 		<div class="ren-calendar__menus">
-			<span class="ren-calendar__menu">
-				<select
-					aria-label={i18n.t.calendarMonth}
-					value={viewMonth}
-					{disabled}
-					onchange={(event) =>
-						show(
-							addMonths(view, Number(event.currentTarget.value) - viewMonth)
-						)}
-				>
-					{#each months as name, month (month)}
-						{@const key = monthKey(viewYear, month)}
-						<option
-							value={month}
-							disabled={(!!minMonth && key < minMonth) ||
-								(!!maxMonth && key > maxMonth)}>{name}</option
-						>
-					{/each}
-				</select>
-				<span
-					class="ren-calendar__face ren-calendar__face--month"
-					aria-hidden="true"
-				>
-					{months[viewMonth]}<Icon icon={ChevronDown} size="xs" />
+			{#if !isMonth}
+				<span class="ren-calendar__menu">
+					<select
+						aria-label={i18n.t.calendarMonth}
+						value={viewMonth}
+						{disabled}
+						onchange={(event) =>
+							show(
+								addMonths(view, Number(event.currentTarget.value) - viewMonth)
+							)}
+					>
+						{#each months as name, month (month)}
+							{@const key = monthKey(viewYear, month)}
+							<option
+								value={month}
+								disabled={(!!minScope && key < minScope) ||
+									(!!maxScope && key > maxScope)}>{name}</option
+							>
+						{/each}
+					</select>
+					<span
+						class="ren-calendar__face ren-calendar__face--month"
+						aria-hidden="true"
+					>
+						{months[viewMonth]}<Icon icon={ChevronDown} size="xs" />
+					</span>
 				</span>
-			</span>
+			{/if}
 			<span class="ren-calendar__menu">
 				<select
 					aria-label={i18n.t.calendarYear}
@@ -235,18 +301,20 @@
 		<button
 			type="button"
 			class="ren-calendar__step"
-			aria-label={i18n.t.calendarPrevious}
-			disabled={disabled || (!!minMonth && shown <= minMonth)}
-			onclick={() => show(addMonths(view, -1))}
+			aria-label={isMonth
+				? i18n.t.calendarPreviousYear
+				: i18n.t.calendarPrevious}
+			disabled={disabled || (!!minScope && scope <= minScope)}
+			onclick={() => show(addMonths(view, isMonth ? -12 : -1))}
 		>
 			<Icon icon={ChevronLeft} size="sm" />
 		</button>
 		<button
 			type="button"
 			class="ren-calendar__step"
-			aria-label={i18n.t.calendarNext}
-			disabled={disabled || (!!maxMonth && shown >= maxMonth)}
-			onclick={() => show(addMonths(view, 1))}
+			aria-label={isMonth ? i18n.t.calendarNextYear : i18n.t.calendarNext}
+			disabled={disabled || (!!maxScope && scope >= maxScope)}
+			onclick={() => show(addMonths(view, isMonth ? 12 : 1))}
 		>
 			<Icon icon={ChevronRight} size="sm" />
 		</button>
@@ -254,35 +322,37 @@
 
 	<table
 		bind:this={grid}
-		class="ren-calendar__grid"
+		class={['ren-calendar__grid', isMonth && 'ren-calendar__grid--months']}
 		role="grid"
 		aria-label={ariaLabel}
 		aria-labelledby={ariaLabel ? undefined : titleId}
 		onkeydown={handleKeydown}
 		onpointerleave={() => (hovered = '')}
 	>
-		<thead>
-			<tr>
-				{#each weeks[0] as day (day.getTime())}
-					<th scope="col">{formats.weekday.format(day)}</th>
-				{/each}
-			</tr>
-		</thead>
-		<tbody>
-			{#each weeks as week, row (row)}
+		{#if !isMonth}
+			<thead>
 				<tr>
-					{#each week as day, column (column)}
-						{@const iso = toIsoDate(day)}
-						{@const edge = !!span && (iso === span[0] || iso === span[1])}
+					{#each weeks[0] as day, column (column)}
+						<th scope="col">{formats.weekday.format(day)}</th>
+					{/each}
+				</tr>
+			</thead>
+		{/if}
+		<tbody>
+			{#each rows as row, rowIndex (rowIndex)}
+				<tr>
+					{#each row as cell, column (column)}
+						{@const edge =
+							!!span && (cell.key === span[0] || cell.key === span[1])}
 						{@const band = !!span && span[0] !== span[1]}
 						<td
 							class={[
 								'ren-calendar__cell',
-								band && iso === span[0] && 'ren-calendar__cell--start',
-								band && iso === span[1] && 'ren-calendar__cell--end',
+								band && cell.key === span[0] && 'ren-calendar__cell--start',
+								band && cell.key === span[1] && 'ren-calendar__cell--end',
 								band &&
-									iso > span[0] &&
-									iso < span[1] &&
+									cell.key > span[0] &&
+									cell.key < span[1] &&
 									'ren-calendar__cell--within'
 							]}
 							aria-selected={edge}
@@ -291,22 +361,21 @@
 								type="button"
 								class={[
 									'ren-calendar__day',
-									day.getUTCMonth() !== viewMonth &&
-										'ren-calendar__day--outside',
-									iso === now && 'ren-calendar__day--today',
+									cell.outside && 'ren-calendar__day--outside',
+									cell.key === nowKey && 'ren-calendar__day--today',
 									edge && 'ren-calendar__day--selected'
 								]}
-								tabindex={iso === focused ? 0 : -1}
-								aria-label={formats.day.format(day)}
-								aria-current={iso === now ? 'date' : undefined}
-								aria-disabled={blocked(iso) || undefined}
+								tabindex={cell.key === focused ? 0 : -1}
+								aria-label={cell.label}
+								aria-current={cell.key === nowKey ? 'date' : undefined}
+								aria-disabled={blocked(cell.key) || undefined}
 								{disabled}
-								onclick={() => select(iso)}
+								onclick={() => select(cell.key)}
 								onpointerenter={() => {
-									if (anchor) hovered = iso;
+									if (anchor) hovered = cell.key;
 								}}
 							>
-								{day.getUTCDate()}
+								{cell.text}
 							</button>
 						</td>
 					{/each}
@@ -355,6 +424,7 @@
 		position: absolute;
 		inset: 0;
 		inline-size: 100%;
+		block-size: 100%;
 		opacity: 0;
 		font: inherit;
 		cursor: pointer;
@@ -432,6 +502,10 @@
 		border-spacing: 0 calc(var(--ren-space-2xs) / 2);
 	}
 
+	.ren-calendar__grid--months {
+		border-spacing: 0 var(--ren-space-2xs);
+	}
+
 	.ren-calendar__grid th {
 		block-size: var(--ren-calendar-cell);
 		font-size: var(--ren-font-size-xs);
@@ -448,7 +522,7 @@
 		background: var(--ren-tone-soft);
 	}
 
-	.ren-calendar__cell--start {
+	.ren-calendar__cell--start:not(:last-child) {
 		background: linear-gradient(
 			to right,
 			transparent 50%,
@@ -456,7 +530,7 @@
 		);
 	}
 
-	.ren-calendar__cell--end {
+	.ren-calendar__cell--end:not(:first-child) {
 		background: linear-gradient(
 			to left,
 			transparent 50%,
@@ -468,6 +542,13 @@
 		inline-size: var(--ren-calendar-cell);
 		block-size: var(--ren-calendar-cell);
 		font-variant-numeric: tabular-nums;
+	}
+
+	.ren-calendar__grid--months .ren-calendar__day {
+		inline-size: calc(var(--ren-calendar-cell) * 2.35);
+		block-size: var(--ren-control-height-md);
+		font-weight: var(--ren-font-weight-medium);
+		text-transform: capitalize;
 	}
 
 	.ren-calendar__cell--within .ren-calendar__day {

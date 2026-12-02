@@ -21,5 +21,5 @@ export interface TagOptionProps {
 	class?: string;
 
 	/** Click handler */
-	onclick?: () => void;
+	onclick?: (event: MouseEvent) => void;
 }

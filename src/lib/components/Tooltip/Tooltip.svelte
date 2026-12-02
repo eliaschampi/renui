@@ -20,9 +20,7 @@
 	const FOCUSABLE =
 		'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
-	let visible = $state(false);
-	let showTimer: ReturnType<typeof setTimeout> | undefined;
-	let hideTimer: ReturnType<typeof setTimeout> | undefined;
+	let timer: ReturnType<typeof setTimeout> | undefined;
 	let triggerRef: HTMLSpanElement | undefined = $state();
 	let bubbleRef: HTMLDivElement | undefined = $state();
 	let arrowRef: HTMLSpanElement | undefined = $state();
@@ -87,33 +85,27 @@
 			childList: true,
 			attributeFilter: ['aria-describedby']
 		});
-		return () => observer.disconnect();
+		return () => {
+			observer.disconnect();
+			clearTimeout(timer);
+		};
 	});
 
 	function show(): void {
-		clearTimeout(hideTimer);
-		if (visible) return;
-		clearTimeout(showTimer);
-		showTimer = setTimeout(() => {
-			visible = true;
-			floating.open();
-		}, delay);
+		clearTimeout(timer);
+		if (floating.isOpen || !(content || text)) return;
+		timer = setTimeout(floating.open, delay);
 	}
 
 	// A short grace period lets the pointer travel onto the bubble (WCAG 1.4.13).
 	function hide(now = false): void {
-		clearTimeout(showTimer);
-		clearTimeout(hideTimer);
-		const close = () => {
-			visible = false;
-			floating.close();
-		};
-		if (now) close();
-		else hideTimer = setTimeout(close, 100);
+		clearTimeout(timer);
+		if (now) floating.close();
+		else timer = setTimeout(floating.close, 100);
 	}
 
 	$effect(() => {
-		if (!visible) return;
+		if (!floating.isOpen) return;
 		// Capture phase runs before an enclosing dialog's Escape handler.
 		// An open menu or listbox owns its Escape; the tooltip yields to it.
 		const onkeydown = (event: KeyboardEvent) => {
@@ -130,11 +122,6 @@
 		};
 		document.addEventListener('keydown', onkeydown, true);
 		return () => document.removeEventListener('keydown', onkeydown, true);
-	});
-
-	$effect(() => () => {
-		clearTimeout(showTimer);
-		clearTimeout(hideTimer);
 	});
 </script>
 
@@ -155,7 +142,8 @@
 	<span id={tooltipId} class="ren-sr-only">{@render body()}</span>
 </span>
 
-{#if visible}
+{#if floating.isOpen && (content || text)}
+	{@const arrowAt = floating.position.arrowX ?? floating.position.arrowY}
 	<!-- Visual copy; assistive tech reads the description above. -->
 	<div
 		bind:this={bubbleRef}
@@ -167,12 +155,7 @@
 			className
 		]}
 		style={floating.styleString}
-		style:--ren-tooltip-arrow-x={floating.position.arrowX != null
-			? `${floating.position.arrowX}px`
-			: 'calc(50% - var(--ren-tooltip-arrow) / 2)'}
-		style:--ren-tooltip-arrow-y={floating.position.arrowY != null
-			? `${floating.position.arrowY}px`
-			: 'calc(50% - var(--ren-tooltip-arrow) / 2)'}
+		style:--ren-tooltip-at={arrowAt != null ? `${arrowAt}px` : undefined}
 		aria-hidden="true"
 		onpointerenter={show}
 		onpointerleave={() => hide()}
@@ -198,8 +181,9 @@
 			var(--ren-color-border-strong)
 		);
 		--ren-tooltip-arrow: var(--ren-space-xs);
-		--ren-tooltip-tuck: calc(
-			(var(--ren-tooltip-arrow) / 2) + var(--ren-border-width-thin)
+		--ren-tooltip-mid: calc(50% - var(--ren-tooltip-arrow) / 2);
+		--ren-tooltip-edge: calc(
+			100% - (var(--ren-tooltip-arrow) / 2) - var(--ren-border-width-thin)
 		);
 		padding: var(--ren-space-xs) var(--ren-space-sm);
 		max-width: calc(var(--ren-space-5xl) * 3);
@@ -227,26 +211,26 @@
 	}
 
 	.ren-tooltip--top .ren-tooltip__arrow {
-		top: calc(100% - var(--ren-tooltip-tuck));
-		left: var(--ren-tooltip-arrow-x);
+		top: var(--ren-tooltip-edge);
+		left: var(--ren-tooltip-at, var(--ren-tooltip-mid));
 		transform: rotate(45deg);
 	}
 
 	.ren-tooltip--bottom .ren-tooltip__arrow {
-		bottom: calc(100% - var(--ren-tooltip-tuck));
-		left: var(--ren-tooltip-arrow-x);
+		bottom: var(--ren-tooltip-edge);
+		left: var(--ren-tooltip-at, var(--ren-tooltip-mid));
 		transform: rotate(225deg);
 	}
 
 	.ren-tooltip--left .ren-tooltip__arrow {
-		left: calc(100% - var(--ren-tooltip-tuck));
-		top: var(--ren-tooltip-arrow-y);
+		left: var(--ren-tooltip-edge);
+		top: var(--ren-tooltip-at, var(--ren-tooltip-mid));
 		transform: rotate(-45deg);
 	}
 
 	.ren-tooltip--right .ren-tooltip__arrow {
-		right: calc(100% - var(--ren-tooltip-tuck));
-		top: var(--ren-tooltip-arrow-y);
+		right: var(--ren-tooltip-edge);
+		top: var(--ren-tooltip-at, var(--ren-tooltip-mid));
 		transform: rotate(135deg);
 	}
 </style>

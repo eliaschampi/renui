@@ -19,7 +19,6 @@
 	class={[
 		'ren-sidebar-header',
 		collapsed && 'ren-sidebar-header--collapsed',
-		cover && 'ren-sidebar-header--custom-cover',
 		className
 	]}
 >

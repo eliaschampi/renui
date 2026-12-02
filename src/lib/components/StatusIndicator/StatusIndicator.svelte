@@ -64,7 +64,7 @@
 
 	@keyframes ren-status-pulse {
 		50% {
-			opacity: 0.5;
+			opacity: var(--ren-opacity-disabled);
 		}
 	}
 </style>

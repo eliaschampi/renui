@@ -102,7 +102,7 @@
 
 			return {
 				...slice,
-				full: slice.ratio === 1,
+				full: slice.ratio >= 0.999999,
 				path: ringPath(start, angle)
 			};
 		});

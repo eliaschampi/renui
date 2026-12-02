@@ -1,8 +1,7 @@
-/* Shared text-field shell for Input, NumberInput, Select and Textarea.
-   Imported by those components, so only pages with a field ship it.
-   Root: .ren-field (+ --{size}, --invalid, --disabled) with
-   --ren-control-accent set inline; shell: .ren-field__control; native
-   element: .ren-field__input. */
+/* Shared text-field shell for Input, NumberInput, Select, DatePicker and
+   Textarea. Imported by those components, so only pages with a field ship it.
+   Root: .ren-field (+ --{size}, --invalid, --disabled) with .ren-tone;
+   shell: .ren-field__control; native element: .ren-field__input. */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
 
 @layer ren.components {

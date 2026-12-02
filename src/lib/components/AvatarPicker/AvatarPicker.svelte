@@ -51,6 +51,7 @@
 	}
 
 	.ren-avatar-picker__option {
+		position: relative;
 		cursor: pointer;
 	}
 

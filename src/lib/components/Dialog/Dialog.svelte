@@ -233,6 +233,7 @@
 
 	.ren-dialog--full-screen .ren-dialog__content {
 		flex: 1;
+		max-height: none;
 		overflow-y: auto;
 	}
 
@@ -243,8 +244,8 @@
 		padding: var(--ren-space-lg);
 		border-bottom: var(--ren-border-width-thin) solid var(--ren-color-border);
 		background: var(--ren-color-surface-raised);
-		border-top-left-radius: var(--ren-layout-floating-radius);
-		border-top-right-radius: var(--ren-layout-floating-radius);
+		border-top-left-radius: var(--ren-surface-radius-local);
+		border-top-right-radius: var(--ren-surface-radius-local);
 		flex-shrink: 0;
 	}
 
@@ -289,8 +290,8 @@
 		border-top: var(--ren-border-width-thin) solid var(--ren-color-border);
 		flex-shrink: 0;
 		background: var(--ren-color-surface-raised);
-		border-bottom-left-radius: var(--ren-layout-floating-radius);
-		border-bottom-right-radius: var(--ren-layout-floating-radius);
+		border-bottom-left-radius: var(--ren-surface-radius-local);
+		border-bottom-right-radius: var(--ren-surface-radius-local);
 	}
 
 	@media (max-width: 48rem) {
@@ -313,8 +314,6 @@
 
 		.ren-dialog__header {
 			padding: var(--ren-space-md);
-			border-top-left-radius: var(--ren-layout-floating-radius-mobile);
-			border-top-right-radius: var(--ren-layout-floating-radius-mobile);
 		}
 
 		.ren-dialog__content {
@@ -325,8 +324,6 @@
 			padding: var(--ren-space-md);
 			flex-direction: column-reverse;
 			gap: var(--ren-space-sm);
-			border-bottom-left-radius: var(--ren-layout-floating-radius-mobile);
-			border-bottom-right-radius: var(--ren-layout-floating-radius-mobile);
 		}
 
 		.ren-dialog__footer :global(.ren-button) {

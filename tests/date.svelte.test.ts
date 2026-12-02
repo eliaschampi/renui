@@ -1,43 +1,28 @@
-import { flushSync, mount, tick, unmount, type Component } from 'svelte';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { flushSync, tick } from 'svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Calendar, DatePicker, TimePicker } from '../src/lib';
+import SpanishMonth from './fixtures/SpanishMonth.svelte';
+import { cleanupRendered, press, render, stubViewport } from './helpers';
 
-const mounted: ReturnType<typeof mount>[] = [];
-
-function render<Props extends Record<string, any>>(
-	component: Component<Props, any, any>,
-	props: Props
-) {
-	const target = document.body.appendChild(document.createElement('div'));
-	const instance = mount(component, { target, props });
-	mounted.push(instance);
-	flushSync();
-	return target;
-}
-
-/** jsdom has no layout, so a zero-sized viewport would clamp every surface. */
-function stubViewport(): void {
-	for (const [side, value] of [
-		['clientWidth', 1000],
-		['clientHeight', 800]
-	] as const) {
-		Object.defineProperty(document.documentElement, side, {
-			configurable: true,
-			value
-		});
-	}
-}
+// Pin wall-clock date so tests opening an empty calendar are deterministic in every month.
+beforeEach(() => {
+	vi.useFakeTimers({ toFake: ['Date'] });
+	vi.setSystemTime(new Date('2026-11-19T12:00:00Z'));
+});
 
 afterEach(() => {
-	while (mounted.length) unmount(mounted.pop()!);
-	document.body.innerHTML = '';
-	const root = document.documentElement as unknown as Record<string, unknown>;
-	delete root.clientWidth;
-	delete root.clientHeight;
+	vi.useRealTimers();
+	cleanupRendered();
 });
 
 const fullDate = new Intl.DateTimeFormat('en-US', {
 	dateStyle: 'full',
+	timeZone: 'UTC'
+});
+
+const fullMonth = new Intl.DateTimeFormat('en-US', {
+	month: 'long',
+	year: 'numeric',
 	timeZone: 'UTC'
 });
 
@@ -49,23 +34,20 @@ function day(root: ParentNode, iso: string): HTMLButtonElement {
 	)!;
 }
 
-/** The roving day: the one tab stop of the grid. */
+/** The month button of `YYYY-MM`, found by its full month-year label. */
+function monthCell(root: ParentNode, iso: string): HTMLButtonElement {
+	const label = fullMonth.format(new Date(`${iso}-01T00:00:00Z`));
+	return root.querySelector<HTMLButtonElement>(
+		`button[aria-label="${label}"]`
+	)!;
+}
+
+/** The roving cell: the one tab stop of the grid. */
 const stop = (root: ParentNode) =>
 	root.querySelector<HTMLButtonElement>('.ren-calendar__day[tabindex="0"]')!;
 
 const title = (root: ParentNode) =>
 	root.querySelector('.ren-calendar__header .ren-sr-only')!.textContent!.trim();
-
-function press(element: Element, key: string, init: KeyboardEventInit = {}) {
-	element.dispatchEvent(
-		new KeyboardEvent('keydown', {
-			key,
-			bubbles: true,
-			cancelable: true,
-			...init
-		})
-	);
-}
 
 /** Collapses whitespace: ICU may join "9:00" and "AM" with U+202F. */
 const plain = (text: string | null | undefined) =>
@@ -121,6 +103,15 @@ describe('Calendar', () => {
 			target.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
 		expect(step('Previous month').disabled).toBe(true);
 		expect(step('Next month').disabled).toBe(true);
+	});
+
+	it('ignores malformed min/max and keeps a valid roving tab stop', () => {
+		const target = render(Calendar, {
+			value: '2026-11-19',
+			min: 'not-a-date',
+			max: '2026-99-99'
+		});
+		expect(stop(target)).toBe(day(target, '2026-11-19'));
 	});
 
 	it('refuses days an isDateDisabled predicate rejects', () => {
@@ -252,6 +243,71 @@ describe('Calendar', () => {
 		expect(first(render(Calendar, {}))).toBe('Sun');
 		expect(first(render(Calendar, { weekStart: 1 }))).toBe('Mon');
 	});
+
+	it('picks YYYY-MM months in type="month" with bounds, keyboard nav and range', async () => {
+		const onchange = vi.fn();
+		const props = $state({
+			type: 'month' as const,
+			value: '2026-04',
+			min: '2026-02',
+			max: '2026-10-15',
+			onchange
+		});
+		const target = render(Calendar, props);
+
+		expect(title(target)).toBe('2026');
+		expect(target.querySelector('thead')).toBeNull();
+		expect(
+			target.querySelectorAll('.ren-calendar__grid--months .ren-calendar__day')
+		).toHaveLength(12);
+		expect(monthCell(target, '2026-01').getAttribute('aria-disabled')).toBe(
+			'true'
+		);
+		expect(monthCell(target, '2026-11').getAttribute('aria-disabled')).toBe(
+			'true'
+		);
+		expect(
+			target.querySelector<HTMLButtonElement>(
+				'button[aria-label="Previous year"]'
+			)!.disabled
+		).toBe(true);
+
+		monthCell(target, '2026-01').click();
+		flushSync();
+		expect(onchange).not.toHaveBeenCalled();
+
+		monthCell(target, '2026-07').click();
+		flushSync();
+		expect(props.value).toBe('2026-07');
+		expect(onchange).toHaveBeenCalledWith('2026-07');
+
+		// ArrowDown moves by 3 months (one row in the 4x3 grid).
+		monthCell(target, '2026-07').focus();
+		press(document.activeElement!, 'ArrowDown');
+		await tick();
+		expect(stop(target)).toBe(monthCell(target, '2026-10'));
+		expect(document.activeElement).toBe(monthCell(target, '2026-10'));
+
+		// Month range mode picks chronological YYYY-MM start/end.
+		const rangeProps = $state({
+			type: 'month' as const,
+			range: true,
+			start: '',
+			end: '',
+			onchange: vi.fn()
+		});
+		const ranged = render(Calendar, rangeProps);
+		monthCell(ranged, '2026-06').click();
+		flushSync();
+		monthCell(ranged, '2026-02').click();
+		flushSync();
+		expect([rangeProps.start, rangeProps.end]).toEqual(['2026-02', '2026-06']);
+		expect(
+			monthCell(ranged, '2026-04')
+				.closest('td')!
+				.classList.contains('ren-calendar__cell--within')
+		).toBe(true);
+	});
 });
 
 describe('DatePicker', () => {
@@ -275,6 +331,18 @@ describe('DatePicker', () => {
 		expect(field(empty).value).toBe('');
 		expect(field(empty).placeholder).toBe('Select a date');
 		expect(empty.querySelector('button[aria-label="Clear"]')).toBeNull();
+	});
+
+	it('rejects invalid bound values from the form proxy so required still blocks', () => {
+		const target = render(DatePicker, {
+			value: 'not-a-date',
+			name: 'due',
+			required: true
+		});
+		const proxy = target.querySelector<HTMLInputElement>('input[name="due"]')!;
+		expect(field(target).value).toBe('');
+		expect(proxy.value).toBe('');
+		expect(proxy.checkValidity()).toBe(false);
 	});
 
 	it('opens a portaled dialog on click and closes it on Escape, back to the field', async () => {
@@ -372,6 +440,46 @@ describe('DatePicker', () => {
 		expect(onchange).toHaveBeenCalledWith('');
 		expect(field(target).value).toBe('');
 		expect(target.querySelector('button[aria-label="Clear"]')).toBeNull();
+	});
+
+	it('supports type="month" for single months, month ranges, and Spanish locale', async () => {
+		const onchange = vi.fn();
+		const target = render(DatePicker, {
+			type: 'month',
+			value: '2026-11',
+			name: 'period',
+			onchange
+		});
+		expect(field(target).value).toBe('November 2026');
+		expect(
+			target.querySelector<HTMLInputElement>('input[name="period"]')!.value
+		).toBe('2026-11');
+
+		const dialog = await open(target);
+		monthCell(dialog, '2026-08').click();
+		flushSync();
+		expect(onchange).toHaveBeenCalledWith('2026-08');
+		expect(field(target).value).toBe('August 2026');
+
+		const emptyMonth = render(DatePicker, { type: 'month' });
+		expect(field(emptyMonth).placeholder).toBe('Select a month');
+
+		const monthRange = render(DatePicker, {
+			type: 'month',
+			range: true,
+			start: '2026-01',
+			end: '2026-06',
+			name: 'span'
+		});
+		expect(field(monthRange).value).toContain('January');
+		expect(field(monthRange).value).toContain('June');
+		expect(
+			monthRange.querySelector<HTMLInputElement>('input[name="span"]')!.value
+		).toBe('2026-01/2026-06');
+
+		const es = render(SpanishMonth, { value: '2026-04' });
+		expect(field(es).value.toLowerCase()).toContain('abril');
+		expect(field(es).placeholder).toBe('Selecciona un mes');
 	});
 });
 

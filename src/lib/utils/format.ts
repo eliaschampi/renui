@@ -2,7 +2,7 @@
  * Cached `Intl` formatters. Constructing a formatter costs far more than
  * formatting, so instances are shared per locale + options.
  */
-import { DATE_ONLY, parseDate } from './date';
+import { DATE_ONLY, MONTH_ONLY, parseDate, parseMonth } from './date';
 
 /** Locale and currency used when an app sets none. */
 export const DEFAULT_LOCALE = 'en-US';
@@ -79,16 +79,19 @@ export function formatNumber(
 }
 
 /**
- * Format a date; invalid input returns an empty string. Date-only strings
- * (`YYYY-MM-DD`, as native date inputs produce) are calendar dates: they
- * render the same day in every zone, on the server and in the browser.
+ * Format a date; invalid input returns an empty string. Date-only (`YYYY-MM-DD`)
+ * and month-only (`YYYY-MM`) strings are civil calendar values: they render the
+ * same day or month in every zone, on the server and in the browser.
  */
 export function formatDate(
 	value: Date | string | number,
 	{ locale = DEFAULT_LOCALE, ...options }: FormatDateOptions = {}
 ): string {
-	if (typeof value === 'string' && DATE_ONLY.test(value)) {
-		const day = parseDate(value);
+	if (
+		typeof value === 'string' &&
+		(DATE_ONLY.test(value) || MONTH_ONLY.test(value))
+	) {
+		const day = value.length > 7 ? parseDate(value) : parseMonth(value);
 		if (!day) return '';
 		value = day;
 		options = { ...options, timeZone: 'UTC' };

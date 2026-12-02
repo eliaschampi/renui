@@ -81,7 +81,7 @@ export function createFloating(
 	});
 
 	let isOpen = $state(false);
-	let position = $state<FloatingPosition>({ top: 0, left: 0 });
+	let position = $state.raw<FloatingPosition>({ top: 0, left: 0 });
 	let resolvedPlacement = $state<FloatingPlacement>('bottom-start');
 	let hasPosition = $state(false);
 
@@ -182,7 +182,8 @@ export function createFloating(
 
 	// One dismissal model for every overlay; listeners exist only while open.
 	$effect(() => {
-		if (!isOpen || !settings.onoutside) return;
+		const { onoutside, closeOnScroll } = settings;
+		if (!isOpen || !onoutside) return;
 		const onpress = (event: Event) => {
 			const target = event.target as Node;
 			const inside = settings.inside?.() ?? triggerElement();
@@ -191,16 +192,14 @@ export function createFloating(
 				!floatingElement()?.contains(target) &&
 				!(inside as Partial<Node> | undefined)?.contains?.(target)
 			)
-				settings.onoutside?.();
+				onoutside();
 		};
 		const onscroll = (event: Event) => {
-			if (!floatingElement()?.contains(event.target as Node))
-				settings.onoutside?.();
+			if (!floatingElement()?.contains(event.target as Node)) onoutside();
 		};
-		const scrolling = settings.closeOnScroll;
 		document.addEventListener('pointerdown', onpress, true);
 		document.addEventListener('contextmenu', onpress, true);
-		if (scrolling)
+		if (closeOnScroll)
 			document.addEventListener('scroll', onscroll, {
 				capture: true,
 				passive: true
@@ -208,7 +207,7 @@ export function createFloating(
 		return () => {
 			document.removeEventListener('pointerdown', onpress, true);
 			document.removeEventListener('contextmenu', onpress, true);
-			if (scrolling) document.removeEventListener('scroll', onscroll, true);
+			if (closeOnScroll) document.removeEventListener('scroll', onscroll, true);
 		};
 	});
 

@@ -290,6 +290,11 @@
 		--ren-radius-tile: var(--ren-radius-lg); /* icon tiles, badges, thumbs */
 		--ren-radius-panel: var(--ren-radius-xl); /* blocks nested in a surface */
 		--ren-radius-tooltip: var(--ren-radius-lg); /* every floating bubble */
+		--ren-surface-radius: var(--ren-radius-2xl);
+
+		/* ========================================================================== */
+		/* FOCUS SYSTEM                                                               */
+		/* ========================================================================== */
 		/* Soft halo around a field, whose solid border carries the contrast. */
 		--ren-control-focus-ring-strength: 26%;
 		/* Outline: :root is a primary fallback only (explicit primary — never
@@ -316,7 +321,6 @@
 			0 0 0 var(--ren-border-width-thick)
 				color-mix(in srgb, var(--ren-color-background) 88%, transparent),
 			0 0 0 calc(var(--ren-border-width-thick) * 2) var(--ren-color-primary);
-		--ren-surface-radius: var(--ren-radius-2xl);
 
 		/* ========================================================================== */
 		/* ELEVATION ENGINE - soft depth, three stacked layers, no hard edge          */
@@ -440,12 +444,16 @@
 		--ren-icon-lg: var(--ren-space-lg);
 		--ren-icon-xl: var(--ren-space-xl);
 		--ren-icon-2xl: var(--ren-space-2xl);
+
+		/* ========================================================================== */
+		/* BORDER WIDTHS                                                              */
+		/* ========================================================================== */
 		--ren-border-width-thin: 1px;
 		--ren-border-width-base: 1.5px;
 		--ren-border-width-thick: 2px;
 
 		/* ========================================================================== */
-		/* OVERLAY                                                                    */
+		/* OVERLAY & BRAND MEDIA                                                      */
 		/* ========================================================================== */
 		--ren-color-overlay: color-mix(
 			in oklch,
@@ -458,10 +466,10 @@
 		/* ========================================================================== */
 		/* TRANSITION SYSTEM                                                          */
 		/* ========================================================================== */
-		/* One dial gates every interaction magnitude in the library. core.css drops it
+		/* One dial gates every interaction magnitude in the library. base.css drops it
 		   to 0 under prefers-reduced-motion; a consumer can do the same to calm the
 		   whole UI. Durations stay unscaled so loading animations keep their cadence —
-		   core.css handles those separately. */
+		   base.css handles those separately. */
 		--ren-motion-scale: 1;
 		--ren-interactive-lift: calc(
 			var(--ren-space-2xs) * -0.5 * var(--ren-motion-scale)
@@ -489,6 +497,10 @@
 		--ren-transition-interactive:
 			var(--ren-transition-control),
 			transform var(--ren-duration-fast) var(--ren-easing-default);
+
+		/* ========================================================================== */
+		/* Z-INDEX LAYERS                                                             */
+		/* ========================================================================== */
 		--ren-z-base: 1;
 		--ren-z-fixed: 1040;
 		--ren-z-sidebar: 1050;
@@ -498,6 +510,10 @@
 		--ren-z-tooltip: 2050;
 		--ren-z-toast: 2060;
 		--ren-z-max: 999999;
+
+		/* ========================================================================== */
+		/* LAYOUT & COMPONENT SIZING                                                  */
+		/* ========================================================================== */
 		--ren-sidebar-width: 16.25rem;
 		--ren-sidebar-width-collapsed: 5rem;
 		--ren-sidebar-width-mobile: 20rem;
@@ -591,6 +607,9 @@
 		--ren-page-sidebar-list-max-height: min(18rem, 42dvh);
 		--ren-page-sidebar-list-bg: var(--ren-scroll-well-bg);
 
+		/* ========================================================================== */
+		/* MOTION DURATIONS & EASING                                                  */
+		/* ========================================================================== */
 		--ren-duration-fast: 150ms;
 		--ren-duration-base: 220ms;
 		--ren-duration-slow: 300ms;

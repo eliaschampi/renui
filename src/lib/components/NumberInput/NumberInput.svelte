@@ -41,6 +41,7 @@
 		'aria-label': ariaLabel,
 		class: className = '',
 		onchange,
+		onkeydown,
 		...rest
 	}: NumberInputProps = $props();
 
@@ -87,7 +88,11 @@
 		onchange?.(value);
 	}
 
-	function handleKeydown(event: KeyboardEvent): void {
+	function handleKeydown(
+		event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }
+	): void {
+		onkeydown?.(event);
+		if (event.defaultPrevented) return;
 		if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
 		event.preventDefault();
 		stepBy(event.key === 'ArrowUp' ? 1 : -1);

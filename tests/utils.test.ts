@@ -12,12 +12,24 @@ import { renIcons } from '../src/lib/icons';
 import {
 	addMonths,
 	monthGrid,
+	monthKey,
 	parseDate,
+	parseMonth,
 	parseTime,
 	toIsoDate,
+	toIsoMonth,
 	toTime,
 	weekStartOf
 } from '../src/lib/utils/date';
+import {
+	detectFileType,
+	formatDriveDate,
+	getDriveServeUrl,
+	getSafeDriveExtension,
+	normalizeDriveFileSize,
+	validateDriveName
+} from '../src/lib/utils/drive';
+import { formatFileSize } from '../src/lib/utils/file';
 
 describe('icons', () => {
 	it('starts empty and resolves names once registered', () => {
@@ -99,11 +111,53 @@ describe('date utils', () => {
 		expect(toTime(570)).toBe('09:30');
 	});
 
+	it('parses and formats YYYY-MM months without timezone drift', () => {
+		expect(parseMonth('2026-04')).toBeDefined();
+		expect(parseMonth('2026-00')).toBeUndefined();
+		expect(parseMonth('2026-13')).toBeUndefined();
+		expect(toIsoMonth(parseMonth('0050-06')!)).toBe('0050-06');
+		expect(monthKey(2026, 3)).toBe('2026-04');
+		expect(
+			formatDate('2026-04', {
+				locale: 'en-US',
+				timeZone: 'America/Lima',
+				month: 'long',
+				year: 'numeric'
+			})
+		).toBe('April 2026');
+		expect(formatDate('2026-13')).toBe('');
+	});
+
 	it('formats date-only strings by calendar day and rejects impossible ones', () => {
 		expect(formatDate('2026-02-31')).toBe('');
 		expect(
 			formatDate('2026-11-19', { locale: 'en-US', dateStyle: 'medium' })
 		).toBe('Nov 19, 2026');
+	});
+});
+
+describe('file and drive utils', () => {
+	it('promotes binary file sizes at rounding boundaries', () => {
+		expect(formatFileSize(1024 * 1024 - 1)).toBe('1 MB');
+		expect(formatFileSize(1023.95)).toBe('1 KB');
+		expect(formatFileSize(1536)).toBe('1.5 KB');
+		expect(formatFileSize(-5)).toBe('0 B');
+	});
+
+	it('encodes serve URLs, normalizes MIME/sizes/dotfiles, and keeps Drive dates zone-free', () => {
+		expect(getDriveServeUrl('a/b?x#y', { basePath: '/api/drive/' })).toBe(
+			'/api/drive/a%2Fb%3Fx%23y/serve'
+		);
+		expect(
+			formatDriveDate('2026-04-05', {
+				locale: 'en-US',
+				timeZone: 'America/Lima'
+			})
+		).toBe('Apr 5, 2026');
+		expect(detectFileType('IMAGE/JPEG; charset=utf-8')).toBe('img');
+		expect(getSafeDriveExtension('.gitignore')).toBe('.bin');
+		expect(normalizeDriveFileSize(-50)).toBe(0);
+		expect(validateDriveName('bad\x7fname')).not.toBeNull();
 	});
 });
 
@@ -168,6 +222,7 @@ describe('packaging', () => {
 		expect(offenders.sort()).toEqual([
 			'components/DatePicker/DatePicker.svelte',
 			'components/Dialog/Dialog.svelte',
+			'components/Dropdown/MenuSurface.svelte',
 			'components/Select/Select.svelte',
 			'styles/base.css',
 			'styles/layout.css'

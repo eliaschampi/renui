@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { ProgressProps } from './types';
 
@@ -32,7 +33,7 @@
 	let notified = false;
 	$effect(() => {
 		const complete = !indeterminate && clampedValue >= 100;
-		if (complete && !notified) oncomplete?.();
+		if (complete && !notified) untrack(() => oncomplete?.());
 		notified = complete;
 	});
 </script>

@@ -337,7 +337,7 @@
 	}
 
 	.ren-border--light {
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
+		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
 	}
 
 	.ren-border--none {
@@ -545,7 +545,7 @@
 	/* ADDITIONAL UTILITIES */
 	/* ========================================================================== */
 	.ren-opacity--80 {
-		opacity: 0.8;
+		opacity: var(--ren-opacity-hover);
 	}
 
 	.ren-text-ellipsis {

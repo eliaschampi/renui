@@ -115,7 +115,7 @@
 		font-size: var(--ren-font-size-xs);
 		font-variant-numeric: tabular-nums;
 		color: var(--ren-color-text-muted);
-		background: var(--ren-color-control-fill);
+		background: var(--ren-control-autofill-bg);
 		border-radius: var(--ren-radius-sm);
 		pointer-events: none;
 	}

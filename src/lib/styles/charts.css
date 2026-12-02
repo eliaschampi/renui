@@ -2,7 +2,7 @@
    components, so only pages that render a chart ship these rules. */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
 
-@layer ren.base {
+@layer ren.components {
 	/* ========================================================================== */
 	/* CHART TOOLTIP - shared floating tooltip bubble for dashboard charts */
 	/* ========================================================================== */
@@ -51,6 +51,7 @@
 	.ren-chart-tooltip__value {
 		font-size: var(--ren-font-size-xs);
 		font-weight: var(--ren-font-weight-semibold);
+		font-variant-numeric: tabular-nums;
 		color: var(--ren-color-text);
 		min-width: 0;
 	}
@@ -98,11 +99,12 @@
 
 	.ren-chart-label {
 		font-size: var(--ren-font-size-xs);
+		font-variant-numeric: tabular-nums;
 		fill: var(--ren-color-text-muted);
 	}
 
 	.ren-chart-crosshair {
-		stroke: var(--ren-color-border);
+		stroke: var(--ren-color-border-strong);
 		stroke-width: var(--ren-border-width-thin);
 		stroke-dasharray: 4 3;
 		pointer-events: none;

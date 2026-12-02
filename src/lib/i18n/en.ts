@@ -5,7 +5,6 @@
 
 export const close = 'Close';
 export const cancel = 'Cancel';
-export const apply = 'Apply';
 export const clear = 'Clear';
 export const search = 'Search…';
 export const loading = 'Loading…';
@@ -53,13 +52,15 @@ export const selectClear = 'Clear selection';
 export const selectOpen = 'Open options';
 export const selectClose = 'Close options';
 export const slider = 'Value';
-export const dateFrom = 'From';
-export const dateTo = 'To';
 export const datePlaceholder = 'Select a date';
 export const dateRangePlaceholder = 'Select dates';
+export const monthPlaceholder = 'Select a month';
+export const monthRangePlaceholder = 'Select months';
 export const timePlaceholder = 'Select a time';
 export const calendarPrevious = 'Previous month';
 export const calendarNext = 'Next month';
+export const calendarPreviousYear = 'Previous year';
+export const calendarNextYear = 'Next year';
 export const calendarMonth = 'Month';
 export const calendarYear = 'Year';
 export const fileUploadTitle = 'Upload your files';

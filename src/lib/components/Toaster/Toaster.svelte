@@ -59,8 +59,8 @@
 <style>
 	.ren-toaster {
 		position: fixed;
-		inset-block-start: var(--ren-space-lg);
-		inset-inline-end: var(--ren-space-lg);
+		inset-block-start: max(var(--ren-space-lg), var(--ren-safe-area-top));
+		inset-inline-end: max(var(--ren-space-lg), var(--ren-safe-area-right));
 		z-index: var(--ren-z-toast);
 		display: flex;
 		flex-direction: column;
@@ -78,7 +78,7 @@
 
 	.ren-toaster--bottom-end,
 	.ren-toaster--bottom-center {
-		inset-block: auto var(--ren-space-lg);
+		inset-block: auto max(var(--ren-space-lg), var(--ren-safe-area-bottom));
 	}
 
 	.ren-toaster--top-center,
@@ -89,7 +89,8 @@
 
 	@media (max-width: 48rem) {
 		.ren-toaster {
-			inset-inline: var(--ren-space-md);
+			inset-inline: max(var(--ren-space-md), var(--ren-safe-area-left))
+				max(var(--ren-space-md), var(--ren-safe-area-right));
 			inline-size: auto;
 		}
 	}

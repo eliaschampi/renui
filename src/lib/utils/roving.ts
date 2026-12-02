@@ -17,7 +17,9 @@ export function rovingIndex(
 
 	const forward = vertical ? 'ArrowDown' : 'ArrowRight';
 	const back = vertical ? 'ArrowUp' : 'ArrowLeft';
-	if (key === forward) return (current + 1) % count;
-	if (key === back) return current > 0 ? current - 1 : count - 1;
+	if (key === forward)
+		return current < 0 || current >= count - 1 ? 0 : current + 1;
+	if (key === back)
+		return current <= 0 || current >= count ? count - 1 : current - 1;
 	return undefined;
 }

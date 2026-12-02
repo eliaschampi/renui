@@ -30,7 +30,9 @@
 	let reference: FloatingReference | undefined = $state();
 	let contextData = $state<unknown>(null);
 	let previousFocus: HTMLElement | null = null;
-	let pendingOpen: { event: MouseEvent; data?: unknown } | null = null;
+	let pendingOpen = $state.raw<{ event: MouseEvent; data?: unknown } | null>(
+		null
+	);
 
 	const floating = createFloating(
 		() => reference,
@@ -50,12 +52,14 @@
 		event.stopPropagation();
 		const { clientX: x, clientY: y } = event;
 		const active = document.activeElement;
-		previousFocus =
-			active === menuElement && event.currentTarget instanceof HTMLElement
+		const inMenu = !!(active && menuElement?.contains(active));
+		previousFocus = inMenu
+			? event.currentTarget instanceof HTMLElement
 				? event.currentTarget
-				: active instanceof HTMLElement
-					? active
-					: null;
+				: previousFocus
+			: active instanceof HTMLElement
+				? active
+				: null;
 		reference = {
 			getBoundingClientRect: () => ({ x, y, width: 0, height: 0 })
 		};
@@ -103,7 +107,11 @@
 		aria-label={ariaLabel || i18n.t.contextMenu}
 		onclose={hide}
 		onclick={(event) => {
-			if ((event.target as Element).closest('[role^="menuitem"]')) hide(true);
+			if (
+				!event.defaultPrevented &&
+				(event.target as Element).closest('[role^="menuitem"]')
+			)
+				hide(true);
 		}}
 	>
 		{@render children?.({ data: contextData })}

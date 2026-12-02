@@ -11,22 +11,22 @@ import type { ButtonProps } from '@renui/svelte';
 
 ## Choose Between Similar Components
 
-| Need                                                    | Choose                                                               |
-| ------------------------------------------------------- | -------------------------------------------------------------------- |
-| Text, numeric, or multiline input                       | `Input`, `NumberInput`, or `Textarea`                                |
-| Few visible exclusive choices                           | `SegmentedControl`; `Radio` when each choice needs label/description |
-| Several independent toggles or filters                  | `ToggleGroup`; one standalone toggle → `Button pressed`              |
-| Longer or space-constrained choice                      | `Select`; `RemoteSelect` for server-backed search                    |
-| Date, date range, or time of day                        | `DatePicker` (`range` for spans), inline `Calendar`, `TimePicker`    |
-| Submitted boolean vs immediate setting                  | `Checkbox` vs `Switch`                                               |
-| Persistent vs transient feedback                        | `Alert` vs `Notification` (queued through `Toaster`)                 |
-| Generic vs titled dashboard surface                     | `Card` vs `DashboardSection`                                         |
-| Structured records vs short content rows                | `Table` vs `List` / `ListItem`                                       |
-| Anchored / pointer / interruptive / explanatory overlay | `Dropdown`, `Context`, `Dialog`, or `Tooltip`                        |
-| No data / failure / pending                             | `EmptyState`, `ErrorState`, `Skeleton` (known layout) or `Loading`   |
-| Navigate vs act                                         | `Button href` (crawlable `<a>`) vs `Button onclick`                  |
-| Page through results                                    | `Pagination` (`href` for crawlable links); `Table` embeds it         |
-| Conversation                                            | `MessageList` of `Message` rows                                      |
+| Need                                                    | Choose                                                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Text, numeric, or multiline input                       | `Input`, `NumberInput`, or `Textarea`                                   |
+| Few visible exclusive choices                           | `SegmentedControl`; `Radio` when each choice needs label/description    |
+| Several independent toggles or filters                  | `ToggleGroup`; one standalone toggle → `Button pressed`                 |
+| Longer or space-constrained choice                      | `Select`; `RemoteSelect` for server-backed search                       |
+| Date, month, range, or time of day                      | `DatePicker` (`type="month"`, `range`), inline `Calendar`, `TimePicker` |
+| Submitted boolean vs immediate setting                  | `Checkbox` vs `Switch`                                                  |
+| Persistent vs transient feedback                        | `Alert` vs `Notification` (queued through `Toaster`)                    |
+| Generic vs titled dashboard surface                     | `Card` vs `DashboardSection`                                            |
+| Structured records vs short content rows                | `Table` vs `List` / `ListItem`                                          |
+| Anchored / pointer / interruptive / explanatory overlay | `Dropdown`, `Context`, `Dialog`, or `Tooltip`                           |
+| No data / failure / pending                             | `EmptyState`, `ErrorState`, `Skeleton` (known layout) or `Loading`      |
+| Navigate vs act                                         | `Button href` (crawlable `<a>`) vs `Button onclick`                     |
+| Page through results                                    | `Pagination` (`href` for crawlable links); `Table` embeds it            |
+| Conversation                                            | `MessageList` of `Message` rows                                         |
 
 ## Identity and Foundations
 
@@ -44,27 +44,26 @@ import type { ButtonProps } from '@renui/svelte';
 
 ## Actions and Forms
 
-| Export             | Use                                                 | Contract                                                                                                  |
-| ------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `Button`           | Action, icon action, or submit                      | [`types`](../src/lib/components/Button/types.ts), [`.svelte`](../src/lib/components/Button/Button.svelte) |
-| `Input`            | Text and native input types                         | [`Input/types.ts`](../src/lib/components/Input/types.ts)                                                  |
-| `NumberInput`      | Constrained numeric input                           | [`NumberInput/types.ts`](../src/lib/components/NumberInput/types.ts)                                      |
-| `Textarea`         | Multiline with hint/error/count                     | [`Textarea/types.ts`](../src/lib/components/Textarea/types.ts)                                            |
-| `Checkbox`         | Independent boolean form choice                     | [`Checkbox/types.ts`](../src/lib/components/Checkbox/types.ts)                                            |
-| `Radio`            | One labeled choice in a group                       | [`Radio/types.ts`](../src/lib/components/Radio/types.ts)                                                  |
-| `Switch`           | Immediate on/off preference                         | [`Switch/types.ts`](../src/lib/components/Switch/types.ts)                                                |
-| `Slider`           | Numeric range selection                             | [`Slider/types.ts`](../src/lib/components/Slider/types.ts)                                                |
-| `Select`           | Single choice; optional client/server search mode   | [`Select/types.ts`](../src/lib/components/Select/types.ts)                                                |
-| `RemoteSelect`     | Debounced, cancellable endpoint search with mappers | [`RemoteSelect.svelte`](../src/lib/components/Select/RemoteSelect.svelte)                                 |
-| `SegmentedControl` | Short visible exclusive choice                      | [`SegmentedControl/types.ts`](../src/lib/components/SegmentedControl/types.ts)                            |
-| `ToggleGroup`      | Several independent pressed toggles                 | [`ToggleGroup/types.ts`](../src/lib/components/ToggleGroup/types.ts)                                      |
-| `FileUpload`       | Selection, validation, queue, removal               | [`FileUpload/types.ts`](../src/lib/components/FileUpload/types.ts)                                        |
-| `DatePicker`       | Field + calendar popover; one date or a `range`     | [`DatePicker/types.ts`](../src/lib/components/DatePicker/types.ts)                                        |
-| `Calendar`         | Inline month grid; one date or a `range`            | [`Calendar/types.ts`](../src/lib/components/Calendar/types.ts)                                            |
-| `TimePicker`       | `Select` of locale-formatted times by `interval`    | [`TimePicker/types.ts`](../src/lib/components/TimePicker/types.ts)                                        |
-| `DateRangeFilter`  | Native from/to date pair with apply action          | [`DateRangeFilter/types.ts`](../src/lib/components/DateRangeFilter/types.ts)                              |
-| `Fieldset`         | Semantic grouping for related controls              | [`Fieldset/types.ts`](../src/lib/components/Fieldset/types.ts)                                            |
-| `TagOption`        | Compact semantic tag choice                         | [`TagOption/types.ts`](../src/lib/components/TagOption/types.ts)                                          |
+| Export             | Use                                                 | Contract                                                                                                                              |
+| ------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`           | Action, icon action, or submit                      | [`types`](../src/lib/components/Button/types.ts), [`.svelte`](../src/lib/components/Button/Button.svelte)                             |
+| `Input`            | Text and native input types                         | [`Input/types.ts`](../src/lib/components/Input/types.ts)                                                                              |
+| `NumberInput`      | Constrained numeric input                           | [`NumberInput/types.ts`](../src/lib/components/NumberInput/types.ts)                                                                  |
+| `Textarea`         | Multiline with hint/error/count                     | [`Textarea/types.ts`](../src/lib/components/Textarea/types.ts)                                                                        |
+| `Checkbox`         | Independent boolean form choice                     | [`Checkbox/types.ts`](../src/lib/components/Checkbox/types.ts)                                                                        |
+| `Radio`            | One labeled choice in a group                       | [`Radio/types.ts`](../src/lib/components/Radio/types.ts)                                                                              |
+| `Switch`           | Immediate on/off preference                         | [`Switch/types.ts`](../src/lib/components/Switch/types.ts)                                                                            |
+| `Slider`           | Numeric range selection                             | [`Slider/types.ts`](../src/lib/components/Slider/types.ts)                                                                            |
+| `Select`           | Single choice; optional client/server search mode   | [`Select/types.ts`](../src/lib/components/Select/types.ts)                                                                            |
+| `RemoteSelect`     | Debounced, cancellable endpoint search with mappers | [`Select/types.ts`](../src/lib/components/Select/types.ts), [`RemoteSelect.svelte`](../src/lib/components/Select/RemoteSelect.svelte) |
+| `SegmentedControl` | Short visible exclusive choice                      | [`SegmentedControl/types.ts`](../src/lib/components/SegmentedControl/types.ts)                                                        |
+| `ToggleGroup`      | Several independent pressed toggles                 | [`ToggleGroup/types.ts`](../src/lib/components/ToggleGroup/types.ts)                                                                  |
+| `FileUpload`       | Selection, validation, queue, removal               | [`FileUpload/types.ts`](../src/lib/components/FileUpload/types.ts)                                                                    |
+| `DatePicker`       | Field + calendar popover; date/month or `range`     | [`DatePicker/types.ts`](../src/lib/components/DatePicker/types.ts)                                                                    |
+| `Calendar`         | Inline day or month grid; single value or `range`   | [`Calendar/types.ts`](../src/lib/components/Calendar/types.ts)                                                                        |
+| `TimePicker`       | `Select` of locale-formatted times by `interval`    | [`TimePicker/types.ts`](../src/lib/components/TimePicker/types.ts)                                                                    |
+| `Fieldset`         | Semantic grouping for related controls              | [`Fieldset/types.ts`](../src/lib/components/Fieldset/types.ts)                                                                        |
+| `TagOption`        | Compact semantic tag choice                         | [`TagOption/types.ts`](../src/lib/components/TagOption/types.ts)                                                                      |
 
 ## Surfaces and Feedback
 
@@ -156,8 +155,8 @@ Icons cost only what a page renders: pass deep-imported Lucide components (`@luc
 - `Button.variant` sets the visual treatment and `Button.type` the native semantics. `href` renders an `<a>` with the same styles (disabled/loading links drop `href` and expose `aria-disabled`); `pressed` adds `aria-pressed` for a standalone toggle. `summary` renders the `<summary>` of a native `<details>` — a disclosure toggle that works without JavaScript (storefront menus, filter panels) and reads as pressed while open. `filled` and `gradient` consume `solid + foreground`.
 - `Card` derives its depth from the neutral surface ladder. A clickable card renders as a button and must not contain nested interactive controls.
 - Form peers share one field shell (`Field/field.css`, layer `ren.components`): `Input`, `NumberInput`, `Select`, `DatePicker` and `Textarea` render `.ren-field` with the same heights, fill/border, invalid state, autofill and focus. `error` (`true` or a message) and `hint` work the same on all five.
-- Dates are `YYYY-MM-DD` and times `HH:MM` strings, as native inputs use: zone-free, so SSR and every browser show the same day. `Calendar`/`DatePicker` take `min`, `max`, `isDateDisabled` and `weekStart` (default: the locale's); `range` binds `start`/`end`, written together once both ends are picked, and `name` submits the ISO interval `start/end`. Month and year menus are native selects, so long year lists use the platform picker. `TimePicker` keeps an off-step bound value selectable; use `Input type="time"` for minute-exact entry. `DateRangeFilter` stays the native two-field filter with an apply action.
-- `DriveFilePreview` frames a PDF when the stored `mime_type` is `application/pdf` (the `.pdf` name counts only without one) and the browser has a PDF viewer; otherwise, or when an image, video or audio file fails to load, it says so and keeps Download. PDFs also get "Open in new tab", the recovery when framing is blocked. The serve endpoint must answer with that `Content-Type`, `Content-Disposition: inline`, and no `X-Frame-Options: DENY` or `frame-ancestors 'none'`.
+- Dates (`YYYY-MM-DD`), months (`YYYY-MM`), and times (`HH:MM`) are zone-free strings, matching native inputs so SSR and every browser render the same civil date or month (`formatDate` also handles `YYYY-MM` zone-free). `Calendar`/`DatePicker` default to `type="date"` and accept `type="month"` for a compact 4×3 month grid with year navigation; both support `min`, `max`, `isDateDisabled`, and `range` (`start`/`end` written together once both ends are picked; `name` submits `start/end`). Month and year menus are native selects, so long year lists use the platform picker. `TimePicker` keeps an off-step bound value selectable; use `Input type="time"` for minute-exact entry.
+- `DriveFilePreview` frames a PDF when the stored `mime_type` is `application/pdf` (the `.pdf` name counts only without one) and the browser has a PDF viewer; otherwise, or when an image, video or audio file fails to load, it says so and keeps Download (shown when `ondownload` is passed). PDFs also get "Open in new tab", the recovery when framing is blocked. The serve endpoint must answer with that `Content-Type`, `Content-Disposition: inline`, and no `X-Frame-Options: DENY` or `frame-ancestors 'none'`.
 - `Tabs`, `SegmentedControl` and `ToggleGroup` share the `.ren-switcher` recipe (recessed track + raised active pill with tone ink, `styles/switcher.css`, imported by those components), not the field well. SegmentedControl is one exclusive choice (radio semantics); ToggleGroup is any number of pressed options (`aria-pressed`, roving tabindex, `value` is an array).
 - `Tab.content` enables managed panels: every panel stays mounted while inactive panels are hidden, preserving local state and successful form controls.
 - Radios bound to the same `group` must also share a non-empty `name`. `busy` temporarily disables interaction.

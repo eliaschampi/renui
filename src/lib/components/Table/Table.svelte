@@ -32,6 +32,7 @@
 <script lang="ts" generics="TRow extends object">
 	import Inbox from '@lucide/svelte/icons/inbox';
 	import Search from '@lucide/svelte/icons/search';
+	import { untrack } from 'svelte';
 	import '../../styles/skeleton.css';
 	import { useRenLocale } from '../../i18n';
 	import Checkbox from '../Checkbox/Checkbox.svelte';
@@ -96,8 +97,11 @@
 		const needle = query.trim().toLowerCase();
 		if (!data || !needle || !search || server) return data ?? [];
 		return data.filter((item) =>
-			Object.values(item).some((cell) =>
-				String(cell).toLowerCase().includes(needle)
+			Object.values(item).some(
+				(cell) =>
+					cell != null &&
+					typeof cell !== 'object' &&
+					String(cell).toLowerCase().includes(needle)
 			)
 		);
 	});
@@ -194,7 +198,7 @@
 	// Server pages beyond the end (e.g. last row deleted) request the last one.
 	$effect(() => {
 		if (server && pages > 0 && page !== toInteger(currentPage, 1, 1)) {
-			onpagechange?.(page);
+			untrack(() => onpagechange?.(page));
 		}
 	});
 
@@ -243,7 +247,7 @@
 									checked={pageSelected > 0 && pageSelected === rows.length}
 									indeterminate={pageSelected > 0 && pageSelected < rows.length}
 									size="sm"
-									disabled={loading}
+									disabled={loading || rows.length === 0}
 									onchange={toggleAll}
 								/>
 							</th>

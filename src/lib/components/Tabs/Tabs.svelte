@@ -92,6 +92,7 @@
 				aria-controls={managedPanels || index === activeIndex
 					? panelId(index)
 					: undefined}
+				aria-label={tab.ariaLabel}
 				disabled={tab.disabled}
 				aria-selected={active === tab.value}
 				tabindex={active === tab.value ? 0 : -1}

@@ -5,11 +5,13 @@ import type { FieldError } from '../Field';
 export type DatePickerSize = RenExtendedSize;
 
 /**
- * Field that opens a `Calendar`. Dates are `YYYY-MM-DD` strings, as native
- * date inputs use; `range` picks a start–end span in one field.
+ * Field that opens a `Calendar`. Dates are `YYYY-MM-DD` strings and months
+ * (`type="month"`) are `YYYY-MM` strings, as native inputs use; `range` picks
+ * a start–end span in one field.
  */
 export interface DatePickerProps extends Pick<
 	CalendarProps,
+	| 'type'
 	| 'value'
 	| 'range'
 	| 'start'
@@ -28,11 +30,14 @@ export interface DatePickerProps extends Pick<
 	label?: string;
 	/** Accessible name when no visible label is present */
 	'aria-label'?: string;
-	/** @default locale "Select a date" ("Select dates" with `range`) */
+	/** @default locale placeholder matching `type` and `range` */
 	placeholder?: string;
-	/** Shown date format, in the locale @default { dateStyle: 'medium' } */
+	/**
+	 * Shown date/month format, in the locale
+	 * @default { dateStyle: 'medium' } (or `{ month: 'long', year: 'numeric' }` for `type="month"`)
+	 */
 	format?: Intl.DateTimeFormatOptions;
-	/** Submits the date; with `range`, the ISO 8601 interval `start/end` */
+	/** Submits the value; with `range`, the ISO 8601 interval `start/end` */
 	name?: string;
 	required?: boolean;
 	/** Invalid state; a string is also shown as the message */

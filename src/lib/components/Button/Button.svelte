@@ -39,13 +39,13 @@
 	{#if loading}
 		<span class="ren-spinner ren-button__spinner" aria-hidden="true"></span>
 	{/if}
-	{#if icon && !iconAfter && !loading}
+	{#if icon && !iconAfter}
 		<Icon {icon} size="var(--btn-icon)" />
 	{/if}
 	{#if children}
 		<span class="ren-button__text">{@render children()}</span>
 	{/if}
-	{#if icon && iconAfter && !loading}
+	{#if icon && iconAfter}
 		<Icon {icon} size="var(--btn-icon)" />
 	{/if}
 {/snippet}
@@ -66,7 +66,13 @@
 		{@render content()}
 	</a>
 {:else if summary}
-	<summary {...rest} class={classes} aria-busy={loading || undefined} {style}>
+	<summary
+		{...rest}
+		class={classes}
+		aria-disabled={inert || undefined}
+		aria-busy={loading || undefined}
+		{style}
+	>
 		{@render content()}
 	</summary>
 {:else}
@@ -276,7 +282,8 @@
 		position: absolute;
 	}
 
-	.ren-button--loading .ren-button__text {
+	.ren-button--loading .ren-button__text,
+	.ren-button--loading > :global(.ren-icon) {
 		opacity: 0;
 	}
 

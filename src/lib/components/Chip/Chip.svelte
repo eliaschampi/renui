@@ -109,17 +109,28 @@
 		--ren-chip-close-icon: var(--ren-icon-xs);
 	}
 
+	.ren-chip--interactive {
+		padding: 0;
+	}
+
 	.ren-chip__action {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--ren-chip-gap);
 		min-width: 0;
-		padding: 0;
+		min-height: inherit;
+		padding: var(--ren-chip-padding-block) var(--ren-chip-padding-inline);
 		background: transparent;
 		border: none;
+		border-radius: inherit;
 		color: inherit;
 		font: inherit;
 		cursor: pointer;
+	}
+
+	.ren-chip--interactive .ren-chip__close {
+		margin-inline-start: 0;
+		margin-inline-end: var(--ren-chip-padding-inline);
 	}
 
 	.ren-chip__text {
@@ -148,10 +159,15 @@
 		background: color-mix(in srgb, currentColor 15%, transparent);
 	}
 
-	.ren-chip__close:focus-visible,
 	.ren-chip__action:focus-visible {
 		outline: var(--ren-focus-outline);
 		outline-offset: var(--ren-focus-outline-offset);
+		border-radius: var(--ren-radius-full);
+	}
+
+	.ren-chip__close:focus-visible {
+		outline: var(--ren-focus-outline);
+		outline-offset: var(--ren-border-width-thin);
 		border-radius: var(--ren-radius-full);
 	}
 

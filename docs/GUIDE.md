@@ -18,20 +18,20 @@ Supported Svelte versions: [`peerDependencies`](../package.json). No Tailwind, B
 
 [`package.json`](../package.json) is authoritative.
 
-| Import                                                  | Source                                                      | Contract                                                                                                      |
-| ------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `@renui/svelte`                                         | [`src/lib/index.ts`](../src/lib/index.ts)                   | Components, shared types, icon registry API, locale API, formatters, portal action, config                    |
-| `@renui/svelte/icons`                                   | [`icons.ts`](../src/lib/icons.ts)                           | Optional curated `renIcons` map for string icon names                                                         |
-| `@renui/svelte/drive`                                   | [`drive.ts`](../src/lib/drive.ts)                           | Pure Drive helpers, types and Drive copy (not the UI components)                                              |
-| `@renui/svelte/color-scheme`                            | [`color-scheme/index.ts`](../src/lib/color-scheme/index.ts) | Pre-paint script, controller, pure policy, types                                                              |
-| `@renui/svelte/styles`                                  | [`styles/index.css`](../src/lib/styles/index.css)           | Tokens + core (base, layout, utilities)                                                                       |
-| `@renui/svelte/styles/tokens.base.css`                  | [`tokens.base.css`](../src/lib/styles/tokens.base.css)      | Token contract only                                                                                           |
-| `@renui/svelte/styles/core.css`                         | [`core.css`](../src/lib/styles/core.css)                    | `base.css` + `layout.css` + `utilities.css`                                                                   |
-| `@renui/svelte/styles/base.css`                         | [`base.css`](../src/lib/styles/base.css)                    | Reset, control contracts, surfaces and shared recipes (spinner, skeleton, switcher, icon, sr-only)            |
-| `@renui/svelte/styles/layout.css`                       | [`layout.css`](../src/lib/styles/layout.css)                | App and dashboard shells, page sidebar, two-column layouts, toast portal                                      |
-| `@renui/svelte/styles/utilities.css`                    | [`utilities.css`](../src/lib/styles/utilities.css)          | Flex, grid, stack, text, spacing and display helpers                                                          |
-| `@renui/svelte/styles/patterns.css`                     | [`patterns.css`](../src/lib/styles/patterns.css)            | Opt-in operative compositions (filter summary, toolbars, metric lists…)                                       |
-| `@renui/svelte/styles/{switcher,skeleton,floating}.css` | [`styles/`](../src/lib/styles)                              | Recipes the components that use them import themselves; import one only to use its classes in your own markup |
+| Import                                                                 | Source                                                      | Contract                                                                                                      |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `@renui/svelte`                                                        | [`src/lib/index.ts`](../src/lib/index.ts)                   | Components, shared types, icon registry API, locale API, formatters, portal action, config                    |
+| `@renui/svelte/icons`                                                  | [`icons.ts`](../src/lib/icons.ts)                           | Optional curated `renIcons` map for string icon names                                                         |
+| `@renui/svelte/drive`                                                  | [`drive.ts`](../src/lib/drive.ts)                           | Pure Drive helpers, types and Drive copy (not the UI components)                                              |
+| `@renui/svelte/color-scheme`                                           | [`color-scheme/index.ts`](../src/lib/color-scheme/index.ts) | Pre-paint script, controller, pure policy, types                                                              |
+| `@renui/svelte/styles`                                                 | [`styles/index.css`](../src/lib/styles/index.css)           | Tokens + core (base, layout, utilities)                                                                       |
+| `@renui/svelte/styles/tokens.base.css`                                 | [`tokens.base.css`](../src/lib/styles/tokens.base.css)      | Token contract only                                                                                           |
+| `@renui/svelte/styles/core.css`                                        | [`core.css`](../src/lib/styles/core.css)                    | `base.css` + `layout.css` + `utilities.css`                                                                   |
+| `@renui/svelte/styles/base.css`                                        | [`base.css`](../src/lib/styles/base.css)                    | Reset, control contracts, surfaces and shared recipes (spinner, icon, sr-only)                                |
+| `@renui/svelte/styles/layout.css`                                      | [`layout.css`](../src/lib/styles/layout.css)                | App and dashboard shells, page sidebar, two-column layouts, toast portal                                      |
+| `@renui/svelte/styles/utilities.css`                                   | [`utilities.css`](../src/lib/styles/utilities.css)          | Flex, grid, stack, text, spacing and display helpers                                                          |
+| `@renui/svelte/styles/patterns.css`                                    | [`patterns.css`](../src/lib/styles/patterns.css)            | Opt-in operative compositions (filter summary, toolbars, metric lists…)                                       |
+| `@renui/svelte/styles/{switcher,switcher-group,skeleton,floating}.css` | [`styles/`](../src/lib/styles)                              | Recipes the components that use them import themselves; import one only to use its classes in your own markup |
 
 Drive UI components are root exports. Add a subpath only for cohesive optional capability—not mere convenience.
 
@@ -287,14 +287,14 @@ The component emits a small inline script: strict `script-src` must authorize it
 
 Full surface of the optional `@renui/svelte/color-scheme` subpath. Pure policy helpers and constants are exported for apps that build a custom selector or validate a stored value without instantiating the controller.
 
-| Symbol                                                                                                                  | Kind             | Use                                                           |
-| ----------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
-| `createColorScheme(options?)`                                                                                           | factory          | Returns a `ColorSchemeController` (table above)               |
-| `ColorSchemeScript`                                                                                                     | Svelte component | Pre-paint resolver; accepts the same `ColorSchemeOptions`     |
-| `createColorSchemeBootScript(options)`                                                                                  | function         | Inline script body string for a nonce-gated CSP boundary      |
-| `COLOR_SCHEME_PREFERENCES`, `DEFAULT_COLOR_SCHEME_PREFERENCE`, `DEFAULT_COLOR_SCHEME_STORAGE_KEY`                       | constants        | `['system','light','dark']`, `'system'`, `'ren-color-scheme'` |
-| `parseColorSchemePreference`, `resolveColorScheme`                                                                      | pure helpers     | Validate a stored string; resolve a preference against the OS |
-| `ColorSchemeController`, `ColorSchemeOptions`, `ColorSchemePreference`, `ColorSchemeScriptProps`, `ResolvedColorScheme` | types            | Public type contracts                                         |
+| Symbol                                                                                                                  | Kind             | Use                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
+| `createColorScheme(options?)`                                                                                           | factory          | Returns a `ColorSchemeController` (table above)                            |
+| `ColorSchemeScript`                                                                                                     | Svelte component | Pre-paint resolver; accepts `ColorSchemeOptions` plus optional CSP `nonce` |
+| `createColorSchemeBootScript(options)`                                                                                  | function         | Inline script body string for a nonce-gated CSP boundary                   |
+| `COLOR_SCHEME_PREFERENCES`, `DEFAULT_COLOR_SCHEME_PREFERENCE`, `DEFAULT_COLOR_SCHEME_STORAGE_KEY`                       | constants        | `['system','light','dark']`, `'system'`, `'ren-color-scheme'`              |
+| `parseColorSchemePreference`, `resolveColorScheme`                                                                      | pure helpers     | Validate a stored string; resolve a preference against the OS              |
+| `ColorSchemeController`, `ColorSchemeOptions`, `ColorSchemePreference`, `ColorSchemeScriptProps`, `ResolvedColorScheme` | types            | Public type contracts                                                      |
 
 Source: [`color-scheme/index.ts`](../src/lib/color-scheme/index.ts).
 

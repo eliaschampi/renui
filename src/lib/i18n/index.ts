@@ -64,10 +64,11 @@ function withOverrides<T extends object>(defaults: T, overrides?: object): T {
 	if (!byDefaults) merged.set(overrides, (byDefaults = new WeakMap()));
 	let result = byDefaults.get(defaults) as T | undefined;
 	if (!result) {
-		// Explicit `undefined` overrides keep the English default.
+		// Copy only keys this component owns; explicit `undefined` keeps English.
 		const copy = { ...defaults } as Record<string, unknown>;
-		for (const [key, value] of Object.entries(overrides)) {
-			if (value !== undefined) copy[key] = value;
+		const source = overrides as Record<string, unknown>;
+		for (const key of Object.keys(defaults)) {
+			if (source[key] !== undefined) copy[key] = source[key];
 		}
 		result = copy as T;
 		byDefaults.set(defaults, result);

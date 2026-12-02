@@ -88,30 +88,27 @@ export function place(input: PlaceInput): Placement {
 	const right = viewport.x + viewport.width - padding;
 	const bottom = viewport.y + viewport.height - padding;
 
+	const along = (start: number, aSize: number, sSize: number, align?: Align) =>
+		!align
+			? start + (aSize - sSize) / 2
+			: align === 'start'
+				? start
+				: start + aSize - sSize;
+	const beside = (
+		start: number,
+		aSize: number,
+		sSize: number,
+		before: boolean
+	) => (before ? start - sSize - offset : start + aSize + offset);
+
 	function locate(side: Side, align?: Align) {
-		let x: number;
-		let y: number;
-		if (isBlock(side)) {
-			x = !align
-				? anchor.x + (anchor.width - width) / 2
-				: align === 'start'
-					? anchor.x
-					: anchor.x + anchor.width - width;
-			y =
-				side === 'top'
-					? anchor.y - height - offset
-					: anchor.y + anchor.height + offset;
-		} else {
-			x =
-				side === 'left'
-					? anchor.x - width - offset
-					: anchor.x + anchor.width + offset;
-			y = !align
-				? anchor.y + (anchor.height - height) / 2
-				: align === 'start'
-					? anchor.y
-					: anchor.y + anchor.height - height;
-		}
+		const vertical = isBlock(side);
+		const x = vertical
+			? along(anchor.x, anchor.width, width, align)
+			: beside(anchor.x, anchor.width, width, side === 'left');
+		const y = vertical
+			? beside(anchor.y, anchor.height, height, side === 'top')
+			: along(anchor.y, anchor.height, height, align);
 		const over = {
 			top: top - y,
 			bottom: y + height - bottom,
@@ -119,7 +116,7 @@ export function place(input: PlaceInput): Placement {
 			right: x + width - right
 		};
 		const main = excess(over[side]);
-		const cross = isBlock(side)
+		const cross = vertical
 			? excess(over.left) + excess(over.right)
 			: excess(over.top) + excess(over.bottom);
 		const rank = main ? SIDE_OVERFLOWS + main + cross : cross;

@@ -17,23 +17,30 @@ export function chartTooltip(
 	let width = 0;
 	let height = 0;
 	function position() {
+		const rightX = anchor.clientX + TOOLTIP_OFFSET_X;
+		const fitsRight = rightX + width + TOOLTIP_PAD <= window.innerWidth;
+		const preferredX = fitsRight
+			? rightX
+			: anchor.clientX - width - TOOLTIP_OFFSET_X;
 		const x = Math.max(
 			TOOLTIP_PAD,
-			Math.min(
-				anchor.clientX + TOOLTIP_OFFSET_X,
-				window.innerWidth - width - TOOLTIP_PAD
-			)
+			Math.min(preferredX, window.innerWidth - width - TOOLTIP_PAD)
 		);
+		const aboveY = anchor.clientY - TOOLTIP_OFFSET_Y;
+		const fitsBelow = aboveY + height + TOOLTIP_PAD <= window.innerHeight;
+		const preferredY = fitsBelow
+			? aboveY
+			: anchor.clientY - height - TOOLTIP_OFFSET_Y;
 		const y = Math.max(
 			TOOLTIP_PAD,
-			Math.min(
-				anchor.clientY - TOOLTIP_OFFSET_Y,
-				window.innerHeight - height - TOOLTIP_PAD
-			)
+			Math.min(preferredY, window.innerHeight - height - TOOLTIP_PAD)
 		);
 		node.style.left = `${x}px`;
 		node.style.top = `${y}px`;
 	}
+	width = node.offsetWidth;
+	height = node.offsetHeight;
+	position();
 	const observer = new ResizeObserver(() => {
 		width = node.offsetWidth;
 		height = node.offsetHeight;
@@ -117,6 +124,10 @@ export function useChartInteraction() {
 			return {
 				update(next: number) {
 					count = next;
+					if (index !== null) {
+						if (count <= 0) clear();
+						else if (index >= count) index = count - 1;
+					}
 				},
 				destroy() {
 					node.removeEventListener('focus', focus);

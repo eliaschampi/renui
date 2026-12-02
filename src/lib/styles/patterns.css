@@ -14,7 +14,6 @@
 		--ren-grid-analytics-primary-min: 0;
 		--ren-grid-analytics-secondary-min: 20rem;
 		--ren-max-width-xs: 20rem;
-		--ren-radius-pill: var(--ren-radius-full);
 	}
 }
 
@@ -178,12 +177,8 @@
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: var(--ren-space-xs);
-		min-width: 0;
-	}
-
-	.ren-filter-summary__title-row {
 		gap: var(--ren-space-sm);
+		min-width: 0;
 	}
 
 	.ren-section-toolbar {
@@ -366,8 +361,6 @@
 		min-width: 0;
 	}
 
-	/** Tighten vertical gap when chips sit directly under a full-width header. */
-
 	/* Content-driven collapse: preserves a readable secondary overview column. */
 	@media (max-width: 68.75rem) {
 		.ren-dashboard-overview-grid {
@@ -421,11 +414,11 @@
 	}
 
 	.ren-person-cell--link:hover {
-		background: color-mix(in srgb, var(--ren-color-primary) 8%, transparent);
+		background: var(--ren-color-hover);
 	}
 
 	.ren-person-cell--link:focus-visible {
-		outline: var(--ren-border-width-thick) solid var(--ren-color-primary);
+		outline: var(--ren-focus-outline);
 		outline-offset: var(--ren-space-2xs);
 	}
 
@@ -466,7 +459,7 @@
 	}
 
 	/* ========================================================================== */
-	/* SEARCH PANEL - gradient two-column find/filter band */
+	/* SEARCH PANEL - two-column find/filter band */
 	/* ========================================================================== */
 	.ren-search-panel {
 		display: grid;
@@ -527,16 +520,12 @@
 	.ren-item-row--interactive:hover {
 		transform: translateY(var(--ren-interactive-lift));
 		border-color: var(--ren-color-border-interactive);
-		box-shadow: var(--ren-shadow-sm);
+		box-shadow: var(--ren-shadow-md);
 	}
 
 	.ren-item-row--interactive:focus-visible {
 		outline: none;
-		border-color: color-mix(
-			in srgb,
-			var(--ren-color-primary) 44%,
-			var(--ren-color-border)
-		);
+		border-color: var(--ren-color-border-interactive);
 		box-shadow: var(--ren-focus-ring), var(--ren-shadow-sm);
 	}
 

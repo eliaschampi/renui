@@ -1,23 +1,11 @@
-import { flushSync, mount, unmount, type Component } from 'svelte';
+import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DriveFilePreview } from '../src/lib';
 import type { DriveFileItem } from '../src/lib';
-
-const mounted: ReturnType<typeof mount>[] = [];
-
-function render<Props extends Record<string, any>>(
-	component: Component<Props, any, any>,
-	props: Props
-) {
-	const target = document.body.appendChild(document.createElement('div'));
-	mounted.push(mount(component, { target, props }));
-	flushSync();
-	return target;
-}
+import { cleanupRendered, render } from './helpers';
 
 afterEach(() => {
-	while (mounted.length) unmount(mounted.pop()!);
-	document.body.innerHTML = '';
+	cleanupRendered();
 	delete (navigator as unknown as Record<string, unknown>).pdfViewerEnabled;
 });
 
@@ -136,5 +124,13 @@ describe('DriveFilePreview', () => {
 		expect(document.querySelector('[role="status"]')!.textContent).toContain(
 			'This file cannot be shown here'
 		);
+	});
+
+	it('omits the Download button when ondownload is not provided', () => {
+		render(DriveFilePreview, { open: true, file: pdf });
+		const buttons = [...document.querySelectorAll('button')].map((b) =>
+			b.textContent?.trim()
+		);
+		expect(buttons).not.toContain('Download');
 	});
 });

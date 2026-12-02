@@ -6,7 +6,7 @@ export interface StatCardProps {
 	title: string;
 	/** Numeric or string value to display */
 	value: number | string;
-	/** Lucide icon name */
+	/** Icon component or registered icon name */
 	icon: IconSource;
 	/** Semantic color */
 	color?: RenColor;

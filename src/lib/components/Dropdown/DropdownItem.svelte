@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
+	import { getPortalOrigin } from '../../actions/portal';
 	import { Icon } from '../Icon';
 	import type { DropdownItemProps } from './types';
 
@@ -25,9 +26,19 @@
 		}
 		onclick?.(event);
 		if (event.defaultPrevented) return;
-		// A submit item lets the event reach its form before the menu unmounts.
-		if (submit) setTimeout(() => closeDropdown?.());
-		else closeDropdown?.();
+		// A submit item lets the event reach its form before the menu unmounts;
+		// when portaled out of a `<form>`, submit the origin's enclosing form.
+		if (submit) {
+			const button = event.currentTarget as HTMLButtonElement;
+			if (!button.form) {
+				const menu = button.closest<HTMLElement>('[role="menu"]');
+				const form = menu ? getPortalOrigin(menu)?.closest('form') : null;
+				form?.requestSubmit();
+			}
+			setTimeout(() => closeDropdown?.());
+		} else {
+			closeDropdown?.();
+		}
 	}
 
 	function handleLinkKeydown(event: KeyboardEvent): void {
@@ -44,7 +55,7 @@
 
 <svelte:element
 	this={href ? 'a' : 'button'}
-	{href}
+	href={disabled ? undefined : href}
 	type={href ? undefined : submit ? 'submit' : 'button'}
 	disabled={href ? undefined : disabled}
 	class={[

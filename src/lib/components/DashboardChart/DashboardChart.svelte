@@ -391,6 +391,7 @@
 					aria-hidden="true"
 					onpointerenter={setHover}
 					onpointermove={setHover}
+					onpointerleave={hover.clear}
 				/>
 			</svg>
 		{/if}
@@ -458,7 +459,7 @@
 	}
 
 	.ren-line-chart__legend-item:hover {
-		background: var(--ren-color-surface);
+		background: var(--ren-color-hover);
 	}
 
 	.ren-line-chart__legend-item:focus-visible {

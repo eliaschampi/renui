@@ -1,12 +1,13 @@
-/* Floating surface shared by menus and listboxes; imported by those components.
-   Opaque and raised: the page behind never competes with the options on top. */
+/* Floating surface shared by menus, listboxes and date pickers; imported by
+   those components. Opaque and raised: the page behind never competes with
+   the options on top. */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
 
 @layer ren.components {
 	.ren-floating {
-		background: var(--ren-color-surface-raised);
+		background: var(--ren-color-surface-overlay);
 		border: var(--ren-border-width-thin) solid var(--ren-color-border);
 		border-radius: var(--ren-surface-radius);
-		box-shadow: var(--ren-shadow-md);
+		box-shadow: var(--ren-shadow-lg);
 	}
 }

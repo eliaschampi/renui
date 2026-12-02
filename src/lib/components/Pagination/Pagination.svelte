@@ -72,6 +72,7 @@
 		) {
 			return;
 		}
+		if (target === current || target < 1 || target > total) return;
 		page = target;
 		onpagechange?.(target);
 	}

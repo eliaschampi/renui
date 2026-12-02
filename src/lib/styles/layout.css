@@ -250,7 +250,7 @@
 			overflow-y: auto;
 			overscroll-behavior: contain;
 			animation: ren-page-sidebar-slide var(--ren-duration-slow)
-				var(--ren-easing-bounce);
+				var(--ren-easing-default);
 		}
 	}
 

@@ -52,9 +52,10 @@
 
 	function clear(): void {
 		if (!input) return;
-		// Native input event so bindings, handlers and forms all observe it.
+		// Native input + change events so bindings, handlers and forms all observe it.
 		input.value = '';
 		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('change', { bubbles: true }));
 		input.focus();
 	}
 

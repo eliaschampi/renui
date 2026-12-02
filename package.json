@@ -1,6 +1,6 @@
 {
 	"name": "@renui/svelte",
-	"version": "2.1.0",
+	"version": "2.2.0",
 	"description": "Lightweight Svelte 5 component library: Lumen surfaces, semantic tokens, English and Spanish built in, SSR-first and SEO-friendly.",
 	"type": "module",
 	"packageManager": "pnpm@10.33.2",
@@ -85,6 +85,7 @@
 		"./styles/patterns.css": "./dist/styles/patterns.css",
 		"./styles/skeleton.css": "./dist/styles/skeleton.css",
 		"./styles/switcher.css": "./dist/styles/switcher.css",
+		"./styles/switcher-group.css": "./dist/styles/switcher-group.css",
 		"./styles/tokens.base.css": "./dist/styles/tokens.base.css"
 	},
 	"peerDependencies": {

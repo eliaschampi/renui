@@ -11,6 +11,7 @@
 	import type { NavbarProps } from './types';
 
 	const {
+		'aria-label': ariaLabel,
 		class: className,
 		ontogglesidebar,
 		title,
@@ -21,7 +22,7 @@
 	const i18n = useRenLocale(COPY);
 </script>
 
-<nav class={['ren-navbar', className]}>
+<nav class={['ren-navbar', className]} aria-label={ariaLabel}>
 	<div class="ren-navbar__left">
 		{#if ontogglesidebar}
 			<Button

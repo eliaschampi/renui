@@ -66,7 +66,10 @@ export function createColorScheme(
 	}
 
 	function currentSystemPreference(): boolean {
-		return (mediaQuery ?? window.matchMedia(COLOR_SCHEME_MEDIA_QUERY)).matches;
+		return (
+			(mediaQuery ?? window.matchMedia?.(COLOR_SCHEME_MEDIA_QUERY))?.matches ??
+			false
+		);
 	}
 
 	function setPreference(nextPreference: ColorSchemePreference): void {
@@ -85,9 +88,9 @@ export function createColorScheme(
 	}
 
 	function connect(): void {
-		mediaQuery = window.matchMedia(COLOR_SCHEME_MEDIA_QUERY);
+		mediaQuery = window.matchMedia?.(COLOR_SCHEME_MEDIA_QUERY) ?? null;
 		const storedPreference = readPreference(storageKey) ?? defaultPreference;
-		synchronize(storedPreference, mediaQuery.matches);
+		synchronize(storedPreference, mediaQuery?.matches ?? false);
 
 		const handleSystemChange = (event: MediaQueryListEvent): void => {
 			if (preference === 'system') {
@@ -95,9 +98,19 @@ export function createColorScheme(
 			}
 		};
 
-		mediaQuery.addEventListener('change', handleSystemChange);
-		removeMediaListener = () =>
+		const handleStorage = (event: StorageEvent): void => {
+			if (event.key !== null && event.key !== storageKey) return;
+			const next =
+				parseColorSchemePreference(event.newValue) ?? defaultPreference;
+			synchronize(next, currentSystemPreference());
+		};
+
+		mediaQuery?.addEventListener('change', handleSystemChange);
+		window.addEventListener('storage', handleStorage);
+		removeMediaListener = () => {
 			mediaQuery?.removeEventListener('change', handleSystemChange);
+			window.removeEventListener('storage', handleStorage);
+		};
 	}
 
 	function disconnect(): void {

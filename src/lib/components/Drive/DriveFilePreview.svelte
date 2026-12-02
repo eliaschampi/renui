@@ -191,11 +191,9 @@
 				>{i18n.t.driveOpenInNewTab}</Button
 			>
 		{/if}
-		{#if file}
-			<Button
-				variant="filled"
-				icon={Download}
-				onclick={() => ondownload?.(file)}>{i18n.t.driveDownload}</Button
+		{#if file && ondownload}
+			<Button variant="filled" icon={Download} onclick={() => ondownload(file)}
+				>{i18n.t.driveDownload}</Button
 			>
 		{/if}
 	{/snippet}
@@ -230,7 +228,7 @@
 
 	.ren-drive-preview__image {
 		max-width: 100%;
-		max-height: 70vh;
+		max-height: 70dvh;
 		object-fit: contain;
 		border-radius: var(--ren-radius-tile);
 		box-shadow: var(--ren-shadow-md);
@@ -238,7 +236,7 @@
 
 	.ren-drive-preview__video {
 		width: 100%;
-		max-height: 70vh;
+		max-height: 70dvh;
 		border-radius: var(--ren-radius-tile);
 		box-shadow: var(--ren-shadow-md);
 	}
@@ -259,7 +257,7 @@
 
 	.ren-drive-preview__pdf-wrap {
 		width: 100%;
-		height: 70vh;
+		height: 70dvh;
 	}
 
 	.ren-drive-preview__pdf {

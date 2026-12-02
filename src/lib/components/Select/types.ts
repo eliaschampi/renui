@@ -60,3 +60,54 @@ export interface SelectProps {
 	/** Query typed in searchable mode */
 	onsearch?: (query: string) => void;
 }
+
+export type RemoteSelectSearchParamValue =
+	string | number | boolean | null | undefined;
+export type RemoteSelectSearchParams = Record<
+	string,
+	RemoteSelectSearchParamValue
+>;
+
+type RemoteSelectFieldProps = Pick<
+	SelectProps,
+	| 'id'
+	| 'label'
+	| 'placeholder'
+	| 'name'
+	| 'aria-label'
+	| 'size'
+	| 'color'
+	| 'disabled'
+	| 'required'
+	| 'clearable'
+	| 'error'
+	| 'hint'
+	| 'width'
+	| 'class'
+>;
+
+export interface RemoteSelectProps<TItem> extends RemoteSelectFieldProps {
+	/** Selected option value (bindable) */
+	value?: string;
+	/** Selected item (bindable); its label shows without a search */
+	selected?: TItem | null;
+	/** GET endpoint answering `{ items: TItem[] }` (or `{ message }` on error) */
+	endpoint: string;
+	/** Characters required before searching @default 1 */
+	minQueryLength?: number;
+	/** Delay before a request @default 250 */
+	debounceMs?: number;
+	/** Sent as the `limit` parameter @default 20 */
+	limit?: number;
+	/** Query parameter name @default 'q' */
+	searchParam?: string;
+	noResultsText?: string;
+	/** Shown when a request fails without a server `message` */
+	errorMessageFallback?: string;
+	getOptionValue: (item: TItem) => string;
+	getOptionLabel: (item: TItem) => string;
+	getOptionDisabled?: (item: TItem) => boolean;
+	/** Extra query parameters, read on every request */
+	getSearchParams?: () => RemoteSelectSearchParams;
+	onchange?: (item: TItem | null) => void;
+}

@@ -6,7 +6,6 @@ export interface RenMessages {
 	// Shared
 	close: string;
 	cancel: string;
-	apply: string;
 	clear: string;
 	search: string;
 	loading: string;
@@ -45,7 +44,7 @@ export interface RenMessages {
 	avatar: string;
 	/** Accessible summary of an avatar group */
 	avatarGroup: (count: number) => string;
-	/** Accessible name of the "+N" overflow badge */
+	/** Fallback name when a person row has no name (UserInfo) */
 	unnamed: string;
 
 	// Forms
@@ -58,13 +57,15 @@ export interface RenMessages {
 	selectOpen: string;
 	selectClose: string;
 	slider: string;
-	dateFrom: string;
-	dateTo: string;
 	datePlaceholder: string;
 	dateRangePlaceholder: string;
+	monthPlaceholder: string;
+	monthRangePlaceholder: string;
 	timePlaceholder: string;
 	calendarPrevious: string;
 	calendarNext: string;
+	calendarPreviousYear: string;
+	calendarNextYear: string;
 	calendarMonth: string;
 	calendarYear: string;
 	fileUploadTitle: string;

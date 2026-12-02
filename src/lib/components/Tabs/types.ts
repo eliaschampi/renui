@@ -17,6 +17,11 @@ export interface Tab {
 	label?: string;
 
 	/**
+	 * Accessible name for icon-only tabs
+	 */
+	ariaLabel?: string;
+
+	/**
 	 * Tab icon name
 	 */
 	icon?: IconSource;
