@@ -9,9 +9,9 @@
 		border-radius: var(--ren-radius-control);
 		background: linear-gradient(
 				90deg,
-				var(--ren-skeleton-base, var(--ren-color-background-secondary)) 25%,
-				var(--ren-skeleton-highlight, var(--ren-color-background-hover)) 50%,
-				var(--ren-skeleton-base, var(--ren-color-background-secondary)) 75%
+				var(--ren-skeleton-base, var(--ren-color-border)) 25%,
+				var(--ren-skeleton-highlight, var(--ren-color-border-strong)) 50%,
+				var(--ren-skeleton-base, var(--ren-color-border)) 75%
 			)
 			0 0 / 200% 100%;
 		animation: ren-shimmer var(--ren-duration-shimmer) linear infinite;
@@ -27,6 +27,8 @@
 	}
 
 	.ren-skeleton--circle {
+		align-self: start;
+		flex: none;
 		inline-size: var(--ren-space-xxl);
 		aspect-ratio: 1;
 		border-radius: var(--ren-radius-full);

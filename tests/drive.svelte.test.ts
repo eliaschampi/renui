@@ -1,8 +1,8 @@
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DriveFilePreview } from '../src/lib';
+import { DriveFileCard, DriveFileList, DriveFilePreview } from '../src/lib';
 import type { DriveFileItem } from '../src/lib';
-import { cleanupRendered, render } from './helpers';
+import { cleanupRendered, press, render } from './helpers';
 
 afterEach(() => {
 	cleanupRendered();
@@ -132,5 +132,78 @@ describe('DriveFilePreview', () => {
 			b.textContent?.trim()
 		);
 		expect(buttons).not.toContain('Download');
+	});
+});
+
+describe('Drive file views', () => {
+	it('lets the native button activate a click-only card with Enter', () => {
+		const button = render(DriveFileCard, {
+			file: pdf,
+			onclick: vi.fn()
+		}).querySelector('button')!;
+		expect(press(button, 'Enter').defaultPrevented).toBe(false);
+	});
+
+	it('opens once with Enter when an open action is supplied', () => {
+		const ondblclick = vi.fn();
+		const onclick = vi.fn();
+		const button = render(DriveFileCard, {
+			file: pdf,
+			onclick,
+			ondblclick
+		}).querySelector('button')!;
+		expect(press(button, 'Enter').defaultPrevented).toBe(true);
+		expect(ondblclick).toHaveBeenCalledExactlyOnceWith(pdf);
+		expect(onclick).not.toHaveBeenCalled();
+	});
+
+	it('keeps the browser context menu available without a custom handler', () => {
+		const button = render(DriveFileCard, { file: pdf }).querySelector(
+			'button'
+		)!;
+		const event = new MouseEvent('contextmenu', {
+			bubbles: true,
+			cancelable: true
+		});
+		button.dispatchEvent(event);
+		expect(event.defaultPrevented).toBe(false);
+	});
+
+	it('keeps a folder highlighted while a drag moves between its children', () => {
+		const file: DriveFileItem = { ...pdf, type: 'dir' };
+		const ondrop = vi.fn();
+		const button = render(DriveFileCard, { file, ondrop }).querySelector(
+			'button'
+		)!;
+		function drag(type: string) {
+			button.dispatchEvent(
+				new Event(type, { bubbles: true, cancelable: true })
+			);
+			flushSync();
+		}
+
+		drag('dragenter');
+		drag('dragenter');
+		drag('dragleave');
+		expect(button.classList.contains('ren-drive-file-card--drop-target')).toBe(
+			true
+		);
+		drag('drop');
+		expect(button.classList.contains('ren-drive-file-card--drop-target')).toBe(
+			false
+		);
+		expect(ondrop).toHaveBeenCalledExactlyOnceWith(expect.any(Event), file);
+		drag('dragstart');
+		drag('dragenter');
+		drag('drop');
+		expect(ondrop).toHaveBeenCalledTimes(1);
+	});
+
+	it('identifies the file tag by name in both card and list views', () => {
+		const file = { ...pdf, tag: 'fb7185' };
+		const card = render(DriveFileCard, { file });
+		const list = render(DriveFileList, { files: [file], selectedFiles: [] });
+		for (const view of [card, list])
+			expect(view.textContent).toContain('Favorites');
 	});
 });

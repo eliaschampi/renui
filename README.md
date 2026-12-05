@@ -70,7 +70,7 @@ Baseline 2024: Chrome and Edge 125+, Firefox 128+, Safari 18+ on macOS and iOS. 
 | **[Components](./docs/COMPONENTS.md)**                   | Component catalog and selection                                          |
 | **[Component authoring](./docs/COMPONENT_AUTHORING.md)** | How to build or change a component                                       |
 | **[Consumer reference](./docs/CONSUMER_REFERENCE.md)**   | Compact product integration recipes                                      |
-| **[Upgrade](./docs/UPGRADE.md)**                         | Lumi UI 1.x → RenUI 2.0 migration and codemod                            |
+| **[Upgrade](./docs/UPGRADE.md)**                         | Migration guides from Lumi UI 1.x through RenUI 2.3                      |
 | **[Reviews](./docs/REFACTOR_REVIEW.md)**                 | Release changes and the evidence behind them                             |
 | **[AGENTS.md](./AGENTS.md)**                             | Agent rules → [Agent Guide](./docs/AGENT_GUIDE.md)                       |
 
@@ -78,30 +78,32 @@ RenUI was published as Lumi UI (`@lumi-ui/svelte`) until 1.2.1. Version 2.0 rena
 
 ## Lightweight Contract
 
-Budgets start from the 1.2.0 baseline on the 16 surfaces measured since then, including all exports, with a few bytes of headroom where gzip output varies across Node/zlib builds. `Loading` caps at its 2.0 size and surfaces added later about 10 B above their first measurement. A release raises a cap only for growth it names below, to about 10 B (0.1% on all exports) above the new measurement. They are release gates: `pnpm run package && pnpm run size` re-measures them and fails over budget. Figures are **bytes gzip**, summing separately gzipped (level 9) JavaScript and component CSS from fully minified Vite 8 production ES bundles (Rolldown + Lightning CSS), with Svelte externalized. Measured **2026-12-01** for 2.2.0 with Node 22.23.3 (zlib 1.3.1), the build that reproduces the 2.0.0 figures byte for byte.
+Budgets start from the 1.2.0 baseline on the 16 surfaces measured since then, including all exports, with a few bytes of headroom where gzip output varies across Node/zlib builds. `Loading` caps at its 2.0 size and surfaces added later about 10 B above their first measurement. A release raises a cap only for growth it names below, to about 10 B (0.1% on all exports) above the new measurement. They are release gates: `pnpm run package && pnpm run size` re-measures them and fails over budget. Figures are **bytes gzip**, summing separately gzipped (level 9) JavaScript and component CSS from fully minified Vite 8 production ES bundles (Rolldown + Lightning CSS), with Svelte externalized. Measured **2026-12-04** for 2.3.0 with Node 22.23.3 (zlib 1.3.1).
 
-| Surface                                                                                     | 1.2.0 baseline |  2.1.0 |  2.2.0 |   Budget |
-| ------------------------------------------------------------------------------------------- | -------------: | -----: | -----: | -------: |
-| Global CSS `@renui/svelte/styles`                                                           |          7,691 |  7,430 |  7,431 |  ≤ 7,691 |
-| Lean CSS `tokens.base.css` + `base.css`                                                     |          4,984 |  4,778 |  4,778 |  ≤ 4,984 |
-| `Button`                                                                                    |          2,754 |  2,564 |  2,568 |  ≤ 2,754 |
-| `Divider`                                                                                   |            966 |    965 |    965 |    ≤ 976 |
-| `Tooltip`                                                                                   |          4,121 |  4,056 |  4,045 |  ≤ 4,121 |
-| `Dropdown` + `DropdownItem`                                                                 |          5,560 |  5,370 |  5,479 |  ≤ 5,560 |
-| `Select`                                                                                    |          8,751 |  8,666 |  8,685 |  ≤ 8,751 |
-| `Tabs`                                                                                      |          3,197 |  3,007 |  3,025 |  ≤ 3,197 |
-| `SegmentedControl`                                                                          |          2,872 |  2,743 |  2,745 |  ≤ 2,872 |
-| `ToggleGroup`                                                                               |          3,021 |  2,835 |  2,845 |  ≤ 3,021 |
-| `Skeleton`                                                                                  |          1,089 |    999 |    999 |  ≤ 1,089 |
-| `Loading` (2.0: 1,372)                                                                      |              — |  1,353 |  1,355 |  ≤ 1,375 |
-| `Calendar`                                                                                  |              — |  5,513 |  5,923 |  ≤ 5,935 |
-| `DatePicker` (includes `Calendar`)                                                          |              — | 10,734 | 11,343 | ≤ 11,355 |
-| `TimePicker` (includes `Select`)                                                            |              — |  9,297 |  9,314 |  ≤ 9,325 |
-| `Message`                                                                                   |          1,585 |  1,572 |  1,572 |  ≤ 1,585 |
-| `MessageList`                                                                               |          3,070 |  3,037 |  3,036 |  ≤ 3,070 |
-| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` |         15,156 | 14,722 | 14,805 | ≤ 15,156 |
-| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |          9,776 |  9,359 |  9,405 |  ≤ 9,776 |
-| All exports                                                                                 |         74,124 | 78,365 | 78,958 | ≤ 79,040 |
+| Surface                                                                                     | 1.2.0 baseline |  2.1.0 |  2.2.0 |  2.3.0 |   Budget |
+| ------------------------------------------------------------------------------------------- | -------------: | -----: | -----: | -----: | -------: |
+| Global CSS `@renui/svelte/styles`                                                           |          7,691 |  7,430 |  7,431 |  7,379 |  ≤ 7,691 |
+| Lean CSS `tokens.base.css` + `base.css`                                                     |          4,984 |  4,778 |  4,778 |  4,726 |  ≤ 4,984 |
+| `Button`                                                                                    |          2,754 |  2,564 |  2,568 |  2,568 |  ≤ 2,754 |
+| `Divider`                                                                                   |            966 |    965 |    965 |    965 |    ≤ 976 |
+| `Tooltip`                                                                                   |          4,121 |  4,056 |  4,045 |  4,045 |  ≤ 4,121 |
+| `Dropdown` + `DropdownItem`                                                                 |          5,560 |  5,370 |  5,479 |  5,479 |  ≤ 5,560 |
+| `Select`                                                                                    |          8,751 |  8,666 |  8,685 |  8,685 |  ≤ 8,751 |
+| `Tabs`                                                                                      |          3,197 |  3,007 |  3,025 |  3,025 |  ≤ 3,197 |
+| `SegmentedControl`                                                                          |          2,872 |  2,743 |  2,745 |  2,745 |  ≤ 2,872 |
+| `ToggleGroup`                                                                               |          3,021 |  2,835 |  2,845 |  2,845 |  ≤ 3,021 |
+| `Skeleton`                                                                                  |          1,089 |    999 |    999 |  1,009 |  ≤ 1,089 |
+| `Loading` (2.0: 1,372)                                                                      |              — |  1,353 |  1,355 |  1,355 |  ≤ 1,375 |
+| `Calendar`                                                                                  |              — |  5,513 |  5,923 |  5,923 |  ≤ 5,935 |
+| `DatePicker` (includes `Calendar`)                                                          |              — | 10,734 | 11,343 | 11,343 | ≤ 11,355 |
+| `TimePicker`                                                                                |              — |  9,297 |  9,314 |  4,629 |  ≤ 4,650 |
+| `Message`                                                                                   |          1,585 |  1,572 |  1,572 |  1,562 |  ≤ 1,585 |
+| `MessageList`                                                                               |          3,070 |  3,037 |  3,036 |  3,036 |  ≤ 3,070 |
+| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` |         15,156 | 14,722 | 14,805 | 14,845 | ≤ 15,156 |
+| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |          9,776 |  9,359 |  9,405 |  9,433 |  ≤ 9,776 |
+| All exports                                                                                 |         74,124 | 78,365 | 78,958 | 78,587 | ≤ 79,040 |
+
+In 2.3.0 the native time editor saves 4,685 B and its budget drops to 4,650 B. Global CSS saves 52 B and all exports together save 371 B. The other 19 budgets are unchanged.
 
 Reference output can differ across platforms and Node/zlib builds: a few bytes on one component (`Divider` measures 962–968 B), about 0.1% on all exports. Budgets absorb that variance, not feature growth. What 2.2.0 adds over 2.1.0:
 

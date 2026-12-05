@@ -1,6 +1,6 @@
 import { flushSync, tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Calendar, DatePicker, TimePicker } from '../src/lib';
+import { Calendar, DatePicker } from '../src/lib';
 import SpanishMonth from './fixtures/SpanishMonth.svelte';
 import { cleanupRendered, press, render, stubViewport } from './helpers';
 
@@ -48,10 +48,6 @@ const stop = (root: ParentNode) =>
 
 const title = (root: ParentNode) =>
 	root.querySelector('.ren-calendar__header .ren-sr-only')!.textContent!.trim();
-
-/** Collapses whitespace: ICU may join "9:00" and "AM" with U+202F. */
-const plain = (text: string | null | undefined) =>
-	(text ?? '').replace(/\s+/g, ' ').trim();
 
 describe('Calendar', () => {
 	it('selects a day on click and marks its cell selected', () => {
@@ -480,74 +476,5 @@ describe('DatePicker', () => {
 		const es = render(SpanishMonth, { value: '2026-04' });
 		expect(field(es).value.toLowerCase()).toContain('abril');
 		expect(field(es).placeholder).toBe('Selecciona un mes');
-	});
-});
-
-describe('TimePicker', () => {
-	const field = (root: ParentNode) =>
-		root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
-	const options = () => [
-		...document.querySelectorAll<HTMLElement>('[role="option"]')
-	];
-	const labels = () =>
-		options().map((o) =>
-			plain(o.querySelector('.ren-select__label')!.textContent)
-		);
-
-	async function open(target: HTMLElement) {
-		stubViewport();
-		field(target).click();
-		flushSync();
-		await vi.waitFor(() =>
-			expect(document.querySelector('[role="listbox"]')).not.toBeNull()
-		);
-	}
-
-	it('lists a day in half hours by default', async () => {
-		const target = render(TimePicker, {});
-		expect(field(target).placeholder).toBe('Select a time');
-		await open(target);
-		const list = labels();
-		expect(list).toHaveLength(48);
-		expect(list[0]).toBe('12:00 AM');
-		expect(list.at(-1)).toBe('11:30 PM');
-	});
-
-	it('limits the options to min and max at the given interval', async () => {
-		const target = render(TimePicker, {
-			interval: 60,
-			min: '09:00',
-			max: '12:00'
-		});
-		await open(target);
-		expect(labels()).toEqual(['9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM']);
-	});
-
-	it('keeps a value between steps as a selected option', async () => {
-		const target = render(TimePicker, { value: '09:07' });
-		expect(plain(field(target).value)).toBe('9:07 AM');
-		await open(target);
-
-		const list = labels();
-		expect(list).toHaveLength(49);
-		expect(list.slice(18, 21)).toEqual(['9:00 AM', '9:07 AM', '9:30 AM']);
-		const selected = options().filter(
-			(o) => o.getAttribute('aria-selected') === 'true'
-		);
-		expect(selected).toHaveLength(1);
-		expect(plain(selected[0].textContent)).toBe('9:07 AM');
-	});
-
-	it('reports the 24-hour value of the chosen option', async () => {
-		const onchange = vi.fn();
-		const target = render(TimePicker, { onchange });
-		await open(target);
-
-		options()[labels().indexOf('2:30 PM')].click();
-		flushSync();
-
-		expect(onchange).toHaveBeenCalledTimes(1);
-		expect(onchange).toHaveBeenCalledWith('14:30');
-		expect(plain(field(target).value)).toBe('2:30 PM');
 	});
 });

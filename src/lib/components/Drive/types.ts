@@ -14,3 +14,15 @@ export interface DriveFileItem {
 	created_at: string;
 	updated_at: string;
 }
+
+export interface DriveFileViewProps {
+	files: DriveFileItem[];
+	selectedFiles: string[];
+	isTrash?: boolean;
+	onfileclick?: (file: DriveFileItem) => void;
+	onfiledblclick?: (file: DriveFileItem) => void;
+	onfilecontextmenu?: (event: MouseEvent, file: DriveFileItem) => void;
+	onfiledragstart?: (event: DragEvent, file: DriveFileItem) => void;
+	onfiledragend?: () => void;
+	onfiledrop?: (event: DragEvent, file: DriveFileItem) => void;
+}

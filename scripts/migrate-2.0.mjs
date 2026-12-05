@@ -4,7 +4,7 @@
 //   node scripts/migrate-2.0.mjs <app-dir> --write         rewrite files and move renamed paths
 //   node scripts/migrate-2.0.mjs <app-dir> --list          also list each rewritten file
 // Run it from a RenUI checkout: RenUI's own source is the ground truth for which
-// tokens exist, and its package.json for the version 1.x pins move to.
+// tokens exist. The rename writes 2.2.0 and preserves the range operator.
 // Idempotent; exits 1 while anything still needs a decision.
 import { execFileSync } from 'node:child_process';
 import {
@@ -23,9 +23,7 @@ import { fileURLToPath } from 'node:url';
 const SELF = fileURLToPath(import.meta.url);
 const CHECKOUT = resolve(dirname(SELF), '..');
 const LIB = join(CHECKOUT, 'src/lib');
-const { version: VERSION } = JSON.parse(
-	readFileSync(join(CHECKOUT, 'package.json'), 'utf8')
-);
+const TARGET_VERSION = '2.2.0';
 
 // 1. Rename, most specific first. Every rule needs a delimiter around the old
 // name, so words such as `Illuminate`, `luminous`, `Lumen` or `Lumière` never
@@ -34,7 +32,7 @@ const RENAMES = [
 	// Package spec pinned to 1.x: `"@lumi-ui/svelte": "^1.2.1"`, `@lumi-ui/svelte@1.2.1`.
 	[
 		/@lumi-ui\/svelte(@|":\s*")([\^~]?)1\.\d+\.\d+/g,
-		`@renui/svelte$1$2${VERSION}`
+		`@renui/svelte$1$2${TARGET_VERSION}`
 	],
 	[/@lumi-ui\/svelte/g, '@renui/svelte'],
 	[/@lumi-ui(?![\w-])/g, '@renui'],
@@ -346,7 +344,7 @@ for (const { kind, name, places } of found.values()) {
 
 const relRoot = relative(process.cwd(), root) || '.';
 console.log(
-	`RenUI ${VERSION} migration · ${relRoot} · ${write ? 'written' : 'dry run'}`
+	`RenUI ${TARGET_VERSION} migration · ${relRoot} · ${write ? 'written' : 'dry run'}`
 );
 console.log(
 	`  ${rewritten} files, ${replacements} replacements, ${moves.length} moves`

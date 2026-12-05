@@ -9,7 +9,7 @@ export interface DashboardDonutSlice {
 
 export interface DashboardDonutChartProps {
 	data: DashboardDonutSlice[];
-	/** Ring area height in px; the legend adds its own height below. */
+	/** Ring area height in pixels. The legend wraps below the ring in narrow containers. */
 	height?: number;
 	/** Quiet caption above the centered value. */
 	centerLabel?: string;

@@ -1,6 +1,6 @@
 /**
- * Calendar dates (`YYYY-MM-DD`), months (`YYYY-MM`) and times of day (`HH:MM`),
- * the strings native date, month and time inputs exchange. Dates and months are
+ * Calendar dates (`YYYY-MM-DD`) and months (`YYYY-MM`) are the strings
+ * native date and month inputs exchange. Dates and months are
  * zone-free: they live at UTC midnight, so arithmetic never crosses a
  * daylight-saving edge, and ISO strings sort as text, so range checks are
  * string comparisons.
@@ -10,11 +10,6 @@ const DAY_MS = 86_400_000;
 export const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 /** `YYYY-MM` shape; `parseMonth` also rejects months outside 01–12. */
 export const MONTH_ONLY = /^(\d{4})-(\d{2})$/;
-const TIME = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/;
-
-/** Minutes in a day: the exclusive end of the time-of-day scale. */
-export const DAY_MINUTES = 1_440;
-
 /** Years listed either side of today in a calendar's year menu. */
 export const CALENDAR_YEAR_SPAN = 100;
 
@@ -108,17 +103,4 @@ export function weekStartOf(locale: string): number {
 	} catch {
 		return 0;
 	}
-}
-
-/** Minutes since midnight of a valid `HH:MM` (seconds are ignored). */
-export function parseTime(
-	value: string | null | undefined
-): number | undefined {
-	const match = value ? TIME.exec(value) : null;
-	return match ? Number(match[1]) * 60 + Number(match[2]) : undefined;
-}
-
-export function toTime(minutes: number): string {
-	const pad = (n: number) => String(n).padStart(2, '0');
-	return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 }

@@ -30,6 +30,7 @@
 		required = false,
 		id: idProp,
 		'aria-label': ariaLabel,
+		'aria-describedby': describedBy,
 		class: className = '',
 		onactionclick,
 		...rest
@@ -43,6 +44,11 @@
 	const messageId = $derived(`${id}-message`);
 	const invalid = $derived(Boolean(error));
 	const errorText = $derived(typeof error === 'string' ? error : '');
+	const description = $derived(
+		[describedBy, errorText || hint ? messageId : undefined]
+			.filter(Boolean)
+			.join(' ') || undefined
+	);
 	const iconSize = $derived(
 		size === 'xs' ? 'xs' : size === 'lg' || size === 'xl' ? 'md' : 'sm'
 	);
@@ -104,7 +110,7 @@
 			class="ren-field__input ren-autofill"
 			aria-label={ariaLabel ?? (label ? undefined : placeholder || undefined)}
 			aria-invalid={invalid || undefined}
-			aria-describedby={errorText || hint ? messageId : undefined}
+			aria-describedby={description}
 		/>
 
 		{#if invalid}

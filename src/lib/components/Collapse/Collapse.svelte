@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import type { CollapseProps } from './types';
 
 	let {
@@ -24,9 +25,9 @@
 <div
 	class={[
 		'ren-collapse',
+		'ren-surface',
 		size !== 'md' && `ren-collapse--${size}`,
 		open && 'ren-collapse--open',
-		disabled && 'ren-collapse--disabled',
 		`ren-tone ren-tone--${color}`,
 		className
 	]}
@@ -40,18 +41,7 @@
 		onclick={toggle}
 	>
 		<span class="ren-collapse__title">{title}</span>
-		<svg
-			class="ren-collapse__icon"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			aria-hidden="true"
-		>
-			<polyline points="6 9 12 15 18 9"></polyline>
-		</svg>
+		<ChevronDown class="ren-icon ren-collapse__icon" aria-hidden="true" />
 	</button>
 
 	<!-- Always rendered: the grid row animates open in CSS and `inert` keeps
@@ -69,15 +59,11 @@
 		--collapse-min-height: var(--ren-control-height-lg);
 		--collapse-title-size: var(--ren-font-size-base);
 		--collapse-body-padding: var(--ren-space-lg);
-		position: relative;
-		isolation: isolate;
+		--ren-surface-bg: var(--ren-color-surface-card);
+		--ren-surface-radius-local: var(--ren-radius-control);
+		--ren-surface-shadow: var(--ren-shadow-sm);
 		margin-block-end: var(--ren-space-sm);
 		overflow: hidden;
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: var(--ren-surface-radius);
-		background: var(--ren-color-surface-raised);
-		box-shadow: var(--ren-shadow-sm);
-		transition: var(--ren-transition-control);
 	}
 
 	.ren-collapse--sm {
@@ -92,19 +78,6 @@
 		--collapse-min-height: var(--ren-control-height-xl);
 		--collapse-title-size: var(--ren-font-size-lg);
 		--collapse-body-padding: var(--ren-space-xl);
-	}
-
-	.ren-collapse:hover:not(.ren-collapse--disabled, .ren-collapse--open) {
-		border-color: var(--ren-color-border-strong);
-	}
-
-	.ren-collapse--open {
-		border-color: var(--ren-color-border-interactive);
-		box-shadow: var(--ren-shadow-md);
-	}
-
-	.ren-collapse--disabled {
-		opacity: var(--ren-opacity-disabled);
 	}
 
 	.ren-collapse__trigger {
@@ -125,10 +98,11 @@
 	}
 
 	.ren-collapse__trigger:disabled {
-		pointer-events: none;
+		opacity: var(--ren-opacity-disabled);
+		cursor: default;
 	}
 
-	.ren-collapse__trigger:hover,
+	.ren-collapse__trigger:enabled:hover,
 	.ren-collapse__trigger:focus-visible {
 		background: var(--ren-color-hover);
 	}
@@ -141,20 +115,19 @@
 	.ren-collapse__title {
 		font-size: var(--collapse-title-size);
 		font-weight: var(--ren-font-weight-medium);
+		line-height: var(--ren-line-height-snug);
+		overflow-wrap: anywhere;
 	}
 
-	.ren-collapse__icon {
-		flex-shrink: 0;
-		inline-size: var(--ren-icon-md);
-		block-size: var(--ren-icon-md);
+	.ren-collapse__trigger :global(.ren-collapse__icon) {
 		color: var(--ren-color-text-muted);
 		transition:
 			transform var(--ren-duration-slow) var(--ren-easing-default),
 			color var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	.ren-collapse--open .ren-collapse__icon {
-		color: var(--ren-control-accent);
+	.ren-collapse--open .ren-collapse__trigger :global(.ren-collapse__icon) {
+		color: var(--ren-tone-ink);
 		transform: rotate(180deg);
 	}
 

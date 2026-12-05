@@ -8,18 +8,14 @@
 </script>
 
 <script lang="ts">
-	import {
-		CHART_COLOR_VARS,
-		CHART_PADDING
-	} from '../../utils/chartCoordinates';
+	import { CHART_COLOR_VARS } from '../../utils/chartCoordinates';
 	import {
 		formatChartPercent,
 		formatChartValue
 	} from '../../utils/chartFormat';
 	import {
 		chartTooltip,
-		useChartInteraction,
-		useChartWidth
+		useChartInteraction
 	} from '../../utils/chartLayout.svelte';
 	import '../../styles/charts.css';
 	import { useRenLocale } from '../../i18n';
@@ -38,29 +34,32 @@
 
 	const i18n = useRenLocale(COPY);
 
-	const INNER_RADIUS_RATIO = 0.62;
-	const FULL_TURN = Math.PI * 2;
-	const START_ANGLE = -Math.PI / 2;
+	const VIEWBOX_SIZE = 100;
+	const CENTER = VIEWBOX_SIZE / 2;
+	const OUTER_RADIUS = 42;
+	const INNER_RADIUS = OUTER_RADIUS * 0.62;
+	const RING_RADIUS = (OUTER_RADIUS + INNER_RADIUS) / 2;
+	const RING_WIDTH = OUTER_RADIUS - INNER_RADIUS;
+	const CENTER_SIZE = (INNER_RADIUS * Math.SQRT2 * 100) / VIEWBOX_SIZE;
+	const MAX_HALF_GAP = 1 / 360;
+	const MIN_DISPLAY_SHARE = 0.0001;
 
-	const layout = useChartWidth();
 	const instanceId = $props.id();
 
 	const hover = useChartInteraction();
-
-	const chartW = $derived(layout.chartW);
-	const chartH = $derived(height);
-	const centerX = $derived(chartW / 2);
-	const centerY = $derived(chartH / 2);
-	const outerRadius = $derived(
-		Math.max(24, Math.min(chartW, chartH) / 2 - CHART_PADDING.top)
+	const centerId = $derived(
+		centerLabel || centerValue ? `${instanceId}-center` : undefined
 	);
-	const innerRadius = $derived(outerRadius * INNER_RADIUS_RATIO);
+	const tooltipId = `${instanceId}-tooltip`;
 
 	const entries = $derived(
 		data.map((slice) => ({
 			...slice,
 			value: Number.isFinite(slice.value) ? Math.max(0, slice.value) : 0
 		}))
+	);
+	const positiveCount = $derived(
+		entries.filter((slice) => slice.value > 0).length
 	);
 	const largestValue = $derived(
 		entries.reduce((max, slice) => Math.max(max, slice.value), 0)
@@ -72,10 +71,11 @@
 	const hasValues = $derived(largestValue > 0);
 
 	const legend = $derived(
-		entries.map((slice) => {
+		entries.map((slice, sourceIndex) => {
 			const ratio = total > 0 ? slice.value / largestValue / total : 0;
 			return {
 				...slice,
+				sourceIndex,
 				fill: CHART_COLOR_VARS[slice.color],
 				formattedValue: formatChartValue(
 					slice.value,
@@ -84,26 +84,29 @@
 					i18n
 				),
 				ratio,
-				share: hasValues ? formatChartPercent(ratio, i18n) : ''
+				share: formatShare(slice.value, ratio)
 			};
 		})
 	);
 
 	const arcs = $derived.by(() => {
-		if (!hasValues) return [];
+		const positive = legend.filter((slice) => slice.ratio > 0);
+		if (positive.length === 1)
+			return [{ ...positive[0], length: 1, offset: 0 }];
 
-		const positive = legend.filter((slice) => slice.value > 0);
-		let angle = START_ANGLE;
-
-		return positive.map((slice) => {
-			const sweep = slice.ratio * FULL_TURN;
-			const start = angle;
-			angle += sweep;
+		let start = 0;
+		return positive.map((slice, index) => {
+			const previous = positive[index - 1] ?? positive[positive.length - 1];
+			const next = positive[(index + 1) % positive.length];
+			const startGap = halfGap(slice.ratio, previous.ratio);
+			const endGap = halfGap(slice.ratio, next.ratio);
+			const offset = -(start + startGap);
+			start += slice.ratio;
 
 			return {
 				...slice,
-				full: slice.ratio >= 0.999999,
-				path: ringPath(start, angle)
+				length: slice.ratio - startGap - endGap,
+				offset
 			};
 		});
 	});
@@ -111,25 +114,29 @@
 	const hovered = $derived(
 		hover.index !== null ? (arcs[hover.index] ?? null) : null
 	);
+	const descriptions = $derived(
+		[centerId, hovered ? tooltipId : undefined].filter(Boolean).join(' ') ||
+			undefined
+	);
 
-	function pointOnCircle(radius: number, angle: number): string {
-		return `${centerX + radius * Math.cos(angle)},${centerY + radius * Math.sin(angle)}`;
+	function formatShare(value: number, ratio: number): string {
+		if (value > 0 && ratio < MIN_DISPLAY_SHARE) {
+			return `<${formatChartPercent(MIN_DISPLAY_SHARE, i18n)}`;
+		}
+		if (ratio > 1 - MIN_DISPLAY_SHARE && positiveCount > 1) {
+			return `>${formatChartPercent(1 - MIN_DISPLAY_SHARE, i18n)}`;
+		}
+		return formatChartPercent(ratio, i18n);
 	}
 
-	function ringPath(start: number, end: number): string {
-		const largeArc = end - start > Math.PI ? 1 : 0;
-
-		return (
-			`M${pointOnCircle(outerRadius, start)}` +
-			`A${outerRadius},${outerRadius} 0 ${largeArc} 1 ${pointOnCircle(outerRadius, end)}` +
-			`L${pointOnCircle(innerRadius, end)}` +
-			`A${innerRadius},${innerRadius} 0 ${largeArc} 0 ${pointOnCircle(innerRadius, start)}Z`
-		);
+	function halfGap(left: number, right: number): number {
+		// Cap both halves by the smaller neighbor so separators leave tiny slices visible.
+		return Math.min(MAX_HALF_GAP, Math.min(left, right) / 4);
 	}
 </script>
 
-<div bind:this={layout.root} class={['ren-donut-chart', className]}>
-	<div class="ren-donut-chart__plot" style:height="{chartH}px">
+<div class={['ren-donut-chart', className]}>
+	<div class="ren-donut-chart__plot" style:--ren-donut-height="{height}px">
 		{#if !hasValues}
 			<div class="ren-chart-empty">
 				<p class="ren-chart-empty__text">
@@ -137,84 +144,82 @@
 				</p>
 			</div>
 		{:else}
-			<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard exploration keeps the chart image semantics.) -->
-			<svg
-				viewBox="0 0 {chartW} {chartH}"
-				preserveAspectRatio="xMidYMid meet"
-				class="ren-chart-svg"
-				role="img"
-				aria-label={ariaLabel ?? i18n.t.chartDonut}
-				aria-describedby={hovered ? `${instanceId}-tooltip` : undefined}
-				tabindex="0"
-				use:hover.keyboard={arcs.length}
-				onpointerleave={hover.clear}
-				onpointercancel={hover.clear}
-			>
-				{#each arcs as arc, index}
-					{#if arc.full}
-						<circle
-							cx={centerX}
-							cy={centerY}
-							r={(outerRadius + innerRadius) / 2}
-							fill="none"
-							stroke={arc.fill}
-							stroke-width={outerRadius - innerRadius}
-							class="ren-donut-chart__slice"
-							class:ren-donut-chart__slice--muted={hovered !== null &&
-								hover.index !== index}
-							aria-hidden="true"
-							onpointerenter={(event) => hover.set(index, event)}
-							onpointermove={(event) => hover.set(index, event)}
-							onpointerleave={hover.clear}
-						/>
-					{:else}
-						<path
-							d={arc.path}
-							fill={arc.fill}
-							class="ren-donut-chart__slice"
-							class:ren-donut-chart__slice--muted={hovered !== null &&
-								hover.index !== index}
-							aria-hidden="true"
-							onpointerenter={(event) => hover.set(index, event)}
-							onpointermove={(event) => hover.set(index, event)}
-							onpointerleave={hover.clear}
-						/>
-					{/if}
-				{/each}
-
-				{#if centerLabel}
-					<text
-						x={centerX}
-						y={centerY - (centerValue ? 6 : -4)}
-						text-anchor="middle"
-						class="ren-chart-label"
+			<div class="ren-donut-chart__ring">
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard exploration keeps the chart image semantics.) -->
+				<svg
+					viewBox="0 0 {VIEWBOX_SIZE} {VIEWBOX_SIZE}"
+					class="ren-chart-svg"
+					role="img"
+					aria-label={ariaLabel ?? i18n.t.chartDonut}
+					aria-describedby={descriptions}
+					tabindex="0"
+					use:hover.keyboard={arcs.length}
+					onpointerleave={hover.clear}
+					onpointercancel={hover.clear}
+				>
+					<g transform="rotate(-90 {CENTER} {CENTER})">
+						{#each arcs as arc, index}
+							<circle
+								cx={CENTER}
+								cy={CENTER}
+								r={RING_RADIUS}
+								pathLength="1"
+								fill="none"
+								stroke={arc.fill}
+								stroke-width={RING_WIDTH}
+								stroke-dasharray="{arc.length} {1 - arc.length}"
+								stroke-dashoffset={arc.offset}
+								class="ren-donut-chart__slice"
+								class:ren-donut-chart__slice--muted={hovered !== null &&
+									hover.index !== index}
+								aria-hidden="true"
+								onpointerenter={(event) => hover.set(index, event)}
+								onpointermove={(event) => hover.set(index, event)}
+								onpointerleave={hover.clear}
+							/>
+						{/each}
+					</g>
+				</svg>
+				{#if centerId}
+					<div
+						id={centerId}
+						class="ren-donut-chart__center"
+						aria-hidden="true"
+						style:--ren-donut-center-size="{CENTER_SIZE}%"
 					>
-						{centerLabel}
-					</text>
+						{#if centerLabel}
+							<span class="ren-donut-chart__center-label" title={centerLabel}
+								>{centerLabel}</span
+							>
+						{/if}
+						{#if centerValue}
+							<span class="ren-donut-chart__center-value" title={centerValue}
+								>{centerValue}</span
+							>
+						{/if}
+					</div>
 				{/if}
-				{#if centerValue}
-					<text
-						x={centerX}
-						y={centerY + (centerLabel ? 16 : 6)}
-						text-anchor="middle"
-						class="ren-donut-chart__center-value"
-					>
-						{centerValue}
-					</text>
-				{/if}
-			</svg>
+			</div>
 		{/if}
 	</div>
 
 	{#if hasValues}
-		<ul class="ren-donut-chart__legend">
+		<ul class="ren-donut-chart__legend" role="list">
 			{#each legend as item}
-				<li class="ren-donut-chart__legend-item">
-					<span class="ren-donut-chart__legend-dot" style:background={item.fill}
+				<li
+					class="ren-donut-chart__legend-item"
+					class:ren-donut-chart__legend-item--active={hovered?.sourceIndex ===
+						item.sourceIndex}
+				>
+					<span
+						class="ren-chart-swatch"
+						style:background={item.fill}
+						aria-hidden="true"
 					></span>
 					<span class="ren-donut-chart__legend-label">{item.label}</span>
 					<span class="ren-donut-chart__legend-value">
-						{item.formattedValue} · {item.share}
+						{item.formattedValue}
+						<span class="ren-donut-chart__legend-share">· {item.share}</span>
 					</span>
 				</li>
 			{/each}
@@ -226,7 +231,7 @@
 	<div
 		class="ren-chart-tooltip"
 		role="tooltip"
-		id={`${instanceId}-tooltip`}
+		id={tooltipId}
 		use:chartTooltip={hover.anchor}
 	>
 		<span class="ren-chart-tooltip__title">{hovered.label}</span>
@@ -242,81 +247,116 @@
 
 <style>
 	.ren-donut-chart {
-		width: 100%;
-		min-width: 0;
-		position: relative;
+		inline-size: 100%;
+		min-inline-size: 0;
 		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-sm);
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--ren-space-sm) var(--ren-space-lg);
 	}
 
 	.ren-donut-chart__plot {
-		width: 100%;
-		min-width: 0;
+		flex: 0 1 auto;
+		inline-size: min(100%, var(--ren-donut-height));
+		block-size: var(--ren-donut-height);
+		display: flex;
+		align-items: center;
+	}
+
+	.ren-donut-chart__plot:only-child {
+		inline-size: 100%;
+	}
+
+	.ren-donut-chart__ring {
+		inline-size: 100%;
+		aspect-ratio: 1;
 		position: relative;
 	}
 
-	.ren-donut-chart__slice {
-		cursor: pointer;
-		transition: opacity var(--ren-duration-fast) var(--ren-easing-default);
+	.ren-chart-empty {
+		inline-size: 100%;
 	}
 
-	path.ren-donut-chart__slice {
-		stroke: var(--ren-color-surface);
-		stroke-width: var(--ren-border-width-thick);
+	.ren-donut-chart__slice {
+		transition: var(--ren-transition-opacity);
 	}
 
 	.ren-donut-chart__slice--muted {
 		opacity: var(--ren-opacity-muted);
 	}
 
+	.ren-donut-chart__center {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		inline-size: var(--ren-donut-center-size);
+		block-size: var(--ren-donut-center-size);
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		text-align: center;
+		overflow: hidden;
+	}
+
+	.ren-donut-chart__center-label,
 	.ren-donut-chart__center-value {
-		font-size: var(--ren-font-size-lg);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.ren-donut-chart__center-label {
+		font-size: var(--ren-font-size-xs);
+		color: var(--ren-color-text-muted);
+	}
+
+	.ren-donut-chart__center-value {
+		font-size: var(--ren-font-size-xl);
 		font-weight: var(--ren-font-weight-semibold);
-		fill: var(--ren-color-text);
+		font-variant-numeric: tabular-nums;
+		color: var(--ren-color-text);
 	}
 
 	.ren-donut-chart__legend {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-2xs);
+		flex: 1 1 var(--ren-dashboard-card-grid-min);
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		min-width: 0;
+		min-inline-size: 0;
 	}
 
 	.ren-donut-chart__legend-item {
 		display: flex;
 		align-items: center;
-		gap: var(--ren-space-xs);
-		min-width: 0;
+		gap: var(--ren-space-sm);
+		padding: var(--ren-space-xs) var(--ren-space-sm);
+		overflow-wrap: anywhere;
+		font-size: var(--ren-font-size-sm);
 	}
 
-	.ren-donut-chart__legend-dot {
-		width: var(--ren-space-xs);
-		min-width: var(--ren-space-xs);
-		height: var(--ren-space-xs);
-		border-radius: var(--ren-radius-full);
+	.ren-donut-chart__legend-item + .ren-donut-chart__legend-item {
+		border-block-start: var(--ren-border-width-thin) solid
+			var(--ren-color-border-light);
+	}
+
+	.ren-donut-chart__legend-item--active {
+		background: var(--ren-color-hover);
 	}
 
 	.ren-donut-chart__legend-label {
-		font-size: var(--ren-font-size-xs);
-		color: var(--ren-color-text-muted);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		min-width: 0;
-		flex: 1 1 auto;
+		flex: 1;
+		min-inline-size: 0;
 	}
 
 	.ren-donut-chart__legend-value {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		font-size: var(--ren-font-size-xs);
+		max-inline-size: 55%;
+		text-align: end;
 		font-weight: var(--ren-font-weight-medium);
-		color: var(--ren-color-text);
-		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ren-donut-chart__legend-share {
+		color: var(--ren-color-text-muted);
 	}
 </style>

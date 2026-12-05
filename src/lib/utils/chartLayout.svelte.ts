@@ -1,3 +1,4 @@
+import { untrack } from 'svelte';
 import { portal } from '../actions/portal';
 import { CHART_LABEL_GAP, CHART_PADDING } from './chartCoordinates';
 
@@ -91,6 +92,8 @@ export function useChartInteraction() {
 				});
 			};
 			const focus = () => select(index ?? 0);
+			// Removing a focused SVG can dispatch blur during Svelte's render.
+			const blur = () => untrack(clear);
 			const keydown = (event: KeyboardEvent) => {
 				let next = index ?? -1;
 				switch (event.key) {
@@ -119,7 +122,7 @@ export function useChartInteraction() {
 				select(next);
 			};
 			node.addEventListener('focus', focus);
-			node.addEventListener('blur', clear);
+			node.addEventListener('blur', blur);
 			node.addEventListener('keydown', keydown);
 			return {
 				update(next: number) {
@@ -131,7 +134,7 @@ export function useChartInteraction() {
 				},
 				destroy() {
 					node.removeEventListener('focus', focus);
-					node.removeEventListener('blur', clear);
+					node.removeEventListener('blur', blur);
 					node.removeEventListener('keydown', keydown);
 					clear();
 				}

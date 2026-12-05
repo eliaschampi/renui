@@ -1,18 +1,9 @@
 <script lang="ts">
 	import DriveFileCard from './DriveFileCard.svelte';
-	import type { DriveFileItem } from './types';
+	import type { DriveFileViewProps } from './types';
 	import type { DriveServeUrlResolver } from '../../utils/drive';
 
-	interface Props {
-		files: DriveFileItem[];
-		selectedFiles: string[];
-		isTrash?: boolean;
-		onfileclick?: (file: DriveFileItem) => void;
-		onfiledblclick?: (file: DriveFileItem) => void;
-		onfilecontextmenu?: (event: MouseEvent, file: DriveFileItem) => void;
-		onfiledragstart?: (event: DragEvent, file: DriveFileItem) => void;
-		onfiledragend?: () => void;
-		onfiledrop?: (event: DragEvent, file: DriveFileItem) => void;
+	interface Props extends DriveFileViewProps {
 		serveUrl?: DriveServeUrlResolver;
 	}
 
@@ -51,30 +42,25 @@
 
 <style>
 	.ren-drive-file-grid {
+		--ren-drive-column-min: var(--ren-drive-file-grid-min-desktop);
 		display: grid;
 		gap: var(--ren-space-md);
 		min-width: 0;
 		grid-template-columns: repeat(
 			auto-fill,
-			minmax(var(--ren-drive-file-grid-min-desktop), 1fr)
+			minmax(min(100%, var(--ren-drive-column-min)), 1fr)
 		);
 	}
 
 	@media (max-width: 64rem) {
 		.ren-drive-file-grid {
-			grid-template-columns: repeat(
-				auto-fill,
-				minmax(var(--ren-drive-file-grid-min-tablet), 1fr)
-			);
+			--ren-drive-column-min: var(--ren-drive-file-grid-min-tablet);
 		}
 	}
 
 	@media (max-width: 48rem) {
 		.ren-drive-file-grid {
-			grid-template-columns: repeat(
-				auto-fill,
-				minmax(var(--ren-drive-file-grid-min-mobile), 1fr)
-			);
+			--ren-drive-column-min: var(--ren-drive-file-grid-min-mobile);
 		}
 	}
 

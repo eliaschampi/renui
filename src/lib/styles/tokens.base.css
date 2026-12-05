@@ -24,10 +24,10 @@
 		--ren-accent-lightness: 54%;
 		--ren-accent-chroma-max: 0.21;
 		--ren-brand-primary: oklch(
-			var(--ren-accent-lightness) min(0.184, var(--ren-accent-chroma-max)) 257
-		); /* azure — gamut max 0.192 at default lightness */
+			var(--ren-accent-lightness) min(0.21, var(--ren-accent-chroma-max)) 261
+		); /* azure */
 		--ren-brand-secondary: oklch(
-			var(--ren-accent-lightness) min(0.21, var(--ren-accent-chroma-max)) 310
+			var(--ren-accent-lightness) min(0.21, var(--ren-accent-chroma-max)) 322
 		); /* orchid — ceiling-capped */
 		/* Neutrals carry the brand hue at a whisper of chroma: one seed tints the
 		   ink, the canvas and (through the ink) every border and shadow. */
@@ -110,11 +110,7 @@
 		--ren-color-danger-foreground: var(--ren-color-white);
 		--ren-color-info-foreground: var(--ren-color-white);
 
-		--ren-color-placeholder: color-mix(
-			in srgb,
-			var(--ren-color-text-muted) 72%,
-			var(--ren-color-surface-raised)
-		);
+		--ren-color-placeholder: var(--ren-color-text-muted);
 
 		/* --- DERIVED BACKGROUND -------------------------------------------------- */
 		--ren-color-background: var(--ren-color-canvas);
@@ -323,26 +319,14 @@
 			0 0 0 calc(var(--ren-border-width-thick) * 2) var(--ren-color-primary);
 
 		/* ========================================================================== */
-		/* ELEVATION ENGINE - soft depth, three stacked layers, no hard edge          */
-		/* ==========================================================================
-		   Every raised thing in the library resolves to these four steps, and every
-		   step is built from the same three layers:
-
-		     rim      inset hairline where the light lands (top edge) — the neumorphic
-		              highlight that makes a surface read extruded rather than pasted
-		     contact  tight, negative-spread seat against whatever is underneath
-		     ambient  wide, very low alpha, strongly negative spread — carries the
-		              depth without ever drawing a visible boundary
-
-		   Only the three strength dials change between themes; the geometry is
-		   shared, which is what keeps elevation reading as one language. Offsets and
-		   blurs stay in px on purpose: shadow geometry is optical, not typographic,
-		   so it must not scale with the root font size. */
+		/* ELEVATION — contact and ambient shadows scale with the surface's role.     */
+		/* Geometry is optical and stays in px. Large overlays also catch a faint
+		   top edge. Products can tune either shadow color through the strength dials. */
 		--ren-elevation-key: var(--ren-color-shadow-key);
 		--ren-elevation-light: var(--ren-color-white);
-		--ren-elevation-rim-strength: 34%;
-		--ren-elevation-contact-strength: 4%;
-		--ren-elevation-ambient-strength: 14%;
+		--ren-elevation-rim-strength: 24%;
+		--ren-elevation-contact-strength: 5%;
+		--ren-elevation-ambient-strength: 8%;
 
 		--ren-elevation-rim: inset 0 var(--ren-border-width-thin) 0
 			color-mix(
@@ -351,82 +335,34 @@
 				transparent
 			);
 
+		--ren-elevation-contact: color-mix(
+			in srgb,
+			var(--ren-elevation-key) var(--ren-elevation-contact-strength),
+			transparent
+		);
+		--ren-elevation-ambient: color-mix(
+			in srgb,
+			var(--ren-elevation-key) var(--ren-elevation-ambient-strength),
+			transparent
+		);
+
 		--ren-shadow-sm:
-			var(--ren-elevation-rim),
-			0 1px 2px -1px
-				color-mix(
-					in srgb,
-					var(--ren-elevation-key) var(--ren-elevation-contact-strength),
-					transparent
-				),
-			0 8px 20px -12px
-				color-mix(
-					in srgb,
-					var(--ren-elevation-key) var(--ren-elevation-ambient-strength),
-					transparent
-				);
-
+			0 1px 3px -1px var(--ren-elevation-contact),
+			0 3px 9px -3px var(--ren-elevation-ambient);
 		--ren-shadow-md:
-			var(--ren-elevation-rim),
-			0 2px 5px -2px
-				color-mix(
-					in srgb,
-					var(--ren-elevation-key)
-						calc(var(--ren-elevation-contact-strength) * 1.25),
-					transparent
-				),
-			0 16px 36px -18px
-				color-mix(
-					in srgb,
-					var(--ren-elevation-key)
-						calc(var(--ren-elevation-ambient-strength) * 1.2),
-					transparent
-				);
-
+			0 2px 4px -1px var(--ren-elevation-contact),
+			0 8px 16px -6px var(--ren-elevation-ambient);
 		--ren-shadow-lg:
-			var(--ren-elevation-rim),
-			0 4px 10px -4px
-				color-mix(
-					in srgb,
-					var(--ren-elevation-key)
-						calc(var(--ren-elevation-contact-strength) * 1.5),
-					transparent
-				),
-			0 26px 52px -24px
-				color-mix(
-					in srgb,
-					var(--ren-elevation-key)
-						calc(var(--ren-elevation-ambient-strength) * 1.45),
-					transparent
-				);
-
+			var(--ren-elevation-rim), 0 3px 8px -2px var(--ren-elevation-contact),
+			0 14px 28px -10px var(--ren-elevation-ambient);
 		--ren-shadow-xl:
-			var(--ren-elevation-rim),
-			0 8px 20px -8px
-				color-mix(
-					in srgb,
-					var(--ren-elevation-key)
-						calc(var(--ren-elevation-contact-strength) * 1.75),
-					transparent
-				),
-			0 40px 72px -28px
-				color-mix(
-					in srgb,
-					var(--ren-elevation-key)
-						calc(var(--ren-elevation-ambient-strength) * 1.6),
-					transparent
-				);
+			var(--ren-elevation-rim), 0 6px 14px -4px var(--ren-elevation-contact),
+			0 24px 48px -14px var(--ren-elevation-ambient);
 
 		/* Recessed counterpart: the rim moves to the bottom and the shade inward, so
 		   a control looks pressed into its surface instead of sitting on it. */
 		--ren-shadow-inset:
-			inset 0 var(--ren-border-width-base) 3px -1px
-				color-mix(
-					in srgb,
-					var(--ren-elevation-key)
-						calc(var(--ren-elevation-contact-strength) * 2),
-					transparent
-				),
+			inset 0 var(--ren-border-width-base) 3px -1px var(--ren-elevation-contact),
 			inset 0 calc(var(--ren-border-width-thin) * -1) 0
 				color-mix(
 					in srgb,
@@ -688,13 +624,6 @@
 		--ren-tone-strong-lc: 35% 0.085;
 		--ren-tone-ink-lc: 87% 0.085;
 
-		/* --- DERIVED TEXT ------------------------------------------------------- */
-		--ren-color-placeholder: color-mix(
-			in srgb,
-			var(--ren-color-text-muted) 70%,
-			var(--ren-color-surface-raised)
-		);
-
 		/* --- DERIVED BACKGROUND / LIFT ------------------------------------------- */
 		/* Elevation is neutral; brand color belongs to interaction, not every surface. */
 		--ren-lift: var(--ren-color-white);
@@ -773,8 +702,8 @@
 		/* Elevation: geometry is shared with light; only the three dials move. The rim
 		   drops to a faint sheen because there is no white to catch, and the key is
 		   pure black so depth reads without milky haze. */
-		--ren-elevation-rim-strength: 9%;
-		--ren-elevation-contact-strength: 18%;
-		--ren-elevation-ambient-strength: 26%;
+		--ren-elevation-rim-strength: 6%;
+		--ren-elevation-contact-strength: 15%;
+		--ren-elevation-ambient-strength: 22%;
 	}
 }

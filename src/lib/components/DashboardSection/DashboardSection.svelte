@@ -5,7 +5,7 @@
 
 	const {
 		title,
-		subtitle = '',
+		subtitle,
 		icon,
 		titleColor = 'text',
 		spaced = true,
@@ -16,22 +16,15 @@
 	}: DashboardSectionProps = $props();
 </script>
 
-<Card class="ren-dashboard-section {className}" {spaced} {footer}>
-	<div class="ren-dashboard-section__header">
-		<Title
-			{title}
-			{subtitle}
-			{icon}
-			size="md"
-			color={titleColor}
-			iconColor="primary"
-		/>
-		{#if actions}
-			<div class="ren-dashboard-section__actions">{@render actions()}</div>
-		{/if}
-	</div>
-
-	{@render children?.()}
+<Card class="ren-dashboard-section {className}" {spaced} {children} {footer}>
+	{#snippet header()}
+		<div class="ren-dashboard-section__header">
+			<Title {title} {subtitle} {icon} color={titleColor} iconColor="primary" />
+			{#if actions}
+				<div class="ren-dashboard-section__actions">{@render actions()}</div>
+			{/if}
+		</div>
+	{/snippet}
 </Card>
 
 <style>

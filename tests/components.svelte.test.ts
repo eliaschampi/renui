@@ -12,6 +12,7 @@ import {
 	Button,
 	Checkbox,
 	createToaster,
+	DashboardSection,
 	DropdownItem,
 	Notification,
 	NumberInput,
@@ -69,6 +70,32 @@ describe('Toaster', () => {
 		expect(region.parentElement).toBe(document.body);
 		expect(region.textContent).toContain('Saved');
 	});
+});
+
+it('renders dashboard actions, body and footer in their Card sections', () => {
+	const target = render(DashboardSection, {
+		title: 'Activity',
+		actions: createRawSnippet(() => ({
+			render: () => '<button>Refresh</button>'
+		})),
+		children: createRawSnippet(() => ({ render: () => '<p>Updates</p>' })),
+		footer: createRawSnippet(() => ({
+			render: () => '<a href="/all">See all</a>'
+		}))
+	});
+	const card = target.querySelector('.ren-card')!;
+	expect(card.querySelector('.ren-card__header h3')?.textContent).toBe(
+		'Activity'
+	);
+	expect(card.querySelector('.ren-card__header button')?.textContent).toBe(
+		'Refresh'
+	);
+	expect(card.querySelector('.ren-card__content')?.textContent.trim()).toBe(
+		'Updates'
+	);
+	expect(card.querySelector('.ren-card__footer a')?.getAttribute('href')).toBe(
+		'/all'
+	);
 });
 
 describe('Button', () => {

@@ -3,10 +3,8 @@
 // Caps use the measured 1.2.0 baseline. Loading caps at its 2.0 size. A
 // release raises only a cap its growth passed, to about 10 B above the new
 // measurement (0.1% on all exports, the spread seen between Node/zlib builds),
-// and README.md names the cause: in 2.2.0, Calendar and DatePicker for
-// type="month", TimePicker for the Select fixes it bundles. Figures come from
-// Node 22.23.3 (zlib 1.3.1), the build that reproduces the 2.0.0 numbers byte
-// for byte.
+// and README.md records each release. The native TimePicker in 2.3.0 lowers
+// its cap to 4,650 B. Reference measurements use Node 22.23.3 (zlib 1.3.1).
 // Divider rounds up a few bytes: its gzip output varies by platform.
 // Fully minified Vite production ES bundles (Rolldown + Lightning CSS) with
 // Svelte external; JavaScript and CSS gzip (level 9) separately, then sum.
@@ -45,7 +43,7 @@ const BUNDLES = [
 	['Loading', named('Loading'), 1_375],
 	['Calendar', named('Calendar'), 5_935],
 	['DatePicker', named('DatePicker'), 11_355],
-	['TimePicker', named('TimePicker'), 9_325],
+	['TimePicker', named('TimePicker'), 4_650],
 	['Message', named('Message'), 1_585],
 	['MessageList', named('MessageList'), 3_070],
 	[

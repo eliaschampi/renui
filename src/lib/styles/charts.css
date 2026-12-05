@@ -35,6 +35,7 @@
 		gap: var(--ren-space-2xs);
 	}
 
+	.ren-chart-swatch,
 	.ren-chart-tooltip__dot {
 		flex: 0 0 var(--ren-space-xs);
 		height: var(--ren-space-xs);

@@ -15,10 +15,8 @@ import {
 	monthKey,
 	parseDate,
 	parseMonth,
-	parseTime,
 	toIsoDate,
 	toIsoMonth,
-	toTime,
 	weekStartOf
 } from '../src/lib/utils/date';
 import {
@@ -101,14 +99,6 @@ describe('date utils', () => {
 		expect(weekStartOf('en-US')).toBe(0);
 		expect(weekStartOf('es-ES')).toBe(1);
 		expect(weekStartOf('not a locale!')).toBe(0);
-	});
-
-	it('converts times of day to minutes and back', () => {
-		expect(parseTime('09:30')).toBe(570);
-		expect(parseTime('23:59:59')).toBe(1439);
-		expect(parseTime('24:00')).toBeUndefined();
-		expect(parseTime('9:30')).toBeUndefined();
-		expect(toTime(570)).toBe('09:30');
 	});
 
 	it('parses and formats YYYY-MM months without timezone drift', () => {

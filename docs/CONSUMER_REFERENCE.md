@@ -420,7 +420,7 @@ import type { ButtonProps, RenColor, RenSize } from '@renui/svelte';
 | `FileUpload`       | `bind:files`, `accept`, `multiple`, `maxSize`, `validateFile`                                                                       | Queue + validation + removal                                                   |
 | `DatePicker`       | `type` (`'date'` \| `'month'`), `bind:value` or `range` + `bind:start`/`bind:end`, `min`, `max`, `isDateDisabled`, `format`, `name` | `YYYY-MM-DD` or `YYYY-MM`; range submits `start/end`                           |
 | `Calendar`         | Same date/month props as `DatePicker`, `weekStart`, `onchange`                                                                      | Inline day or 4×3 month grid                                                   |
-| `TimePicker`       | `bind:value`, `interval`, `min`, `max`, `hour12`, plus `Select` field props                                                         | `HH:MM`; labels follow the locale                                              |
+| `TimePicker`       | `bind:value`, `name`, `min`, `max`, `step` (seconds), `clearable`, `hint`, `error`                                                  | Native time string such as `09:07`                                             |
 | `Fieldset`         | `legend`                                                                                                                            | Semantic grouping                                                              |
 | `TagOption`        | `label`, `color`, `selected`, `onclick`                                                                                             | Compact tag choice                                                             |
 

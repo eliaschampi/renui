@@ -182,12 +182,12 @@ Brand seeds also provide the stable filled surface. Dark mode derives a brighter
 
 Feedback states are seeds too. RenUI derives the soft `-bg` and a brighter dark-mode accent from them.
 
-| Seed                   | Default (OKLCH)       | Role                                              |
-| ---------------------- | --------------------- | ------------------------------------------------- |
-| `--ren-status-success` | `oklch(54% 0.16 158)` | Confirmations, positive state                     |
-| `--ren-status-warning` | `oklch(80% 0.17 80)`  | Caution, needs attention                          |
-| `--ren-status-danger`  | `oklch(56% 0.205 24)` | Destructive actions, errors, blocking             |
-| `--ren-status-info`    | `oklch(52% 0.15 210)` | Neutral information (distinct from brand primary) |
+| Seed                   | Role                                |
+| ---------------------- | ----------------------------------- |
+| `--ren-status-success` | Confirmations and positive states   |
+| `--ren-status-warning` | Caution and items needing attention |
+| `--ren-status-danger`  | Destructive actions and errors      |
+| `--ren-status-info`    | Informational feedback              |
 
 Defaults share a perceptually balanced OKLCH system in [`tokens.base.css`](../src/lib/styles/tokens.base.css). Warning keeps a bright amber **solid** (black content) and derives a darker on-surface accent for text/indicators. Accent tints and state backgrounds mix in OKLCH so chroma stays even across hues.
 

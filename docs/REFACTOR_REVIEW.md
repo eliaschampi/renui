@@ -1,5 +1,16 @@
 # Reviews
 
+## 2.3.0 review — 2026-12-04
+
+`TimePicker` now uses the native time editor through `Input`. The slot list and its public props were removed in this minor release. Apps on a `^2` range can receive the change on the next dependency update. The field accepts exact minutes, supports native form validation and reset, and weighs 4,629 B gzip, down from 9,314 B. [Migration guide](./UPGRADE.md#22--230) · [All 20 size measurements](../README.md#lightweight-contract)
+
+- The donut draws normalized SVG circles without measuring its container. Its legend shows tiny shares, follows keyboard focus and moves below the ring when space is limited. A browser regression check covered clearing the data while the ring had focus.
+- Drive cards and rows display tag names in the active language. Long sender names wrap inside message lists. A circular skeleton rendered at 35 × 35 px next to a taller stack of text, where 2.2.0 stretched it to 35 × 77 px.
+- DashboardSection delegates its heading, body and footer to Card. Existing section imports retain their heading level and actions.
+- Collapse uses the field radius and a compact two-layer shadow in both states. In the default theme, placeholder contrast against its field rose from 3.09:1 to 5.80:1 in light mode and measured 8.58:1 in dark mode.
+- The library passed 116 tests. Chromium exercised the components at viewport widths from 320 to 1,280 px. Isolated copies of Coedula, Faztore and Factsur passed type checks and production builds against the packaged candidate.
+- The legacy 1.x codemod rewrites the version to 2.2.0 and preserves the range operator. For example, `^2.2.0` allows 2.3.0. Its dry run flags a sentence in Faztore's architecture guide that names an absent token. The external renweb showcase still documents the 2.2 time slots and needs its example and prop reference updated when adopting 2.3.0.
+
 ## 2.2.0 review — 2026-12-01
 
 A refactor pass added `type="month"` to `Calendar` and `DatePicker`, removed `DateRangeFilter` and fixed defects across components. An audit then reverted every change that neither fixed a reproduced defect nor served a consumer need, so each byte the release adds has a named cause in the [Lightweight Contract](../README.md#lightweight-contract).

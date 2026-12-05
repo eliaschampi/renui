@@ -1,6 +1,51 @@
 # Upgrade
 
-Consumer migration from **Lumi UI 1.x** (`@lumi-ui/svelte`) to **RenUI 2.0** (`@renui/svelte`). Use **pnpm** only. Source remains authoritative.
+Changes for applications upgrading RenUI, including the package rename from Lumi UI 1.x.
+
+## 2.2 → 2.3.0
+
+### TimePicker
+
+`TimePicker` now renders a native time input. It accepts exact times and uses the same field, keyboard focus, hint and error treatment as `Input`. Keep your existing `bind:value`, label and form name. The slot list and its props were removed in 2.3.0. A dependency range of `^2` or `^2.2.0` can resolve this release on the next dependency update, so migrate affected fields before updating.
+
+```svelte
+<TimePicker
+	label="Start time"
+	name="start"
+	bind:value={start}
+	min="08:00"
+	max="17:00"
+/>
+```
+
+Replace `interval` (minutes) with native `step` (seconds) if the form should validate increments. With `min="08:00"`, `step={900}` validates quarter hours starting at 08:00. The browser also handles overnight bounds, such as `min="22:00" max="02:00"`. Use `Select` with explicit options when the permitted times form a fixed list. Remove list-specific `searchable`, `noDataText`, `onopen`, `onclose` and `hour12` props. Use `label` or `aria-label` in place of a custom `placeholder`, and set the field width through its `class`. The native editor follows the browser and operating system's clock conventions.
+
+### Update a consumer
+
+1. In the directory that contains the app's `package.json`, run `pnpm list @renui/svelte svelte --depth 0`. RenUI 2.3.0 requires Svelte `^5.56.4`. For an app on 2.1, apply the [2.2 migration](#21--220) for `DateRangeFilter` and custom `RenMessages` before continuing.
+2. Find direct uses, wrappers and re-exports with `rg -n 'TimePicker|TimePickerProps' src`. Update any slot-list props as described above. `Input type="time"` already uses the native editor.
+3. Once 2.3.0 is on npm, use the install and verification commands below. For another app, `pnpm add --save-exact @renui/svelte@2.3.0` installs this exact release. Run that app's type check and production build.
+4. Confirm the installed version with `pnpm list @renui/svelte --depth 0`. Test any affected form with a time such as `09:07`, then commit the app's manifest, lockfile and any migrated call sites together.
+
+Coedula, Faztore and Factsur Web lock RenUI at 2.2.0, so all three can go straight to 2.3.0. Their manifests specify pnpm 10.33.2 and Node 22.12 or later. Coedula and Factsur lock Svelte at 5.56.10 and Faztore at 5.56.4. Run the commands from the listed directory with the app's usual development environment.
+
+| App and directory        | Current RenUI range | Update and verify                                                                    |
+| ------------------------ | ------------------- | ------------------------------------------------------------------------------------ |
+| Coedula, repository root | `^2.2.0`            | `pnpm add '@renui/svelte@^2.3.0'` · `pnpm run check && pnpm run build`               |
+| Faztore, repository root | `2.2.0`             | `pnpm add --save-exact @renui/svelte@2.3.0` · `pnpm run typecheck && pnpm run build` |
+| Factsur, `web/`          | `^2.2.0`            | `pnpm add '@renui/svelte@^2.3.0'` · `pnpm run check && pnpm run build`               |
+
+- **Coedula.** Attendance and schedule forms already use `Input type="time"`. Check the Drive move dialog and its destination picker in both themes. The theme defines its own medium through extra-large shadows using RenUI's shared rim.
+- **Faztore.** The sale composer already uses `Input type="time"`. Check its selectors and the catalog menu in both themes. Faztore supplies its own brand seeds, and the catalog menu consumes the shared overlay shadow.
+- **Factsur Web.** There are no `TimePicker` fields to migrate. Check the company switcher and the dropdown inside the sale-result dialog in both themes. Factsur uses the updated default brand seeds over its own warm neutrals.
+
+### Other changes
+
+- Keep both `Card` and `DashboardSection` imports. `DashboardSection` now puts its heading and actions in Card's `.ren-card__header`. Update a custom selector only if it looked for the heading inside `.ren-card__content`. Its heading stays at `h3`, so Factsur's `Card` with `Title level={2}` can keep its existing heading hierarchy.
+- `DashboardDonutChart` places its legend beside the ring when space allows. The legend includes small shares, and keyboard exploration highlights the matching entry. The center caption and value are available to assistive technology.
+- Drive cards and lists show localized tag names. Cards with a click handler respond to Enter. When a double-click handler is supplied, Enter opens the file. The browser context menu is available on cards without a custom menu.
+- `Collapse` uses the field corner radius and a short contact shadow. A disabled toggle leaves the open panel content at full contrast. Sender names and times wrap in `Message`, and a circular `Skeleton` keeps its diameter beside taller rows.
+- The default azure and orchid brand colors have been adjusted. Field placeholder text uses the muted text color in both themes. The shared elevation scale gives cards a compact shadow and floating overlays a wider one.
 
 ## 2.1 → 2.2.0
 
@@ -49,7 +94,7 @@ Includes the 1.2.1 fixes for narrow table pagination and scroll chaining. The cu
 
 ### Codemod
 
-Run it from a RenUI checkout; RenUI's own source is the ground truth for which tokens exist, and its `package.json` for the version 1.x pins move to.
+Run it from a RenUI checkout. The 1.x codemod rewrites the version to 2.2.0 and preserves the existing range operator. A range such as `^2.2.0` allows 2.3.0. Check the [2.3.0 migration](#22--230) if the app uses `TimePicker`.
 
 ```bash
 node scripts/migrate-2.0.mjs <app-dir>           # dry run: every change and problem

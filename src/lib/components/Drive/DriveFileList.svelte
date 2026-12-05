@@ -5,11 +5,11 @@
 </script>
 
 <script lang="ts">
+	import { Chip } from '../Chip';
 	import { Icon } from '../Icon';
 	import { useRenLocale } from '../../i18n';
 	import { Table } from '../Table';
 	import {
-		driveTagColorCssVar,
 		formatFileSize,
 		formatDriveDate,
 		getDriveTagByHash,
@@ -18,18 +18,9 @@
 		getFileIcon,
 		type DriveDateFormatter
 	} from '../../utils/drive';
-	import type { DriveFileItem } from './types';
+	import type { DriveFileItem, DriveFileViewProps } from './types';
 
-	interface Props {
-		files: DriveFileItem[];
-		selectedFiles: string[];
-		isTrash?: boolean;
-		onfileclick?: (file: DriveFileItem) => void;
-		onfiledblclick?: (file: DriveFileItem) => void;
-		onfilecontextmenu?: (event: MouseEvent, file: DriveFileItem) => void;
-		onfiledragstart?: (event: DragEvent, file: DriveFileItem) => void;
-		onfiledragend?: () => void;
-		onfiledrop?: (event: DragEvent, file: DriveFileItem) => void;
+	interface Props extends DriveFileViewProps {
 		formatDate?: DriveDateFormatter;
 	}
 
@@ -120,10 +111,7 @@
 					>{file.name}</span
 				>
 				{#if tagOption}
-					<span
-						class="ren-drive-file-list__tag"
-						style:--drive-tag-color={driveTagColorCssVar(tagOption.color)}
-					></span>
+					<Chip size="sm" color={tagOption.color}>{tagOption.name}</Chip>
 				{/if}
 			</div>
 		</td>
@@ -155,11 +143,7 @@
 		width: 100%;
 		min-width: 0;
 		padding: var(--ren-space-2xs);
-		border: none;
-		background: transparent;
 		color: var(--ren-color-text);
-		text-align: left;
-		font: inherit;
 	}
 
 	.ren-drive-file-list__name-text {
@@ -176,13 +160,5 @@
 	.ren-drive-file-list__meta {
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-sm);
-	}
-
-	.ren-drive-file-list__tag {
-		width: var(--ren-drive-tag-dot-size);
-		height: var(--ren-drive-tag-dot-size);
-		border-radius: var(--ren-radius-full);
-		flex-shrink: 0;
-		background: var(--drive-tag-color, var(--ren-color-border));
 	}
 </style>

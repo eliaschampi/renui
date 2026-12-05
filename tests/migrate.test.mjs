@@ -13,7 +13,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 // Vitest runs from the checkout root.
 const CODEMOD = resolve('scripts/migrate-2.0.mjs');
-const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 const roots = [];
 
 afterEach(() => {
@@ -86,16 +85,14 @@ describe('migrate-2.0', () => {
 		expect(app.has('lumi-theme.css')).toBe(true);
 	});
 
-	it('pins 1.x to this release and keeps words that only contain Lumi', () => {
+	it('keeps the 1.x migration on RenUI 2 and preserves words that only contain Lumi', () => {
 		const app = createApp({
 			'package.json': '{ "dependencies": { "@lumi-ui/svelte": "^1.2.1" } }\n',
 			'README.md': 'Lumi UI, Lumi, Lumière, luminous\n'
 		});
 		const { status, stdout } = app.migrate();
 		expect(status, stdout).toBe(0);
-		expect(app.read('package.json')).toContain(
-			`"@renui/svelte": "^${version}"`
-		);
+		expect(app.read('package.json')).toContain('"@renui/svelte": "^2.2.0"');
 		expect(app.read('README.md')).toBe('RenUI, RenUI, Lumière, luminous\n');
 	});
 });

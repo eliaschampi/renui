@@ -23,7 +23,7 @@ export function formatChartPercent(
 ): string {
 	return numberFormat(locale, {
 		style: 'percent',
-		maximumFractionDigits: 0
+		maximumFractionDigits: 2
 	}).format(value);
 }
 

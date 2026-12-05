@@ -1,31 +1,28 @@
-import type { SelectProps } from '../Select';
+import type { InputProps } from '../Input';
 
-/**
- * A `Select` of times of day. Values are `HH:MM` (24-hour) strings, as native
- * time inputs use; labels follow the locale. For minute-exact entry use
- * `Input type="time"`.
- */
+/** Native time field with a string value and native form constraints. */
 export interface TimePickerProps extends Omit<
-	SelectProps,
+	InputProps,
+	| 'type'
 	| 'value'
-	| 'options'
+	| 'defaultValue'
+	| 'defaultvalue'
+	| 'min'
+	| 'max'
 	| 'placeholder'
-	| 'searchMode'
-	| 'onsearch'
-	| 'loading'
 	| 'onchange'
+	| 'width'
 > {
-	/** Selected time, `HH:MM` (bindable) */
+	/** Bindable native time, usually `HH:MM`. Empty when unset. */
 	value?: string;
-	/** Minutes between options, counted from midnight @default 30 */
-	interval?: number;
-	/** Earliest option, `HH:MM` */
+	/** Native form reset value. */
+	defaultValue?: string;
+	/** Earliest time. A later value than max starts an overnight window. */
 	min?: string;
-	/** Latest option, `HH:MM` */
+	/** Latest time. An earlier value than min ends an overnight window. */
 	max?: string;
-	/** 12-hour clock @default the locale's */
-	hour12?: boolean;
-	/** @default locale "Select a time" */
-	placeholder?: string;
+	/** Native step in seconds, or `'any'`. The browser defaults to 60 seconds. */
+	step?: number | 'any';
+	/** Committed native time, including seconds when supported by the step. */
 	onchange?: (value: string) => void;
 }
