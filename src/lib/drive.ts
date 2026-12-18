@@ -44,4 +44,4 @@ export type {
 
 export { renDriveEn, renDriveEs } from './i18n';
 export type { RenDriveMessages } from './i18n';
-export type { DriveFileItem } from './components/Drive';
+export type { DriveFileItem, DriveFilePreviewItem } from './components/Drive';

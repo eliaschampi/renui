@@ -1,7 +1,7 @@
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DriveFileCard, DriveFileList, DriveFilePreview } from '../src/lib';
-import type { DriveFileItem } from '../src/lib';
+import type { DriveFileItem, DriveFilePreviewItem } from '../src/lib';
 import { cleanupRendered, press, render } from './helpers';
 
 afterEach(() => {
@@ -132,6 +132,32 @@ describe('DriveFilePreview', () => {
 			b.textContent?.trim()
 		);
 		expect(buttons).not.toContain('Download');
+	});
+
+	it('accepts a minimal DriveFilePreviewItem and passes it to ondownload', () => {
+		const item: DriveFilePreviewItem = {
+			code: 'p1',
+			name: 'diagram.png',
+			type: 'img',
+			size: 2048,
+			mime_type: 'image/png',
+			updated_at: '2026-12-17T19:05:00Z'
+		};
+		const ondownload = vi.fn();
+		render(DriveFilePreview, {
+			open: true,
+			file: item,
+			ondownload,
+			serveUrl: (code) => `/preview/${code}`
+		});
+
+		const img = document.querySelector<HTMLImageElement>('img')!;
+		expect(img.getAttribute('src')).toBe('/preview/p1');
+		const download = [...document.querySelectorAll('button')].find(
+			(button) => button.textContent?.trim() === 'Download'
+		)!;
+		download.click();
+		expect(ondownload).toHaveBeenCalledExactlyOnceWith(item);
 	});
 });
 

@@ -13,7 +13,10 @@
 	};
 </script>
 
-<script lang="ts">
+<script
+	lang="ts"
+	generics="T extends DriveFilePreviewItem = DriveFilePreviewItem"
+>
 	import Download from '@lucide/svelte/icons/download';
 	import FileIcon from '@lucide/svelte/icons/file';
 	import Music from '@lucide/svelte/icons/music';
@@ -27,19 +30,9 @@
 		getDriveServeUrl,
 		getDriveTypeLabel,
 		getFileColor,
-		getFileIcon,
-		type DriveDateFormatter,
-		type DriveServeUrlResolver
+		getFileIcon
 	} from '../../utils/drive';
-	import type { DriveFileItem } from './types';
-
-	interface Props {
-		open: boolean;
-		file: DriveFileItem | null;
-		ondownload?: (file: DriveFileItem) => void;
-		formatDate?: DriveDateFormatter;
-		serveUrl?: DriveServeUrlResolver;
-	}
+	import type { DriveFilePreviewItem, DriveFilePreviewProps } from './types';
 
 	let {
 		open = $bindable(false),
@@ -47,7 +40,7 @@
 		ondownload,
 		formatDate,
 		serveUrl = getDriveServeUrl
-	}: Props = $props();
+	}: DriveFilePreviewProps<T> = $props();
 
 	const i18n = useRenLocale(COPY);
 

@@ -67,7 +67,7 @@ export type {
 	DividerSpacing
 } from './components/Divider';
 export { Divider } from './components/Divider';
-export type { DriveFileItem } from './components/Drive';
+export type { DriveFileItem, DriveFilePreviewItem } from './components/Drive';
 export {
 	DriveFileCard,
 	DriveFileGrid,

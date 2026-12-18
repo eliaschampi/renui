@@ -204,6 +204,16 @@ describe('packaging', () => {
 		);
 	});
 
+	it('keeps the Message bubble clamp and Button label shrink in the shipped CSS', () => {
+		const message = SOURCES['../src/lib/components/Message/Message.svelte'];
+		const button = SOURCES['../src/lib/components/Button/Button.svelte'];
+
+		expect(message).toMatch(
+			/\.ren-message__bubble \{[^}]*max-inline-size:\s*100%;/s
+		);
+		expect(button).toMatch(/\.ren-button__text \{[^}]*min-inline-size:\s*0;/s);
+	});
+
 	it('keeps plain overscroll containment on overlays only', () => {
 		const sources = sourcesOf(/\.(css|svelte)$/);
 		const offenders = Object.keys(sources)

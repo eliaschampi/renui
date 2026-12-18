@@ -290,6 +290,7 @@
 	.ren-button__text {
 		display: inline-flex;
 		align-items: center;
+		min-inline-size: 0;
 	}
 
 	@media (forced-colors: active) {

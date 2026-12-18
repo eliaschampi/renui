@@ -1,5 +1,13 @@
 # Reviews
 
+## 2.3.1 review — 2026-12-18
+
+Patch release: no prop, token or entry point is removed. `DriveFilePreview` now accepts a minimal `DriveFilePreviewItem` and stays generic over it, so `DriveFileItem` callers are unchanged and other apps can preview their own file records.
+
+- `Message` clamps its bubble to `max-inline-size: 100%` of the content column. In Chromium at 320, 375 and 1440 px, a 120-character attachment name inside the bubble stayed within the 80% bubble (232 px at 320 px; 826 px without the rule), ellipsised, and left no horizontal scroll.
+- `Button` gives `.ren-button__text` `min-inline-size: 0`. Without it the same attachment button widened the message-list scroll area to 575 px at 320 px while its own box stayed 209 px. The unproven `Button` min/max width, bubble `min-inline-size` and `MessageList` content `min-inline-size` rules were removed after measuring no layout change.
+- Verification: `pnpm run lint`, `pnpm run check`, `pnpm run test` (118 tests in jsdom), `pnpm run package`, `pnpm run size` (20/20 within budget) and `git diff --check`; Chromium layout checks at 320, 375 and 1440 px.
+
 ## 2.3.0 review — 2026-12-04
 
 `TimePicker` now uses the native time editor through `Input`. The slot list and its public props were removed in this minor release. Apps on a `^2` range can receive the change on the next dependency update. The field accepts exact minutes, supports native form validation and reset, and weighs 4,629 B gzip, down from 9,314 B. [Migration guide](./UPGRADE.md#22--230) · [All 20 size measurements](../README.md#lightweight-contract)

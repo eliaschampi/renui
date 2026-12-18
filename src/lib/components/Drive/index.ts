@@ -4,4 +4,4 @@ export { default as DriveFileList } from './DriveFileList.svelte';
 export { default as DriveFilePreview } from './DriveFilePreview.svelte';
 export { default as DriveFileUploader } from './DriveFileUploader.svelte';
 export { default as DriveSidebar } from './DriveSidebar.svelte';
-export type { DriveFileItem } from './types';
+export type { DriveFileItem, DriveFilePreviewItem } from './types';

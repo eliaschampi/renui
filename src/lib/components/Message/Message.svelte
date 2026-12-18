@@ -127,6 +127,7 @@
 
 	/* Bubble: one recipe; variants only choose fill, border and ink. */
 	.ren-message__bubble {
+		max-inline-size: 100%;
 		padding: var(--ren-space-xs) var(--ren-space-sm);
 		font-size: var(--ren-font-size-sm);
 		line-height: var(--ren-line-height-normal);

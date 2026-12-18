@@ -2,6 +2,14 @@
 
 Changes for applications upgrading RenUI, including the package rename from Lumi UI 1.x.
 
+## 2.3.0 → 2.3.1
+
+Patch release. No component props, tokens or entry points are removed or renamed; no code changes are required. Install the exact release with `pnpm add --save-exact @renui/svelte@2.3.1`, then run the app's type check and build.
+
+- `Message` clamps its bubble to the content column (`max-inline-size: 100%`), so a long unbreakable child such as a file name inside a button wraps or ellipsises instead of widening the list.
+- `Button` lets its label span shrink (`min-inline-size: 0`), so an ellipsis inside a button stays inside the control on narrow screens.
+- `DriveFilePreview` accepts a minimal `DriveFilePreviewItem` (`code`, `name`, `type`, `size`, `mime_type`, `updated_at`) instead of requiring the full `DriveFileItem`; `DriveFileItem` still satisfies it. The component is generic over the item type, so `ondownload` keeps the caller's file type. `DriveFilePreviewItem` is exported from `@renui/svelte` and `@renui/svelte/drive`.
+
 ## 2.2 → 2.3.0
 
 ### TimePicker

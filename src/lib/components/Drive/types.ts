@@ -1,4 +1,9 @@
-import type { DriveFileType, DriveScope } from '../../utils/drive';
+import type {
+	DriveDateFormatter,
+	DriveFileType,
+	DriveScope,
+	DriveServeUrlResolver
+} from '../../utils/drive';
 
 export interface DriveFileItem {
 	code: string;
@@ -13,6 +18,21 @@ export interface DriveFileItem {
 	deleted_at: string | null;
 	created_at: string;
 	updated_at: string;
+}
+
+export type DriveFilePreviewItem = Pick<
+	DriveFileItem,
+	'code' | 'name' | 'type' | 'size' | 'mime_type' | 'updated_at'
+>;
+
+export interface DriveFilePreviewProps<
+	T extends DriveFilePreviewItem = DriveFilePreviewItem
+> {
+	open: boolean;
+	file: T | null;
+	ondownload?: (file: T) => void;
+	formatDate?: DriveDateFormatter;
+	serveUrl?: DriveServeUrlResolver;
 }
 
 export interface DriveFileViewProps {
