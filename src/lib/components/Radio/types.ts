@@ -13,7 +13,7 @@ export interface RadioProps {
 	label?: string;
 	/** Secondary line (inside label — full card stays clickable) */
 	description?: string;
-	/** Bordered card row (auto when `description` is set) */
+	/** A row with a ground of its own (auto when `description` is set) */
 	option?: boolean;
 	/** Disables interaction on option cards (e.g. while saving) */
 	busy?: boolean;

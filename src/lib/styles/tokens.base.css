@@ -209,8 +209,8 @@
 		);
 
 		/* Solid fills, and the ink on them: white below the luminance where both
-		   read alike; above it, the fill itself dimmed until it reads 5.5:1, so a
-		   green carries a deep green. Neither drops under 4.5:1. */
+		   read alike; above it, the fill itself dimmed until it reads 5.5:1, so an
+		   amber carries a deep brown. Neither drops under 4.5:1. */
 		--ren-solid-recipe: max(l, var(--ren-solid-lightness)) c h;
 		--ren-foreground-recipe: xyz-d65
 			calc(
