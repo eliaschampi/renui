@@ -118,7 +118,7 @@
 		justify-content: space-between;
 		gap: var(--ren-space-md);
 		inline-size: 100%;
-		padding: var(--ren-space-md);
+		padding: var(--ren-space-sm) var(--ren-space-md);
 		background: var(--ren-color-surface-inset);
 		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-option);
