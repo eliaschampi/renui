@@ -61,7 +61,7 @@ El código de salida 1 indica que quedan decisiones pendientes y puede aparecer 
 **FactSur Web**
 
 - En `src/routes/(app)/[tenant=slug]/+layout.svelte` conserva el slug, los permisos y la sección activa. Elimina el layout padre únicamente si al quitar la importación de patrones solo reenvía `children`. En `CompanySwitcher` usa `SidebarHeader` como disparador y comprueba tanto el acceso a la misma sección como el regreso al inicio de la empresa de destino cuando corresponda.
-- Migra `FilteredPage` una vez. Usa `Heading` para título y acciones, y `PageSidebar` para filtros y resultados. Evita duplicar el disparador móvil. Comprueba que a 390 px sigan accesibles filtros, menú y acción principal. Conserva la paleta azul y orquídea en `ren-theme.css`.
+- Migra `FilteredPage` una vez. Usa `Heading` para título y acciones, y `PageSidebar` para filtros y resultados. Con un `id` en `PageSidebar`, el botón de filtros sigue en el encabezado y no aparece dos veces. Comprueba que a 390 px sigan accesibles filtros, menú y acción principal. Conserva la paleta azul y orquídea en `ren-theme.css`.
 - Verifica `MoneyCard` con importes largos, el cambio de empresa y el menú dentro del diálogo de venta. La prueba aislada de una tarjeta no cubre el flujo de venta.
 
 **Cierre.** Repite `node scripts/migrate-3.0.mjs "$app" --list` y resuelve los diagnósticos. Ejecuta los controles del proyecto y `pnpm --dir "$app" run check` y `pnpm --dir "$app" run build`. Compara las mismas capturas y acciones antes de extender el cambio. Mide por separado los bytes transferidos y la respuesta a las interacciones.
@@ -101,10 +101,20 @@ Where the header switches something, such as the company or the branch, it is th
 
 **The account menu.** A `Person` as the first thing in the `content` of a `Dropdown`, then its `DropdownItem`s.
 
-**A page with a side.** `PageSidebar` holds both columns, and on a phone draws the button that opens the side in a drawer. Remove the two-column classes, the button in the heading and, unless something else opens it, the state. The side is the drawer: there is no `drawer` snippet, and a `DriveSidebar` in it has no `closable` or `onclose`.
+**A page with a side.** `PageSidebar` holds both columns: what was beside the side goes inside it. On a phone the side is a drawer, and the component draws the button that opens it. Remove the two-column classes, the button in the heading (`ren-page-sidebar__mobile-trigger`) and, unless something else opens it, the state. There is no `drawer` snippet, and a `DriveSidebar` in the side has no `closable` or `onclose`.
+
+To keep the button in the heading, name the side and point the button at it. The browser opens the drawer, so it needs neither `onclick` nor state:
 
 ```svelte
-<PageSidebar title="Payment filters" bind:open={filtersOpen}>
+<Heading level={1} title="Payments">
+	{#snippet actions()}
+		<Button popovertarget="filters" class="ren-page-sidebar__open">
+			Filters
+		</Button>
+	{/snippet}
+</Heading>
+
+<PageSidebar id="filters" title="Payment filters">
 	{#snippet sidebar()}
 		<Fieldset legend="State">…</Fieldset>
 	{/snippet}
@@ -144,7 +154,7 @@ With a face it is a `Person` (`name`, `description`, `src`, `href`, `size="sm"` 
 
 **Fields and buttons in a line** (`ren-form-action-row`, `ren-inline-filters`, `ren-toolbar-field`). Put them straight inside `ren-field-row`; a field sizes itself, so its wrapper goes. A field in the `actions` of a `Card` or a `Heading` needs no wrapper either.
 
-**Groups of a sidebar** (`ren-page-sidebar__section` and `__label`). `<Fieldset legend>` around fields, or a `List` that starts with a `ListHeader`.
+**Groups of a sidebar** (`ren-page-sidebar__section`, `__label` and `__radio-group`). `<Fieldset legend>` around fields, or a `List` that starts with a `ListHeader`. Choices are `<Radio option>` rows in a `ren-radio-option-list`.
 
 **A total** (`ren-total-box`). The `tfoot` snippet of the `Table` it sums up.
 
@@ -186,6 +196,7 @@ The canvas and the ink still follow the primary seed.
 - `onupload` of `DriveFileUploader` receives `report(percent)` after the file. A function of yours with an optional second parameter, such as a name, takes the report for it: pass `(file) => upload(file)`.
 - A `Dialog` is a native `<dialog>` at the end of the body, with no `role` written: in scripts and tests select `dialog`, not `[role="dialog"]`, which finds nothing and says nothing.
 - `Select` and `DatePicker` can be cleared unless they are `required`; `clearable={false}` still decides.
+- `height` of `DashboardChart` and `DashboardBarChart` is the least they measure: they grow with the card or the column that holds them.
 - `Collapse` is a `<details>`: those that share a `name` close each other, and find-in-page opens them.
 - `Card` is `spaced` by default and `Chip` is `sm`. The codemod writes out `spaced={false}` and `size="md"` where an app relied on the old defaults: look at each and drop it where the new one reads better.
 - An app with its own copy of `RenMessages` gets the changed keys from its type check.
@@ -193,11 +204,12 @@ The canvas and the ink still follow the primary seed.
 ### What changes on screen
 
 - **The root is 16px**, the size the reader chose, not 14px. RenUI drew its scales again for it, on whole pixels; `rem` values of the app's own CSS grow by 14% and are worth a look.
-- **Light instead of lines.** Cards, menus and fields have no outline by day: paper stands on the canvas, fields are wells. A box that an app draws with `--ren-color-border` looks out of place now: use `--ren-color-surface-inset` for its ground, or `--ren-color-edge` for its border. The bar, the navigation and a level-one heading lie on the canvas itself.
+- **Light instead of lines.** Cards, menus and fields have no outline by day: paper stands on the canvas, fields are wells. A box that an app draws with `--ren-color-border` looks out of place now: use `--ren-color-surface-inset` for its ground, or `--ren-color-edge` for its border. The navigation, the bar and a level-one heading are paper too.
 - **The name of a field is inside it.** A field with a `label` is 56px high instead of a label over 40px. In a `ren-field-row` or a `ren-flex` a button takes the height of the fields beside it.
 - **Air by default.** `AppShell`, `Dialog` and the side of `PageSidebar` space what they hold. A `ren-stack` inside them still decides its own gap; a margin added by hand to make up for the old shell can go.
-- **Color.** Lavender and graphite on a canvas that takes its hue from the brand, with teal for information and vermilion for danger. An app with its own seeds keeps them; only the canvas and the ink follow its primary, unless it declares them. The ink on a bright fill is a deep shade of it, not black.
-- **Facts.** The label of a `Fact` is small text, not capitals, and only a fact that can be pressed has a ground.
+- **Color.** Lavender and graphite on a canvas that takes its hue from the brand, with cerulean for information and vermilion for danger. An app with its own seeds keeps them; only the canvas and the ink follow its primary, unless it declares them. The ink on a bright fill is a deep shade of it, not black.
+- **Facts.** The label of a `Fact` is small text, not capitals. Each fact has a ground of its own, on the canvas and on a card.
+- **Tables.** Names, rows and paging are one sheet of paper, so a `Card` around a `Table` can go. What a cell says wraps before the table scrolls, and the buttons of the last cell stay in view when it does.
 - **Action color.** All button variants use the primary tone by default. Set `color="secondary"` for a secondary action. Tooltips remain neutral.
 - **Icons take the size of the text or the control that holds them.** `Icon` has no default size of its own.
 - **On a phone** menus, lists and date pickers open as a sheet at the bottom.

@@ -1,14 +1,16 @@
 # Reviews
 
-## 3.0.0 review — 2026-12-22
+## 3.0.0 review — 2026-12-23
 
-A breaking release. The gap was neither components nor weight: the design language had matured elsewhere and never came back, so each app finished the library by hand. In the four apps on 2.3 a reading of their pages counted 31 page summaries, 17 section headers, about 85 pairs of a name and its detail drawn with classes of their own, and about 279 overrides of a margin. [Migration guide](./UPGRADE.md#23--300) · [Measurements](../README.md#lightweight-contract).
+A breaking release. The gap was neither components nor weight: the design language had matured elsewhere and never came back, so each app finished the library by hand. In the four apps on 2.3 a reading of their pages counted 31 page summaries, 17 section headers, about 85 pairs of a name and its detail drawn with classes of their own, and about 279 overrides of a margin. [Migration guide](./UPGRADE.md#23--300) · [Weight](../README.md#lightweight-contract) · [Speed](./BENCHMARK.md).
 
-- `AppShell` owns the frame and sticky bar. `Heading`, `Person`, `Card` and `ListItem` share identity styles. `Facts` and `Fact` keep label and value semantics.
-- The default root follows browser settings. Popovers, dialogs and anchor positioning replace the old portal and placement code.
-- The local migration trials were rolled back in both consumer repositories. The [migration guide](./UPGRADE.md#23--300) covers the manual decisions. Running the converter on clean copies changed 77 files in Aeduca and 75 in FactSur Web. Both still required manual work.
+- **Light instead of lines.** By day nothing has an outline: paper, wells and what is lit are told apart by their own brightness, in both themes and on every ground. Night, a reader who asks for more contrast and forced colors bring the edge back.
+- **What 2.3.1 did well stays.** A first draft had left the page heading, the bar and the navigation on the bare canvas, let the actions of a table scroll away and taken the ground of a fact. Side by side with 2.3.1 that read worse, so all of it is back, without its borders.
+- **One grammar.** `Heading`, `Person`, `Card` and `ListItem` share one type scale; a field and a fact are the same shape, one to write in and one to read; `Tabs`, `SegmentedControl` and `ToggleGroup` are one switcher.
+- **The platform before JavaScript.** Popovers, dialogs and anchor positioning replace the portal and the placement code. `AppShell` owns the frame, and the document scrolls.
+- **Any brand.** Accents, solids and the ink on them are computed from the seeds. The default identity and the two of the [guide](./GUIDE.md#3-theming-and-color-scheme) are tested for contrast and for readers who confuse red and green.
 
-**Verification.** RenUI passed lint, type checking, 119 unit tests, 37 Chromium checks and 21 bundle budgets. The visual review used sample data in Aeduca and an isolated FactSur MoneyCard. Full consumer migrations, cross-browser verification and a new runtime benchmark remain outstanding.
+**Verification.** Lint, type check, 167 unit tests, 40 checks in Chromium and 21 weight budgets pass. The codemod ran on clean copies of the four apps and changed 67 files in Faztore, 47 in Coedula, 75 in FactSur Web and 77 in Aeduca; the type check then leaves 8, 12, 4 and 13 errors, each with its recipe in the guide. The copy of FactSur Web was finished by hand: its checks, its tests and its build pass, and its pages were read beside 2.3.1 at 1280 and 390 px, by day and by night. Safari, Firefox and the other three apps in use are still to be checked.
 
 ## 2.3.1 review — 2026-12-18
 

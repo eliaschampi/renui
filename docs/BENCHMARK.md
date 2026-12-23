@@ -1,56 +1,49 @@
-# Browser benchmark — 2.0.0
+# Browser benchmark: 2.3.1 and 3.0.0
 
-Final source measured **2026-11-13**, including the light-border/control-shadow adjustment and merged upstream 1.2.1 changes, against the 1.2.0 source at commit `f9826b8`, on Apple M4 (arm64), macOS 27.0.1, Node 26.13.1, headless Chromium **156.0.8078.4**. The benchmark uses a real browser, production Vite builds and the same installed toolchain for both versions. Transfer sizes are reported separately in the [Lightweight Contract](../README.md#lightweight-contract).
-
-## Fixture and method
-
-[`scripts/benchmark.mjs`](../scripts/benchmark.mjs) renders 60 cards in six columns. Each contains a Button, Chip, Progress and Slider: **300 library components**, covering all six semantic colors. Both pages use a 1440 × 1000 viewport and reduced motion.
-
-For each theme and version, the script discards **10 warmup rounds** and records **30 samples**, alternating baseline/current execution order between rounds in one Chromium process. Each sample:
-
-1. Mounts the fixture, flushes Svelte updates and forces style/layout through a bounding-box read.
-2. Sets all 60 range inputs to 75, dispatches input events, flushes updates and forces layout again.
-3. Unmounts the fixture and awaits completion.
-
-Times are in milliseconds. The script reports the sorted sample at index `floor(n / 2)` as the median and nearest-rank p95. For 30 samples, these are the 16th and 29th sorted values. Results below are rounded to one decimal place.
+Measured **2026-12-23** on an Apple M4 with macOS 27.0.1, Node 26.13.1 and headless Chromium **159.0.8154.112**: the source of both versions, built for production with the same Svelte 5.56.4 and Vite. What each one makes a page download is in the [Lightweight Contract](../README.md#lightweight-contract).
 
 ## Results
 
-| Theme | Operation                   | Baseline median | 2.0 median | Baseline p95 | 2.0 p95 |
-| ----- | --------------------------- | --------------: | ---------: | -----------: | ------: |
-| Light | Mount + style/layout        |            11.9 |       11.9 |         13.8 |    13.0 |
-| Light | Slider input + style/layout |             5.4 |        5.3 |          6.9 |     6.6 |
-| Light | Unmount                     |             0.7 |        0.7 |          0.8 |     0.8 |
-| Dark  | Mount + style/layout        |            12.1 |       11.9 |         13.0 |    13.1 |
-| Dark  | Slider input + style/layout |             8.6 |        8.6 |          9.0 |     9.4 |
-| Dark  | Unmount                     |             0.7 |        0.7 |          0.8 |     0.8 |
+Milliseconds of work on the main thread. Half of the samples are under the first pair of figures and 95% under the second.
 
-Median mount/layout is unchanged in light and decreases by **0.2 ms in dark**. Median slider-update decreases by **0.1 ms in light** and is unchanged in dark; unmount medians are unchanged. Dark mount p95 increases by **0.1 ms** and dark update p95 by **0.4 ms**. Light mount/update p95 decrease by 0.8/0.3 ms. The measured result is mixed: it does not establish a universal runtime speedup or an improvement in every metric. Repeated runs are needed to distinguish small changes from machine/browser noise.
+| 60 cards with 300 components | 2.3.1 | 3.0.0 | Change | 95% 2.3.1 | 95% 3.0.0 |
+| ---------------------------- | ----: | ----: | -----: | --------: | --------: |
+| Show them                    |  15.8 |  13.9 |   −12% |      24.3 |      19.6 |
+| Move the 60 sliders          |  11.3 |   7.6 |   −33% |      12.3 |       8.2 |
+| Take them away               |   1.6 |   1.7 |    +5% |       1.7 |       2.0 |
+| Nodes                        | 5,214 | 4,739 |    −9% |           |           |
+| Listeners                    |    82 |    80 |    −2% |           |           |
+| Memory, KB                   | 2,724 | 2,619 |    −4% |           |           |
 
-These timings **do not measure GPU paint/compositing**, network loading, hydration, user-perceived responsiveness, animation smoothness or every component. Layout is forced synchronously, but paint is not awaited. They provide no basis for claiming RenUI is the fastest library or that every application becomes faster. Re-run on representative consumer pages and target devices before drawing broader conclusions.
+| 24 fields and a table of 100 rows | 2.3.1 | 3.0.0 | Change | 95% 2.3.1 | 95% 3.0.0 |
+| --------------------------------- | ----: | ----: | -----: | --------: | --------: |
+| Show them                         |  29.4 |  28.4 |    −3% |      32.1 |      31.0 |
+| Turn the page of the table        |  29.1 |  28.8 |    −1% |      34.4 |      35.4 |
+| Open the menu of a row            |   4.0 |   5.9 |   +46% |       8.5 |      11.8 |
+| Take them away                    |   2.7 |   3.6 |   +34% |       3.9 |       4.3 |
+| Nodes                             | 9,654 | 9,177 |    −5% |           |           |
+| Listeners                         |   339 |   657 |   +94% |           |           |
+| Memory, KB                        | 6,220 | 5,875 |    −6% |           |           |
+
+Controls show sooner and answer in two thirds of the time. A form with a table costs the same to show and to page through. A menu opens 2 ms later than it did, still within one frame of a 60 Hz screen (16.7 ms), and leaving the page takes 1 ms more: every menu and tooltip is a popover of the browser now, whose events do not bubble, so each one listens to its own.
+
+## Method
+
+[`scripts/benchmark.mjs`](../scripts/benchmark.mjs) builds two pages with each version and opens them at 1440 × 1000 with motion on, as most people have it:
+
+- **Controls**: 60 cards, each with a `Button`, a `Chip`, a `Progress` and a `Slider`, in the six colors.
+- **Records**: a card with 24 fields, and a `Table` of 100 rows, each with a checkbox, an `Avatar`, a `Chip`, a `Button` with its `Tooltip` and a `Dropdown`.
+
+After 10 rounds to warm up it takes 40 samples of every step, the two versions by turns so that neither pays alone for a machine that heats up. A sample is the processor time of the main thread from the step until two frames later: script, style, layout and paint, without the wait between frames. Nodes, listeners and memory are what the page holds once it is shown and the garbage is collected.
+
+The figures leave out the graphics card, the network and hydration. They come from one machine and one browser: Safari and Firefox have not been measured, a few percent are noise, and they say nothing about other libraries.
 
 ## Reproduce
 
-Install the repository dependencies, extract the baseline into a temporary directory, and install its locked dependencies. Run from the current repository root:
-
 ```bash
-pnpm install --ignore-scripts --frozen-lockfile
-ren_baseline_dir=$(mktemp -d /tmp/ren-baseline.XXXXXX)
-git archive f9826b8 | tar -x -C "$ren_baseline_dir"
-pnpm --dir "$ren_baseline_dir" install --ignore-scripts --frozen-lockfile
+git worktree add --detach ../renui-2.3.1 v2.3.1
+pnpm --dir ../renui-2.3.1 install --ignore-scripts --frozen-lockfile
+node scripts/benchmark.mjs ../renui-2.3.1
 ```
 
-Point `PLAYWRIGHT_MODULE` to an existing Playwright JavaScript module. The library does not add Playwright as a runtime dependency. If Playwright is not already available, install it in a separate tooling directory and install its Chromium browser:
-
-```bash
-ren_browser_tools=$(mktemp -d /tmp/ren-browser-tools.XXXXXX)
-printf '{"private":true,"type":"module"}\n' > "$ren_browser_tools/package.json"
-pnpm --dir "$ren_browser_tools" add -D playwright
-pnpm --dir "$ren_browser_tools" exec playwright install chromium
-PLAYWRIGHT_MODULE="$ren_browser_tools/node_modules/playwright/index.mjs" \
-  node scripts/benchmark.mjs "$ren_baseline_dir" > /tmp/ren-benchmark.json
-```
-
-Optionally provide `CHROMIUM_PATH=/absolute/path/to/chromium` to choose a browser executable. Record the browser version emitted in the JSON; a different browser or toolchain can produce different timings. For repeated comparisons, retain the tooling lockfile and use the same executable. The script cleans up its fixture builds and servers; the baseline and optional tooling directories remain available for inspection.
-
-To reproduce the bundle-size comparison, run `pnpm run package && pnpm run size` in each source directory. Use identical dependency resolutions and record any toolchain changes when comparing runs.
+It takes half a minute and uses the Chromium it finds; `BROWSER=/path/to/chromium` names another. Leave the machine alone meanwhile: what else runs shows in the 95%.

@@ -263,6 +263,16 @@ A component's required CSS lives in its scoped `<style>`, in `base.css` (recipes
 
 Prefer layout tokens (`--ren-layout-*`, breakpoints already used in `core.css`) over ad-hoc media queries that redefine the design system.
 
+### Speed
+
+A rule costs whenever the page changes, not only where it matches, and a page may hold a hundred rows with a menu each. [`scripts/benchmark.mjs`](./BENCHMARK.md#reproduce) times a change to a shared recipe against another checkout. These are the rules it has taught:
+
+- Ask `:has()` of the smallest element that can answer. Asked of a whole table, a menu that opened in one cell restyled every row and took twice as long; asked of the cell, it does not.
+- What is closed has no anchor, no place and no `::backdrop`. A surface gets them with its content (`.ren-floating:not(:empty)`), a tooltip when it is first asked for.
+- End a selector in one plain class or element. The browser tries `* + *`, or a list such as `:is(.a, .b)`, on every element that comes or goes.
+- Keep `:root:has()` and `body:has()` inside the media query that needs them.
+- Leave `autofocus` out of what mounts closed: each one takes the focus and forces a layout. `onshown` of the overlay helpers is the moment for it.
+
 ---
 
 ## 6. Accessibility Checklist

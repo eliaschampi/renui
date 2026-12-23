@@ -244,6 +244,8 @@ const HINTS = {
 	'ren-navbar-branch': 'remove it: a Chip shortens its own text',
 	'ren-navbar-user-dropdown': 'remove it: a menu is as wide as it needs',
 	'ren-page-sidebar__label': 'use <Fieldset legend>, or a ListHeader',
+	'ren-page-sidebar__mobile-trigger':
+		'PageSidebar draws this button; to keep yours, give the side an `id`, and the button `popovertarget` and the class ren-page-sidebar__open',
 	'ren-page-sidebar__radio-group':
 		'use <Fieldset legend>, and in it a ren-radio-option-list of <Radio option>',
 	'ren-page-sidebar__section':

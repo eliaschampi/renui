@@ -279,18 +279,18 @@ import type { ButtonProps, RenColor, RenSize } from '@renui/svelte';
 
 ### Data & Dashboard
 
-| Component                          | Key props                                                                                                               | Notes                                                  |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `Table`                            | `data`, `rowKey`, `search`, `selectable`, `pagination`, `layout`, `loading`; snippets `thead`, `row`, `tfoot`           | Embeds `Pagination`; `<small>` in a cell is its detail |
-| `Pagination`                       | `bind:page`, `pages`, `siblings`, `href`, `compact`, `onpagechange`                                                     | `href` → crawlable `rel` links                         |
-| `List` / `ListHeader` / `ListItem` | `color`, `size`, `maxHeight`; item `title`, `description`, `href`/`onclick`, `selected`; snippets `leading`, `trailing` | `<ul>`/`<li>`; stretched target                        |
-| `Person`                           | `name`, `description`, `src`, `size`, `color`, `href`; snippet `trailing`                                               | Someone, in a row, a cell or a menu                    |
-| `Facts` / `Fact`                   | list `min`; item `label`, `value`, `icon`, `color`                                                                      | Names and values, a `<dl>`                             |
-| `StatCard`                         | `title`, `value`, `icon`, `color`, `description`, `href`                                                                | One metric                                             |
-| `DashboardChart`                   | `series`, `color`, `valueFormat`                                                                                        | Formats with the locale currency                       |
-| `DashboardBarChart`                | `data`, `color`, `valueFormat`                                                                                          | Single-series bars                                     |
-| `DashboardDonutChart`              | `data`, `centerLabel`, `centerValue`, `valueFormat`                                                                     | Ring + legend                                          |
-| `Message` / `MessageList`          | `align`, `variant`, `color`, `name`, `time`, `grouped`; list `busy`, `loading`, `onloadmore`                            | Chat rows; transcript pinned to latest                 |
+| Component                          | Key props                                                                                                               | Notes                                                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `Table`                            | `data`, `rowKey`, `search`, `selectable`, `pagination`, `layout`, `loading`; snippets `thead`, `row`, `tfoot`           | Embeds `Pagination`; `<small>` in a cell is its detail; the buttons of the last cell stay in view |
+| `Pagination`                       | `bind:page`, `pages`, `siblings`, `href`, `compact`, `onpagechange`                                                     | `href` → crawlable `rel` links                                                                    |
+| `List` / `ListHeader` / `ListItem` | `color`, `size`, `maxHeight`; item `title`, `description`, `href`/`onclick`, `selected`; snippets `leading`, `trailing` | `<ul>`/`<li>`; stretched target                                                                   |
+| `Person`                           | `name`, `description`, `src`, `size`, `color`, `href`; snippet `trailing`                                               | Someone, in a row, a cell or a menu                                                               |
+| `Facts` / `Fact`                   | list `min`; item `label`, `value`, `icon`, `color`                                                                      | Names and values, a `<dl>`                                                                        |
+| `StatCard`                         | `title`, `value`, `icon`, `color`, `description`, `href`                                                                | One metric                                                                                        |
+| `DashboardChart`                   | `series`, `color`, `valueFormat`                                                                                        | Formats with the locale currency                                                                  |
+| `DashboardBarChart`                | `data`, `color`, `valueFormat`                                                                                          | Single-series bars                                                                                |
+| `DashboardDonutChart`              | `data`, `centerLabel`, `centerValue`, `valueFormat`                                                                     | Ring + legend                                                                                     |
+| `Message` / `MessageList`          | `align`, `variant`, `color`, `name`, `time`, `grouped`; list `busy`, `loading`, `onloadmore`                            | Chat rows; transcript pinned to latest                                                            |
 
 ### Navigation & Layout
 
@@ -299,7 +299,7 @@ import type { ButtonProps, RenColor, RenSize } from '@renui/svelte';
 | `AppShell`      | `items`, `title`, `bind:rail`, `onnavigate`; snippets `header`, `actions`                 | Navigation, rail, drawer, bar, `<main>` |
 | `SidebarHeader` | `name`, `description`, `src`, `cover`, `trailing`; `onclick` or the props of a `Dropdown` | Who the app is open as; a switcher      |
 | `Heading`       | `title`, `level`, `description`, `icon`, `color`, `size`; snippet `actions`               | Name of a page or a section             |
-| `PageSidebar`   | `title`, `icon`, `bind:open`; snippets `sidebar`, `children`                              | Side column; a drawer at `64rem`        |
+| `PageSidebar`   | `title`, `icon`, `id`, `bind:open`; snippets `sidebar`, `children`                        | Side column; a drawer at `64rem`        |
 | `Tabs`          | `tabs`, `bind:value`, `color`, `orientation`; `Tab.content` panels                        | Managed panels stay mounted             |
 
 ### Overlays & Menus

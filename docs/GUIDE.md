@@ -379,7 +379,7 @@ Components own behavior and accessibility; classes own the composition of a page
 </AppShell>
 ```
 
-- The document scrolls, not a box inside the shell: a router restores the position, a phone hides its own bars and a page prints whole. What sticks inside a page counts from `--ren-sticky-top`, the height of the bar.
+- The document scrolls, not a box inside the shell: a router restores the position, a phone hides its own bars and a page prints whole. What sticks inside a page counts from `--ren-sticky-top`, where the bar ends.
 - `title` names the page in the bar once its `Heading level={1}` has scrolled away.
 - `SidebarHeader` is a button when it has `onclick` or is the trigger of a `Dropdown`: the switcher of a company or a branch.
 - An account menu is a `Dropdown` with a `Person` on top of its items.
@@ -395,7 +395,7 @@ Components own behavior and accessibility; classes own the composition of a page
 <Table data={rows}>…</Table>
 ```
 
-`AppShell`, `Dialog` and the side of `PageSidebar` space what they hold. Elsewhere, a `.ren-stack .ren-stack--lg` does. A `Table` is paper by itself: it needs no `Card` around it.
+`AppShell`, `Dialog` and the side of `PageSidebar` space what they hold. Elsewhere, a `.ren-stack .ren-stack--lg` does. A `Table` is paper by itself: it needs no `Card` around it. The actions of a row are `Button`s in its last cell, which stays in view when the columns have to scroll.
 
 `Card lit` says what the page is about, with an `eyebrow` over its title: the list, the person or the period in view. One for each page.
 
@@ -410,7 +410,11 @@ Components own behavior and accessibility; classes own the composition of a page
 </PageSidebar>
 ```
 
-It holds both columns. At `64rem` and below the side is a drawer, and the component draws the button that opens it; bind `open` only to close it yourself.
+It holds both columns. At `64rem` and below the side is a drawer, and the component draws the button that opens it; bind `open` only to close it yourself. To have that button among the actions of the heading, give the side an `id` and point a button of yours at it, which shows only where there is a drawer:
+
+```svelte
+<Button popovertarget="filters" class="ren-page-sidebar__open">Filters</Button>
+```
 
 ### Composition rules
 
@@ -490,12 +494,12 @@ Visual and interaction intent. Structural ownership: [§7 Library design](#7-lib
 
 Light instead of lines.
 
-1. **Light separates.** White paper stands on a tinted canvas by its own brightness and one wide, faint shadow. By day nothing is outlined: `--ren-color-edge`, the border of every surface and well, is transparent. It appears at night, for readers who ask for more contrast and in forced colors. A rule (`--ren-color-border-light`) only parts rows that space does not.
+1. **Light separates.** White paper stands on a tinted canvas by its own brightness and one wide, faint shadow: the navigation, the bar and the heading of a page as much as a card. By day nothing is outlined: `--ren-color-edge`, the border of every surface and well, is transparent. It appears at night, for readers who ask for more contrast and in forced colors. A rule (`--ren-color-border-light`) only parts rows that space does not.
 2. **What takes a value is a well.** A trace of ink that sinks into whatever holds it: a field, an option card, the track of a switcher, a group inside a card. Paper does not lie on paper: a surface inside another becomes a well by itself.
-3. **What is chosen is lit.** The current page, a tab, a segment are lighter than what holds them (`--ren-color-lit`); a chosen row, day or card takes the soft tone.
+3. **What is chosen is lit.** A tab or a segment is lighter than the track that holds it (`--ren-color-lit`); the current page, a chosen row, a day or a card takes the soft tone.
 4. **What is off keeps its ground.** Its words and marks fade; its place does not disappear.
-5. **Color has a job.** The brand marks the one action of a view and what is chosen; states mark states, always with a word or an icon. The rest is canvas and ink. Fills are flat.
-6. **Air.** The frame has no boxes. A page, a dialog and a page side space what they hold (`.ren-flow`), a card pads 24px and a control is 44px high.
+5. **Color has a job.** The brand marks the one action of a view and what is chosen; states mark states, always with a word or an icon. The rest is canvas and ink. Solid fills are flat; a soft one that stands for something, such as a `lit` card or an icon tile, takes the light from its top corner.
+6. **Air.** A page, a dialog and a page side space what they hold (`.ren-flow`); a surface pads 24px, 20 on a phone, and a control is 44px high, 48 under a finger.
 7. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a row, a field and a button of the same step line up.
 8. **One grammar.** Page, section, card, person and row are a mark, a name, a detail and what can be done with it (`styles/identity.css`).
 9. **Motion explains.** What opens grows from where it was asked for, and leaves faster than it came. With reduced motion, things change at once.
@@ -509,10 +513,10 @@ well (inset) · canvas → surface (cards, tables) → raised · elevated (what 
 | Lies on      | A surface becomes | A neutral button is | A field is |
 | ------------ | ----------------- | ------------------- | ---------- |
 | Canvas       | Paper             | Paper               | A well     |
-| Paper        | A well            | A well              | A well     |
-| A `lit` card | A well            | A well              | A well     |
+| Paper        | A well            | A deeper well       | A well     |
+| A `lit` card | A well            | A deeper well       | A well     |
 
-Wells are translucent, so one token reads on all three grounds; where something would show through, as under a sticky column or overlapping avatars, use an opaque `--ren-color-surface*`. `--ren-key-bg` and `--ren-key-shadow` tell a neutral control what it lies on. In dark mode higher surfaces are lighter, and a thread of light replaces the shadow.
+Wells are translucent, so one token reads on all three grounds; where something would show through, as under a sticky column or overlapping avatars, use an opaque `--ren-color-surface*`. `--ren-key-bg` and `--ren-key-shadow` tell a neutral control what it lies on, and `--ren-track-bg` the track of a switcher. In dark mode higher surfaces are lighter, and a thread of light replaces the shadow.
 
 ### Contrast and semantics
 
@@ -522,20 +526,20 @@ Wells are translucent, so one token reads on all three grounds; where something 
 
 Components must not invent `purple`, `teal`, or product names as colors. The public color API is `primary | secondary | success | warning | danger | info` ([§3](#3-theming-and-color-scheme)).
 
-A seed keeps its own lightness and chroma; RenUI measures it to choose the ink on its solid fill and to keep accents readable on every surface. Amber and emerald are bright and take a deep ink of their own.
+A seed keeps its own lightness and chroma; RenUI measures it to choose the ink on its solid fill and to keep accents readable on every surface. Of the default seeds only amber is bright enough to take a deep ink of its own; the rest take white.
 
 ### Geometry — space, type, radius, motion
 
-| Concern        | Tokens                                                                                                                                   | Rule                                                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Spacing        | `--ren-space-2xs` … `--ren-space-6xl` (quarter-rem base)                                                                                 | Compose from tokens; no magic numbers unless a `calc()` of tokens                                                        |
-| Typography     | Inter + system stack; `--ren-font-size-xs` … `4xl` (12, 13, 14, 16, 18, 22, 28, 36 px)                                                   | The root is the reader's own size, 16px by default; body text is `base`, 14px                                            |
-| Radius         | `--ren-radius-control`, `--ren-radius-option`, `--ren-radius-panel`, `--ren-radius-tooltip`, `--ren-surface-radius`, `--ren-radius-full` | Choose by semantic role; do not invent per component                                                                     |
-| Motion         | `--ren-duration-fast` … `--ren-duration-slower`, `--ren-duration-spin`, `--ren-motion-scale`                                             | Fast = micro; base = UI; slow = overlays; spin = continuous ~1s; reduced motion collapses the shared dial                |
-| Control UI     | `--ren-transition-control`, `--ren-transition-interactive`                                                                               | Shared color/fill/border/shadow recipe; interactive adds the tokenized transform                                         |
-| Easing         | `--ren-easing-default`                                                                                                                   | Primary smooth-decelerate curve                                                                                          |
-| Press / lift   | `--ren-interactive-press-scale`, `--ren-interactive-zoom-scale`, `--ren-interactive-lift`                                                | Subtle; never jump; flattened on touch (`hover: none`)                                                                   |
-| Surface follow | `--ren-surface-hover` (0 or 1)                                                                                                           | An interactive surface sets 1 on hover or keyboard focus; nested tiles and glyphs move with it, never on their own hover |
+| Concern        | Tokens                                                                                                                                   | Rule                                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Spacing        | `--ren-space-2xs` … `--ren-space-6xl` (quarter-rem base); `--ren-surface-pad`                                                            | Compose from tokens; no magic numbers unless a `calc()` of tokens. The pad goes from the edge of a surface to what it says |
+| Typography     | Inter + system stack; `--ren-font-size-xs` … `4xl` (12, 13, 14, 16, 18, 22, 28, 36 px)                                                   | The root is the reader's own size, 16px by default; body text is `base`, 14px                                              |
+| Radius         | `--ren-radius-control`, `--ren-radius-option`, `--ren-radius-panel`, `--ren-radius-tooltip`, `--ren-surface-radius`, `--ren-radius-full` | Choose by semantic role; do not invent per component                                                                       |
+| Motion         | `--ren-duration-fast` … `--ren-duration-slower`, `--ren-duration-spin`, `--ren-motion-scale`                                             | Fast = micro; base = UI; slow = overlays; spin = continuous ~1s; reduced motion collapses the shared dial                  |
+| Control UI     | `--ren-transition-control`, `--ren-transition-interactive`                                                                               | Shared color/fill/border/shadow recipe; interactive adds the tokenized transform                                           |
+| Easing         | `--ren-easing-default`                                                                                                                   | Primary smooth-decelerate curve                                                                                            |
+| Press / lift   | `--ren-interactive-press-scale`, `--ren-interactive-zoom-scale`, `--ren-interactive-lift`                                                | Subtle; never jump; flattened on touch (`hover: none`)                                                                     |
+| Surface follow | `--ren-surface-hover` (0 or 1)                                                                                                           | An interactive surface sets 1 on hover or keyboard focus; nested tiles and glyphs move with it, never on their own hover   |
 
 Control heights share one ladder (`--ren-control-height-xs` … `--ren-control-height-xl`), but not every component exposes every step: **Input / Select / Textarea / NumberInput** use `xs…xl`, **Button** `sm…xl`, **Chip** `sm` (+ compact). Match the step the component actually supports. Coordinate Svelte transitions with the `--ren-duration-*` tokens (150 / 220 / 300 ms); RenUI's own JS transitions collapse to zero under reduced motion.
 
