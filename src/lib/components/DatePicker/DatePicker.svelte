@@ -25,7 +25,7 @@
 	import { createOverlay } from '../../utils/overlay.svelte';
 	import Calendar from '../Calendar/Calendar.svelte';
 	import Field from '../Field/Field.svelte';
-	import FormProxy from '../Field/FormProxy.svelte';
+	import { formProxy } from '../Field/FormProxy.svelte';
 	import Glyph, { CALENDAR, CROSS } from '../Icon/Glyph.svelte';
 	import type { DatePickerProps } from './types';
 
@@ -56,12 +56,13 @@
 		onchange
 	}: DatePickerProps = $props();
 
-	let root: HTMLDivElement | undefined = $state();
 	let input: HTMLInputElement | undefined = $state();
 	let surface: HTMLDivElement | undefined = $state();
 
 	const i18n = useRenLocale(COPY);
-	const overlay = createOverlay(() => surface, { inside: () => root });
+	const overlay = createOverlay(() => surface, {
+		inside: () => input?.closest('.ren-field')
+	});
 
 	const uid = $props.id();
 	const inputId = $derived(idProp ?? `ren-date-picker-${uid}`);
@@ -149,25 +150,17 @@
 <Field
 	for={inputId}
 	{label}
-	{required}
 	{disabled}
 	{error}
 	{hint}
 	{size}
 	{color}
-	bind:root
 	class={className}
 >
 	{#snippet children(field)}
 		<!-- svelte-ignore a11y_no_static_element_interactions (Keys of the field and its calendar) -->
 		<div class="ren-field__control ren-anchor" onkeydown={handleKeydown}>
-			<FormProxy
-				{name}
-				value={resolved.form}
-				{required}
-				{disabled}
-				onfocus={() => input?.focus()}
-			/>
+			{@render formProxy(name, resolved.form, required, disabled, input)}
 
 			<input
 				{...field}
@@ -241,12 +234,6 @@
 </Field>
 
 <style>
-	.ren-field__input {
-		cursor: pointer;
-		caret-color: transparent;
-		user-select: none;
-	}
-
 	/* A month is one piece: it flips rather than scrolls. */
 	.ren-date-picker__surface {
 		max-block-size: none;

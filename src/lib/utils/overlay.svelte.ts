@@ -10,7 +10,7 @@ export interface OverlayOptions {
 	 */
 	popover?: 'auto' | 'manual';
 	/** The field around a manual surface @default the surface */
-	inside?: () => Node | undefined;
+	inside?: () => Node | null | undefined;
 	/** Scrolling anything but the surface also counts as outside */
 	closeOnScroll?: boolean;
 	onopen?: () => void;

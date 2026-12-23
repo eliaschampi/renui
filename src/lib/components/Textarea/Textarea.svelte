@@ -36,7 +36,6 @@
 <Field
 	for={id}
 	{label}
-	{required}
 	{disabled}
 	{error}
 	{hint}

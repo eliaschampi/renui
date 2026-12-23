@@ -104,6 +104,13 @@
 		text-overflow: ellipsis;
 	}
 
+	/* Its value is picked, not typed. */
+	.ren-field__input[role][readonly] {
+		cursor: pointer;
+		caret-color: transparent;
+		user-select: none;
+	}
+
 	/* A leading icon shares the start padding with the text. */
 	.ren-field__control > .ren-icon:first-child {
 		margin-inline-start: var(--ren-field-pad-x);

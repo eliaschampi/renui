@@ -69,7 +69,7 @@
 	import { createOverlay } from '../../utils/overlay.svelte';
 	import { rovingIndex } from '../../utils/roving';
 	import Field from '../Field/Field.svelte';
-	import FormProxy from '../Field/FormProxy.svelte';
+	import { formProxy } from '../Field/FormProxy.svelte';
 	import Glyph, { CHECK, CHEVRON_DOWN, CROSS } from '../Icon/Glyph.svelte';
 	import type { SelectProps } from './types';
 
@@ -100,7 +100,6 @@
 		onsearch
 	}: SelectProps = $props();
 
-	let root: HTMLDivElement | undefined = $state();
 	let input: HTMLInputElement | undefined = $state();
 	let listbox: HTMLDivElement | undefined = $state();
 	let focusedIndex = $state(-1);
@@ -108,7 +107,7 @@
 
 	const i18n = useRenLocale(COPY);
 	const overlay = createOverlay(() => listbox, {
-		inside: () => root,
+		inside: () => input?.closest('.ren-field'),
 		onopen: () => onopen?.(),
 		onclose: () => onclose?.()
 	});
@@ -319,25 +318,17 @@
 <Field
 	for={inputId}
 	{label}
-	{required}
 	{disabled}
 	{error}
 	{hint}
 	{size}
 	{color}
 	{width}
-	bind:root
 	class={className}
 >
 	{#snippet children(field)}
 		<div class="ren-field__control ren-anchor">
-			<FormProxy
-				{name}
-				value={formValue}
-				{required}
-				{disabled}
-				onfocus={() => input?.focus()}
-			/>
+			{@render formProxy(name, formValue, required, disabled, input)}
 
 			<input
 				{...field}
@@ -448,12 +439,6 @@
 <style>
 	.ren-field__control {
 		cursor: pointer;
-	}
-
-	.ren-field__input[readonly] {
-		cursor: pointer;
-		caret-color: transparent;
-		user-select: none;
 	}
 
 	.ren-select__arrow :global(.ren-icon) {
