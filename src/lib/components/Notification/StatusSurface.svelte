@@ -42,6 +42,7 @@
 	// Countdown that pauses while hovered or focused; restarts when `duration` changes.
 	let hovered = $state(false);
 	let focused = $state(false);
+	const held = $derived(hovered || focused);
 	let elapsed = 0;
 	let counted = 0;
 	$effect(() => {
@@ -49,7 +50,7 @@
 			counted = duration;
 			elapsed = 0;
 		}
-		if (duration <= 0 || hovered || focused) return;
+		if (duration <= 0 || held) return;
 		const start = Date.now();
 		const timer = setTimeout(() => onclose?.(), duration - elapsed);
 		return () => {
@@ -69,6 +70,7 @@
 		`ren-tone ren-tone--${color}`,
 		floating && 'ren-status--floating',
 		duration > 0 && 'ren-status--timed',
+		held && 'ren-status--held',
 		leaving && 'ren-status--leaving',
 		className
 	]}
@@ -183,7 +185,7 @@
 		);
 	}
 
-	/* The countdown mirrors the paused timer, clear of the round corners. */
+	/* The countdown mirrors the timer, clear of the round corners. */
 	.ren-status--timed::after {
 		content: '';
 		position: absolute;
@@ -195,7 +197,7 @@
 		animation: ren-status-countdown var(--ren-status-duration) linear forwards;
 	}
 
-	.ren-status--timed:is(:hover, :focus-within)::after {
+	.ren-status--held::after {
 		animation-play-state: paused;
 	}
 

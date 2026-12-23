@@ -157,16 +157,14 @@
 	}
 
 	.ren-tooltip__bubble {
-		position: fixed;
 		inset: auto;
 		max-inline-size: var(--ren-max-width-xs);
 		margin: var(--ren-space-xs);
 		padding: var(--ren-space-2xs) var(--ren-space-xs);
-		border: 0;
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-tooltip);
 		background: var(--ren-color-surface-elevated);
 		color: var(--ren-color-text);
-		box-shadow: var(--ren-shadow-md);
 		font-family: var(--ren-font-family-sans);
 		font-size: var(--ren-font-size-xs);
 		font-weight: var(--ren-font-weight-medium);

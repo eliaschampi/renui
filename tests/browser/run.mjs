@@ -212,6 +212,27 @@ check(
 	}
 );
 
+check(
+	'toasts cross into a dialog and back without a blink',
+	'dialog',
+	{ motion: true },
+	async (page) => {
+		const still = () =>
+			!document.querySelector('.ren-toaster__item').getAnimations().length;
+		await page.click('#open');
+		await page.opened('dialog[open]');
+		await page.click('[data-toast]');
+		await page.opened('.ren-toaster__item');
+		await page.until(still);
+		await page.press('Escape');
+		await page.closed('dialog .ren-toaster');
+		assert.ok(await page.run(still), 'out');
+		await page.click('#open');
+		await page.until(() => document.querySelector('dialog .ren-toaster'));
+		assert.ok(await page.run(still), 'in');
+	}
+);
+
 check('tooltip centers on what it describes', 'tooltip', async (page) => {
 	const button = await page.box('#tip');
 	await page.hover('#tip');
