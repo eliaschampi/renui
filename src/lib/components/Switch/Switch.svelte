@@ -12,7 +12,7 @@
 		color = 'primary',
 		disabled = false,
 		required = false,
-		class: className = '',
+		class: className,
 		children,
 		onchange,
 		'aria-label': ariaLabel

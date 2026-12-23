@@ -7,7 +7,7 @@
 		width,
 		height,
 		lines = 1,
-		class: className = ''
+		class: className
 	}: SkeletonProps = $props();
 
 	const count = $derived(

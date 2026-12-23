@@ -171,6 +171,15 @@ describe('packaging', () => {
 		expect(offenders).toEqual([]);
 	});
 
+	it('imports a component by its file, so its CSS always comes along', () => {
+		const sources = sourcesOf(/components\/.*\.svelte$/);
+		// Bundlers skip a module that only re-exports, with the CSS behind it.
+		const offenders = Object.keys(sources).filter((path) =>
+			/import \{[^}]*\} from '\.\.\/[A-Z]\w+'/.test(sources[path])
+		);
+		expect(offenders).toEqual([]);
+	});
+
 	it('reads only --ren-* tokens RenUI declares, unless the read names a fallback', () => {
 		const text = Object.values(SOURCES).join('\n');
 		const declared = new Set(

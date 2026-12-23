@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { CloseButton } from '../CloseButton';
+	import CloseButton from '../CloseButton/CloseButton.svelte';
 	import type { RenColor } from '../config';
 	import { STATUS_GLYPHS } from './status';
 

@@ -10,7 +10,7 @@
 		color = 'primary',
 		description,
 		href,
-		class: className = ''
+		class: className
 	}: StatCardProps = $props();
 </script>
 

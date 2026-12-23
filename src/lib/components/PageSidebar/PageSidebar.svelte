@@ -13,7 +13,7 @@
 	import { useRenLocale } from '../../i18n';
 	import { createOverlay } from '../../utils/overlay.svelte';
 	import Button from '../Button/Button.svelte';
-	import { CloseButton } from '../CloseButton';
+	import CloseButton from '../CloseButton/CloseButton.svelte';
 	import type { PageSidebarProps } from './types';
 
 	let {

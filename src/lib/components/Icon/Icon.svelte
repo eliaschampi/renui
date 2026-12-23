@@ -18,7 +18,7 @@
 		color = 'inherit',
 		size,
 		stroke,
-		class: className = '',
+		class: className,
 		'aria-label': ariaLabel
 	}: IconProps = $props();
 

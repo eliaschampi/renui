@@ -12,10 +12,10 @@
 
 <script lang="ts">
 	import CloudUpload from '@lucide/svelte/icons/cloud-upload';
-	import { Alert } from '../Alert';
-	import { Button } from '../Button';
-	import { Dialog } from '../Dialog';
-	import { FileUpload } from '../FileUpload';
+	import Alert from '../Alert/Alert.svelte';
+	import Button from '../Button/Button.svelte';
+	import Dialog from '../Dialog/Dialog.svelte';
+	import FileUpload from '../FileUpload/FileUpload.svelte';
 	import type { FileUploadFile } from '../FileUpload';
 	import { useRenLocale } from '../../i18n';
 	import {

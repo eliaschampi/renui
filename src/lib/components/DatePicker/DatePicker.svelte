@@ -24,7 +24,8 @@
 	import { dateFormat } from '../../utils/format';
 	import { createOverlay } from '../../utils/overlay.svelte';
 	import Calendar from '../Calendar/Calendar.svelte';
-	import { Field, FormProxy } from '../Field';
+	import Field from '../Field/Field.svelte';
+	import FormProxy from '../Field/FormProxy.svelte';
 	import Glyph, { CALENDAR, CROSS } from '../Icon/Glyph.svelte';
 	import type { DatePickerProps } from './types';
 

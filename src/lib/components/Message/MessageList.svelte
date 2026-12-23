@@ -21,7 +21,7 @@
 		busy = false,
 		loading = false,
 		onloadmore,
-		class: className = '',
+		class: className,
 		children
 	}: MessageListProps = $props();
 

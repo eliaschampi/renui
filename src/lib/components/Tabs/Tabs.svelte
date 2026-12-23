@@ -17,7 +17,7 @@
 		color = 'primary',
 		orientation = 'horizontal',
 		'aria-label': ariaLabel,
-		class: className = '',
+		class: className,
 		children,
 		onchange
 	}: TabsProps = $props();

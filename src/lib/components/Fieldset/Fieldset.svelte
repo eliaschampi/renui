@@ -1,11 +1,7 @@
 <script lang="ts">
 	import type { FieldsetProps } from './types';
 
-	const {
-		legend = '',
-		class: className = '',
-		children
-	}: FieldsetProps = $props();
+	const { legend = '', class: className, children }: FieldsetProps = $props();
 </script>
 
 <fieldset class={['ren-fieldset', className]}>

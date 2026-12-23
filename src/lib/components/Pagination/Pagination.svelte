@@ -49,7 +49,7 @@
 		disabled = false,
 		href,
 		'aria-label': ariaLabel,
-		class: className = '',
+		class: className,
 		onpagechange
 	}: PaginationProps = $props();
 

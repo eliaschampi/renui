@@ -6,7 +6,7 @@
 
 <script lang="ts">
 	import '../../styles/switcher.css';
-	import { Icon } from '../Icon';
+	import Icon from '../Icon/Icon.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { RenChoiceOption } from '../../types/choice';
 	import { rovingIndex } from '../../utils/roving';
@@ -21,7 +21,7 @@
 		disabled = false,
 		fullWidth = false,
 		'aria-label': ariaLabel,
-		class: className = '',
+		class: className,
 		onchange
 	}: ToggleGroupProps = $props();
 

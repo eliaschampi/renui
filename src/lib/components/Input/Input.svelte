@@ -6,7 +6,7 @@
 
 <script lang="ts">
 	import { useRenLocale } from '../../i18n';
-	import { Field } from '../Field';
+	import Field from '../Field/Field.svelte';
 	import Glyph, { CROSS } from '../Icon/Glyph.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import type { InputProps } from './types';

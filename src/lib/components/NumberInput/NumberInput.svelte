@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import { useRenLocale } from '../../i18n';
-	import { Field } from '../Field';
+	import Field from '../Field/Field.svelte';
 	import Glyph, { MINUS, PLUS } from '../Icon/Glyph.svelte';
 	import type { NumberInputProps } from './types';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DropdownItem } from '../Dropdown';
+	import DropdownItem from '../Dropdown/DropdownItem.svelte';
 	import type { ContextItemProps } from './types';
 
 	const { title = '', shortcut = '', ...item }: ContextItemProps = $props();

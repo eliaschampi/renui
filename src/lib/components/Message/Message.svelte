@@ -8,7 +8,7 @@
 		name,
 		time,
 		grouped = false,
-		class: className = '',
+		class: className,
 		avatar,
 		children,
 		footer

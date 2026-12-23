@@ -6,7 +6,7 @@
 
 <script lang="ts">
 	import Inbox from '@lucide/svelte/icons/inbox';
-	import { Icon } from '../Icon';
+	import Icon from '../Icon/Icon.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { EmptyStateProps } from './types';
 

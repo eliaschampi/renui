@@ -129,19 +129,19 @@ Use size aliases from `config.ts` intentionally:
 
 ### Rules of thumb
 
-| Do                                                 | Don't                                       |
-| -------------------------------------------------- | ------------------------------------------- |
-| `$props()`, `$state`, `$derived`, `$bindable`      | Svelte 4 `export let` / stores for new code |
-| Relative imports (`../Icon`, `../../utils/roving`) | `$lib`, `$app`                              |
-| BEM `ren-*` classes                                | Global unscoped class soup                  |
-| `class: className` rename                          | Clash with JS reserved `class`              |
-| Snippets for slots                                 | Legacy `$$slots`                            |
-| `class={[...]}` arrays/objects                     | `.filter(Boolean).join(' ')` builders       |
-| One `style:--ren-control-accent` from `color`      | Six `.ren-x--{color}` modifier blocks       |
-| Lowercase callbacks (`onrowclick`)                 | Hyphenated callbacks (`onrow-click`)        |
-| Deep Lucide imports for fixed icons                | String icon names inside the library        |
-| Copy from `useRenLocale(COPY)`                     | Hardcoded English or Spanish defaults       |
-| Token CSS variables                                | Hardcoded `px` colors / one-off fonts       |
+| Do                                                             | Don't                                       |
+| -------------------------------------------------------------- | ------------------------------------------- |
+| `$props()`, `$state`, `$derived`, `$bindable`                  | Svelte 4 `export let` / stores for new code |
+| Relative imports (`../Icon/Icon.svelte`, `../../utils/roving`) | `$lib`, `$app`                              |
+| BEM `ren-*` classes                                            | Global unscoped class soup                  |
+| `class: className` rename                                      | Clash with JS reserved `class`              |
+| Snippets for slots                                             | Legacy `$$slots`                            |
+| `class={[...]}` arrays/objects                                 | `.filter(Boolean).join(' ')` builders       |
+| One `style:--ren-control-accent` from `color`                  | Six `.ren-x--{color}` modifier blocks       |
+| Lowercase callbacks (`onrowclick`)                             | Hyphenated callbacks (`onrow-click`)        |
+| Deep Lucide imports for fixed icons                            | String icon names inside the library        |
+| Copy from `useRenLocale(COPY)`                                 | Hardcoded English or Spanish defaults       |
+| Token CSS variables                                            | Hardcoded `px` colors / one-off fonts       |
 
 ---
 

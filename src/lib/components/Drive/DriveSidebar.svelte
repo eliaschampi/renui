@@ -4,9 +4,10 @@
 
 <script lang="ts">
 	import HardDrive from '@lucide/svelte/icons/hard-drive';
-	import { List, ListItem } from '../List';
-	import { Progress } from '../Progress';
-	import { SegmentedControl } from '../SegmentedControl';
+	import List from '../List/List.svelte';
+	import ListItem from '../List/ListItem.svelte';
+	import Progress from '../Progress/Progress.svelte';
+	import SegmentedControl from '../SegmentedControl/SegmentedControl.svelte';
 	import { useRenLocale } from '../../i18n';
 	import {
 		formatFileSize,

@@ -61,7 +61,7 @@
 		loading = false,
 		rowKey,
 		selected = $bindable([]),
-		class: className = '',
+		class: className,
 		'aria-label': ariaLabel,
 		onrowclick,
 		onrowdblclick,

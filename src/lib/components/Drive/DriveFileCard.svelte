@@ -5,10 +5,10 @@
 </script>
 
 <script lang="ts">
-	import { Chip } from '../Chip';
-	import { Icon } from '../Icon';
+	import Chip from '../Chip/Chip.svelte';
+	import Icon from '../Icon/Icon.svelte';
 	import { useRenLocale } from '../../i18n';
-	import { Image } from '../Image';
+	import Image from '../Image/Image.svelte';
 	import {
 		formatFileSize,
 		getDriveServeUrl,

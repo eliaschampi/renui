@@ -35,7 +35,7 @@
 	import FileIcon from '@lucide/svelte/icons/file';
 	import { useRenLocale } from '../../i18n';
 	import { formatFileSize } from '../../utils/file';
-	import { CloseButton } from '../CloseButton';
+	import CloseButton from '../CloseButton/CloseButton.svelte';
 	import Glyph, { PLUS } from '../Icon/Glyph.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import IconTile from '../IconTile/IconTile.svelte';
@@ -50,7 +50,7 @@
 		maxSize = 0,
 		disabled = false,
 		addMoreText,
-		class: className = '',
+		class: className,
 		validateFile,
 		oninvalid,
 		maxSizeErrorMessage,

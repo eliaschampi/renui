@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { useRenLocale } from '../../i18n';
 	import { createModal } from '../../utils/modal.svelte';
-	import { CloseButton } from '../CloseButton';
+	import CloseButton from '../CloseButton/CloseButton.svelte';
 	import type { DialogProps } from './types';
 
 	let {

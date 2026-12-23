@@ -1,6 +1,4 @@
 <script lang="ts">
-	// Imported here, not in the barrel: bundlers drop CSS imported by a
-	// side-effect-free re-export module.
 	import './field.css';
 	import FieldLabel from './FieldLabel.svelte';
 	import FieldMessage from './FieldMessage.svelte';

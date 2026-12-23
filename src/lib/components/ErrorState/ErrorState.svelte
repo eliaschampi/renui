@@ -24,8 +24,8 @@
 	import SearchX from '@lucide/svelte/icons/search-x';
 	import ServerCrash from '@lucide/svelte/icons/server-crash';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import { Button } from '../Button';
-	import { EmptyState } from '../EmptyState';
+	import Button from '../Button/Button.svelte';
+	import EmptyState from '../EmptyState/EmptyState.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { ErrorStateProps, ErrorStateStatus } from './types';
 

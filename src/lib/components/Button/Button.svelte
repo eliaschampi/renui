@@ -158,8 +158,8 @@
 	}
 
 	/* The one action of a view carries the beam. It is wider than the button, so
-	   under the pointer the light slides back and the color deepens; the text only
-	   gains contrast. */
+	   under the pointer the light slides back and the color leans to dusk; the text
+	   stays over 4.5:1 all along. */
 	.ren-button--filled {
 		--ren-beam-angle: 105deg;
 		--ren-beam-sun: 0%;

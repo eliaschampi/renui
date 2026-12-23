@@ -19,11 +19,12 @@
 	import Download from '@lucide/svelte/icons/download';
 	import FileIcon from '@lucide/svelte/icons/file';
 	import Music from '@lucide/svelte/icons/music';
-	import { Button } from '../Button';
-	import { Dialog } from '../Dialog';
-	import { EmptyState } from '../EmptyState';
-	import { Fact, Facts } from '../Facts';
-	import { Icon } from '../Icon';
+	import Button from '../Button/Button.svelte';
+	import Dialog from '../Dialog/Dialog.svelte';
+	import EmptyState from '../EmptyState/EmptyState.svelte';
+	import Fact from '../Facts/Fact.svelte';
+	import Facts from '../Facts/Facts.svelte';
+	import Icon from '../Icon/Icon.svelte';
 	import { useRenLocale } from '../../i18n';
 	import {
 		formatDriveDateTime,

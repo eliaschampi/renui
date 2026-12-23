@@ -22,7 +22,7 @@
 		showValue = false,
 		showTooltip = true,
 		'aria-label': ariaLabel,
-		class: className = '',
+		class: className,
 		onchange
 	}: SliderProps = $props();
 

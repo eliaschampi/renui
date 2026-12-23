@@ -5,7 +5,7 @@
 </script>
 
 <script lang="ts">
-	import { Avatar } from '../Avatar';
+	import Avatar from '../Avatar/Avatar.svelte';
 	import { AVATAR_SIZES } from '../Avatar/size';
 	import { useRenLocale } from '../../i18n';
 	import type { AvatarGroupProps } from './types';

@@ -1,4 +1,2 @@
-// Internal: the field Input, NumberInput, Select, DatePicker and Textarea share.
-export { default as Field } from './Field.svelte';
-export { default as FormProxy } from './FormProxy.svelte';
+// Internal but for the type: the text fields import what they share by file.
 export type { FieldError } from './types';

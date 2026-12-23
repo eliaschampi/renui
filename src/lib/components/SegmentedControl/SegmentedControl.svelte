@@ -19,7 +19,7 @@
 		fullWidth = false,
 		orientation = 'horizontal',
 		clearable = false,
-		class: className = '',
+		class: className,
 		'aria-label': ariaLabel,
 		onchange
 	}: SegmentedControlProps = $props();

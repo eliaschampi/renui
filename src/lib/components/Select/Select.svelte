@@ -68,7 +68,8 @@
 	import { useRenLocale } from '../../i18n';
 	import { createOverlay } from '../../utils/overlay.svelte';
 	import { rovingIndex } from '../../utils/roving';
-	import { Field, FormProxy } from '../Field';
+	import Field from '../Field/Field.svelte';
+	import FormProxy from '../Field/FormProxy.svelte';
 	import Glyph, { CHECK, CHEVRON_DOWN, CROSS } from '../Icon/Glyph.svelte';
 	import type { SelectProps } from './types';
 

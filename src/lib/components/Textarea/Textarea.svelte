@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Field } from '../Field';
+	import Field from '../Field/Field.svelte';
 	import type { TextareaProps } from './types';
 
 	let {
