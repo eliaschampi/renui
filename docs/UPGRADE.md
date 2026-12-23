@@ -191,9 +191,11 @@ The canvas and the ink still follow the primary seed.
 ### What changes on screen
 
 - **The root is 16px**, the size the reader chose, not 14px. RenUI drew its scales again for it, on whole pixels; `rem` values of the app's own CSS grow by 14% and are worth a look.
-- **Paper on a canvas.** Cards, level-one headings, navigation and the sticky bar have their own surfaces. The bar shows the current page from the start.
-- **Color.** Cobalt and slate on a canvas that takes its hue from the brand, with vermilion for danger. An app with its own seeds keeps them; only the canvas and the ink follow its primary, unless it declares them.
-- **Facts and fields.** The label of a `Fact` is small text, not capitals, and a field has the same outline on its four sides.
+- **Light instead of lines.** Cards, menus and fields have no outline by day: paper stands on the canvas, fields are wells. A box that an app draws with `--ren-color-border` looks out of place now: use `--ren-color-surface-inset` for its ground, or `--ren-color-edge` for its border. The bar, the navigation and a level-one heading lie on the canvas itself.
+- **The name of a field is inside it.** A field with a `label` is 56px high instead of a label over 40px. In a `ren-field-row` or a `ren-flex` a button takes the height of the fields beside it.
+- **Air by default.** `AppShell`, `Dialog` and the side of `PageSidebar` space what they hold. A `ren-stack` inside them still decides its own gap; a margin added by hand to make up for the old shell can go.
+- **Color.** Lavender and graphite on a canvas that takes its hue from the brand, with teal for information and vermilion for danger. An app with its own seeds keeps them; only the canvas and the ink follow its primary, unless it declares them. The ink on a bright fill is a deep shade of it, not black.
+- **Facts.** The label of a `Fact` is small text, not capitals, and only a fact that can be pressed has a ground.
 - **Action color.** All button variants use the primary tone by default. Set `color="secondary"` for a secondary action. Tooltips remain neutral.
 - **Icons take the size of the text or the control that holds them.** `Icon` has no default size of its own.
 - **On a phone** menus, lists and date pickers open as a sheet at the bottom.

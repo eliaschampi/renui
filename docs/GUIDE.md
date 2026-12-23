@@ -189,9 +189,33 @@ Feedback states are seeds too. RenUI derives the soft `-bg` and a brighter dark-
 | `--ren-status-danger`  | Destructive actions and errors      |
 | `--ren-status-info`    | Informational feedback              |
 
-Defaults share a perceptually balanced OKLCH system in [`tokens.base.css`](../src/lib/styles/tokens.base.css). Warning keeps a bright amber **solid** (black content) and derives a darker on-surface accent for text/indicators. Accent tints and state backgrounds mix in OKLCH so chroma stays even across hues.
+Defaults share a perceptually balanced OKLCH system in [`tokens.base.css`](../src/lib/styles/tokens.base.css). Warning keeps a bright amber **solid** (deep brown content) and derives a darker on-surface accent for text/indicators. Accent tints and state backgrounds mix in OKLCH so chroma stays even across hues.
 
-Default identity: cobalt and slate, with emerald, amber, vermilion and cerulean for the states. The canvas and the ink take a trace of the primary hue in both themes, so an app that declares only its brand gets a page that belongs to it; declare `--ren-color-canvas` and `--ren-color-neutral` for each theme to hold them apart. A primary near the hue of danger reads as an error: keep the two at least 0.2 apart in OKLab, as `tests/tokens.test.ts` holds the defaults.
+Default identity: lavender and graphite, with emerald, amber, vermilion and teal for the states. The canvas and the ink take a trace of the primary hue in both themes, so an app that declares only its brand gets a page that belongs to it; declare `--ren-color-canvas` and `--ren-color-neutral` for each theme to hold them apart. A primary near the hue of danger reads as an error: keep the two at least 0.2 apart in OKLab, as `tests/tokens.test.ts` holds the identities here.
+
+Two more identities are measured the same way and ready to declare after the styles of RenUI. What they leave out stays as it ships.
+
+```css
+/* Raspberry */
+:root {
+	--ren-brand-primary: oklch(47% 0.185 345);
+	--ren-brand-secondary: oklch(38% 0.03 345);
+	--ren-status-success: oklch(66% 0.13 162);
+	--ren-status-danger: oklch(60% 0.21 34);
+	--ren-status-info: oklch(56% 0.12 238);
+}
+```
+
+```css
+/* Orange */
+:root {
+	--ren-brand-primary: oklch(70% 0.185 48);
+	--ren-brand-secondary: oklch(38% 0.03 48);
+	--ren-status-success: oklch(66% 0.145 162);
+	--ren-status-danger: oklch(50% 0.195 24);
+	--ren-status-info: oklch(54% 0.12 238);
+}
+```
 
 ### Semantic background/foreground contract
 
@@ -204,7 +228,7 @@ The foreground belongs to the effective background, not to light or dark mode. E
 | `--ren-color-{role}-foreground` | Content on `solid`                        |
 | `--ren-color-{role}-bg`         | Low-intensity soft surface                |
 
-Components consume the semantic family while products override only brand or status seeds. Use `solid + foreground` for filled surfaces; the foreground is black or white, whichever reads better on the solid.
+Components consume the semantic family while products override only brand or status seeds. Use `solid + foreground` for filled surfaces; the foreground is white, or a deep ink of the same hue where the solid is too bright for it.
 
 ### Token ownership
 
@@ -317,7 +341,7 @@ Components own behavior and accessibility; classes own the composition of a page
 | Need                                    | Start with                                                            |
 | --------------------------------------- | --------------------------------------------------------------------- |
 | An app with navigation                  | `AppShell`                                                            |
-| A page                                  | `.ren-stack` + `Heading level={1}` + `Card`                           |
+| A page                                  | `Heading level={1}` + `Card`: the shell spaces them                   |
 | Filters beside results                  | `PageSidebar`                                                         |
 | A person or a summary beside the record | `.ren-grid .ren-grid--aside`                                          |
 | Fluid cards                             | `.ren-grid .ren-grid--responsive`, or `--cards` to keep their measure |
@@ -364,16 +388,14 @@ Components own behavior and accessibility; classes own the composition of a page
 ### Page
 
 ```svelte
-<div class="ren-stack ren-stack--lg">
-	<Heading level={1} title="Records" description="Current workspace">
-		{#snippet actions()}<Button>Create</Button>{/snippet}
-	</Heading>
+<Heading level={1} title="Records" description="Current workspace">
+	{#snippet actions()}<Button>Create</Button>{/snippet}
+</Heading>
 
-	<Card title="Directory">
-		<Table data={rows}>…</Table>
-	</Card>
-</div>
+<Table data={rows}>…</Table>
 ```
+
+`AppShell`, `Dialog` and the side of `PageSidebar` space what they hold. Elsewhere, a `.ren-stack .ren-stack--lg` does. A `Table` is paper by itself: it needs no `Card` around it.
 
 `Card lit` says what the page is about, with an `eyebrow` over its title: the list, the person or the period in view. One for each page.
 
@@ -466,32 +488,41 @@ Visual and interaction intent. Structural ownership: [§7 Library design](#7-lib
 
 ### Lumen
 
-One light, one line, one grid.
+Light instead of lines.
 
-1. **One light.** It comes from above. What is higher casts a longer, softer shadow; what is pressed or written in is sunk. A `Card lit` catches the color of its tone from the corner. Nothing else is decorated.
-2. **One line.** Borders are a fine line of the ink, the same everywhere. A line separates or outlines; it never does both next to another one.
-3. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a row, a field and a button of the same step line up.
-4. **One accent.** `.ren-tone` derives a soft fill, a strong one and a readable ink from a semantic color. Color says what is selected, primary or in a state; the rest is canvas and ink. A state always has a word or an icon too.
-5. **One grammar.** Page, section, card, person and row are a mark, a name, a detail and what can be done with it (`styles/identity.css`).
-6. **Motion explains.** What opens grows from where it was asked for, and leaves faster than it came. With reduced motion, things change at once.
+1. **Light separates.** White paper stands on a tinted canvas by its own brightness and one wide, faint shadow. By day nothing is outlined: `--ren-color-edge`, the border of every surface and well, is transparent. It appears at night, for readers who ask for more contrast and in forced colors. A rule (`--ren-color-border-light`) only parts rows that space does not.
+2. **What takes a value is a well.** A trace of ink that sinks into whatever holds it: a field, an option card, the track of a switcher, a group inside a card. Paper does not lie on paper: a surface inside another becomes a well by itself.
+3. **What is chosen is lit.** The current page, a tab, a segment are lighter than what holds them (`--ren-color-lit`); a chosen row, day or card takes the soft tone.
+4. **What is off keeps its ground.** Its words and marks fade; its place does not disappear.
+5. **Color has a job.** The brand marks the one action of a view and what is chosen; states mark states, always with a word or an icon. The rest is canvas and ink. Fills are flat.
+6. **Air.** The frame has no boxes. A page, a dialog and a page side space what they hold (`.ren-flow`), a card pads 24px and a control is 44px high.
+7. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a row, a field and a button of the same step line up.
+8. **One grammar.** Page, section, card, person and row are a mark, a name, a detail and what can be done with it (`styles/identity.css`).
+9. **Motion explains.** What opens grows from where it was asked for, and leaves faster than it came. With reduced motion, things change at once.
 
 ### Surface ladder
 
 ```txt
-canvas → inset (written in) · surface (cards, navigation) → elevated · raised (what opens over the page)
+well (inset) · canvas → surface (cards, tables) → raised · elevated (what opens over the page)
 ```
 
-Cards, level-one headings, navigation and the sticky bar sit above the canvas. Two layers of shadow define the edge and the distance to the canvas. Nested surfaces use a border. In dark mode higher surfaces are lighter. Selected cards add a continuous outline without changing their dimensions. The corner tint is opt-in through `lit`. A static `SidebarHeader` with a cover centers the portrait over its lower edge. The rail keeps just the avatar, and switchers keep their inline controls.
+| Lies on      | A surface becomes | A neutral button is | A field is |
+| ------------ | ----------------- | ------------------- | ---------- |
+| Canvas       | Paper             | Paper               | A well     |
+| Paper        | A well            | A well              | A well     |
+| A `lit` card | A well            | A well              | A well     |
+
+Wells are translucent, so one token reads on all three grounds; where something would show through, as under a sticky column or overlapping avatars, use an opaque `--ren-color-surface*`. `--ren-key-bg` and `--ren-key-shadow` tell a neutral control what it lies on. In dark mode higher surfaces are lighter, and a thread of light replaces the shadow.
 
 ### Contrast and semantics
 
 - Text: full ink (`--ren-color-text`) on surfaces; muted/light for secondary copy.
-- Focus has one owner: `base.css` draws the same outline around whatever the keyboard is on. A component only moves it with `outline-offset`, or draws it on the visible part of a hidden input. Do not write another.
+- A field in use fills with light and takes its accent around it. Everything else has one owner: `base.css` draws the same outline around whatever the keyboard is on. A component only moves it with `outline-offset`, or draws it on the visible part of a hidden input. Do not write another.
 - Semantic states pair color with icon or text—never color alone.
 
 Components must not invent `purple`, `teal`, or product names as colors. The public color API is `primary | secondary | success | warning | danger | info` ([§3](#3-theming-and-color-scheme)).
 
-A seed keeps its own lightness and chroma; RenUI measures it to choose the ink on its solid fill and to keep accents readable on every surface. Amber and emerald are bright and take dark ink.
+A seed keeps its own lightness and chroma; RenUI measures it to choose the ink on its solid fill and to keep accents readable on every surface. Amber and emerald are bright and take a deep ink of their own.
 
 ### Geometry — space, type, radius, motion
 
@@ -510,17 +541,18 @@ Control heights share one ladder (`--ren-control-height-xs` … `--ren-control-h
 
 ### Interaction patterns
 
-| Pattern     | Expectation                                                                                     |
-| ----------- | ----------------------------------------------------------------------------------------------- |
-| Hover       | Soft fill/border shift; optional 1px lift—never jump (switcher options: fill only, no lift)     |
-| Tint        | Rows and options: neutral `--ren-color-hover` on hover, tone soft/strong for selection          |
-| Focus       | One outline from `base.css`, ≥ 3:1 in every role and theme                                      |
-| Disabled    | Reduced opacity (`--ren-opacity-disabled`) + `pointer-events: none`; hover rules need no guard  |
-| Loading     | Inline `.ren-spinner`; `Loading` draws a soft track + breathing arc; block double-submit        |
-| Selection   | Binary peers: control-active fill. Switchers: elevated active pill. Cards/lists: clear vs hover |
-| Destructive | `danger` color; confirm in app logic, not red styling alone                                     |
-| Overlays    | Top layer; a press outside and Escape close them unless `persistent` or `busy`                  |
-| Autofill    | Text fields use `.ren-autofill`                                                                 |
+| Pattern     | Expectation                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| Hover       | A deeper well or a neutral wash; optional 1px lift—never jump (switcher options: ink only)     |
+| Tint        | Rows and options: neutral `--ren-color-hover` on hover, tone soft/strong for selection         |
+| Focus       | One outline from `base.css`, ≥ 3:1 in every role and theme; a field and a mark add a soft halo |
+| Disabled    | `--ren-opacity-disabled` on what a ground holds, never on the ground, + `pointer-events: none` |
+| Loading     | Inline `.ren-spinner`; `Loading` draws a soft track + breathing arc; block double-submit       |
+| Selection   | Marks: solid fill. Switchers: a lit pill. Rows, options, cards: the soft tone                  |
+| Tracks      | The strong tone of what fills them: `Progress`, `Slider`                                       |
+| Destructive | `danger` color; confirm in app logic, not red styling alone                                    |
+| Overlays    | Top layer; a press outside and Escape close them unless `persistent` or `busy`                 |
+| Autofill    | Text fields use `.ren-autofill`                                                                |
 
 Tooltips of charts lie in the top layer. Line series align by index against the first series; missing values break the curve. Smooth segments stay within adjacent values. Line and bar charts share one signed scale; donut slices stay nonnegative.
 

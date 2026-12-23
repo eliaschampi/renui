@@ -97,7 +97,7 @@ Every semantic role has one predictable family:
 | Content on filled           | `--ren-color-{role}-foreground` |
 | Tinted background           | `--ren-color-{role}-bg`         |
 
-Choose brand and status seeds that pass with their semantic foreground. The default foreground is white except warning, which uses black.
+Choose brand and status seeds that pass with their semantic foreground. RenUI picks the foreground from the seed: white, or a deep ink of its hue where the seed is bright.
 
 ### Migrating older color overrides
 
@@ -106,7 +106,7 @@ Remove direct assignments such as `--ren-color-secondary`, `--ren-color-secondar
 Check both themes before adopting:
 
 - Filled text is at least 4.5:1 against every solid.
-- Required icons, thumbs, checks, focus rings, and borders are at least 3:1.
+- Required icons, thumbs, checks and focus rings are at least 3:1.
 - Hover/active states do not change to an unpaired background.
 
 `--ren-color-canvas` and `--ren-color-neutral` are the optional page/ink seeds. When overriding them, calibrate both `:root` and `[data-theme='dark']`; base backgrounds and Cards derive from the neutral surface ladder, while the default canvas follows the primary hue at low chroma.
@@ -162,7 +162,7 @@ One controller per app. CSP: authorize the inline script hash or use `createColo
 		--ren-color-text
 	); /* --ren-color-text-muted, --ren-color-text-light */
 	background: var(--ren-color-surface);
-	border: 1px solid var(--ren-color-border);
+	border: 1px solid var(--ren-color-edge); /* no line by day */
 	/* Prefer shared recipes over raw duration pairs: */
 	transition: var(--ren-transition-control);
 }
@@ -181,18 +181,18 @@ Focus needs no CSS: the keyboard gets the outline of RenUI on anything that take
 
 ## 3. Layout
 
-| Need                                    | Use                                                        |
-| --------------------------------------- | ---------------------------------------------------------- |
-| An app with navigation                  | `AppShell` with `items`; `SidebarHeader` in its `header`   |
-| A page                                  | `.ren-stack .ren-stack--lg` > `Heading level={1}` + `Card` |
-| What the page is about                  | `Card lit` with an `eyebrow`                               |
-| Filters beside content                  | `PageSidebar`                                              |
-| A person or a summary beside the record | `.ren-grid .ren-grid--aside`                               |
-| Fluid cards                             | `.ren-grid .ren-grid--responsive` or `--cards`             |
-| Fixed columns on wide screens           | `.ren-grid .ren-grid--columns-{2,3,4}-lg`                  |
-| Fields and buttons in a line            | `.ren-field-row`                                           |
-| Signing in, one focused task            | `.ren-centered-layout` > `.ren-centered-card`              |
-| Bounded width                           | `.ren-container` (+ `--sm`)                                |
+| Need                                    | Use                                                      |
+| --------------------------------------- | -------------------------------------------------------- |
+| An app with navigation                  | `AppShell` with `items`; `SidebarHeader` in its `header` |
+| A page                                  | `Heading level={1}` + `Card`: the shell spaces them      |
+| What the page is about                  | `Card lit` with an `eyebrow`                             |
+| Filters beside content                  | `PageSidebar`                                            |
+| A person or a summary beside the record | `.ren-grid .ren-grid--aside`                             |
+| Fluid cards                             | `.ren-grid .ren-grid--responsive` or `--cards`           |
+| Fixed columns on wide screens           | `.ren-grid .ren-grid--columns-{2,3,4}-lg`                |
+| Fields and buttons in a line            | `.ren-field-row`                                         |
+| Signing in, one focused task            | `.ren-centered-layout` > `.ren-centered-card`            |
+| Bounded width                           | `.ren-container` (+ `--sm`)                              |
 
 Examples of each and the rules: [Guide §4](./GUIDE.md#4-layouts-and-composition). Every class, its modifiers and the breakpoints: [Guide §5](./GUIDE.md#5-core-css-reference).
 

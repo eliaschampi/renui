@@ -1,6 +1,6 @@
 # RenUI
 
-Svelte 5 components with a design of their own: one electric accent on a quiet canvas, one light and every measure on a whole pixel. **English and Spanish built in.** The browser does what used to take JavaScript, so a page pays only for what it renders.
+Svelte 5 components with a design of their own: light instead of lines, air by default and every measure on a whole pixel. **English and Spanish built in.** The browser does what used to take JavaScript, so a page pays only for what it renders.
 
 ```bash
 pnpm add @renui/svelte

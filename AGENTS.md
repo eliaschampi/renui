@@ -29,14 +29,14 @@ Documentation explains intent; exports, TypeScript contracts, component source, 
 
 ## Library Layers
 
-| Path                                                                                                        | Role                                                                                                                            |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/components`                                                                                        | Public Svelte surface; new entries must be primitive and reusable                                                               |
-| `src/lib/styles/tokens.base.css`                                                                            | Default token contract and product identity (cobalt primary, slate secondary, canvas and ink of the brand; curated OKLCH seeds) |
-| `src/lib/styles/base.css`                                                                                   | Reset, focus and control contracts, recipes every page needs (spinner, icon, sr-only); `core.css` = base + layout + utilities   |
-| `src/lib/styles/{charts,choice,disclosure,drawer,edge-fade,floating,identity,option,skeleton,switcher}.css` | Recipes a few components share; imported by those components, layer `ren.components`                                            |
-| `src/lib/i18n`                                                                                              | Built-in copy (English default, Spanish) and locale/currency/time-zone context                                                  |
-| `src/lib/utils`                                                                                             | Internal primitives shared by components                                                                                        |
+| Path                                                                                                        | Role                                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/lib/components`                                                                                        | Public Svelte surface; new entries must be primitive and reusable                                                                    |
+| `src/lib/styles/tokens.base.css`                                                                            | Default token contract and product identity (lavender primary, graphite secondary, canvas and ink of the brand; curated OKLCH seeds) |
+| `src/lib/styles/base.css`                                                                                   | Reset, focus and control contracts, recipes every page needs (spinner, icon, sr-only); `core.css` = base + layout + utilities        |
+| `src/lib/styles/{charts,choice,disclosure,drawer,edge-fade,floating,identity,option,skeleton,switcher}.css` | Recipes a few components share; imported by those components, layer `ren.components`                                                 |
+| `src/lib/i18n`                                                                                              | Built-in copy (English default, Spanish) and locale/currency/time-zone context                                                       |
+| `src/lib/utils`                                                                                             | Internal primitives shared by components                                                                                             |
 
 Entry points, ownership, principles: [Guide §7](./docs/GUIDE.md#7-library-design).
 

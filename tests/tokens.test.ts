@@ -1,13 +1,14 @@
 /// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest';
+import guide from '../docs/GUIDE.md?raw';
 import tokens from '../src/lib/styles/tokens.base.css?raw';
 
 type Lab = [number, number, number];
 
-const seed = (name: string): Lab => {
+const seed = (css: string, name: string): Lab => {
 	const [, l, c, h] =
 		new RegExp(`${name}: oklch\\(([\\d.]+)% ([\\d.]+) ([\\d.]+)\\)`).exec(
-			tokens
+			css
 		) ?? [];
 	const hue = (Number(h) * Math.PI) / 180;
 	return [
@@ -71,12 +72,14 @@ const seen = (color: Lab, matrix: number[][]): Lab => {
 	);
 };
 
-const SEEDS = {
-	primary: seed('--ren-brand-primary'),
-	success: seed('--ren-status-success'),
-	warning: seed('--ren-status-warning'),
-	danger: seed('--ren-status-danger'),
-	info: seed('--ren-status-info')
+/** What a block of the guide leaves out stays as it ships. */
+const documented = (name: string) =>
+	new RegExp(`/\\* ${name} \\*/[^}]+`).exec(guide)![0] + tokens;
+
+const IDENTITIES = {
+	Default: tokens,
+	Raspberry: documented('Raspberry'),
+	Orange: documented('Orange')
 };
 
 const distance = (a: Lab, b: Lab, matrix: number[][]) => {
@@ -84,7 +87,15 @@ const distance = (a: Lab, b: Lab, matrix: number[][]) => {
 	return Math.hypot(...seen(a, matrix).map((x, i) => x - other[i]));
 };
 
-describe('default seeds', () => {
+describe.each(Object.entries(IDENTITIES))('%s identity', (_, css) => {
+	const SEEDS = {
+		primary: seed(css, '--ren-brand-primary'),
+		success: seed(css, '--ren-status-success'),
+		warning: seed(css, '--ren-status-warning'),
+		danger: seed(css, '--ren-status-danger'),
+		info: seed(css, '--ren-status-info')
+	};
+
 	it.each(Object.entries(VISION))(
 		'keep the brand away from danger with %s',
 		(_, matrix) => {

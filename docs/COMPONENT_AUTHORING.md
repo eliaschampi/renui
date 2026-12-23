@@ -220,13 +220,13 @@ color: #0b1220;
 
 ### Dynamic color via CSS variables
 
-Use `.ren-tone` plus `.ren-tone--{color}` from the semantic `color` prop (see Button). The base recipe owns accent, solid, foreground, soft, strong, ink and beam roles. Reapply `.ren-tone` on a nested element that changes accent so its derived roles resolve locally.
+Use `.ren-tone` plus `.ren-tone--{color}` from the semantic `color` prop (see Button). The base recipe owns accent, solid, foreground, soft, strong, ink and halo roles. Reapply `.ren-tone` on a nested element that changes accent so its derived roles resolve locally.
 
 ### Background/foreground contract
 
 When a component owns a filled chromatic surface, bind both
 `--ren-color-{role}-solid` and its paired `--ren-color-{role}-foreground`.
-Keep accent for the component's existing borders, focus rings, and indicators.
+Keep accent for text, icons, the edge of a field in use and indicators.
 
 Rules:
 
@@ -234,7 +234,7 @@ Rules:
 - Do not change a solid fill after resolving foreground unless every resulting background is validated.
 - Do not force black/white as functional content. Pairing belongs to public seeds and semantic tokens; decorative neutral effects may consume the corresponding neutral token.
 - Preserve established soft-surface recipes unless a measured defect requires a shared contract.
-- Text on a background must pass 4.5:1. Functional icons, checks, thumbs, focus, and required borders must pass 3:1.
+- Text on a background must pass 4.5:1. Functional icons, checks, thumbs and focus must pass 3:1.
 
 ### Motion
 
@@ -298,17 +298,17 @@ Check that a surface works inside a `Dialog`, closes with Escape one level at a 
 
 Forms and interactive peers should feel like one system:
 
-| Concern       | Approach                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| Heights       | `--ren-control-height-xs` … `--ren-control-height-xl`                                            |
-| Radius        | `--ren-radius-control`                                                                           |
-| Fill / border | `--ren-color-surface-inset`, and `--ren-color-text-light` for the outline: 3:1 on any surface    |
-| Accent        | `.ren-tone` with `--ren-control-accent` on the control root: soft, strong and ink roles          |
-| Focus         | A field takes its accent on the border; the keyboard outline comes from `base.css`               |
-| Disabled      | `opacity: var(--ren-opacity-disabled)` + `pointer-events: none`, so hover rules need no guard    |
-| Motion        | `--ren-transition-control` (+ `transform` only when lift/press is used)                          |
-| Labels        | `Field` draws it above the shell, with a decorative `*` for `required`                           |
-| Validation    | `error?: FieldError` (`true` or a message) plus `hint`; wrap the control in the internal `Field` |
+| Concern    | Approach                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| Heights    | `--ren-control-height-xs` … `--ren-control-height-xl`                                            |
+| Radius     | `--ren-radius-control`                                                                           |
+| Ground     | `--ren-color-surface-inset`, deeper on hover, with `--ren-color-edge` as its border              |
+| Accent     | `.ren-tone` with `--ren-control-accent` on the control root: soft, strong and ink roles          |
+| Focus      | A field fills with light, with its accent around it; the rest gets the outline of `base.css`     |
+| Disabled   | `--ren-opacity-disabled` on the content, never on the ground, + `pointer-events: none`           |
+| Motion     | `--ren-transition-control` (+ `transform` only when lift/press is used)                          |
+| Labels     | The control writes the `name` that `Field` hands it inside its well, with a `*` for `required`   |
+| Validation | `error?: FieldError` (`true` or a message) plus `hint`; wrap the control in the internal `Field` |
 
 Put a new control **side by side with `Input`** at the sizes it supports and match its height, padding and type.
 
@@ -321,7 +321,7 @@ One role → one CSS recipe. Match the nearest peer; do not invent a second shel
 | Name, detail and actions      | Heading, Card, Person, ListItem, FileUpload   | `styles/identity.css`: `.ren-identity` and its sizes                   |
 | Field shell                   | Input, NumberInput, Select, Textarea, pickers | `Field/Field.svelte`; `formProxy` where the control shows another text |
 | Choice                        | Checkbox, Radio, Switch                       | `styles/choice.css`                                                    |
-| Switcher                      | Tabs, SegmentedControl, ToggleGroup           | `styles/switcher.css`: a recessed track, a raised pill that slides     |
+| Switcher                      | Tabs, SegmentedControl, ToggleGroup           | `styles/switcher.css`: a well, a lit pill that slides                  |
 | What opens beside something   | Dropdown, Context, Select, pickers            | `styles/floating.css`: `.ren-floating`                                 |
 | Row to choose                 | DropdownItem, Select, TagOption               | `styles/option.css`: `.ren-option`                                     |
 | Drawer                        | AppShell, PageSidebar                         | `styles/drawer.css`                                                    |
@@ -355,7 +355,8 @@ For every touched component:
 - [ ] Defaults from the i18n dictionaries (English + Spanish parity)
 - [ ] Interactive → keyboard operable + accessible name
 - [ ] Every filled chromatic surface uses its paired solid foreground
-- [ ] Text ≥ 4.5:1; required non-text indicators/focus/borders ≥ 3:1
+- [ ] Text ≥ 4.5:1; required non-text indicators and focus ≥ 3:1
+- [ ] Told apart from its neighbours on canvas, paper and a `lit` card, in both themes, without an outline
 - [ ] Overlay → `createOverlay` or `createModal`, with a case in `tests/browser`
 - [ ] Visual: light theme, and dark seeds if colors touched
 - [ ] `pnpm run check` clean
