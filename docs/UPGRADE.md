@@ -192,6 +192,8 @@ The canvas and the ink still follow the primary seed.
 
 - **The root is 16px**, the size the reader chose, not 14px. RenUI drew its scales again for it, on whole pixels; `rem` values of the app's own CSS grow by 14% and are worth a look.
 - **Paper on a canvas.** Cards, level-one headings, navigation and the sticky bar have their own surfaces. The bar shows the current page from the start.
+- **Color.** Cobalt and slate on a canvas that takes its hue from the brand, with vermilion for danger. An app with its own seeds keeps them; only the canvas and the ink follow its primary, unless it declares them.
+- **Facts and fields.** The label of a `Fact` is small text, not capitals, and a field has the same outline on its four sides.
 - **Action color.** All button variants use the primary tone by default. Set `color="secondary"` for a secondary action. Tooltips remain neutral.
 - **Icons take the size of the text or the control that holds them.** `Icon` has no default size of its own.
 - **On a phone** menus, lists and date pickers open as a sheet at the bottom.

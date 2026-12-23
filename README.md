@@ -77,33 +77,33 @@ RenUI was published as Lumi UI (`@lumi-ui/svelte`) until 1.2.1; its [migration g
 
 ## Lightweight Contract
 
-Budgets are release gates: `pnpm run package && pnpm run size` measures every surface and fails over budget. The limits include room for variations between Node and zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized. The 3.0.0 column was measured **2026-12-22** with Node 24.24.0 (zlib 1.4-02826db).
+Budgets are release gates: `pnpm run package && pnpm run size` measures every surface and fails over budget. The limits include room for variations between Node and zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized. The 3.0.0 column was measured **2026-12-23** with Node 22.24.0.
 
 | Surface                                                                                     |  2.3.1 |  3.0.0 |   Budget |
 | ------------------------------------------------------------------------------------------- | -----: | -----: | -------: |
-| Global CSS `@renui/svelte/styles`                                                           |  7,379 |  5,668 |  ≤ 5,720 |
-| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,726 |  4,193 |  ≤ 4,245 |
-| `Button`                                                                                    |  2,578 |  2,439 |  ≤ 2,565 |
+| Global CSS `@renui/svelte/styles`                                                           |  7,379 |  5,600 |  ≤ 5,720 |
+| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,726 |  4,128 |  ≤ 4,245 |
+| `Button`                                                                                    |  2,578 |  2,433 |  ≤ 2,565 |
 | `Divider`                                                                                   |    965 |    962 |    ≤ 975 |
-| `Tooltip`                                                                                   |  4,045 |  1,822 |  ≤ 1,845 |
-| `Dropdown` + `DropdownItem`                                                                 |  5,479 |  4,656 |  ≤ 4,705 |
-| `Select`                                                                                    |  8,685 |  7,271 |  ≤ 7,335 |
-| `Tabs`                                                                                      |  3,025 |  3,113 |  ≤ 3,125 |
-| `SegmentedControl`                                                                          |  2,745 |  2,685 |  ≤ 2,695 |
-| `ToggleGroup`                                                                               |  2,845 |  2,820 |  ≤ 2,830 |
-| `Skeleton`                                                                                  |  1,009 |    966 |    ≤ 980 |
+| `Tooltip`                                                                                   |  4,045 |  1,823 |  ≤ 1,845 |
+| `Dropdown` + `DropdownItem`                                                                 |  5,479 |  4,648 |  ≤ 4,705 |
+| `Select`                                                                                    |  8,685 |  7,331 |  ≤ 7,335 |
+| `Tabs`                                                                                      |  3,025 |  3,096 |  ≤ 3,125 |
+| `SegmentedControl`                                                                          |  2,745 |  2,672 |  ≤ 2,695 |
+| `ToggleGroup`                                                                               |  2,845 |  2,807 |  ≤ 2,830 |
+| `Skeleton`                                                                                  |  1,009 |    960 |    ≤ 980 |
 | `Loading`                                                                                   |  1,355 |  1,354 |  ≤ 1,370 |
 | `Calendar`                                                                                  |  5,923 |  4,926 |  ≤ 4,980 |
-| `DatePicker` (includes `Calendar`)                                                          | 11,343 |  9,194 |  ≤ 9,275 |
-| `TimePicker`                                                                                |  4,629 |  4,283 |  ≤ 4,320 |
-| `Message`                                                                                   |  1,563 |  1,536 |  ≤ 1,555 |
-| `MessageList`                                                                               |  3,036 |  2,445 |  ≤ 2,470 |
-| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  |      — | 10,964 | ≤ 11,235 |
-| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 14,850 | 14,964 | ≤ 15,155 |
-| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,437 |  9,311 |  ≤ 9,430 |
-| All exports                                                                                 | 78,594 | 74,718 | ≤ 75,565 |
+| `DatePicker` (includes `Calendar`)                                                          | 11,343 |  9,149 |  ≤ 9,275 |
+| `TimePicker`                                                                                |  4,629 |  4,304 |  ≤ 4,320 |
+| `Message`                                                                                   |  1,563 |  1,527 |  ≤ 1,555 |
+| `MessageList`                                                                               |  3,036 |  2,432 |  ≤ 2,470 |
+| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  |      — | 10,806 | ≤ 11,235 |
+| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 14,850 | 14,771 | ≤ 15,155 |
+| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,437 |  9,299 |  ≤ 9,430 |
+| All exports                                                                                 | 78,594 | 73,737 | ≤ 75,565 |
 
-What the browser took over is what shrank: `Tooltip` lost more than half, `DatePicker` and `Select` 19% and 16%, the global stylesheet 23%. `Tabs` grew 3% and the form and table set 1%: `Table` draws totals and details of a cell now. The app shell is new; apps drew most of it by hand before.
+What the browser took over is what shrank: `Tooltip` lost more than half, `DatePicker` and `Select` 19% and 16%, the global stylesheet 23%. `Tabs` grew 2%, and the form and table set weighs the same although `Table` draws totals and details of a cell now. The app shell is new; apps drew most of it by hand before.
 
 These are transfer sizes, not claims about speed at run time. The [browser benchmark](./docs/BENCHMARK.md) measured 2.0 and has not been repeated for 3.0.
 

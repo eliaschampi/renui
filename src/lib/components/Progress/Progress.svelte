@@ -189,7 +189,7 @@
 		}
 	}
 
-	/* core.css collapses durations globally; the indeterminate bar additionally
+	/* base.css stops every animation; the indeterminate bar additionally
 	   needs a resting shape, since a frozen sliver reads as a stuck progress. */
 	@media (prefers-reduced-motion: reduce) {
 		.ren-progress__bar--indeterminate {
