@@ -168,6 +168,7 @@ The canvas and the ink still follow the primary seed.
 | 2.x                                                | 3.0                                                                                      |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `styles/patterns.css` and its layer `ren.patterns` | Remove the import; the recipes above replace its classes                                 |
+| Utilities with no user left in a page              | The codemod names each one; write it in your own CSS, with the token it used             |
 | `portal`                                           | A popover or a `<dialog>` lies above the page without moving in it                       |
 | `--ren-z-*`                                        | What opens over the page is in the top layer, above every number: count your own from 1  |
 | `--ren-focus-ring`, `--ren-control-focus-shadow`   | Remove the rule: the keyboard gets one outline everywhere, and `outline-offset` moves it |

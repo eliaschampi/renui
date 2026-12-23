@@ -409,7 +409,7 @@
 		row-gap: var(--ren-space-xl);
 	}
 
-	/* Spacing: one 2xs–xl ladder per family (logical properties). */
+	/* Spacing, in logical properties: the steps pages use, not a whole ladder. */
 	.ren-padding--none {
 		padding: 0;
 	}

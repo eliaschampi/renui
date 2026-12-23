@@ -282,6 +282,18 @@ describe('migrate-3.0', () => {
 		);
 	});
 
+	it('stops at a utility that is gone and names what replaces it', () => {
+		const app = createApp({
+			'src/Page.svelte': '<p class="ren-padding--md ren-text--info">Due</p>\n'
+		});
+		const { status, stdout } = app.migrate();
+		expect(status).toBe(1);
+		for (const name of ['ren-padding--md', 'ren-text--info'])
+			expect(stdout).toContain(
+				`manual: RenUI has no class ${name}: write it in your own CSS`
+			);
+	});
+
 	it('writes nothing in a dry run, or to an app it cannot place', () => {
 		const source = `<script>
 	import { Title } from '@renui/svelte';

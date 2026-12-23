@@ -167,6 +167,7 @@ const CLASSES = {
 	'ren-margin--none': null
 };
 
+const OWN = 'write it in your own CSS, with the token it used';
 const FOCUS =
 	'remove the rule: the keyboard gets one outline everywhere, and outline-offset moves it';
 const ROWS = 'use List and ListItem';
@@ -228,7 +229,23 @@ const HINTS = {
 	'ren-sidebar--': SHELL,
 	'ren-toolbar-field':
 		'remove it: a field sizes itself in a ren-field-row and in `actions`',
-	'ren-total-box': 'use the tfoot of the Table'
+	'ren-total-box': 'use the tfoot of the Table',
+	'ren-bg--glass': 'use ren-bg--surface: every surface is opaque',
+	'ren-bg--transparent': OWN,
+	'ren-flex--gap-xl': OWN,
+	'ren-margin-bottom--lg': OWN,
+	'ren-margin-bottom--sm': OWN,
+	'ren-margin-bottom--xs': OWN,
+	'ren-max-w--lg': OWN,
+	'ren-opacity--80': OWN,
+	'ren-padding--lg': OWN,
+	'ren-padding--md': OWN,
+	'ren-padding-x--2xs': OWN,
+	'ren-padding-x--md': OWN,
+	'ren-position--bottom-right': OWN,
+	'ren-text--info': OWN,
+	'ren-text-clamp--3': OWN,
+	'ren-z--dropdown': OWN
 };
 const hint = (name) => {
 	const key = [
