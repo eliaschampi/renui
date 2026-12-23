@@ -498,7 +498,7 @@ Light instead of lines.
 2. **What takes a value is a well.** A trace of ink that sinks into whatever holds it: a field, an option card, the track of a switcher, a group inside a card. Paper does not lie on paper: a surface inside another becomes a well by itself.
 3. **What is chosen is lit.** A tab or a segment is lighter than the track that holds it (`--ren-color-lit`); the current page, a chosen row, a day or a card takes the soft tone.
 4. **What is off keeps its ground.** Its words and marks fade; its place does not disappear.
-5. **Color has a job.** The brand marks the one action of a view and what is chosen; states mark states, always with a word or an icon. The rest is canvas and ink. Solid fills are flat; a soft one that stands for something, such as a `lit` card or an icon tile, takes the light from its top corner.
+5. **Color has a job.** The brand marks the one action of a view and what is chosen; states mark states, always with a word or an icon. The rest is canvas and ink. Solid fills are flat; what should stand out, such as a `lit` card, an icon tile or a `gradient` button, takes the light from its top corner.
 6. **Air.** A page, a dialog and a page side space what they hold (`.ren-flow`); a surface pads 24px, 20 on a phone, and a control is 44px high, 48 under a finger.
 7. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a row, a field and a button of the same step line up.
 8. **One grammar.** Page, section, card, person and row are a mark, a name, a detail and what can be done with it (`styles/identity.css`).

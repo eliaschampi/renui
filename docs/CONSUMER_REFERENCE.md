@@ -217,7 +217,7 @@ import type { ButtonProps, RenColor, RenSize } from '@renui/svelte';
 
 - **color**: `'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info'`
 - **size**: per component (`Input` `xs`–`xl`; `Button` `sm`–`xl`; `Select`/`Textarea`/`NumberInput` `sm`–`lg`) — check `types.ts`
-- **variant** (Button): `'filled' | 'border' | 'flat' | 'ghost'`
+- **variant** (Button): `'filled' | 'gradient' | 'border' | 'flat' | 'ghost'`
 
 ### Choose between similar components
 

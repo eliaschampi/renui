@@ -182,7 +182,6 @@ The canvas and the ink still follow the primary seed.
 | `portal`                                           | A popover or a `<dialog>` lies above the page without moving in it                       |
 | `--ren-z-*`                                        | What opens over the page is in the top layer, above every number: count your own from 1  |
 | `--ren-focus-ring`, `--ren-control-focus-shadow`   | Remove the rule: the keyboard gets one outline everywhere, and `outline-offset` moves it |
-| `Button variant="gradient"`                        | `filled`, the default                                                                    |
 | `hoverable` and `clickable` of cards               | A card answers the pointer when it has `href` or `onclick`                               |
 | `SegmentedControl iconOnly`                        | Leave out the `label` of an option and give it an `ariaLabel`                            |
 | `Dialog scrollable`, `hideClose`, `closeOnEscape`  | The body always scrolls; see `busy` and `persistent`                                     |
@@ -215,9 +214,15 @@ The canvas and the ink still follow the primary seed.
 - **On a phone** menus, lists and date pickers open as a sheet at the bottom.
 - **Reduced motion** changes things at once, without shorter transitions in between.
 
+## 3.0 → 3.1.0
+
+Minor release: one value is added and nothing is removed or renamed. Install it with `pnpm add --save-exact @renui/svelte@3.1.0`, then run the app's type check and build. It includes the fixes of 3.0.1, and the codemod for 2.3 writes this version.
+
+- `Button variant="gradient"` is back, after 3.0 took it out. It is `filled` with a light on its top corner, drawn from the solid of its `color`, so it follows any brand. An app that went through the codemod of 3.0 has those buttons as `filled`: put the variant back where it should stand out. An app still on 2.3 keeps it.
+
 ## 3.0.0 → 3.0.1
 
-Patch release. No component props, tokens or entry points are removed or renamed; no code changes are required. Install the exact release with `pnpm add --save-exact @renui/svelte@3.0.1`, then run the app's type check and build. The codemod for 2.3 writes this version.
+Patch release. No component props, tokens or entry points are removed or renamed; no code changes are required. Install the exact release with `pnpm add --save-exact @renui/svelte@3.0.1`, then run the app's type check and build.
 
 - `List`, `Fieldset` and an unchosen `TagOption` have a well for their ground, so they are told apart from the card that holds them. Remove a ground or a padding that an app drew around them to make up for it.
 - `PageSidebar` has no scroll bar of its own on a wide screen. It follows the page, and one taller than the window goes up until its end is in view.

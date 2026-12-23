@@ -202,6 +202,11 @@
 		{/snippet}
 		<div style:height="3000px"></div>
 	</PageSidebar>
+{:else if view === 'gradient'}
+	{#each ['primary', 'secondary', 'success', 'warning', 'danger', 'info'] as const as color (color)}
+		<Button variant="gradient" {color}>Save</Button>
+	{/each}
+	<Button variant="gradient" disabled>Off</Button>
 {:else if view === 'wells'}
 	<Card title="Course">
 		<Message variant="filled">Hello</Message>

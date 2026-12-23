@@ -2,7 +2,7 @@ import type { HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
 import type { IconSource } from '../../utils/icons';
 import type { RenColor, RenDisplaySize } from '../config';
 
-export type ButtonVariant = 'filled' | 'border' | 'flat' | 'ghost';
+export type ButtonVariant = 'filled' | 'gradient' | 'border' | 'flat' | 'ghost';
 
 /**
  * Action or link. Any global HTML attribute (`title`, `id`, `data-*`,
@@ -13,8 +13,9 @@ export interface ButtonProps extends Omit<
 	'color'
 > {
 	/**
-	 * How much it asks for: `filled` is the one action of a view, `border` and
-	 * `ghost` stay quiet around it, `flat` is a tinted shortcut
+	 * How much it asks for: `filled` is the one action of a view, `gradient` is
+	 * `filled` with a light across it, `border` and `ghost` stay quiet around it,
+	 * `flat` is a tinted shortcut
 	 * @default 'filled'
 	 */
 	variant?: ButtonVariant;

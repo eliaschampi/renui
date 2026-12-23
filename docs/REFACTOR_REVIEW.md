@@ -1,5 +1,15 @@
 # Reviews
 
+## 3.1.0 review — 2026-12-23
+
+Minor release: `Button variant="gradient"` returns. 3.0 had replaced it with `filled`, and the actions that an app had singled out no longer stood out.
+
+- It is `filled` in everything but its ground: ink, shadow, hover, press and disabled are the same rules.
+- The light is on the top corner, as in a `lit` card. The other corner goes away from the ink, so the contrast is never less than that of the solid. In 2.3 a fixed violet and a fixed yellow were mixed in, whatever the brand.
+- The codemod for 2.3 leaves the variant as it is.
+
+**Verification.** Lint, type check, 169 unit tests, 48 checks in Chromium and 21 weight budgets pass. The new check measures both ends of the gradient in the six tones, by day and by night, with three brands. Safari and Firefox are still to be checked.
+
 ## 3.0.1 review — 2026-12-23
 
 Patch release: no prop, token or entry point changes. Moving Aeduca to 3.0 showed where a ground had gone with its border.

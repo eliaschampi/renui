@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'svelte/compiler';
 
 const PACKAGE = '@renui/svelte';
-const VERSION = '3.0.1';
+const VERSION = '3.1.0';
 const LIB = fileURLToPath(new URL('../src/lib/', import.meta.url));
 
 /** Exports that have another name. */
@@ -105,7 +105,6 @@ const PROPS = {
 	StatCard: { to: { subtitle: 'description', hoverable: null } },
 	Chip: { was: { size: '"md"' }, now: { size: ['sm'] } },
 	EmptyState: { to: { iconColor: 'color' }, now: { iconColor: ['muted'] } },
-	Button: { now: { variant: ['gradient'] } },
 	SegmentedControl: {
 		to: { iconOnly: null },
 		ask: {

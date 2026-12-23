@@ -92,7 +92,7 @@ describe('migrate-3.0', () => {
 <Heading level={1} title="Students" description="12 active" />
 <Heading level={3} title="Debts" description={subtitle}></Heading>
 <Fact {...due} color="warning" />
-<Button color="danger">Remove</Button>
+<Button variant="gradient" color="danger">Remove</Button>
 `);
 	});
 
@@ -119,7 +119,7 @@ describe('migrate-3.0', () => {
 `;
 		expect(app.migrate('--write').status).toBe(0);
 		expect(app.read('src/Page.svelte')).toBe(expected);
-		expect(app.read('package.json')).toContain('"@renui/svelte": "^3.0.1"');
+		expect(app.read('package.json')).toContain('"@renui/svelte": "^3.1.0"');
 
 		const again = app.migrate('--write');
 		expect(again.status, again.stdout).toBe(0);

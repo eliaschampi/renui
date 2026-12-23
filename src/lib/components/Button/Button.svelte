@@ -27,6 +27,7 @@
 	const classes = $derived([
 		'ren-button',
 		`ren-button--${variant}`,
+		variant === 'gradient' && 'ren-button--filled',
 		`ren-button--${size}`,
 		`ren-tone ren-tone--${color}`,
 		icon && !children && 'ren-button--icon-only',
@@ -172,6 +173,24 @@
 	.ren-button--filled:active {
 		transform: scale(var(--ren-interactive-press-scale));
 		box-shadow: none;
+	}
+
+	/* Filled, with the light on its top corner. The other corner goes away from the
+	   word, to black under a white one and to white under an ink, so the contrast
+	   is never less than that of the solid. */
+	.ren-button--gradient {
+		background: linear-gradient(
+				145deg,
+				var(--ren-control-solid),
+				color-mix(
+					in oklab,
+					var(--ren-control-solid) 76%,
+					oklch(
+						from var(--ren-control-foreground) clamp(0, (0.5 - l) * 1e4, 1) 0 0
+					)
+				)
+			)
+			border-box;
 	}
 
 	/* The rest live on the tone roles: ink on paper, on a soft fill or on nothing;

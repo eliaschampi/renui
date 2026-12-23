@@ -747,6 +747,66 @@ check(
 );
 
 check(
+	'button gradient reads at least as well as its solid, with any brand',
+	'gradient',
+	async (page) => {
+		for (const theme of ['light', 'dark'])
+			for (const brand of ['', 'oklch(0.55 0.2 27)', 'oklch(0.7 0.16 50)']) {
+				const buttons = await page.run(
+					(scheme, seed) => {
+						document.documentElement.dataset.theme = scheme;
+						document.documentElement.style.setProperty(
+							'--ren-brand-primary',
+							seed
+						);
+						const pen = document
+							.createElement('canvas')
+							.getContext('2d', { willReadFrequently: true });
+						const luminance = (color) => {
+							pen.fillStyle = color;
+							pen.fillRect(0, 0, 1, 1);
+							const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map(
+								(x) =>
+									x / 255 <= 0.04045
+										? x / 255 / 12.92
+										: ((x / 255 + 0.055) / 1.055) ** 2.4
+							);
+							return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+						};
+						return [
+							...document.querySelectorAll('.ren-button:not(:disabled)')
+						].map((button) => {
+							const { color, backgroundImage } = getComputedStyle(button);
+							const word = luminance(color);
+							return backgroundImage
+								.match(/(?:rgb|oklab|oklch|color)\([^)]+\)/g)
+								.map(luminance)
+								.map(
+									(ground) =>
+										(Math.max(word, ground) + 0.05) /
+										(Math.min(word, ground) + 0.05)
+								);
+						});
+					},
+					theme,
+					brand
+				);
+				assert.equal(buttons.length, 6);
+				for (const [solid, end] of buttons) {
+					assert.ok(solid >= 4.45, `${theme} ${brand}: ${solid}`);
+					assert.ok(end > solid + 0.5, `${theme} ${brand}: ${solid} to ${end}`);
+				}
+			}
+		const off = await page.run(
+			() =>
+				getComputedStyle(document.querySelector('.ren-button:disabled'))
+					.backgroundImage
+		);
+		assert.equal(off, 'none');
+	}
+);
+
+check(
 	'layout tells every group and option from its card',
 	'wells',
 	async (page) => {
