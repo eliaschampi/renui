@@ -61,15 +61,15 @@
 		min-block-size: var(--ren-field-height);
 		overflow: hidden;
 		background: var(--ren-color-surface-inset);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-block-end-color: var(--ren-color-text-light);
+		/* One line all around, 3:1 on any surface, as on a checkbox. */
+		border: var(--ren-border-width-thin) solid var(--ren-color-text-light);
 		border-radius: var(--ren-radius-control);
 		color: var(--ren-color-text-muted);
 		transition: var(--ren-transition-control);
 	}
 
 	.ren-field__control:hover {
-		border-color: var(--ren-color-text-light);
+		border-color: var(--ren-color-text-muted);
 	}
 
 	.ren-field--invalid .ren-field__control {
