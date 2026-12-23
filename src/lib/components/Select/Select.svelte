@@ -64,6 +64,7 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import '../../styles/floating.css';
+	import '../../styles/option.css';
 	import { useRenLocale } from '../../i18n';
 	import { createOverlay } from '../../utils/overlay.svelte';
 	import { rovingIndex } from '../../utils/roving';

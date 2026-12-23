@@ -33,6 +33,7 @@ import {
 	Switch,
 	Table,
 	Tabs,
+	TagOption,
 	ToggleGroup,
 	Tooltip
 } from '../src/lib';
@@ -163,6 +164,21 @@ describe('identity', () => {
 		const list = target.querySelector('dl')!;
 		expect(list.querySelector('dt')?.textContent.trim()).toBe('Due');
 		expect(list.querySelector('dd')?.textContent.trim()).toBe('250');
+	});
+});
+
+describe('TagOption', () => {
+	it('is a row like any other, tinted by its color once chosen', () => {
+		const row = (selected: boolean) =>
+			render(TagOption, {
+				label: 'Work',
+				color: 'info',
+				selected
+			}).querySelector('button')!;
+		expect(row(false).classList).toContain('ren-option');
+		expect(row(false).classList).not.toContain('ren-tone--info');
+		expect(row(true).classList).toContain('ren-tone--info');
+		expect(row(true).ariaPressed).toBe('true');
 	});
 });
 

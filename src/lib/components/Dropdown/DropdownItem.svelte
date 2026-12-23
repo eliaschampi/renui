@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../../styles/option.css';
 	import Glyph, { CHECK } from '../Icon/Glyph.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import { useMenuClose } from './MenuSurface.svelte';

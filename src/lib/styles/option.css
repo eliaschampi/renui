@@ -1,0 +1,72 @@
+/* A row to choose or to press: menu item, list option, tag. Imported by the
+   components that draw one, so they all light up, fill and dim the same way. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	/* Neutral until it is the chosen one or carries a tone of its own. */
+	.ren-option {
+		--ren-icon-size: var(--ren-icon-sm);
+		display: flex;
+		align-items: center;
+		gap: var(--ren-space-xs);
+		inline-size: 100%;
+		min-block-size: var(--ren-row-height);
+		padding: var(--ren-space-2xs) var(--ren-space-xs);
+		background: transparent;
+		border: 0;
+		border-radius: var(--ren-radius-control);
+		color: inherit;
+		line-height: var(--ren-line-height-tight);
+		text-align: start;
+		text-decoration: none;
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.ren-option > .ren-icon {
+		color: var(--ren-color-text-muted);
+	}
+
+	.ren-option.ren-tone,
+	.ren-option.ren-tone > .ren-icon {
+		color: var(--ren-control-accent);
+	}
+
+	.ren-option:is(:hover, :focus-visible, .ren-option--active) {
+		background: var(--ren-color-hover);
+		outline: none;
+	}
+
+	.ren-option.ren-tone:is(:hover, :focus-visible) {
+		background: var(--ren-tone-soft);
+	}
+
+	.ren-option:is(
+		[aria-selected='true'],
+		[aria-checked='true'],
+		[aria-pressed='true']
+	) {
+		background: var(--ren-tone-soft);
+		color: var(--ren-tone-ink);
+		font-weight: var(--ren-font-weight-semibold);
+
+		&:is(:hover, :focus-visible, .ren-option--active) {
+			background: var(--ren-tone-strong);
+		}
+
+		> .ren-icon {
+			color: inherit;
+		}
+	}
+
+	.ren-option[aria-disabled='true'] {
+		opacity: var(--ren-opacity-disabled);
+		pointer-events: none;
+	}
+
+	.ren-option__label {
+		flex: 1;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+}

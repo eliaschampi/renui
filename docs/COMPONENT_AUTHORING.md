@@ -322,7 +322,8 @@ One role → one CSS recipe. Match the nearest peer; do not invent a second shel
 | Field shell                   | Input, NumberInput, Select, Textarea, pickers | `Field/field.css` with `FieldLabel` and `FieldMessage`                 |
 | Choice                        | Checkbox, Radio, Switch                       | `styles/choice.css`                                                    |
 | Switcher                      | Tabs, SegmentedControl, ToggleGroup           | `styles/switcher.css`: a recessed track, a raised pill that slides     |
-| What opens beside something   | Dropdown, Context, Select, pickers            | `styles/floating.css`: `.ren-floating`, `.ren-option`                  |
+| What opens beside something   | Dropdown, Context, Select, pickers            | `styles/floating.css`: `.ren-floating`                                 |
+| Row to choose                 | DropdownItem, Select, TagOption               | `styles/option.css`: `.ren-option`                                     |
 | Drawer                        | AppShell, PageSidebar                         | `styles/drawer.css`                                                    |
 | Disclosure                    | Collapse, groups of AppShell                  | `styles/disclosure.css`                                                |
 | Pending content               | Skeleton, Image, Table                        | `styles/skeleton.css`; the region that loads carries `aria-busy`       |

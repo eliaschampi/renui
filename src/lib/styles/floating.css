@@ -6,7 +6,6 @@
    .ren-anchor    the control; each one scopes its own anchor name
    .ren-floating  the surface, inside it; data-placement mirrors `placement`,
                   data-title heads the sheet
-   .ren-option    a row in it: menu item or list option
 
    A sheet at the bottom of the screen is the base style, which phones get. */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
@@ -86,74 +85,6 @@
 		background: var(--ren-color-surface-raised);
 		font-size: var(--ren-font-size-base);
 		font-weight: var(--ren-font-weight-semibold);
-	}
-
-	/* Neutral until it is the chosen one or carries a tone of its own. */
-	.ren-option {
-		--ren-icon-size: var(--ren-icon-sm);
-		display: flex;
-		align-items: center;
-		gap: var(--ren-space-xs);
-		inline-size: 100%;
-		min-block-size: var(--ren-row-height);
-		padding: var(--ren-space-2xs) var(--ren-space-xs);
-		background: transparent;
-		border: 0;
-		border-radius: var(--ren-radius-control);
-		color: inherit;
-		line-height: var(--ren-line-height-tight);
-		text-align: start;
-		text-decoration: none;
-		cursor: pointer;
-		user-select: none;
-	}
-
-	.ren-option > .ren-icon {
-		color: var(--ren-color-text-muted);
-	}
-
-	.ren-option.ren-tone,
-	.ren-option.ren-tone > .ren-icon {
-		color: var(--ren-control-accent);
-	}
-
-	.ren-option:is(:hover, :focus-visible, .ren-option--active) {
-		background: var(--ren-color-hover);
-		outline: none;
-	}
-
-	.ren-option.ren-tone:is(:hover, :focus-visible) {
-		background: var(--ren-tone-soft);
-	}
-
-	.ren-option:is([aria-selected='true'], [aria-checked='true']) {
-		background: var(--ren-tone-soft);
-		color: var(--ren-tone-ink);
-		font-weight: var(--ren-font-weight-semibold);
-	}
-
-	.ren-option:is([aria-selected='true'], [aria-checked='true']):is(
-			:hover,
-			:focus-visible,
-			.ren-option--active
-		) {
-		background: var(--ren-tone-strong);
-	}
-
-	.ren-option[aria-selected='true'] > .ren-icon,
-	.ren-option[aria-checked='true'] > .ren-icon {
-		color: inherit;
-	}
-
-	.ren-option[aria-disabled='true'] {
-		opacity: var(--ren-opacity-disabled);
-		pointer-events: none;
-	}
-
-	.ren-option__label {
-		flex: 1;
-		min-inline-size: 0;
-		overflow-wrap: anywhere;
 	}
 
 	@media (pointer: fine), (min-width: 40rem) {
