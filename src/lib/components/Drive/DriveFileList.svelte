@@ -6,7 +6,7 @@
 
 <script lang="ts">
 	import Chip from '../Chip/Chip.svelte';
-	import Icon from '../Icon/Icon.svelte';
+	import IconTile from '../IconTile/IconTile.svelte';
 	import { useRenLocale } from '../../i18n';
 	import Table from '../Table/Table.svelte';
 	import {
@@ -84,14 +84,19 @@
 >
 	{#snippet thead()}
 		<th>{i18n.t.driveColumnName}</th>
-		<th>{i18n.t.driveColumnType}</th>
-		<th>{i18n.t.driveColumnSize}</th>
-		<th>{i18n.t.driveColumnModified}</th>
+		<th class="ren-drive-file-list__meta">{i18n.t.driveColumnType}</th>
+		<th class="ren-drive-file-list__meta">{i18n.t.driveColumnSize}</th>
+		<th class="ren-drive-file-list__meta">{i18n.t.driveColumnModified}</th>
 	{/snippet}
 
 	{#snippet row({ row })}
 		{@const file = row}
 		{@const tagOption = getDriveTagByHash(file.tag, i18n.t)}
+		{@const type = getDriveTypeLabel(file.type, i18n.t)}
+		{@const size = file.type === 'dir' ? '' : formatFileSize(file.size)}
+		{@const modified = formatDate
+			? formatDate(file.updated_at)
+			: formatDriveDate(file.updated_at, i18n)}
 		<!-- The row belongs to Table: each of its cells carries the file. -->
 		{@const carries = {
 			draggable: !isTrash,
@@ -102,36 +107,25 @@
 		}}
 		<td {...carries}>
 			<div class="ren-drive-file-list__name-content">
-				<Icon
+				<IconTile
 					icon={getFileIcon(file.type)}
 					size="sm"
 					color={getFileColor(file.type)}
 				/>
-				<span class="ren-drive-file-list__name-text" title={file.name}
-					>{file.name}</span
-				>
+				<div class="ren-drive-file-list__name">
+					<span class="ren-drive-file-list__name-text" title={file.name}
+						>{file.name}</span
+					>
+					<small>{[type, size, modified].filter(Boolean).join(' · ')}</small>
+				</div>
 				{#if tagOption}
 					<Chip size="sm" color={tagOption.color}>{tagOption.name}</Chip>
 				{/if}
 			</div>
 		</td>
-		<td {...carries}>
-			<span class="ren-drive-file-list__meta"
-				>{getDriveTypeLabel(file.type, i18n.t)}</span
-			>
-		</td>
-		<td {...carries}>
-			<span class="ren-drive-file-list__meta">
-				{file.type === 'dir' ? '—' : formatFileSize(file.size)}
-			</span>
-		</td>
-		<td {...carries}>
-			<span class="ren-drive-file-list__meta"
-				>{formatDate
-					? formatDate(file.updated_at)
-					: formatDriveDate(file.updated_at, i18n)}</span
-			>
-		</td>
+		<td class="ren-drive-file-list__meta" {...carries}>{type}</td>
+		<td class="ren-drive-file-list__meta" {...carries}>{size || '—'}</td>
+		<td class="ren-drive-file-list__meta" {...carries}>{modified}</td>
 	{/snippet}
 </Table>
 
@@ -139,13 +133,16 @@
 	.ren-drive-file-list__name-content {
 		display: flex;
 		align-items: center;
-		gap: var(--ren-space-xs);
+		gap: var(--ren-space-sm);
+		min-inline-size: 0;
+	}
+
+	.ren-drive-file-list__name {
+		flex: 1;
 		min-inline-size: 0;
 	}
 
 	.ren-drive-file-list__name-text {
-		flex: 1;
-		min-inline-size: 0;
 		display: -webkit-box;
 		overflow: hidden;
 		font-weight: var(--ren-font-weight-medium);
@@ -157,5 +154,19 @@
 
 	.ren-drive-file-list__meta {
 		color: var(--ren-color-text-muted);
+		white-space: nowrap;
+	}
+
+	/* What the columns say goes under the name where they have no room. */
+	@media (width <= 48rem) {
+		.ren-drive-file-list__meta {
+			display: none;
+		}
+	}
+
+	@media (width > 48rem) {
+		.ren-drive-file-list__name small {
+			display: none;
+		}
 	}
 </style>

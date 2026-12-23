@@ -41,7 +41,7 @@
 	.ren-list--sm {
 		--ren-list-name: var(--ren-font-size-sm);
 		--ren-list-detail: var(--ren-font-size-xs);
-		--ren-list-pad: var(--ren-space-2xs);
+		--ren-list-pad: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 	}
 
 	/* Inner scroller only when capped; unbounded lists stay in the parent. */

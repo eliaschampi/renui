@@ -129,8 +129,8 @@ const DRIVE_FILE_COLORS = {
 	aud: 'warning',
 	doc: 'info',
 	zip: 'secondary',
-	otr: 'muted'
-} as const satisfies Record<DriveFileType, RenColor | 'muted'>;
+	otr: 'secondary'
+} as const satisfies Record<DriveFileType, RenColor>;
 
 /**
  * Images above this threshold are optimized during upload.

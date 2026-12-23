@@ -26,9 +26,6 @@
 		});
 	}
 
-	/** The type a small tile has room for: `pdf`, `docx`. */
-	const typeOf = (name: string) => /\.(\w{1,4})$/.exec(name)?.[1];
-
 	/** Draws a picture for as long as its row is there; one the browser cannot
 	 * read leaves the type to say what it is. */
 	const thumbnail = (file: File) => (image: HTMLImageElement) => {
@@ -49,7 +46,7 @@
 <script lang="ts">
 	import '../../styles/identity.css';
 	import { useRenLocale } from '../../i18n';
-	import { formatFileSize } from '../../utils/file';
+	import { fileExtension, formatFileSize } from '../../utils/file';
 	import CloseButton from '../CloseButton/CloseButton.svelte';
 	import Glyph, { ARROW_DOWN, CHECK, PLUS } from '../Icon/Glyph.svelte';
 	import Progress from '../Progress/Progress.svelte';
@@ -137,7 +134,7 @@
 				{@const failed = item.status === 'error'}
 				<li class={['ren-file-upload__file ren-identity', TONE[item.status]]}>
 					<span class="ren-file-upload__tile" aria-hidden="true">
-						{typeOf(file.name)}
+						{fileExtension(file.name)}
 						{#if file.type.startsWith('image/')}
 							<img alt="" decoding="async" {@attach thumbnail(file)} />
 						{/if}

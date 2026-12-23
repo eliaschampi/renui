@@ -13,3 +13,8 @@ export function formatFileSize(bytes: number): string {
 	}
 	return `${value} ${units[index]}`;
 }
+
+/** The type a small tile has room for: `pdf`, `docx`. */
+export function fileExtension(name: string): string | undefined {
+	return /\.(\w{1,4})$/.exec(name)?.[1];
+}

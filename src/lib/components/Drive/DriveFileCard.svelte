@@ -18,6 +18,7 @@
 		getFileIcon,
 		type DriveServeUrlResolver
 	} from '../../utils/drive';
+	import { fileExtension } from '../../utils/file';
 	import type { DriveFileItem } from './types';
 
 	interface Props {
@@ -58,6 +59,10 @@
 		file.type === 'img' ? serveUrl(file.code, { variant: 'thumb' }) : ''
 	);
 	const typeLabel = $derived(getDriveTypeLabel(file.type, i18n.t));
+	// A picture brings its own colors: what is behind it stays gray.
+	const tone = $derived(
+		file.type === 'img' ? 'secondary' : getFileColor(file.type)
+	);
 
 	const cardClasses = $derived([
 		'ren-drive-file-card ren-tone',
@@ -172,7 +177,10 @@
 	ontouchcancel={clearLongPress}
 	onkeydown={handleKeydown}
 >
-	<div class="ren-drive-file-card__preview" aria-hidden="true">
+	<div
+		class={`ren-drive-file-card__preview ren-tone ren-tone--${tone}`}
+		aria-hidden="true"
+	>
 		{#if file.type === 'img'}
 			<Image
 				class="ren-drive-file-card__image"
@@ -183,12 +191,13 @@
 				radius="none"
 				errorLabel={file.name}
 			/>
+		{:else if file.type === 'dir'}
+			<Icon icon={getFileIcon('dir')} />
 		{:else}
-			<Icon
-				icon={getFileIcon(file.type)}
-				size="2xl"
-				color={getFileColor(file.type)}
-			/>
+			<span class="ren-drive-file-card__sheet">
+				<Icon icon={getFileIcon(file.type)} />
+				{fileExtension(file.name)}
+			</span>
 		{/if}
 	</div>
 
@@ -197,30 +206,31 @@
 			{file.name}
 		</div>
 		<div class="ren-drive-file-card__meta">
-			<span
-				>{typeLabel}{#if file.type !== 'dir'}&nbsp;· {formatFileSize(
-						file.size
-					)}{/if}</span
-			>
-			{#if tagOption}
-				<Chip size="sm" color={tagOption.color}>{tagOption.name}</Chip>
-			{/if}
+			{typeLabel}{#if file.type !== 'dir'}&nbsp;· {formatFileSize(
+					file.size
+				)}{/if}
 		</div>
 	</div>
+	{#if tagOption}
+		<Chip size="sm" color={tagOption.color}>{tagOption.name}</Chip>
+	{/if}
 </button>
 
 <style>
-	/* The picture is the thing; its cell only shows under the pointer. */
+	/* A sheet of paper per file: what it is, lit in the color of its type, over its
+	   name. */
 	.ren-drive-file-card {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--ren-space-xs);
 		inline-size: 100%;
 		min-inline-size: 0;
 		padding: var(--ren-drive-file-card-padding);
-		background: none;
-		border: 0;
-		border-radius: var(--ren-radius-floating);
+		background: var(--ren-key-bg);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
+		border-radius: var(--ren-radius-panel);
+		box-shadow: var(--ren-key-shadow);
 		color: var(--ren-color-text);
 		text-align: start;
 		cursor: pointer;
@@ -228,24 +238,18 @@
 	}
 
 	.ren-drive-file-card:where(:hover) {
-		background: var(--ren-color-hover);
+		box-shadow: var(--ren-shadow-md);
+		transform: translateY(calc(var(--ren-interactive-lift) * 2));
 	}
 
 	.ren-drive-file-card:active {
 		transform: scale(var(--ren-interactive-press-scale));
 	}
 
-	/* Chosen: on its tone, with the picture lit. A soft tone on it steps to the
-	   strong one. */
+	/* The chosen one shines past its edge, as a card does. */
 	.ren-drive-file-card--selected {
-		--ren-key-bg: var(--ren-color-lit);
-		--ren-key-shadow: var(--ren-shadow-sm);
 		background: var(--ren-tone-soft);
-		color: var(--ren-tone-ink);
-
-		.ren-drive-file-card__text {
-			--ren-tone-soft-lc: var(--ren-tone-strong-lc);
-		}
+		outline: var(--ren-space-2xs) solid var(--ren-tone-strong);
 	}
 
 	.ren-drive-file-card--dragging {
@@ -258,26 +262,66 @@
 	}
 
 	.ren-drive-file-card__preview {
+		--ren-icon-size: var(--ren-icon-2xl);
 		display: grid;
 		place-items: center;
-		inline-size: 100%;
 		aspect-ratio: var(--ren-drive-file-preview-ratio);
 		overflow: hidden;
-		background: var(--ren-key-bg);
-		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
-		border-radius: var(--ren-radius-control);
-		box-shadow: var(--ren-key-shadow);
+		background: linear-gradient(
+			145deg,
+			var(--ren-tone-soft),
+			var(--ren-tone-strong)
+		);
+		border-radius: calc(
+			var(--ren-radius-panel) - var(--ren-drive-file-card-padding)
+		);
+		color: var(--ren-tone-ink);
 	}
 
-	.ren-drive-file-card__preview :global(.ren-drive-file-card__image) {
+	/* A folder has a body; the page of a file says its extension. */
+	.ren-drive-file-card__preview > :global(.ren-icon) {
+		fill: color-mix(in oklab, currentColor 24%, transparent);
+	}
+
+	.ren-drive-file-card__sheet {
+		--ren-icon-size: var(--ren-icon-md);
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: var(--ren-space-2xs);
+		block-size: 70%;
+		aspect-ratio: 4 / 5;
+		background: var(--ren-color-lit);
+		border-radius: var(--ren-radius-sm);
+		box-shadow: var(--ren-shadow-sm);
+		font-size: var(--ren-font-size-xs);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-none);
+		text-transform: uppercase;
+	}
+
+	.ren-drive-file-card__preview > :global(.ren-drive-file-card__image) {
 		inline-size: 100%;
 		block-size: 100%;
+	}
+
+	/* A sticker, over whatever the preview shows. */
+	.ren-drive-file-card > :global(.ren-chip) {
+		--ren-tone-soft: var(--ren-color-surface-raised);
+		position: absolute;
+		inset-block-start: calc(
+			var(--ren-drive-file-card-padding) + var(--ren-space-2xs)
+		);
+		inset-inline-end: calc(
+			var(--ren-drive-file-card-padding) + var(--ren-space-2xs)
+		);
+		box-shadow: var(--ren-shadow-sm);
 	}
 
 	.ren-drive-file-card__text {
 		display: grid;
 		gap: var(--ren-space-3xs);
-		min-inline-size: 0;
+		padding: 0 var(--ren-space-2xs) var(--ren-space-2xs);
 	}
 
 	.ren-drive-file-card__name {
@@ -293,10 +337,6 @@
 	}
 
 	.ren-drive-file-card__meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--ren-space-2xs);
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-xs);
 		line-height: var(--ren-line-height-snug);
