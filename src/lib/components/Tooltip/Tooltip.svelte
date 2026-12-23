@@ -56,7 +56,8 @@
 	function toggle(next: boolean, wait = 0): void {
 		clearTimeout(timer);
 		timer = setTimeout(() => {
-			if (next !== open && (content || text)) bubble?.togglePopover(next);
+			if (next !== open && (!next || content || text))
+				bubble?.togglePopover(next);
 		}, wait);
 	}
 

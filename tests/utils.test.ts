@@ -267,4 +267,10 @@ describe('packaging', () => {
 			'styles/floating.css'
 		]);
 	});
+
+	it('does not overlap 64rem media queries in utilities.css', () => {
+		const utilities = SOURCES['../src/lib/styles/utilities.css'];
+		expect(utilities).not.toMatch(/@media\s*\(min-width:\s*64rem\)/);
+		expect(utilities).toMatch(/@media\s*\(width\s*>\s*64rem\)/);
+	});
 });

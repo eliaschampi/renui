@@ -595,7 +595,7 @@
 		}
 	}
 
-	@media (min-width: 64rem) {
+	@media (width > 64rem) {
 		.ren-grid--columns-2-lg {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}

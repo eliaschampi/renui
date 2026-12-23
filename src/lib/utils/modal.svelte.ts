@@ -16,7 +16,8 @@ type Home = Node & { moveBefore?: Node['insertBefore'] };
 function placeLiveRegions(): void {
 	const top = modals.at(-1);
 	for (const [region, place] of liveRegions) {
-		const home: Home = top ?? place.parentNode!;
+		const home: Home | null = top ?? place.parentNode;
+		if (!home) continue;
 		(home.moveBefore ?? home.insertBefore).call(
 			home,
 			region,

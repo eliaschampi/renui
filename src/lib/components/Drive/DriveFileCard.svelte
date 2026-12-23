@@ -220,13 +220,14 @@
 	/* A sheet of paper per file: what it is, lit in the color of its type, over its
 	   name. */
 	.ren-drive-file-card {
+		--ren-drive-pad: var(--ren-drive-file-card-padding, var(--ren-space-xs));
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--ren-space-xs);
 		inline-size: 100%;
 		min-inline-size: 0;
-		padding: var(--ren-drive-file-card-padding);
+		padding: var(--ren-drive-pad);
 		background: var(--ren-key-bg);
 		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-panel);
@@ -265,16 +266,14 @@
 		--ren-icon-size: var(--ren-icon-2xl);
 		display: grid;
 		place-items: center;
-		aspect-ratio: var(--ren-drive-file-preview-ratio);
+		aspect-ratio: var(--ren-drive-file-preview-ratio, 4 / 3);
 		overflow: hidden;
 		background: linear-gradient(
 			145deg,
 			var(--ren-tone-soft),
 			var(--ren-tone-strong)
 		);
-		border-radius: calc(
-			var(--ren-radius-panel) - var(--ren-drive-file-card-padding)
-		);
+		border-radius: calc(var(--ren-radius-panel) - var(--ren-drive-pad));
 		color: var(--ren-tone-ink);
 	}
 
@@ -309,12 +308,8 @@
 	.ren-drive-file-card > :global(.ren-chip) {
 		--ren-tone-soft: var(--ren-color-surface-raised);
 		position: absolute;
-		inset-block-start: calc(
-			var(--ren-drive-file-card-padding) + var(--ren-space-2xs)
-		);
-		inset-inline-end: calc(
-			var(--ren-drive-file-card-padding) + var(--ren-space-2xs)
-		);
+		inset-block-start: calc(var(--ren-drive-pad) + var(--ren-space-2xs));
+		inset-inline-end: calc(var(--ren-drive-pad) + var(--ren-space-2xs));
 		box-shadow: var(--ren-shadow-sm);
 	}
 

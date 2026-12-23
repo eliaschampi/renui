@@ -542,8 +542,6 @@
 		--ren-centered-card-width-md: 23rem;
 		--ren-centered-card-width-lg: 28.5rem;
 		--ren-card-media-height: 11rem;
-		--ren-drive-file-preview-ratio: 4 / 3;
-		--ren-drive-file-card-padding: var(--ren-space-xs);
 	}
 
 	/* Fingers need room: the same markup grows on touch screens. */

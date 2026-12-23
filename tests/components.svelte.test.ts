@@ -735,6 +735,37 @@ describe('DropdownItem & Tooltip regressions', () => {
 		expect(document.querySelector('.ren-tooltip__content')).toBeNull();
 	});
 
+	it('closes an open Tooltip even if its text is cleared while open', () => {
+		vi.useFakeTimers();
+		try {
+			const props = $state({
+				text: 'Details',
+				children: createRawSnippet(() => ({
+					render: () => '<button>Go</button>'
+				}))
+			});
+			const target = render(Tooltip, props);
+			const wrapper = target.querySelector('.ren-tooltip')!;
+			const bubble = target.querySelector('[role="tooltip"]')!;
+
+			wrapper.dispatchEvent(
+				new PointerEvent('pointerenter', { pointerType: 'mouse' })
+			);
+			vi.runAllTimers();
+			expect(bubble.matches(':popover-open')).toBe(true);
+
+			props.text = '';
+			flushSync();
+			wrapper.dispatchEvent(
+				new PointerEvent('pointerleave', { pointerType: 'mouse' })
+			);
+			vi.runAllTimers();
+			expect(bubble.matches(':popover-open')).toBe(false);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('describes a disabled trigger without adding a tab stop', async () => {
 		const target = render(Tooltip, {
 			text: 'Saves the draft',
