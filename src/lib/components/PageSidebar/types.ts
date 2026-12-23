@@ -2,6 +2,13 @@ import type { Snippet } from 'svelte';
 import type { IconSource } from '../../utils/icons';
 
 export interface PageSidebarProps {
+	/**
+	 * Names the side, for a button of yours to open it on small screens, such as one
+	 * among the actions of the page heading: `<Button popovertarget={id}
+	 * class="ren-page-sidebar__open">`. Without it, `PageSidebar` draws the button
+	 */
+	id?: string;
+
 	/** Name of the side, and of the button that opens it on small screens @default "Filters" */
 	title?: string;
 

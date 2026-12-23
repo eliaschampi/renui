@@ -30,7 +30,11 @@
 		inline-size: var(--ren-space-2xl);
 		aspect-ratio: 1;
 		border-radius: 30%;
-		background: var(--ren-tone-soft);
+		background: linear-gradient(
+			145deg,
+			var(--ren-tone-soft),
+			var(--ren-tone-strong)
+		);
 		color: var(--ren-tone-ink);
 	}
 

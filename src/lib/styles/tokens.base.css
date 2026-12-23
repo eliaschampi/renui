@@ -25,10 +25,10 @@
 		--ren-brand-secondary: oklch(38% 0.03 292); /* graphite */
 		/* Each state keeps its distance from the brand and from the others, also for
 		   readers who confuse red and green. */
-		--ren-status-success: oklch(64% 0.136 162); /* emerald */
+		--ren-status-success: oklch(53% 0.115 160); /* emerald */
 		--ren-status-warning: oklch(82% 0.165 82); /* amber */
-		--ren-status-danger: oklch(54% 0.21 24); /* vermilion */
-		--ren-status-info: oklch(53% 0.09 208); /* teal */
+		--ren-status-danger: oklch(57% 0.21 28); /* vermilion */
+		--ren-status-info: oklch(53% 0.09 224); /* cerulean */
 		--ren-color-white: rgb(255, 255, 255);
 		--ren-color-black: rgb(0, 0, 0);
 	}
@@ -90,13 +90,13 @@
 		--ren-color-lit: var(--ren-color-white);
 
 		/* Dials: how much ink a well, a rule, a hover wash and a shadow carry. */
-		--ren-well-lc: 45% min(c, 0.08);
+		--ren-well-lab: 45% calc(a * 8) calc(b * 8);
 		--ren-well-strength: 9%;
 		--ren-line-strength: 8%;
 		--ren-state-hover-strength: 5%;
 		--ren-shadow-strength: 9%;
-		--ren-color-shadow-key: oklch(
-			from var(--ren-brand-primary) 38% min(c, 0.09) h
+		--ren-color-shadow-key: oklab(
+			from var(--ren-color-canvas) 38% calc(a * 8) calc(b * 8)
 		);
 		--ren-control-focus-ring-strength: 16%;
 		/* The outline of a surface, a well or a mark: by day there is none. */
@@ -170,7 +170,7 @@
 			transparent
 		);
 
-		--ren-well-lc: 92% min(c, 0.02);
+		--ren-well-lab: 92% calc(a * 1.4) calc(b * 1.4);
 		--ren-well-strength: 7%;
 		--ren-line-strength: 9%;
 		--ren-state-hover-strength: 7%;
@@ -259,15 +259,16 @@
 			from var(--ren-color-info-solid) var(--ren-foreground-recipe)
 		);
 
-		/* Wells: a trace of the brand, translucent, so they read on paper, on the
-		   canvas and on each other. The second one is the hover of the first, and
-		   the track of a switcher. */
-		--ren-color-surface-inset: oklch(
-			from var(--ren-brand-primary) var(--ren-well-lc) h /
+		/* Wells: the canvas, deeper and translucent, so they read on paper, on it
+		   and on each other, and are as warm or as cold as it is. (By its axes: a
+		   gray this faint has no hue left once a browser converts it.) The second
+		   one is the hover of the first, and the track of a switcher. */
+		--ren-color-surface-inset: oklab(
+			from var(--ren-color-canvas) var(--ren-well-lab) /
 				var(--ren-well-strength)
 		);
-		--ren-color-background-secondary: oklch(
-			from var(--ren-brand-primary) var(--ren-well-lc) h /
+		--ren-color-background-secondary: oklab(
+			from var(--ren-color-canvas) var(--ren-well-lab) /
 				calc(var(--ren-well-strength) * 1.6)
 		);
 
@@ -444,6 +445,7 @@
 			var(--ren-radius-control) + var(--ren-space-2xs) + var(--ren-space-3xs)
 		); /* menus and listboxes */
 		--ren-surface-radius: var(--ren-radius-2xl);
+		--ren-surface-pad: var(--ren-space-lg); /* from its edge to what it says */
 
 		/* ======================================================================== */
 		/* LINES AND ICONS                                                          */
@@ -511,13 +513,12 @@
 		--ren-sidebar-width: 15.5rem;
 		--ren-sidebar-width-collapsed: 4rem;
 		--ren-sidebar-width-mobile: 18.5rem;
-		--ren-navbar-height: 4rem;
+		--ren-navbar-height: 3.5rem;
 		--ren-safe-area-top: env(safe-area-inset-top, 0px);
 		--ren-safe-area-right: env(safe-area-inset-right, 0px);
 		--ren-safe-area-bottom: env(safe-area-inset-bottom, 0px);
 		--ren-safe-area-left: env(safe-area-inset-left, 0px);
 		--ren-layout-shell-padding: var(--ren-space-md);
-		--ren-layout-content-padding: var(--ren-space-md);
 		--ren-layout-gap: var(--ren-space-lg); /* between the blocks of a page */
 		--ren-grid-responsive-min: 15rem;
 		--ren-grid-mobile-min: 11rem;
@@ -556,21 +557,15 @@
 		}
 	}
 
-	/* The shell tightens on a phone and opens up on a wide screen. */
+	/* The shell tightens on a phone. */
 	@media (max-width: 48rem) {
 		:root {
 			--ren-surface-radius: calc(
 				var(--ren-radius-panel) + var(--ren-space-2xs)
 			);
-			--ren-layout-shell-padding: var(--ren-space-md);
-			--ren-layout-content-padding: 0px;
+			--ren-surface-pad: calc(var(--ren-space-md) + var(--ren-space-2xs));
+			--ren-layout-shell-padding: var(--ren-space-sm);
 			--ren-layout-gap: var(--ren-space-md);
-		}
-	}
-
-	@media (min-width: 80rem) {
-		:root {
-			--ren-layout-content-padding: var(--ren-space-xl);
 		}
 	}
 

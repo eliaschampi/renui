@@ -17,6 +17,7 @@
 	import type { PageSidebarProps } from './types';
 
 	let {
+		id: ownId,
 		title,
 		icon = SlidersHorizontal,
 		open = $bindable(false),
@@ -26,7 +27,7 @@
 
 	const i18n = useRenLocale(COPY);
 	const uid = $props.id();
-	const id = `ren-page-sidebar-${uid}`;
+	const id = $derived(ownId ?? `ren-page-sidebar-${uid}`);
 	const name = $derived(title ?? i18n.t.pageSidebarTitle);
 
 	let side: HTMLElement | undefined = $state();
@@ -59,14 +60,16 @@
 	</aside>
 
 	<div class="ren-page-sidebar__main">
-		<Button
-			variant="border"
-			{icon}
-			class="ren-page-sidebar__open"
-			popovertarget={id}
-		>
-			{name}
-		</Button>
+		{#if !ownId}
+			<Button
+				variant="border"
+				{icon}
+				class="ren-page-sidebar__open"
+				popovertarget={id}
+			>
+				{name}
+			</Button>
+		{/if}
 		{@render children()}
 	</div>
 </div>
@@ -133,7 +136,7 @@
 			}
 		}
 
-		.ren-page-sidebar__main > :global(.ren-page-sidebar__open) {
+		:global(.ren-page-sidebar__open[popovertarget]) {
 			display: none;
 		}
 	}

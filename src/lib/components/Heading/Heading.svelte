@@ -33,7 +33,7 @@
 <div
 	class={[
 		`ren-identity ren-identity--${STEPS[size]} ren-heading`,
-		level === 1 && 'ren-heading--page',
+		level === 1 && 'ren-heading--page ren-surface',
 		size === 'sm' && 'ren-heading--sm',
 		`ren-tone ren-tone--${color}`,
 		className
@@ -69,23 +69,22 @@
 		gap: var(--ren-space-xs);
 	}
 
-	/* The name of a page stands on the canvas, with air instead of a box. */
+	/* The name of a page has paper of its own; on a card, that one does. What can
+	   be done with the page is at the end, also when it takes a line for itself. */
 	.ren-heading--page {
 		align-items: center;
-		gap: var(--ren-space-md);
-		padding-block: var(--ren-space-xs);
+		gap: var(--ren-space-sm) var(--ren-space-md);
+		padding: var(--ren-space-md) var(--ren-surface-pad);
 	}
 
-	.ren-heading--page > :global(.ren-icon-tile) {
-		background: var(--ren-color-surface-raised);
-		box-shadow: var(--ren-shadow-sm);
-		color: var(--ren-control-accent);
+	:global(:is(.ren-card, .ren-dialog)) .ren-heading--page {
+		--ren-surface-bg: none;
+		--ren-surface-border: 0;
+		padding: 0;
 	}
 
-	@media (width <= 48rem) {
-		.ren-heading--page > .ren-identity__end {
-			flex-basis: 100%;
-		}
+	.ren-heading > .ren-identity__end {
+		margin-inline-start: auto;
 	}
 
 	.ren-heading--sm > :global(.ren-icon) {

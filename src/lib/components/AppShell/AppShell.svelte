@@ -83,7 +83,7 @@
 		bind:this={nav}
 		id={navId}
 		{...drawer.props}
-		class="ren-shell__nav ren-drawer ren-tone"
+		class="ren-shell__nav ren-drawer ren-surface ren-tone"
 		aria-label={label}
 		tabindex="-1"
 		onclick={leave}
@@ -139,25 +139,27 @@
 		</ul>
 	</nav>
 
-	<header class="ren-shell__bar">
-		<Button
-			variant="ghost"
-			icon={Menu}
-			class="ren-shell__open"
-			aria-label={label}
-			popovertarget={navId}
-		/>
-		<Button
-			variant="ghost"
-			icon={PanelLeft}
-			class="ren-shell__fold"
-			aria-label={label}
-			aria-controls={navId}
-			aria-expanded={!rail}
-			onclick={() => (rail = !rail)}
-		/>
-		<div class="ren-shell__title">{pageName}</div>
-		<div class="ren-shell__end">{@render actions?.()}</div>
+	<header class="ren-shell__top">
+		<div class="ren-shell__bar ren-surface">
+			<Button
+				variant="ghost"
+				icon={Menu}
+				class="ren-shell__open"
+				aria-label={label}
+				popovertarget={navId}
+			/>
+			<Button
+				variant="ghost"
+				icon={PanelLeft}
+				class="ren-shell__fold"
+				aria-label={label}
+				aria-controls={navId}
+				aria-expanded={!rail}
+				onclick={() => (rail = !rail)}
+			/>
+			<div class="ren-shell__title">{pageName}</div>
+			<div class="ren-shell__end">{@render actions?.()}</div>
+		</div>
 	</header>
 
 	<main id={mainId} class="ren-shell__main ren-flow" tabindex="-1">
@@ -169,7 +171,8 @@
 	/* Document scrolling lets routers restore position and mobile bars retract. */
 	.ren-shell {
 		--ren-shell-edge: var(--ren-layout-shell-padding);
-		--ren-sticky-top: calc(var(--ren-safe-area-top) + var(--ren-navbar-height));
+		--ren-shell-start: max(var(--ren-shell-edge), var(--ren-safe-area-top));
+		--ren-sticky-top: calc(var(--ren-shell-start) + var(--ren-navbar-height));
 		display: grid;
 		grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
 		isolation: isolate;
@@ -181,7 +184,7 @@
 	/* What is scrolled to, or focused, stops short of the bar. */
 	:global(:root:has(.ren-shell)) {
 		scroll-padding-block-start: calc(
-			var(--ren-navbar-height) + var(--ren-space-lg)
+			var(--ren-navbar-height) + 2 * var(--ren-space-lg)
 		);
 	}
 
@@ -206,19 +209,15 @@
 	}
 
 	/* ---------------------------------------------------------------- Navigation */
-	/* The frame is the canvas itself: only what the page is about is paper. */
+	/* The column and the bar are sheets of paper that float over the canvas. */
 	.ren-shell__nav {
 		z-index: 2;
 		flex-direction: column;
 		overflow: hidden;
-		background: var(--ren-color-canvas);
-		border: 0;
 	}
 
 	.ren-shell__nav:popover-open {
 		display: flex;
-		border-radius: var(--ren-surface-radius);
-		box-shadow: var(--ren-shadow-xl);
 	}
 
 	/* What it holds fits the width it finds (SidebarHeader does). */
@@ -226,6 +225,7 @@
 		container-type: inline-size;
 		flex-shrink: 0;
 		padding: var(--ren-space-sm);
+		background: var(--ren-tone-soft);
 	}
 
 	.ren-shell__list {
@@ -281,12 +281,11 @@
 		--ren-icon-color: var(--ren-control-accent);
 	}
 
-	/* The page you are on is lit, as a chosen tab is. An open group shows its
-	   current page inside: only that one is. */
+	/* The page you are on takes the tone. An open group shows its current page
+	   inside: only that one does. */
 	.ren-shell__item[aria-current]:not([open] > *) {
-		background: var(--ren-color-surface-raised);
-		border-color: var(--ren-color-edge);
-		box-shadow: var(--ren-shadow-sm);
+		background: var(--ren-tone-soft);
+		color: var(--ren-tone-ink);
 	}
 
 	summary > :global(.ren-icon:last-child) {
@@ -331,33 +330,22 @@
 	}
 
 	/* ------------------------------------------------------------ Bar and content */
-	/* The page fades into the canvas as it goes under the bar. */
-	.ren-shell__bar {
+	/* What scrolls under the bar never shows over it. */
+	.ren-shell__top {
 		position: sticky;
 		inset-block-start: 0;
 		z-index: 1;
+		min-inline-size: 0;
+		padding-block-start: var(--ren-shell-start);
+		background: linear-gradient(var(--ren-color-canvas) 50%, transparent 0);
+	}
+
+	.ren-shell__bar {
 		display: flex;
 		align-items: center;
 		gap: var(--ren-space-2xs);
-		min-inline-size: 0;
-		min-block-size: var(--ren-navbar-height);
-		padding-block-start: var(--ren-safe-area-top);
-		padding-inline: var(--ren-layout-content-padding);
-		background: var(--ren-color-canvas);
-	}
-
-	.ren-shell__bar::after {
-		content: '';
-		position: absolute;
-		inset: 100% 0 auto;
-		block-size: var(--ren-space-md);
-		background: linear-gradient(var(--ren-color-canvas), transparent);
-		pointer-events: none;
-	}
-
-	/* The first glyph lines up with the content below. */
-	.ren-shell__bar > :global(.ren-button) {
-		margin-inline-start: calc(var(--ren-space-xs) * -1);
+		block-size: var(--ren-navbar-height);
+		padding-inline: var(--ren-space-xs) var(--ren-space-sm);
 	}
 
 	.ren-shell__bar > :global(.ren-shell__fold) {
@@ -389,8 +377,7 @@
 		max-inline-size: var(--ren-container-width-2xl);
 		min-inline-size: 0;
 		margin-inline: auto;
-		padding: var(--ren-space-md) var(--ren-layout-content-padding)
-			var(--ren-space-3xl);
+		padding-block: var(--ren-layout-gap) var(--ren-space-3xl);
 		outline: none;
 	}
 
@@ -403,7 +390,7 @@
 				var(--ren-easing-default);
 		}
 
-		.ren-shell__bar,
+		.ren-shell__top,
 		.ren-shell__main {
 			grid-column: 2;
 		}
@@ -418,9 +405,10 @@
 
 		.ren-shell__nav:not(:popover-open) {
 			grid-area: 1 / 1 / span 2;
-			inset-block-start: 0;
+			inset-block-start: var(--ren-shell-start);
 			display: flex;
-			block-size: 100dvh;
+			block-size: calc(100dvh - var(--ren-shell-start) - var(--ren-shell-edge));
+			margin-block-start: var(--ren-shell-start);
 		}
 
 		/* The rail: an icon each, its name beside it under the pointer or the focus,
@@ -488,7 +476,7 @@
 
 	@media print {
 		.ren-shell__skip,
-		.ren-shell__bar {
+		.ren-shell__top {
 			display: none;
 		}
 	}

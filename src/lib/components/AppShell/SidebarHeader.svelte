@@ -97,7 +97,7 @@
 			inline-size: var(--ren-portrait-size);
 			block-size: var(--ren-portrait-size);
 			font-size: var(--ren-font-size-2xl);
-			outline: var(--ren-space-2xs) solid var(--ren-color-canvas);
+			outline: var(--ren-space-2xs) solid var(--ren-color-surface);
 		}
 
 		.ren-sidebar-header__cover + :global(.ren-person .ren-identity__text) {

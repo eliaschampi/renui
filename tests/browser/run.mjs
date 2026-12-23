@@ -543,19 +543,21 @@ for (const width of [390, 1280]) {
 					const box = title.getBoundingClientRect();
 					return {
 						scrolled: scrollY,
-						// The bar is the canvas, opaque: nothing shows through its name.
-						fill:
-							style('header').backgroundColor === style('body').backgroundColor,
+						// The bar is paper, opaque, on a strip of canvas: nothing shows
+						// through its name, or between it and the top of the screen.
+						fill: style('.ren-shell__bar').backgroundColor,
 						above: title.contains(
 							document.elementFromPoint(box.x + 8, box.y + box.height / 2)
 						),
+						strip: document.elementFromPoint(box.x + 8, 2).tagName,
 						opacity: style('.ren-shell__title').opacity
 					};
 				}, top);
 				assert.deepEqual(bar, {
 					scrolled: top,
-					fill: true,
+					fill: 'rgb(255, 255, 255)',
 					above: true,
+					strip: 'HEADER',
 					opacity: '1'
 				});
 			}

@@ -122,7 +122,6 @@
 
 <style>
 	.ren-card {
-		--ren-card-pad: var(--ren-space-lg);
 		position: relative;
 		isolation: isolate;
 		display: flex;
@@ -133,18 +132,12 @@
 		transition: var(--ren-transition-interactive);
 	}
 
-	@media (max-width: 48rem) {
-		.ren-card {
-			--ren-card-pad: calc(var(--ren-space-md) + var(--ren-space-2xs));
-		}
-	}
-
 	/* Sections share one inset and never pad twice between them. */
 	.ren-card__header,
 	.ren-card__content,
 	.ren-card__footer {
 		position: relative;
-		padding: var(--ren-card-pad);
+		padding: var(--ren-surface-pad);
 	}
 
 	.ren-card__header + .ren-card__content,
@@ -230,8 +223,8 @@
 		transform: none;
 	}
 
-	/* The one that matters takes the light of its tone instead of a shadow, and a
-	   soft tone on that light steps to the strong one. */
+	/* The one that matters takes the light of its tone, from the top corner,
+	   instead of a shadow; a soft tone on that light steps to the strong one. */
 	.ren-card--lit,
 	.ren-card--selected {
 		--ren-surface-bg: var(--ren-tone-soft);
@@ -242,6 +235,11 @@
 	}
 
 	.ren-card--lit {
+		--ren-surface-bg: linear-gradient(
+			145deg,
+			var(--ren-tone-soft),
+			color-mix(in oklab, var(--ren-tone-soft) 36%, var(--ren-color-surface))
+		);
 		--ren-surface-shadow: none;
 	}
 
