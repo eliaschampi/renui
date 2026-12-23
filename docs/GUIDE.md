@@ -18,20 +18,19 @@ Supported Svelte versions: [`peerDependencies`](../package.json). No Tailwind, B
 
 [`package.json`](../package.json) is authoritative.
 
-| Import                                                                 | Source                                                      | Contract                                                                                                      |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `@renui/svelte`                                                        | [`src/lib/index.ts`](../src/lib/index.ts)                   | Components, shared types, icon registry API, locale API, formatters, portal action, config                    |
-| `@renui/svelte/icons`                                                  | [`icons.ts`](../src/lib/icons.ts)                           | Optional curated `renIcons` map for string icon names                                                         |
-| `@renui/svelte/drive`                                                  | [`drive.ts`](../src/lib/drive.ts)                           | Pure Drive helpers, types and Drive copy (not the UI components)                                              |
-| `@renui/svelte/color-scheme`                                           | [`color-scheme/index.ts`](../src/lib/color-scheme/index.ts) | Pre-paint script, controller, pure policy, types                                                              |
-| `@renui/svelte/styles`                                                 | [`styles/index.css`](../src/lib/styles/index.css)           | Tokens + core (base, layout, utilities)                                                                       |
-| `@renui/svelte/styles/tokens.base.css`                                 | [`tokens.base.css`](../src/lib/styles/tokens.base.css)      | Token contract only                                                                                           |
-| `@renui/svelte/styles/core.css`                                        | [`core.css`](../src/lib/styles/core.css)                    | `base.css` + `layout.css` + `utilities.css`                                                                   |
-| `@renui/svelte/styles/base.css`                                        | [`base.css`](../src/lib/styles/base.css)                    | Reset, control contracts, surfaces and shared recipes (spinner, icon, sr-only)                                |
-| `@renui/svelte/styles/layout.css`                                      | [`layout.css`](../src/lib/styles/layout.css)                | App and dashboard shells, page sidebar, two-column layouts, toast portal                                      |
-| `@renui/svelte/styles/utilities.css`                                   | [`utilities.css`](../src/lib/styles/utilities.css)          | Flex, grid, stack, text, spacing and display helpers                                                          |
-| `@renui/svelte/styles/patterns.css`                                    | [`patterns.css`](../src/lib/styles/patterns.css)            | Opt-in operative compositions (filter summary, toolbars, metric lists…)                                       |
-| `@renui/svelte/styles/{switcher,switcher-group,skeleton,floating}.css` | [`styles/`](../src/lib/styles)                              | Recipes the components that use them import themselves; import one only to use its classes in your own markup |
+| Import                                 | Source                                                      | Contract                                                                                                      |
+| -------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `@renui/svelte`                        | [`src/lib/index.ts`](../src/lib/index.ts)                   | Components, shared types, icon registry API, locale API, formatters, config                                   |
+| `@renui/svelte/icons`                  | [`icons.ts`](../src/lib/icons.ts)                           | Optional curated `renIcons` map for string icon names                                                         |
+| `@renui/svelte/drive`                  | [`drive.ts`](../src/lib/drive.ts)                           | Pure Drive helpers, types and Drive copy (not the UI components)                                              |
+| `@renui/svelte/color-scheme`           | [`color-scheme/index.ts`](../src/lib/color-scheme/index.ts) | Pre-paint script, controller, pure policy, types                                                              |
+| `@renui/svelte/styles`                 | [`styles/index.css`](../src/lib/styles/index.css)           | Tokens + core (base, layout, utilities)                                                                       |
+| `@renui/svelte/styles/tokens.base.css` | [`tokens.base.css`](../src/lib/styles/tokens.base.css)      | Token contract only                                                                                           |
+| `@renui/svelte/styles/core.css`        | [`core.css`](../src/lib/styles/core.css)                    | `base.css` + `layout.css` + `utilities.css`                                                                   |
+| `@renui/svelte/styles/base.css`        | [`base.css`](../src/lib/styles/base.css)                    | Reset, control contracts, surfaces and shared recipes (spinner, icon, sr-only)                                |
+| `@renui/svelte/styles/layout.css`      | [`layout.css`](../src/lib/styles/layout.css)                | Containers, the centered task and the row of fields                                                           |
+| `@renui/svelte/styles/utilities.css`   | [`utilities.css`](../src/lib/styles/utilities.css)          | Flex, grid, stack, text, spacing and display helpers                                                          |
+| `@renui/svelte/styles/*.css`           | [`styles/`](../src/lib/styles)                              | Recipes the components that use them import themselves; import one only to use its classes in your own markup |
 
 Drive UI components are root exports. Add a subpath only for cohesive optional capability—not mere convenience.
 
@@ -61,9 +60,9 @@ At the application root, import RenUI styles, then brand overrides:
 
 RenUI derives semantic states, surfaces, and light/dark values. Advanced seeds: [§3 Theming](#3-theming-and-color-scheme).
 
-Every global stylesheet declares the same cascade-layer order (`ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities`), so **unlayered consumer CSS always wins** over RenUI globals regardless of import order or selector specificity. Component styles are scoped and unlayered; restyle components through their tokens and props, never by patching internals.
+Every global stylesheet declares the same cascade-layer order (`ren.tokens, ren.base, ren.components, ren.layout, ren.utilities`), so **unlayered consumer CSS always wins** over RenUI globals regardless of import order or selector specificity. Component styles are scoped and unlayered; restyle components through their tokens and props, never by patching internals.
 
-**Lean public pages.** Pages that only render components (storefronts, landing pages) need tokens + base; add utilities or layout only when markup uses them. Load `patterns.css` in the layouts that use it (dashboards, auth), not at the root:
+**Lean public pages.** Pages that only render components (storefronts, landing pages) need tokens + base; add utilities or layout only when the markup uses them:
 
 ```ts
 // src/routes/+layout.svelte — public, SEO-sensitive tree
@@ -73,7 +72,6 @@ import '@renui/svelte/styles/utilities.css';
 
 // src/routes/(dashboard)/+layout.svelte — app tree
 import '@renui/svelte/styles/layout.css';
-import '@renui/svelte/styles/patterns.css';
 ```
 
 ### Icons
@@ -139,18 +137,18 @@ Repackage after public export changes. Runnable showcase: [`renweb`](https://git
 
 ```svelte
 <script lang="ts">
-	import { Button, Card, Input, PageHeader } from '@renui/svelte';
+	import { Button, Card, Heading, Input } from '@renui/svelte';
 
 	let name = $state('');
 </script>
 
 <div class="ren-stack ren-stack--lg">
-	<PageHeader title="Workspace" subtitle="A clean starting point">
-		{#snippet actions()}<Button variant="filled">Create</Button>{/snippet}
-	</PageHeader>
+	<Heading level={1} title="Workspace" description="A clean starting point">
+		{#snippet actions()}<Button>Create</Button>{/snippet}
+	</Heading>
 
 	<div class="ren-grid ren-grid--responsive">
-		<Card title="Profile" spaced>
+		<Card title="Profile">
 			<Input bind:value={name} name="name" label="Display name" />
 			<Button variant="filled" disabled={!name.trim()}>Save</Button>
 		</Card>
@@ -191,7 +189,7 @@ Feedback states are seeds too. RenUI derives the soft `-bg` and a brighter dark-
 
 Defaults share a perceptually balanced OKLCH system in [`tokens.base.css`](../src/lib/styles/tokens.base.css). Warning keeps a bright amber **solid** (black content) and derives a darker on-surface accent for text/indicators. Accent tints and state backgrounds mix in OKLCH so chroma stays even across hues.
 
-Default identity: azure primary and orchid secondary, with ink and canvas derived from the primary hue at low chroma. The accent family shares `--ren-accent-lightness` and `--ren-accent-chroma-max`; exact seeds live in `tokens.base.css`.
+Default identity: ember and graphite on warm paper, with a warm ink. Paper and ink (`--ren-color-canvas`, `--ren-color-neutral`) are seeds of their own, so a brand of any hue keeps them. The seeds live in `tokens.base.css`.
 
 ### Semantic background/foreground contract
 
@@ -210,13 +208,12 @@ Components consume the semantic family while products override only brand or sta
 
 [`tokens.base.css`](../src/lib/styles/tokens.base.css) flows brand/neutral seeds → semantic colors, surfaces, borders, shadows, geometry, layout sizing, motion, and dark overrides.
 
-| Layer           | Owns                                                                |
-| --------------- | ------------------------------------------------------------------- |
-| Consumer        | Brand seeds; may consume public `--ren-*` semantic tokens           |
-| Components      | Semantic tokens only (not application palettes)                     |
-| `core.css`      | Reset, shells, layouts, and utilities ([§5](#5-core-css-reference)) |
-| `patterns.css`  | Reusable composition patterns ([§5](#shared-css-patterns))          |
-| Application CSS | Product-specific page layout (tokenized)                            |
+| Layer           | Owns                                                      |
+| --------------- | --------------------------------------------------------- |
+| Consumer        | Brand seeds; may consume public `--ren-*` semantic tokens |
+| Components      | Semantic tokens only (not application palettes)           |
+| `core.css`      | Reset, layout and utilities ([§5](#5-core-css-reference)) |
+| Application CSS | Product-specific page layout (tokenized)                  |
 
 Do not target component selectors. Do not redefine success/warning/danger/info as brand.
 
@@ -311,268 +308,153 @@ Source: [`color-scheme/index.ts`](../src/lib/color-scheme/index.ts).
 
 ## 4. Layouts and composition
 
-Recipes for shells and pages. Exhaustive class families and breakpoints: [§5](#5-core-css-reference). Declarations: [`core.css`](../src/lib/styles/core.css) and [`patterns.css`](../src/lib/styles/patterns.css).
-
-Components own behavior and accessibility. CSS classes own page composition—do not patch component-private selectors.
+Components own behavior and accessibility; classes own the composition of a page. Class families and breakpoints: [§5](#5-core-css-reference).
 
 ### Choose a structure
 
-| Need                   | Start with                                                |
-| ---------------------- | --------------------------------------------------------- |
-| App navigation shell   | `.ren-dashboard-layout` + `Sidebar` + `Navbar`            |
-| Standard page rhythm   | `.ren-stack` + `PageHeader` + `Card` / `DashboardSection` |
-| Filters beside results | `.ren-layout--two-columns` + `PageSidebar`                |
-| Fluid cards            | `.ren-grid .ren-grid--responsive`                         |
-| Dashboard card grid    | `.ren-grid .ren-grid--cards`                              |
-| Fixed desktop columns  | `.ren-grid` + `--columns-2-lg` … `--columns-4-lg`         |
-| Focused / auth task    | `.ren-centered-layout` + `.ren-centered-card`             |
-| Bounded content        | `.ren-container` + one size modifier                      |
+| Need                                    | Start with                                                            |
+| --------------------------------------- | --------------------------------------------------------------------- |
+| An app with navigation                  | `AppShell`                                                            |
+| A page                                  | `.ren-stack` + `Heading level={1}` + `Card`                           |
+| Filters beside results                  | `PageSidebar`                                                         |
+| A person or a summary beside the record | `.ren-grid .ren-grid--aside`                                          |
+| Fluid cards                             | `.ren-grid .ren-grid--responsive`, or `--cards` to keep their measure |
+| Fixed columns on wide screens           | `.ren-grid` + `--columns-2-lg` … `--columns-4-lg`                     |
+| Fields and buttons in a line            | `.ren-field-row`                                                      |
+| One focused task, such as signing in    | `.ren-centered-layout` + `.ren-centered-card`                         |
+| Bounded content without a shell         | `.ren-container`, `--sm` for reading                                  |
 
-### Dashboard shell
+### App shell
 
-Grid areas: `sidebar`, `navbar`, `content`. Keep shell classes and component props synchronized.
-
-```svelte
-<script lang="ts">
-	let collapsed = $state(false);
-	let mobileOpen = $state(false);
-
-	function toggleSidebar(): void {
-		if (window.matchMedia('(max-width: 64rem)').matches) {
-			mobileOpen = !mobileOpen;
-			return;
-		}
-		collapsed = !collapsed;
-	}
-</script>
-
-<div
-	class="ren-dashboard-layout"
-	class:ren-sidebar--is-collapsed={collapsed}
-	class:ren-sidebar--mobile-open={mobileOpen}
->
-	<Sidebar {collapsed} {mobileOpen}>...</Sidebar>
-	<Navbar ontogglesidebar={toggleSidebar} />
-	<main class="ren-dashboard-layout__content">{@render children?.()}</main>
-	<button
-		type="button"
-		class="ren-mobile-overlay ren-border--none"
-		aria-label="Close navigation"
-		onclick={() => (mobileOpen = false)}
-	></button>
-</div>
-```
-
-At `64rem` and below, core switches the shell to navbar/content and `Sidebar` uses fixed mobile presentation. Keep viewport state aligned with that breakpoint. Closed mobile navigation is excluded from keyboard navigation. Full shell: the [`renweb`](https://github.com/eliaschampi/renweb) showcase. Breakpoints: [§5 Responsive effects](#responsive-effects).
-
-### Compact navigation groups
-
-Use `SidebarItem` for a single destination. For a compact group of destinations, compose `Dropdown` with a collapsed `SidebarItem` trigger and `DropdownItem href` links: the group rail then looks like every other rail item, and a group that holds the current page keeps the soft wash with a neutral icon. The menu portals out of the navigation container, preserving its keyboard navigation, dismissal and focus restoration. Keep labels and routes in the consuming app.
+`AppShell` draws the navigation, its rail, the drawer of a phone, the bar and `<main>` from your data. An item is a link (`label`, `href`, `icon`, `current`, `badge`) or a group (`label`, `icon`, `items`); a group opens in place, or beside the rail.
 
 ```svelte
 <script lang="ts">
-	import { Dropdown, DropdownItem, Icon, SidebarItem } from '@renui/svelte';
-	import Folder from '@lucide/svelte/icons/folder';
+	import FolderIcon from '@lucide/svelte/icons/folder';
+	import HouseIcon from '@lucide/svelte/icons/house';
+	import { AppShell, SidebarHeader, type NavItem } from '@renui/svelte';
+	import { page } from '$app/state';
+
+	const { data, children } = $props();
+
+	const at = (href: string) => ({ href, current: page.url.pathname === href });
+	const items = $derived<NavItem[]>([
+		{ label: 'Home', icon: HouseIcon, ...at('/') },
+		{ label: 'Files', icon: FolderIcon, badge: data.unread, ...at('/files') }
+	]);
 </script>
 
-<SidebarItem href="/overview" collapsed>Overview</SidebarItem>
-<Dropdown placement="right-start">
-	{#snippet trigger(props)}
-		<SidebarItem {...props} collapsed current={inWorkspace}>
-			{#snippet icon()}<Icon icon={Folder} />{/snippet}
-			Workspace
-		</SidebarItem>
+<AppShell {items} title={page.data.title}>
+	{#snippet header()}
+		<SidebarHeader name={data.user.name} description={data.user.role} />
 	{/snippet}
-	<DropdownItem href="/workspace/files">Files</DropdownItem>
-	<DropdownItem href="/workspace/settings">Settings</DropdownItem>
-</Dropdown>
+	{#snippet actions()}…{/snippet}
+	{@render children()}
+</AppShell>
 ```
 
-Spread all trigger props onto the `SidebarItem` so the menu retains its trigger ID, expanded state and event handlers. The label stays available to assistive technology while the rail shows only the icon. Use links for navigation; reserve `selected` for a checked menu choice. The menu flips and shifts when space is limited, so verify placement in the consumer's mobile navigation as well.
+- The document scrolls, not a box inside the shell: a router restores the position, a phone hides its own bars and a page prints whole. What sticks inside a page counts from `--ren-sticky-top`, the height of the bar.
+- `title` names the page in the bar once its `Heading level={1}` has scrolled away.
+- `SidebarHeader` is a button when it has `onclick` or is the trigger of a `Dropdown`: the switcher of a company or a branch.
+- An account menu is a `Dropdown` with a `Person` on top of its items.
+- `onnavigate` hands a pressed link to a router that needs its own call; SvelteKit does not.
 
-### Standard page
+### Page
 
 ```svelte
 <div class="ren-stack ren-stack--lg">
-	<PageHeader title="Records" subtitle="Current workspace">
-		{#snippet actions()}<Button variant="filled">Create</Button>{/snippet}
-	</PageHeader>
+	<Heading level={1} title="Records" description="Current workspace">
+		{#snippet actions()}<Button>Create</Button>{/snippet}
+	</Heading>
 
-	<DashboardSection title="Directory">
-		<Table data={rows}>...</Table>
-	</DashboardSection>
+	<Card title="Directory">
+		<Table data={rows}>…</Table>
+	</Card>
 </div>
 ```
 
-`Card` = generic surface. `DashboardSection` = titled section with actions/footer.
+`Card lit` says what the page is about, with an `eyebrow` over its title: the list, the person or the period in view. One for each page.
 
-### Page sidebar
-
-`PageSidebar` reuses one sidebar snippet for desktop surface and mobile drawer. The trigger **must** sit inside `.ren-page-sidebar__header-actions` (public composition contract). Desktop aside hides at `64rem`.
-
-The mobile drawer portals to the document body, locks page scrolling, contains keyboard focus, closes with Escape and restores focus to its trigger. It shares modal ownership with `Dialog`, so closing a nested dialog returns focus to the drawer. Resizing above `64rem` releases modal resources. Shells, containers, navigation and modal surfaces respect `--ren-safe-area-top/right/bottom/left`, defaulting to the device safe-area insets. For edge-to-edge iOS/iPadOS layouts, set `viewport-fit=cover` in the viewport meta tag so the browser exposes nonzero safe-area values.
+### Page with a side
 
 ```svelte
-<PageHeader title="Records">
-	{#snippet actions()}
-		<div class="ren-page-sidebar__header-actions">
-			<Button
-				variant="border"
-				class="ren-page-sidebar__mobile-trigger"
-				onclick={() => (filtersOpen = true)}
-			>
-				Filters
-			</Button>
-		</div>
+<PageSidebar title="Filters" bind:open={filtersOpen}>
+	{#snippet sidebar()}
+		<Fieldset legend="State">…</Fieldset>
 	{/snippet}
-</PageHeader>
-
-<div class="ren-layout--two-columns ren-page-sidebar-layout">
-	<PageSidebar bind:mobileOpen={filtersOpen} mobileTitle="Filters">
-		{#snippet sidebar()}...{/snippet}
-	</PageSidebar>
-	<section class="ren-layout--content-right">...</section>
-</div>
+	<Table data={rows}>…</Table>
+</PageSidebar>
 ```
 
-### Grids, flex, stack, containers
-
-Always include `.ren-grid`; a modifier alone does not set `display: grid`.
-
-| Content behavior                      | Modifier                            |
-| ------------------------------------- | ----------------------------------- |
-| General responsive cards              | `--responsive`                      |
-| Cards that should not stretch forever | `--cards`                           |
-| Weighted identity/content columns     | `--identity-split`                  |
-| Exact column count                    | `--columns-1` … `--columns-4`       |
-| Exact columns on large screens only   | `--columns-2-lg` … `--columns-4-lg` |
-| Full-row child                        | `.ren-grid-item--span-all`          |
-
-Tokenized gaps: `2xs`–`xxl`. Responsive collapse differs by family—see [grid contract](#grid-contract).
-
-```svelte
-<div
-	class="ren-flex ren-flex--wrap ren-align-items--center ren-justify--between ren-flex--gap-sm"
->
-	...
-</div>
-<div class="ren-stack ren-stack--md">...</div>
-<main class="ren-container">...</main>
-<main class="ren-centered-layout">
-	<Card class="ren-centered-card ren-centered-card--md">...</Card>
-</main>
-```
-
-- **Flex** — direction, wrap, alignment, justification, gaps, item growth, mobile stacking.
-- **Stack** — canonical vertical rhythm via `.ren-stack` + `.ren-stack--*`.
-- **Container** — sizes `sm`–`2xl` always; `wide` / `ultrawide` only from `80rem` / `96rem`.
+It holds both columns. At `64rem` and below the side is a drawer, and the component draws the button that opens it; bind `open` only to close it yourself.
 
 ### Composition rules
 
-- Prefer a canonical shell/grid/flex/stack before writing page CSS.
-- Tokenize genuinely new application composition with `--ren-*`.
-- Keep overlays portaled and independent of page overflow.
-- Do not nest full dashboard shells or duplicate `PageSidebar` drawer markup.
-- Use the showcase for complete pages; recipes stay on contracts.
+- Prefer a component or a class above before writing the CSS of a page.
+- Write what is left with `--ren-*` tokens, in the `<style>` of the page.
+- Never reach for a class inside a component: use its props, or a token it reads.
+- The [`renweb`](https://github.com/eliaschampi/renweb) showcase has complete pages.
 
 ---
 
 ## 5. Core CSS reference
 
-Family-level map of composition CSS. Shells and utilities: [`core.css`](../src/lib/styles/core.css). Product-composition patterns: [`patterns.css`](../src/lib/styles/patterns.css). Find the family here, then inspect the owning file for exact declarations.
+The classes an app composes with, in [`layout.css`](../src/lib/styles/layout.css) and [`utilities.css`](../src/lib/styles/utilities.css). Every other class belongs to a component.
 
 ### Import and scope
 
-```ts
-import '@renui/svelte/styles'; // tokens.base.css → core.css (base, layout, utilities)
-import '@renui/svelte/styles/patterns.css'; // opt-in compositions
-```
+`import '@renui/svelte/styles'` brings `tokens.base.css` and `core.css` (base, layout, utilities). Direct subpaths exist when a build needs control; load tokens first. `base.css` also sets box sizing, the document, headings, links, `<small>`, selection, the focus outline and reduced motion.
 
-Direct subpaths exist when a build needs control; load tokens first. `patterns.css` is not part of the default entry. Importing `base.css` (or core) also applies global box-sizing, `html`/`body`/`#app`, selection, reduced-motion, and responsive heading rules.
+### Layout
 
-Classes below are supported composition hooks. Other selectors style component internals—use component props, not those selectors. Braces `{…}` mean alternatives, not literal class names.
-
-### Shells and layouts (CSS)
-
-| Family             | Contract                                                                                                                                                                                                                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard          | `.ren-dashboard-layout`, `__content`, `.ren-mobile-overlay`; sync `ren-sidebar--is-collapsed` and `ren-sidebar--mobile-open` with `Sidebar`                                                                                                                |
-| Two column         | `.ren-layout--two-columns` + `.ren-layout--sidebar-left` + `.ren-layout--content-right`; collapses at `64rem`                                                                                                                                              |
-| Page sidebar hooks | `.ren-page-sidebar-layout`, `__header-actions`, `__mobile-trigger`, `__section`, `__label`, `__radio-group`, `__radio-option`, `__radio-description`, `__bounded-list`; drawer internals belong to `PageSidebar`                                           |
-| Scroll well        | `.ren-scroll-well` recessed internally scrolling surface; cap and background through `--ren-scroll-well-max-height` / `--ren-scroll-well-bg`; holds the wheel only while it overflows, and `.ren-scroll-contain` gives a custom scroller the same behavior |
-| Containers         | `.ren-container` (+ `--sm`); `--ultrawide` from `96rem`                                                                                                                                                                                                    |
-| Centered task      | `.ren-centered-layout`, `.ren-centered-card`, `--{sm,md,lg,xl}`; combine with `Card`                                                                                                                                                                       |
-| Dashboard data     | `.ren-dashboard-overview-grid` collapses at `68.75rem`; `.ren-dashboard-analytics-grid` at `61.25rem`                                                                                                                                                      |
+| Class                                         | Contract                                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `.ren-container`, `--sm`                      | Centered, bounded content with the page's own margins                                      |
+| `.ren-centered-layout` > `.ren-centered-card` | One task in the middle of the screen                                                       |
+| `.ren-field-row`                              | Fields and buttons on one line, aligned by their controls; fields share the space and wrap |
 
 ### Grid contract
 
-Always combine modifiers with `.ren-grid`.
+Always combine a modifier with `.ren-grid`; alone it does not set `display: grid`.
 
-| Family                          | Behavior                                                                                            |
-| ------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `.ren-grid--responsive`         | Auto-fit from `--ren-grid-responsive-min`; one column at `48rem`                                    |
-| `.ren-grid--cards`              | Fluid auto-fill from `--ren-dashboard-card-grid-min`; left-aligned; no forced one-column breakpoint |
-| `.ren-grid--identity-split`     | Weighted identity/content split; one column at `64rem`                                              |
-| `.ren-grid--columns-{1,2,3,4}`  | Exact count; `2–4` → auto-fit at `48rem`, one column at `30rem`                                     |
-| `.ren-grid--columns-{2,3,4}-lg` | Explicit columns from `64rem` up                                                                    |
-| `.ren-grid--gap-{sm,md,lg,xl}`  | Tokenized gap                                                                                       |
-| `.ren-grid-item--span-all`      | Span all columns                                                                                    |
-
-Fluid families clamp their minimum track to the containing block, so a narrow nested grid cannot create page overflow. Use `--responsive` when items should fill the row and `--cards` for variable-length collections that should preserve card measure.
-
-At exactly `64rem`, both max-width shell rules and min-width `*-lg` grid rules apply.
-
-### Shared CSS patterns
-
-Domain-neutral compositions in [`patterns.css`](../src/lib/styles/patterns.css) (not Svelte components; included by `@renui/svelte/styles`). Use documented BEM children; do not invent modifiers.
-
-| Pattern                | Families and variants                                                                                                                                                                                                                                |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Surfaces and auth      | `.ren-surface`, `.ren-auth-mark`; apply `.ren-card--ambient` and `.ren-auth-card` via `Card class`. **Default surfaces are opaque**. Consumer-owned translucent cards can opt into `--ren-surface-blur-filter`; built-in compositions use elevation. |
-| Shared control hooks   | `base.css` resolves the accent-aware focus recipes on the focused element, so any `--ren-control-accent` above it applies. Text fields opt into `.ren-autofill` + `--ren-control-autofill-bg`.                                                       |
-| Filter summary         | `.ren-filter-summary` + `__copy`, `__eyebrow`, `__title`, `__subtitle`, `__title-row`, `__meta`, `__actions`; `--compact`, `--split`, `--centered`, semantic color variants                                                                          |
-| Section actions        | `.ren-section-toolbar`, `.ren-toolbar-field`, `.ren-form-action-row`, `.ren-inline-filters` (each has existing child/compact variants)                                                                                                               |
-| Ranked metrics         | `.ren-metric-rank-list` / `.ren-metric-rank-row`; list `--dense`, `--accent-secondary`, `--scroll-capped`                                                                                                                                            |
-| Identity and selection | `.ren-person-cell`, `.ren-selected-panel`, `.ren-result-list`, `.ren-placeholder-tile`                                                                                                                                                               |
-| Context panels         | `.ren-search-panel` + BEM children                                                                                                                                                                                                                   |
-| Collections            | `.ren-item-row`, `.ren-item-list`; interactive/active row variants                                                                                                                                                                                   |
-| Summaries              | `.ren-total-box`, `.ren-scan-result`                                                                                                                                                                                                                 |
-| Small helpers          | `.ren-scrollbar`, `.ren-list-item--stack-actions`                                                                                                                                                                                                    |
-| Specialized hooks      | `.ren-drive-toolbar-card` via `Card class`; `.ren-drive-content`, `.ren-drive-loading`, `.ren-navbar-branch`, `.ren-navbar-user-dropdown`, `.ren-brand-logo-wordmark`                                                                                |
-
-Chart-tooltip support and base component selectors are component-owned even when styles live in core.
+| Family                     | Behavior                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `--responsive`             | Auto-fit from `--ren-grid-responsive-min`; one column at `48rem`                                    |
+| `--cards`                  | Auto-fill from `--ren-dashboard-card-grid-min`; cards keep their measure                            |
+| `--aside`                  | A wide column and a narrow one: the second, or an `<aside>` that comes first; one column at `64rem` |
+| `--columns-{1,2,3,4}`      | Exact count; `2–4` auto-fit at `48rem`, one column at `30rem`                                       |
+| `--columns-{2,3,4}-lg`     | Exact count from `64rem` up                                                                         |
+| `--gap-{sm,md,lg,xl}`      | Gap from the scale                                                                                  |
+| `.ren-grid-item--span-all` | A child over every column                                                                           |
 
 ### Utility families
 
-| Concern            | Classes                                                                                                                                                                                                                             |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flex               | `.ren-flex`; `.ren-flex--{column,mobile-column,wrap,nowrap,center,between}`; `.ren-flex--gap-{2xs,xs,sm,md,lg,xl}`; `.ren-flex-item--{auto,grow,shrink,no-shrink}`                                                                  |
-| Align              | `.ren-align-items--{start,center,end,stretch}`; `.ren-justify--{start,center,between,end}`                                                                                                                                          |
-| Grid               | `.ren-grid--{responsive,cards,identity-split,columns-1…4,columns-2-lg…4-lg}`; `.ren-grid--gap-{sm,md,lg,xl}`; `.ren-grid-item--span-all`                                                                                            |
-| Vertical rhythm    | `.ren-stack` with `.ren-stack--{2xs,xs,sm,md,lg,xl}`                                                                                                                                                                                |
-| Spacing            | `.ren-padding--{none,2xs,xs,sm,md,lg,xl}`; `.ren-padding-{x,y}--{2xs,xs,sm,md}`; `.ren-margin--none`; `.ren-margin-{top,bottom}--{2xs,xs,sm,md,lg}` (logical properties)                                                            |
-| Size               | `.ren-width--{full,tablet-full}`, `.ren-min-width--0`, `.ren-min-w--{sm,lg,xl}`, `.ren-max-w--{sm,lg,4xl,prose,full}`, `.ren-h--full`, `.ren-min-h--screen`                                                                         |
-| Text               | `.ren-text--{xs,sm,lg,xl,2xl,4xl}`; `.ren-text--{center,right}`; `.ren-text--{muted,primary,secondary,success,warning,danger,info}`; `.ren-font--{medium,semibold,bold}`; `.ren-line-height--relaxed`; `.ren-text-decoration--none` |
-| Text overflow      | `.ren-text-ellipsis`, `.ren-text-break`, `.ren-text-pre-line`, `.ren-text-clamp--{2,3}`; `.ren-sr-only` (base) hides visually but keeps text for assistive tech                                                                     |
-| Presentation       | `.ren-border`, `.ren-border--{light,none}`; `.ren-rounded--{md,lg,xl,full}`; `.ren-shadow--sm`; `.ren-bg--{transparent,surface,control,glass,primary}`; `.ren-opacity--80`                                                          |
-| Display / position | `.ren-block`, `.ren-hidden`, `.ren-overflow-hidden`; `.ren-position--{relative,absolute,bottom-right}`; `.ren-z--dropdown`                                                                                                          |
+| Concern         | Classes                                                                                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Flex            | `.ren-flex`; `--{column,mobile-column,wrap,nowrap,center}`; `--gap-{2xs,xs,sm,md,lg}`; `.ren-flex-item--{auto,grow,shrink,no-shrink}`                                                                        |
+| Align           | `.ren-align-items--{start,center,end,stretch}`; `.ren-justify--{start,center,between,end}`                                                                                                                   |
+| Vertical rhythm | `.ren-stack` with `--{2xs,xs,sm,md,lg,xl}`                                                                                                                                                                   |
+| Spacing         | `--ren-space-3xs` … `--ren-space-6xl` (2, 4, 8, 12, 16, 24, 32… px)                                                                                                                                          | Compose from tokens; no other numbers unless a `calc()` of tokens |
+| Size            | `.ren-width--{full,tablet-full}`; `.ren-min-width--0`; `.ren-min-w--{sm,lg,xl}`; `.ren-max-w--{sm,4xl,prose,full}`; `.ren-h--full`; `.ren-min-h--screen`                                                     |
+| Text            | `.ren-text--{xs,sm,lg,xl,2xl,4xl}`; `--{center,right}`; `--{muted,primary,secondary,success,warning,danger}`; `.ren-font--{medium,semibold,bold}`; `.ren-line-height--relaxed`; `.ren-text-decoration--none` |
+| Overflow        | `.ren-text-ellipsis`, `.ren-text-break`, `.ren-text-pre-line`, `.ren-text-clamp--2`; `.ren-overflow-hidden`; `.ren-sr-only`                                                                                  |
+| Presentation    | `.ren-border`, `--{light,none}`; `.ren-rounded--{md,lg,xl,full}`; `.ren-shadow--sm`; `.ren-bg--{surface,primary}`                                                                                            |
+| Display         | `.ren-block`, `.ren-hidden`; `.ren-position--{relative,absolute}`                                                                                                                                            |
 
-The utility set is deliberately small: it covers the composition every product repeats. Anything else belongs in scoped CSS with `--ren-*` tokens.
+The set is small on purpose: it covers what every product repeats. The rest belongs in scoped CSS with `--ren-*` tokens.
 
 ### Responsive effects
 
-| Boundary                     | Core behavior                                                                                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `max-width: 64rem`           | Dashboard → navbar/content; two-column and identity grids collapse; tablet-full width and mobile-column activate; PageSidebar desktop/drawer swap |
-| `max-width: 48rem`           | Responsive grid → one column; columns `2–4` → auto-fit; public patterns stack; large padding/text/headings compact                                |
-| `max-width: 30rem`           | Auto grids and columns `2–6` → one column; large stack gaps compact                                                                               |
-| `min-width: 64rem`           | `columns-{2,3,4}-lg` activate                                                                                                                     |
-| `min-width: 80rem` / `96rem` | Wide / ultrawide container caps                                                                                                                   |
+| Boundary                   | Behavior                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `64rem`                    | `AppShell` and `PageSidebar` turn their column into a drawer; `--aside` and `mobile-column` collapse; `*-lg` columns start |
+| `48rem`                    | `--responsive` is one column; `--columns-2…4` auto-fit                                                                     |
+| `40rem`, or a fine pointer | Menus, lists and date pickers hang from their trigger; below, they are a sheet at the bottom                               |
+| `30rem`                    | `--columns-2…4` are one column                                                                                             |
 
 ### CSS compatibility
 
-- Do not copy core or pattern declarations into app CSS; compose the public class or its `--ren-*` token.
-- Narrow search: `rg -n "ren-filter-summary" src/lib/styles/patterns.css`.
+Do not copy declarations of RenUI into an app: compose the public class, or its token.
 
 ---
 
@@ -582,58 +464,44 @@ Visual and interaction intent. Structural ownership: [§7 Library design](#7-lib
 
 ### Lumen
 
-RenUI uses a lightly brand-tinted canvas, crisp surfaces, and shared semantic color roles. North star: _if you remove one more line of decoration and the UI still feels complete, you are closer to RenUI._
+One light, one line, one grid.
 
-1. **One accent, shared roles.** `.ren-tone` derives soft and strong containers, readable ink, and a directional beam from the semantic accent. Hue follows the brand; lightness and chroma follow shared theme planes.
-2. **Depth through elevation.** Opaque surfaces use thin borders and quiet contact + ambient shadows. Menus and listboxes stay legible without backdrop blur.
-3. **Color carries state.** Neutral hover uses `--ren-color-hover`; selected and soft semantic surfaces use the tone roles. Status always includes text or an icon.
-4. **Light follows value.** Progress and Slider use the shared beam; gradient Buttons opt into it with a restrained sun mix. Ordinary panels have no decorative gradient wash.
-5. **Geometry is shared.** Fields, switchers, cards, and floating surfaces consume their owning recipes and token scales.
-6. **Motion is brief.** Preserve focus and reduced-motion behavior; avoid decorative animation.
+1. **One light.** It comes from above. What is higher casts a longer, softer shadow; what is pressed or written in is sunk. A `Card lit` catches the color of its tone from the corner. Nothing else is decorated.
+2. **One line.** Borders are a fine line of the ink, the same everywhere. A line separates or outlines; it never does both next to another one.
+3. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a row, a field and a button of the same step line up.
+4. **One accent.** `.ren-tone` derives a soft fill, a strong one and a readable ink from a semantic color. Color says what is selected, primary or in a state; the rest is paper and ink. A state always has a word or an icon too.
+5. **One grammar.** Page, section, card, person and row are a mark, a name, a detail and what can be done with it (`styles/identity.css`).
+6. **Motion explains.** What opens grows from where it was asked for, and leaves faster than it came. With reduced motion, things change at once.
 
 ### Surface ladder
 
-From recessed to floating:
-
 ```txt
-inset → surface / card → elevated → raised / overlay
+canvas → inset (written in) · surface (cards, navigation) → elevated · raised (what opens over the page)
 ```
 
-- **Inset / control-fill** — fields and wells. Binary active states use `--ren-control-active-*`.
-- **Switcher track** — Tabs, SegmentedControl and ToggleGroup use `--ren-color-surface-inset`, a quiet border and control shadow; the active pill uses a raised surface and tone ink.
-- **Surface / card** — opaque content panels; light surfaces share white and dark surfaces lift from the canvas.
-- **Elevated / raised** — sticky headers, active switcher pills and highlighted panels.
-- **Floating** — dialogs, dropdowns, context menus and tooltips use opaque surfaces and elevation.
-
-Light surfaces rely on fill and spacing: standard borders mix ink at **7%**, strong borders at **12%**, and `--ren-control-shadow` is `none`. Dark preserves **10% / 16%** borders and `--ren-shadow-inset` for controls. This adjustment does not change focus rings or keyboard outlines; decorative edges and focus affordances have separate roles.
-
-Dashboard content remains transparent by default so the canvas separates its cards. Cards retain the optional `--ren-surface-blur-filter` hook for consumer-owned translucent treatments; RenUI's default surfaces do not require blur.
+Cards, level-one headings, navigation and the sticky bar sit above the canvas. Two layers of shadow define the edge and the distance to the canvas. Nested surfaces use a border. In dark mode higher surfaces are lighter. Selected cards add a continuous outline without changing their dimensions. The corner tint is opt-in through `lit`. A static `SidebarHeader` with a cover centers the portrait over its lower edge. The rail keeps just the avatar, and switchers keep their inline controls.
 
 ### Contrast and semantics
 
 - Text: full ink (`--ren-color-text`) on surfaces; muted/light for secondary copy.
-- Focus (shared contract):
-  - **Field / peer visuals** (input shell, checkbox visual, switch track): `--ren-control-focus-shadow` with `--ren-control-accent` on the control root. Fields pair a soft halo with their solid accent border; everything else draws a ≥ 3:1 indicator.
-  - **Keyboard affordances** (icon buttons, list/menu items, tabs, close controls): `--ren-focus-outline` + `--ren-focus-outline-offset` (or a positive offset when the control is free-floating).
-  - Set `--ren-control-accent` from the semantic color; do not invent per-component focus rings.
-  - **Accent-aware recipes resolve on the focused element** (see `base.css`) or the sibling drawing for a hidden input. No component registers anywhere. `:root` holds a primary-only fallback; never put `var(--ren-control-accent)` in a `:root` outline/shadow recipe or every control inherits baked primary.
+- Focus has one owner: `base.css` draws the same outline around whatever the keyboard is on. A component only moves it with `outline-offset`, or draws it on the visible part of a hidden input. Do not write another.
 - Semantic states pair color with icon or text—never color alone.
 
 Components must not invent `purple`, `teal`, or product names as colors. The public color API is `primary | secondary | success | warning | danger | info` ([§3](#3-theming-and-color-scheme)).
 
-The default brand and status seeds share `--ren-accent-lightness` and respect `--ren-accent-chroma-max`. Warning keeps its amber lightness and paired dark foreground. Override the shared dials at the theme root to tune the family together, or override an individual seed to give one role its own identity.
+A seed keeps its own lightness and chroma; RenUI measures it to choose the ink on its solid fill and to keep accents readable on paper. Warning keeps a bright amber with dark ink.
 
 ### Geometry — space, type, radius, motion
 
 | Concern        | Tokens                                                                                                                                   | Rule                                                                                                                     |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Spacing        | `--ren-space-2xs` … `--ren-space-6xl` (quarter-rem base)                                                                                 | Compose from tokens; no magic numbers unless a `calc()` of tokens                                                        |
-| Typography     | Inter + system stack; scale `xs`→`4xl`; weights normal→bold                                                                              | Root uses compact `sm`; body inherits it for dense product UI                                                            |
+| Typography     | Inter + system stack; `--ren-font-size-xs` … `4xl` (12, 13, 14, 16, 18, 22, 28, 36 px)                                                   | The root is the reader's own size, 16px by default; body text is `base`, 14px                                            |
 | Radius         | `--ren-radius-control`, `--ren-radius-option`, `--ren-radius-panel`, `--ren-radius-tooltip`, `--ren-surface-radius`, `--ren-radius-full` | Choose by semantic role; do not invent per component                                                                     |
 | Motion         | `--ren-duration-fast` … `--ren-duration-slower`, `--ren-duration-spin`, `--ren-motion-scale`                                             | Fast = micro; base = UI; slow = overlays; spin = continuous ~1s; reduced motion collapses the shared dial                |
 | Control UI     | `--ren-transition-control`, `--ren-transition-interactive`                                                                               | Shared color/fill/border/shadow recipe; interactive adds the tokenized transform                                         |
 | Easing         | `--ren-easing-default`                                                                                                                   | Primary smooth-decelerate curve                                                                                          |
-| Press / lift   | `--ren-interactive-press-scale`, `--ren-interactive-hover-scale`, `--ren-interactive-zoom-scale`, `--ren-interactive-lift`               | Subtle; never jump; flattened on touch (`hover: none`)                                                                   |
+| Press / lift   | `--ren-interactive-press-scale`, `--ren-interactive-zoom-scale`, `--ren-interactive-lift`                                                | Subtle; never jump; flattened on touch (`hover: none`)                                                                   |
 | Surface follow | `--ren-surface-hover` (0 or 1)                                                                                                           | An interactive surface sets 1 on hover or keyboard focus; nested tiles and glyphs move with it, never on their own hover |
 
 Control heights share one ladder (`--ren-control-height-xs` … `--ren-control-height-xl`), but not every component exposes every step: **Input / Select / Textarea / NumberInput** use `xs…xl`, **Button** `sm…xl`, **Chip** `sm` (+ compact). Match the step the component actually supports. Coordinate Svelte transitions with the `--ren-duration-*` tokens (150 / 220 / 300 ms); RenUI's own JS transitions collapse to zero under reduced motion.
@@ -644,15 +512,15 @@ Control heights share one ladder (`--ren-control-height-xs` … `--ren-control-h
 | ----------- | ----------------------------------------------------------------------------------------------- |
 | Hover       | Soft fill/border shift; optional 1px lift—never jump (switcher options: fill only, no lift)     |
 | Tint        | Rows and options: neutral `--ren-color-hover` on hover, tone soft/strong for selection          |
-| Focus       | Visible ring/outline from shared tokens, ≥ 3:1 in every role and theme; keyboard-first          |
+| Focus       | One outline from `base.css`, ≥ 3:1 in every role and theme                                      |
 | Disabled    | Reduced opacity (`--ren-opacity-disabled`) + `pointer-events: none`; hover rules need no guard  |
 | Loading     | Inline `.ren-spinner`; `Loading` draws a soft track + breathing arc; block double-submit        |
 | Selection   | Binary peers: control-active fill. Switchers: elevated active pill. Cards/lists: clear vs hover |
 | Destructive | `danger` color; confirm in app logic, not red styling alone                                     |
-| Overlays    | Portal + `createFloating`; outside press and Escape close unless `persistent`                   |
-| Autofill    | Text fields use `.ren-autofill` + `--ren-control-autofill-bg`                                   |
+| Overlays    | Top layer; a press outside and Escape close them unless `persistent` or `busy`                  |
+| Autofill    | Text fields use `.ren-autofill`                                                                 |
 
-Dashboard chart tooltips portal to the page and remeasure when their content or viewport changes. Line series align by index against the first series; missing values break the curve. Smooth segments stay within adjacent values. Line and bar charts share one signed scale; donut slices stay nonnegative.
+Tooltips of charts lie in the top layer. Line series align by index against the first series; missing values break the curve. Smooth segments stay within adjacent values. Line and bar charts share one signed scale; donut slices stay nonnegative.
 
 Line/area and bar axes measure at most seven evenly spaced label candidates with the actual SVG font. Full labels win over label count: narrow charts first show fewer labels, kept inside the plot, and only a label wider than half the plot ends in `…`, without splitting Unicode code points. `xLabelMaxLength` is an optional hard cap, not a default. Resizing restores labels when space returns; tooltips keep the full labels and all data points remain plotted. Series legends shorten a name only when it exceeds the chart width.
 
@@ -680,7 +548,7 @@ RenUI is a semantic Svelte 5 system shared by unrelated products—not a busines
 
 1. **Semantic APIs over visual instructions.** Props express intent (`color`, `size`, `selected`, `disabled`, `loading`, `orientation`); tokens decide presentation.
 2. **Domain neutrality.** Components understand interaction patterns, never students, inventory, sales, enrollment, products, or cashboxes. Apps map domain state into RenUI semantics.
-3. **Tokens are the visual language.** Reusable color, spacing, geometry, shadow, layout sizing, z-index, and motion use `var(--ren-...)`. Runtime calculations and media-query syntax are the narrow exceptions.
+3. **Tokens are the visual language.** Reusable color, spacing, geometry, shadow, layout sizing, and motion use `var(--ren-...)`. Runtime calculations and media-query syntax are the narrow exceptions.
 4. **Composition before configuration.** Combine small components, snippets, and CSS contracts before adding flags or wrappers.
 5. **Brand and behavior are separate.** Brand seeds are CSS; user light/dark preference is an optional controller ([§3](#3-theming-and-color-scheme)).
 6. **Optional by construction.** Cohesive optional behavior uses subpaths and explicit lifecycle; no provider or import-time global store.
@@ -716,7 +584,7 @@ If (1) is no → keep it in the consumer. If reusable but not primitive → do n
 consumer application
   → public entry point
     → components / optional capability
-      → relative actions, utils, types, config
+      → relative utils, types, config
         → browser platform + peer dependencies
 ```
 
@@ -724,10 +592,9 @@ consumer application
 src/lib/
 ├── components/     public Svelte surface
 ├── color-scheme/   optional preference lifecycle
-├── actions/        focused DOM behavior
 ├── utils/          shared internal and pure helpers
 ├── types/          cross-component public types
-├── styles/         token graph + core and patterns CSS
+├── styles/         tokens, core CSS and the recipes components import
 ├── drive.ts        Drive helper/type subpath
 └── index.ts        root API
 ```
@@ -754,7 +621,7 @@ components/Name/
 └── index.ts
 ```
 
-The root surface includes historical compositions (dashboard, Drive). Do not use that precedent for new configuration-heavy work under `components/`: reusable non-primitives → future `src/lib/patterns/`; domain workflow → consumer app. This future component layer is distinct from `src/lib/styles/patterns.css`.
+The root surface includes historical compositions (dashboard, Drive). Do not use that precedent for new configuration-heavy work under `components/`: reusable non-primitives → future `src/lib/patterns/`; domain workflow → consumer app.
 
 ### Ownership
 
@@ -763,7 +630,7 @@ The root surface includes historical compositions (dashboard, Drive). Do not use
 | Domain-neutral interaction and accessibility | Business rules, permissions, routes, persistence |
 | Semantic component contracts                 | Domain-to-semantic mapping                       |
 | Token graph and reusable CSS composition     | Brand seeds and product-specific pages           |
-| Portal/floating mechanics                    | Product copy and localization                    |
+| Overlays and their placement                 | Product copy and localization                    |
 | Optional generic color-scheme lifecycle      | Whether and where to expose a selector           |
 
 An exported helper or class family is a compatibility promise. Prefer semantic props/factories over exposing implementation structure.
@@ -771,12 +638,11 @@ An exported helper or class family is a compatibility promise. Prefer semantic p
 ### CSS ownership
 
 ```text
-tokens.base.css → core.css → patterns.css → consumer brand CSS → consumer page CSS
+tokens.base.css → core.css → consumer brand CSS → consumer page CSS
 ```
 
 - Tokens: reusable visual values
 - Core CSS ([§5](#5-core-css-reference)): global reset, shells, layouts, utilities
-- Patterns CSS ([§5](#shared-css-patterns)): reusable domain-neutral compositions
 - Component-local CSS: non-public selectors
 - Consumer CSS: compose with public tokens; never patch component internals
 
@@ -790,9 +656,9 @@ tokens.base.css → core.css → patterns.css → consumer brand CSS → consume
 | Optional global preference | Explicit factory/controller instance |
 | Business state             | Consumer application                 |
 
-Avoid import-time DOM mutation. Scope and clean up listeners, observers, timers, requests, and portals; cancel deferred close callbacks when reopening. Use `$props.id()` for SSR-stable DOM IDs.
+Avoid import-time DOM mutation. Scope and clean up listeners, observers, timers and requests; cancel deferred close callbacks when reopening. Use `$props.id()` for SSR-stable DOM IDs.
 
-`Select`, `Dropdown`, `Context`, and `Tooltip` share `createFloating` for positioning and outside dismissal, and every list shares `rovingIndex` for arrows, Home and End; clipped overlays use `portal`. Each component owns its role and focus model. Menus contain menu items; mixed controls need a neutral popover pattern.
+What opens beside something shares `utils/overlay.svelte.ts` (a popover: top layer, light dismissal, focus back) and `styles/floating.css` (anchor positioning, the sheet of a phone); what takes the page over shares `utils/modal.svelte.ts`. Every list shares `rovingIndex` for arrows, Home and End. Each component owns its role and focus model. Menus contain menu items; mixed controls need a popover of their own.
 
 ---
 
@@ -803,6 +669,7 @@ pnpm install --ignore-scripts
 pnpm run lint
 pnpm run check
 pnpm run test
+pnpm run test:browser
 pnpm run package
 pnpm run size
 git diff --check
@@ -813,7 +680,7 @@ git diff --check
 Before a release, also:
 
 1. Re-measure the [Lightweight Contract](../README.md#lightweight-contract) budgets with `pnpm run package && pnpm run size` and `npm pack --dry-run`.
-2. Dry-run the current codemod on each consumer (`node scripts/migrate-2.0.mjs <app>`) until it reports no `error:` or `manual:` line, then `svelte-check` the migrated app against the packaged build.
+2. Dry-run the current codemod on each consumer (`node scripts/migrate-3.0.mjs <app>`) until it reports no `error:` or `manual:` line, then `svelte-check` the migrated app against the packaged build.
 3. Check overlays inside a Dialog, keyboard flows and light/dark mode in a browser; SSR output alone does not cover positioning.
 4. Set `version`, commit, run `git tag -a v<version> -m "RenUI <version>"`, then `pnpm publish`: `prepublishOnly` (lint, check, test) and `prepack` (package, size) rerun the gates. Push with `git push origin main v<version>`, naming the tag, since `--tags` pushes every local tag.
 5. Once the version is on npm, run `pnpm install` in each consumer and commit its lockfile.

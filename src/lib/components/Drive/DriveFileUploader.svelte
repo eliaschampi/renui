@@ -151,26 +151,24 @@
 			>
 		{/if}
 
-		<div class="ren-drive-uploader__file-upload">
-			<FileUpload
-				bind:files={queue}
-				multiple
-				maxSize={MAX_FILE_SIZE}
-				disabled={uploading}
-				placeholderText={i18n.t.fileUploadHint}
-				hintText={i18n.t.driveUploadHint(
-					maxSize,
-					formatFileSize(DRIVE_IMAGE_COMPRESSION_THRESHOLD_BYTES)
-				)}
-				addMoreText={i18n.t.fileUploadAddMore}
-				validateFile={validateDriveFile}
-				maxSizeErrorMessage={(file) =>
-					i18n.t.driveUploadTooLarge(file.name, maxSize)}
-				oninvalid={(message) => {
-					errorMessage = message;
-				}}
-			/>
-		</div>
+		<FileUpload
+			bind:files={queue}
+			multiple
+			maxSize={MAX_FILE_SIZE}
+			disabled={uploading}
+			placeholderText={i18n.t.fileUploadHint}
+			hintText={i18n.t.driveUploadHint(
+				maxSize,
+				formatFileSize(DRIVE_IMAGE_COMPRESSION_THRESHOLD_BYTES)
+			)}
+			addMoreText={i18n.t.fileUploadAddMore}
+			validateFile={validateDriveFile}
+			maxSizeErrorMessage={(file) =>
+				i18n.t.driveUploadTooLarge(file.name, maxSize)}
+			oninvalid={(message) => {
+				errorMessage = message;
+			}}
+		/>
 	</div>
 
 	{#snippet footer()}
@@ -192,13 +190,7 @@
 
 <style>
 	.ren-drive-uploader {
-		display: flex;
-		flex-direction: column;
+		display: grid;
 		gap: var(--ren-space-md);
-	}
-
-	.ren-drive-uploader__file-upload :global(.ren-file-upload__list) {
-		max-height: var(--ren-drive-uploader-queue-max-height);
-		overflow-y: auto;
 	}
 </style>

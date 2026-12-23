@@ -48,7 +48,7 @@
 	style:--ren-textarea-rows={rows}
 >
 	{#if label}
-		<FieldLabel for={id} {label} required={!!required} />
+		<FieldLabel for={id} {label} {required} />
 	{/if}
 
 	<div class="ren-field__control">
@@ -80,27 +80,17 @@
 
 <style>
 	.ren-textarea {
-		--ren-field-pad-y: var(--ren-field-pad-x);
+		--ren-field-pad-y: var(--ren-space-xs);
 	}
 
-	.ren-textarea .ren-field__control {
-		align-items: stretch;
-	}
-
-	/* `rows` is the minimum height; the field grows with its content where
-	   field-sizing is supported and is resizable everywhere else. */
+	/* `rows` is the minimum height; the field grows with its content. */
 	textarea {
 		field-sizing: content;
+		padding-block: var(--ren-field-pad-y);
 		min-block-size: calc(
 			var(--ren-textarea-rows) * 1lh + 2 * var(--ren-field-pad-y)
 		);
 		resize: none;
-	}
-
-	@supports not (field-sizing: content) {
-		textarea {
-			resize: vertical;
-		}
 	}
 
 	.ren-textarea--count textarea {
@@ -115,8 +105,8 @@
 		font-size: var(--ren-font-size-xs);
 		font-variant-numeric: tabular-nums;
 		color: var(--ren-color-text-muted);
-		background: var(--ren-control-autofill-bg);
-		border-radius: var(--ren-radius-sm);
+		background: var(--ren-color-surface);
+		line-height: var(--ren-line-height-tight);
 		pointer-events: none;
 	}
 </style>

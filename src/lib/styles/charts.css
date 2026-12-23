@@ -1,78 +1,81 @@
 /* Shared chart plot + tooltip primitives. Imported by the Dashboard* chart
    components, so only pages that render a chart ship these rules. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
 	/* ========================================================================== */
-	/* CHART TOOLTIP - shared floating tooltip bubble for dashboard charts */
+	/* READOUT                                                                    */
 	/* ========================================================================== */
-	.ren-chart-tooltip {
+	.ren-chart-pointer {
 		position: fixed;
-		z-index: var(--ren-z-tooltip);
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-2xs);
-		padding: var(--ren-space-xs) var(--ren-space-sm);
-		background: var(--ren-color-surface-elevated, var(--ren-color-surface));
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
-		border-radius: var(--ren-radius-tooltip);
-		box-shadow: var(--ren-shadow-md);
+		anchor-name: --ren-chart-pointer;
+		anchor-scope: --ren-chart-pointer;
 		pointer-events: none;
-		inline-size: max-content;
-		max-inline-size: calc(100vw - 2 * var(--ren-space-sm));
-		overflow-wrap: anywhere;
 	}
 
-	.ren-chart-tooltip__title {
-		font-size: var(--ren-font-size-xs);
-		font-weight: var(--ren-font-weight-semibold);
+	.ren-chart-tooltip {
+		position: fixed;
+		inset: auto;
+		position-anchor: --ren-chart-pointer;
+		position-area: inline-end;
+		position-try-fallbacks: flip-inline;
+		max-inline-size: 15rem;
+		margin: var(--ren-space-xs) var(--ren-space-sm);
+		padding: var(--ren-space-xs) var(--ren-space-sm);
+		background: var(--ren-color-surface-raised);
+		border: var(--ren-border-width-thin) solid var(--ren-color-border);
+		border-radius: var(--ren-radius-tooltip);
+		box-shadow: var(--ren-shadow-lg);
 		color: var(--ren-color-text);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-normal);
+		overflow-wrap: anywhere;
+		pointer-events: none;
+	}
+
+	.ren-chart-tooltip__title,
+	.ren-chart-tooltip__value {
+		font-weight: var(--ren-font-weight-semibold);
 	}
 
 	.ren-chart-tooltip__row {
 		display: flex;
 		align-items: center;
-		gap: var(--ren-space-2xs);
+		gap: var(--ren-space-xs);
 	}
 
-	.ren-chart-swatch,
-	.ren-chart-tooltip__dot {
-		flex: 0 0 var(--ren-space-xs);
-		height: var(--ren-space-xs);
+	.ren-chart-swatch {
+		flex-shrink: 0;
+		inline-size: var(--ren-space-xs);
+		block-size: var(--ren-space-xs);
 		border-radius: var(--ren-radius-full);
 	}
 
 	.ren-chart-tooltip__label {
-		font-size: var(--ren-font-size-xs);
-		color: var(--ren-color-text-muted);
 		flex: 1;
-		min-width: 0;
+		color: var(--ren-color-text-muted);
 	}
 
 	.ren-chart-tooltip__value {
-		font-size: var(--ren-font-size-xs);
-		font-weight: var(--ren-font-weight-semibold);
 		font-variant-numeric: tabular-nums;
-		color: var(--ren-color-text);
-		min-width: 0;
 	}
 
 	/* Shared chart plot primitives — consumed by every Dashboard* chart the same
 	   way as the tooltip family above; charts keep only series-specific rules. */
 	.ren-chart-empty {
+		display: grid;
+		place-items: center;
 		height: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
 		padding: var(--ren-space-lg);
-		border: var(--ren-border-width-thin) dashed var(--ren-color-border-light);
 		border-radius: var(--ren-radius-panel);
+		background: var(--ren-color-surface-inset);
 	}
 
 	.ren-chart-empty__text {
 		margin: 0;
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
 	}
 
 	.ren-chart-svg {
@@ -82,15 +85,9 @@
 		touch-action: pan-y;
 	}
 
-	/* A click (to read the tooltip) also focuses the chart: suppress the browser's
-	   default ring there, so only keyboard focus draws RenUI's outline. */
-	.ren-chart-svg:focus {
+	/* A press reads the tooltip and also takes the focus, without its outline. */
+	.ren-chart-svg:focus:not(:focus-visible) {
 		outline: none;
-	}
-
-	.ren-chart-svg:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-focus-outline-offset);
 	}
 
 	.ren-chart-grid {
@@ -107,7 +104,6 @@
 	.ren-chart-crosshair {
 		stroke: var(--ren-color-border-strong);
 		stroke-width: var(--ren-border-width-thin);
-		stroke-dasharray: 4 3;
 		pointer-events: none;
 	}
 

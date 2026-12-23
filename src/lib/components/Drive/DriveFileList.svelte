@@ -140,17 +140,15 @@
 		display: flex;
 		align-items: center;
 		gap: var(--ren-space-xs);
-		width: 100%;
-		min-width: 0;
-		padding: var(--ren-space-2xs);
-		color: var(--ren-color-text);
+		min-inline-size: 0;
 	}
 
 	.ren-drive-file-list__name-text {
-		flex: 1 1 auto;
-		min-width: 0;
+		flex: 1;
+		min-inline-size: 0;
 		display: -webkit-box;
 		overflow: hidden;
+		font-weight: var(--ren-font-weight-medium);
 		overflow-wrap: anywhere;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
@@ -159,6 +157,5 @@
 
 	.ren-drive-file-list__meta {
 		color: var(--ren-color-text-muted);
-		font-size: var(--ren-font-size-sm);
 	}
 </style>

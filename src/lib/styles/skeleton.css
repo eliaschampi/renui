@@ -1,7 +1,7 @@
 /* Skeleton placeholder shared by Skeleton, Image and Table; imported by those
    components, so only pages that render one ship it. One soft shimmer pass per
    cycle; static under reduced motion. Size it from outside. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
 	.ren-skeleton {
@@ -9,9 +9,9 @@
 		border-radius: var(--ren-radius-control);
 		background: linear-gradient(
 				90deg,
-				var(--ren-skeleton-base, var(--ren-color-border)) 25%,
-				var(--ren-skeleton-highlight, var(--ren-color-border-strong)) 50%,
-				var(--ren-skeleton-base, var(--ren-color-border)) 75%
+				var(--ren-color-border) 25%,
+				var(--ren-color-border-strong) 50%,
+				var(--ren-color-border) 75%
 			)
 			0 0 / 200% 100%;
 		animation: ren-shimmer var(--ren-duration-shimmer) linear infinite;
@@ -29,7 +29,7 @@
 	.ren-skeleton--circle {
 		align-self: start;
 		flex: none;
-		inline-size: var(--ren-space-xxl);
+		inline-size: var(--ren-space-2xl);
 		aspect-ratio: 1;
 		border-radius: var(--ren-radius-full);
 	}

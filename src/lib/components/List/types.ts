@@ -13,7 +13,7 @@ export interface ListProps {
 	/** @default "md" */
 	size?: ListSize;
 
-	/** Accent for selection, focus and header (inherits when omitted) */
+	/** Accent of the selected item and of focus @default "primary" */
 	color?: ListColor;
 
 	/** Makes every item inert */

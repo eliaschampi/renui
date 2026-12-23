@@ -18,27 +18,30 @@
 </fieldset>
 
 <style>
+	/* A group is a name and a line, not a box: it lives inside a surface. */
 	.ren-fieldset {
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: var(--ren-surface-radius);
-		padding: var(--ren-space-md);
-		margin: 0;
-		min-width: 0;
-		background: var(--ren-color-surface-card);
-		position: relative;
+		min-inline-size: 0;
+		border: 0;
 	}
 
+	:global(.ren-fieldset) + .ren-fieldset {
+		padding-block-start: var(--ren-space-md);
+		border-block-start: var(--ren-border-width-thin) solid
+			var(--ren-color-border);
+	}
+
+	/* Floated: the browser stops drawing it over the border. */
 	.ren-fieldset__legend {
-		background: var(--ren-color-surface-card);
-		color: var(--ren-color-text-muted);
-		padding: 0 var(--ren-space-sm);
-		font-size: var(--ren-font-size-sm);
-		font-weight: var(--ren-font-weight-medium);
-		margin-inline-start: var(--ren-space-md);
-		border-radius: var(--ren-radius-base);
+		float: inline-start;
+		inline-size: 100%;
+		margin-block-end: var(--ren-space-sm);
+		font-size: var(--ren-font-size-base);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-snug);
 	}
 
 	.ren-fieldset__content {
+		clear: both;
 		display: flex;
 		flex-direction: column;
 		gap: var(--ren-space-md);

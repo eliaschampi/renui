@@ -1,0 +1,300 @@
+<script lang="ts">
+	import {
+		AppShell,
+		Button,
+		Card,
+		Checkbox,
+		Chip,
+		Collapse,
+		Context,
+		ContextItem,
+		createToaster,
+		DatePicker,
+		Dialog,
+		Dropdown,
+		DropdownItem,
+		Facts,
+		Fact,
+		FileUpload,
+		Heading,
+		IconTile,
+		Input,
+		List,
+		ListItem,
+		PageSidebar,
+		Person,
+		Radio,
+		SegmentedControl,
+		Select,
+		type SelectValue,
+		SidebarHeader,
+		Switch,
+		Table,
+		Tabs,
+		Toaster,
+		Tooltip
+	} from '../../src/lib';
+	import Users from '@lucide/svelte/icons/users';
+
+	// One view per group of checks in run.mjs; `said` is what the page heard.
+	const { view }: { view: string } = $props();
+
+	const toaster = createToaster({ duration: 0 });
+	const fruits = Array.from({ length: 30 }, (_, i) => `Fruit ${i + 1}`);
+	const people = ['Ana Quispe', 'Bruno Delgado', 'Karina Cusi'].map(
+		(name, id) => ({ id, name })
+	);
+
+	let said = $state('');
+	let open = $state(false);
+	let persistent = $state(false);
+	let fruit = $state<SelectValue | null>('Fruit 20');
+	let day = $state('2026-11-19');
+	let tab = $state('a');
+	let context: Context | undefined = $state();
+</script>
+
+{#snippet menu(items = 2)}
+	<Dropdown>
+		{#snippet trigger(props)}
+			<Button {...props} data-menu>Menu</Button>
+		{/snippet}
+		{#each { length: items }, i}
+			<DropdownItem onclick={() => (said = `item ${i + 1}`)}>
+				Item {i + 1}
+			</DropdownItem>
+		{/each}
+	</Dropdown>
+{/snippet}
+
+{#if view === 'menu'}
+	<p><button id="before">Before</button></p>
+	{@render menu()}
+	<p style:margin-top="200px">
+		<button id="after" onclick={() => (said = 'outside')}>After</button>
+	</p>
+{:else if view === 'clipped'}
+	<div
+		id="scroller"
+		style="height: 160px; overflow: auto; position: relative; transform: translateX(0)"
+	>
+		<div style="height: 600px; padding-top: 100px">{@render menu()}</div>
+	</div>
+{:else if view === 'edge'}
+	<div style="position: fixed; right: 4px; bottom: 4px">{@render menu(6)}</div>
+{:else if view === 'table'}
+	<Table data={people} onrowclick={(row) => (said = `row ${row.name}`)}>
+		{#snippet thead()}<th>Name</th><th>Actions</th>{/snippet}
+		{#snippet row({ row })}
+			<td><Person name={row.name} size="sm" /></td>
+			<td>{@render menu()}</td>
+		{/snippet}
+	</Table>
+{:else if view === 'select'}
+	<div style:width="240px">
+		<Select label="Fruit" options={fruits} bind:value={fruit} />
+	</div>
+	<p><button id="after">After</button></p>
+{:else if view === 'dialog'}
+	<div style:height="3000px">
+		<button id="open" onclick={() => (open = true)}>Open</button>
+		<button id="stay" onclick={() => (open = persistent = true)}>Open</button>
+	</div>
+	<Dialog bind:open {persistent} title="Edit" onclose={() => (said = 'closed')}>
+		<Input label="Name" />
+		<Select label="Fruit" options={fruits} bind:value={fruit} />
+		<Button
+			data-toast
+			onclick={() => toaster.show({ title: 'Saved', message: String(fruit) })}
+			>Save</Button
+		>
+	</Dialog>
+	<Toaster {toaster} />
+{:else if view === 'tooltip'}
+	<div style:padding="80px">
+		<Tooltip text="Saves the draft">
+			<button id="tip">Save</button>
+		</Tooltip>
+	</div>
+	<button id="after">After</button>
+{:else if view === 'context'}
+	<div
+		id="page"
+		role="none"
+		style:height="3000px"
+		oncontextmenu={(event) => context?.open(event)}
+	></div>
+	<Context bind:this={context}>
+		<ContextItem title="Copy" onclick={() => (said = 'copy')} />
+		<ContextItem title="Paste" />
+	</Context>
+{:else if view === 'date'}
+	<div style:width="260px">
+		<DatePicker label="Due" bind:value={day} />
+	</div>
+	<p><button id="after">After</button></p>
+{:else if view === 'collapse'}
+	<Collapse name="faq" title="One">First answer</Collapse>
+	<Collapse name="faq" title="Two">Second answer</Collapse>
+	<Collapse title="Off" disabled>Never</Collapse>
+{:else if view === 'files'}
+	<div style:width="320px">
+		<FileUpload onchange={(files) => (said = files[0]?.file.name ?? 'none')} />
+	</div>
+{:else if view === 'cards'}
+	<div style:width="320px">
+		<Card
+			title="Students"
+			href="#students"
+			icon={Users}
+			onclick={() => (said = 'card')}
+		>
+			{#snippet actions()}
+				<button id="inner" onclick={() => (said = 'inner')}>More</button>
+			{/snippet}
+			Body
+		</Card>
+	</div>
+{:else if view === 'shell'}
+	<AppShell
+		items={[
+			{ label: 'Home', href: '#home', icon: Users },
+			{
+				label: 'Cash',
+				icon: Users,
+				items: [
+					{ label: 'Payments', href: '#payments', icon: Users, current: true },
+					{ label: 'Closings', href: '#closings', icon: Users }
+				]
+			}
+		]}
+		onnavigate={(event, link) => {
+			event.preventDefault();
+			said = link.label;
+		}}
+	>
+		{#snippet header()}
+			<SidebarHeader name="Alex Rivera" description="Admin">
+				{#snippet cover()}Workspace{/snippet}
+			</SidebarHeader>
+		{/snippet}
+		<Heading level={1} title="Payments" />
+		<PageSidebar title="Filters">
+			{#snippet sidebar()}
+				<Select label="Fruit" options={fruits} bind:value={fruit} />
+			{/snippet}
+			<button id="open" onclick={() => (open = true)}>Open</button>
+			<div style:height="3000px"></div>
+		</PageSidebar>
+	</AppShell>
+	<Dialog bind:open title="Edit"><Input label="Name" /></Dialog>
+{:else if view === 'aside'}
+	<div class="ren-grid ren-grid--aside">
+		<aside>Filter</aside>
+		<article>Results</article>
+	</div>
+	<SegmentedControl
+		orientation="vertical"
+		fullWidth
+		options={['one', 'two'].map((value) => ({ value, label: value }))}
+	/>
+{:else if view === 'panels'}
+	{#snippet form()}<input aria-label="Name" />{/snippet}
+	<Tabs
+		orientation="vertical"
+		tabs={[
+			{ value: 'a', label: 'First', content: form },
+			{ value: 'b', label: 'Disabled', disabled: true },
+			{ value: 'c', label: 'Last' }
+		]}
+	/>
+	<Tabs
+		tabs={[
+			{ value: 'one', label: 'One' },
+			{ value: 'two', label: 'Two' }
+		]}>Shared</Tabs
+	>
+{:else if view === 'layout'}
+	<Heading
+		level={1}
+		title="A long title with an unbroken ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+		icon={Users}
+	>
+		{#snippet actions()}
+			<Button variant="border">Cancel</Button>
+			<Button>Save changes</Button>
+		{/snippet}
+	</Heading>
+	<div class="ren-field-row">
+		<Input type="search" aria-label="Search" />
+		<small>3 of 3</small>
+	</div>
+	<div class="ren-grid ren-grid--cards">
+		{#each ['One', 'A long card heading that needs more than a single line', 'Three'] as title (title)}
+			<Card {title} selected={title === 'One'}>
+				{#snippet media()}Cover{/snippet}
+				<Fact
+					icon={Users}
+					label="Members"
+					value="12"
+					onclick={title === 'One' ? () => (said = title) : undefined}
+				/>
+				<Button>View</Button>
+			</Card>
+		{/each}
+	</div>
+	<Tabs
+		tabs={[
+			{ value: 'a', label: 'Overview' },
+			{ value: 'b', label: 'History' }
+		]}
+	/>
+{:else if view === 'grid'}
+	<div id="grid" style="padding: 16px; display: grid; gap: 16px; width: 800px">
+		<Heading level={1} title="Students" description="12" icon={Users} />
+		<div style="display: flex; gap: 8px; align-items: center">
+			{#each ['sm', 'md', 'lg', 'xl'] as const as size (size)}
+				<Button {size} icon={Users}>Save</Button>
+			{/each}
+			<Chip>New</Chip>
+			<Chip size="md">New</Chip>
+			<IconTile icon={Users} />
+		</div>
+		<Input label="Name" icon={Users} hint="As in the document" />
+		<Select label="Fruit" options={fruits} bind:value={fruit} />
+		<div style="display: flex; gap: 16px">
+			<Checkbox label="One" checked />
+			<Switch label="Two" checked />
+			<Radio label="Three" value="a" group="a" />
+		</div>
+		<SegmentedControl
+			value="a"
+			options={['a', 'b'].map((value) => ({ value, label: value }))}
+		/>
+		<Tabs
+			bind:value={tab}
+			tabs={['a', 'b'].map((value) => ({ value, label: value }))}
+		/>
+		<List>
+			<ListItem
+				title="One"
+				description="Detail"
+				icon={Users}
+				onclick={() => {}}
+			/>
+			<ListItem title="Two" onclick={() => {}} />
+		</List>
+		<Facts
+			><Fact label="Due" value="S/ 250" /><Fact
+				label="Paid"
+				value="S/ 0"
+			/></Facts
+		>
+		<Card title="Card" description="Detail"
+			><Person name="Ana Quispe" description="Detail" /></Card
+		>
+		<Table data={people} compact />
+	</div>
+{/if}
+
+<output id="said">{said}</output>

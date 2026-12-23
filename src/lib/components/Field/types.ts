@@ -9,7 +9,7 @@ export interface FieldLabelProps {
 	for: string;
 	label: string;
 	/** Adds a decorative marker; the control carries the native requirement */
-	required?: boolean;
+	required?: boolean | null;
 }
 
 export interface FieldMessageProps {

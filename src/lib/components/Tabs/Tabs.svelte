@@ -24,28 +24,28 @@
 
 	const i18n = useRenLocale(COPY);
 	const uid = $props.id();
-	const tabId = (index: number) => `ren-tabs-${uid}-tab-${index}`;
-	const panelId = (index: number) => `ren-tabs-${uid}-panel-${index}`;
+	const tabId = (index: number) => `${uid}-tab-${index}`;
+	const panelId = (index: number) => `${uid}-panel-${index}`;
 
 	// An unknown or disabled `value` falls back to the first enabled tab, so SSR
 	// renders a selected tab and the tablist always keeps one tab stop.
-	const active = $derived(
-		tabs.some((tab) => tab.value === value && !tab.disabled)
-			? value
-			: tabs.find((tab) => !tab.disabled)?.value
+	const enabled = $derived(
+		tabs.flatMap((tab, index) => (tab.disabled ? [] : [index]))
 	);
-	const activeIndex = $derived(tabs.findIndex((tab) => tab.value === active));
+	const activeIndex = $derived(
+		enabled.find((index) => tabs[index].value === value) ?? enabled[0] ?? -1
+	);
+
 	const managedPanels = $derived(tabs.some((tab) => tab.content));
 
 	function selectTab(next: string | number): void {
-		if (active === next) return;
-		const previous = active;
+		const previous = tabs[activeIndex]?.value;
+		if (previous === next) return;
 		value = next;
 		onchange?.(next, previous);
 	}
 
 	function handleKeydown(event: KeyboardEvent): void {
-		const enabled = tabs.flatMap((tab, index) => (tab.disabled ? [] : [index]));
 		const at = rovingIndex(
 			event,
 			enabled.indexOf(activeIndex),
@@ -60,20 +60,12 @@
 	}
 </script>
 
-<div
-	class={[
-		'ren-tabs',
-		`ren-tabs--${orientation}`,
-		`ren-tone ren-tone--${color}`,
-		className
-	]}
->
+<div class="ren-tabs ren-tone ren-tone--{color} {className}">
 	<div
-		class={[
-			'ren-switcher',
-			'ren-tabs__nav',
-			orientation === 'vertical' && 'ren-switcher--vertical'
-		]}
+		class="ren-switcher ren-switcher--slides ren-switcher--{orientation ===
+		'vertical'
+			? 'vertical'
+			: 'full'}"
 		role="tablist"
 		aria-orientation={orientation}
 		aria-label={ariaLabel ?? i18n.t.tabs}
@@ -85,107 +77,73 @@
 				role="tab"
 				class={[
 					'ren-switcher__option',
-					'ren-tabs__tab',
-					active === tab.value && 'ren-switcher__option--active',
-					tab.disabled && 'ren-switcher__option--disabled'
+					activeIndex === index && 'ren-switcher__option--active'
 				]}
-				aria-controls={managedPanels || index === activeIndex
+				aria-controls={managedPanels
 					? panelId(index)
-					: undefined}
+					: children
+						? uid
+						: undefined}
 				aria-label={tab.ariaLabel}
 				disabled={tab.disabled}
-				aria-selected={active === tab.value}
-				tabindex={active === tab.value ? 0 : -1}
+				aria-selected={activeIndex === index}
+				tabindex={activeIndex === index ? 0 : -1}
 				onclick={() => selectTab(tab.value)}
 				onkeydown={handleKeydown}
 			>
 				{#if tab.icon}
-					<Icon icon={tab.icon} size="md" />
+					<Icon icon={tab.icon} />
 				{/if}
 				{#if tab.label}
-					<span>{tab.label}</span>
+					<span class="ren-switcher__label">{tab.label}</span>
 				{/if}
 			</button>
 		{/each}
 	</div>
 
-	<div
-		id={!managedPanels && activeIndex >= 0 ? panelId(activeIndex) : undefined}
-		class="ren-tabs__content"
-		role={!managedPanels ? 'tabpanel' : undefined}
-		aria-labelledby={!managedPanels && activeIndex >= 0
-			? tabId(activeIndex)
-			: undefined}
-	>
-		{#if managedPanels}
-			{#each tabs as tab, index (tab.value)}
-				<div
-					id={panelId(index)}
-					role="tabpanel"
-					aria-labelledby={tabId(index)}
-					hidden={active !== tab.value}
-				>
-					{@render tab.content?.()}
-				</div>
-			{/each}
-		{:else if children}
+	{#if managedPanels}
+		{#each tabs as tab, index (tab.value)}
+			<div
+				id={panelId(index)}
+				role="tabpanel"
+				aria-labelledby={tabId(index)}
+				hidden={activeIndex !== index}
+			>
+				{@render tab.content?.()}
+			</div>
+		{/each}
+	{:else if children}
+		<div
+			id={uid}
+			role="tabpanel"
+			aria-labelledby={activeIndex >= 0 ? tabId(activeIndex) : undefined}
+		>
 			{@render children()}
-		{/if}
-	</div>
+		</div>
+	{/if}
 </div>
 
 <style>
-	/* Nav shell, tabs and active pill come from the shared .ren-switcher recipe. */
 	.ren-tabs {
-		display: flex;
-		flex-direction: column;
-		width: 100%;
-	}
-
-	.ren-tabs--horizontal .ren-tabs__nav {
-		display: flex;
-		width: 100%;
-		min-width: 0;
-	}
-
-	.ren-tabs--horizontal .ren-tabs__tab {
-		flex: 1 1 0;
-	}
-
-	.ren-tabs--vertical {
-		flex-direction: row;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
 		gap: var(--ren-space-md);
 	}
 
-	.ren-tabs--vertical .ren-tabs__nav {
-		min-width: calc(var(--ren-space-5xl) * 2 + var(--ren-space-md));
+	[role='tablist'] {
+		--ren-switcher-height: var(--ren-control-height-lg);
+		gap: var(--ren-space-2xs);
 	}
 
-	.ren-tabs__content {
-		flex: 1;
-		padding-top: var(--ren-space-md);
+	.ren-switcher--vertical > button {
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
 
-	.ren-tabs--vertical .ren-tabs__content {
-		padding-top: var(--ren-space-2xs);
-	}
-
-	@media (max-width: 48rem) {
-		.ren-tabs--vertical {
-			flex-direction: column;
-		}
-
-		.ren-tabs--vertical .ren-tabs__nav {
-			min-width: auto;
-			margin-bottom: var(--ren-space-sm);
-		}
-
-		.ren-tabs--vertical .ren-tabs__content {
-			padding-top: var(--ren-space-sm);
-		}
-
-		.ren-tabs__tab {
-			padding: var(--ren-space-xs) var(--ren-space-sm);
+	@media (width > 48rem) {
+		.ren-tabs:has(> .ren-switcher--vertical) {
+			grid-template-columns: var(--ren-min-width-md) minmax(0, 1fr);
 		}
 	}
 </style>

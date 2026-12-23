@@ -101,8 +101,8 @@ export interface RenMessages {
 	// Navigation and overlays
 	tabs: string;
 	contextMenu: string;
-	sidebar: string;
-	sidebarToggle: string;
+	navigation: string;
+	skipToContent: string;
 	pageActions: string;
 	pageSidebarTitle: string;
 	pageSidebarClose: string;
@@ -136,13 +136,11 @@ export interface RenDriveMessages {
 	driveHeavyHint: string;
 	driveTrash: string;
 	driveTrashHint: string;
-	driveTitle: string;
 	driveNavigation: string;
 	driveStorage: string;
 	driveStorageUsage: (used: string, total: string) => string;
 	driveMyDrive: string;
 	driveMyDriveHint: string;
-	driveScope: string;
 	driveScopeLabel: string;
 	driveScopeShared: string;
 	driveScopeSharedHint: string;

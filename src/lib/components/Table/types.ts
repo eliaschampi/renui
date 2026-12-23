@@ -55,6 +55,8 @@ export interface TableProps<TRow extends object = TableRow> {
 	thead?: Snippet;
 	/** Cells rendered for each data row */
 	row?: Snippet<[{ row: TRow; index: number }]>;
+	/** Cells of a last row that sums up the ones above; hidden while there are none */
+	tfoot?: Snippet;
 
 	onrowclick?: (row: TRow, index: number) => void;
 	/** Also invoked by Enter/Space when no onrowclick handler is supplied */

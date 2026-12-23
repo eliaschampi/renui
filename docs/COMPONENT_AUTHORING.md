@@ -13,7 +13,7 @@ Run the [decision filter in GUIDE §7](./GUIDE.md#7-library-design) first: usefu
 Then, for authoring specifically:
 
 - Compose `Button`, `Icon`, `Card`, `Input`, etc. before adding a new primitive.
-- Reusable but not primitive → do not force into `components/`; promote to a future `src/lib/patterns/` component layer only when proven in both products. Do not confuse that layer with `src/lib/styles/patterns.css`.
+- Reusable but not primitive → do not force into `components/`; promote to a future `src/lib/patterns/` component layer only when proven in both products.
 - If you cannot name every prop without product vocabulary, redesign the API.
 
 ---
@@ -129,19 +129,19 @@ Use size aliases from `config.ts` intentionally:
 
 ### Rules of thumb
 
-| Do                                                   | Don't                                       |
-| ---------------------------------------------------- | ------------------------------------------- |
-| `$props()`, `$state`, `$derived`, `$bindable`        | Svelte 4 `export let` / stores for new code |
-| Relative imports (`../Icon`, `../../actions/portal`) | `$lib`, `$app`                              |
-| BEM `ren-*` classes                                  | Global unscoped class soup                  |
-| `class: className` rename                            | Clash with JS reserved `class`              |
-| Snippets for slots                                   | Legacy `$$slots`                            |
-| `class={[...]}` arrays/objects                       | `.filter(Boolean).join(' ')` builders       |
-| One `style:--ren-control-accent` from `color`        | Six `.ren-x--{color}` modifier blocks       |
-| Lowercase callbacks (`onrowclick`)                   | Hyphenated callbacks (`onrow-click`)        |
-| Deep Lucide imports for fixed icons                  | String icon names inside the library        |
-| Copy from `useRenLocale(COPY)`                       | Hardcoded English or Spanish defaults       |
-| Token CSS variables                                  | Hardcoded `px` colors / one-off fonts       |
+| Do                                                 | Don't                                       |
+| -------------------------------------------------- | ------------------------------------------- |
+| `$props()`, `$state`, `$derived`, `$bindable`      | Svelte 4 `export let` / stores for new code |
+| Relative imports (`../Icon`, `../../utils/roving`) | `$lib`, `$app`                              |
+| BEM `ren-*` classes                                | Global unscoped class soup                  |
+| `class: className` rename                          | Clash with JS reserved `class`              |
+| Snippets for slots                                 | Legacy `$$slots`                            |
+| `class={[...]}` arrays/objects                     | `.filter(Boolean).join(' ')` builders       |
+| One `style:--ren-control-accent` from `color`      | Six `.ren-x--{color}` modifier blocks       |
+| Lowercase callbacks (`onrowclick`)                 | Hyphenated callbacks (`onrow-click`)        |
+| Deep Lucide imports for fixed icons                | String icon names inside the library        |
+| Copy from `useRenLocale(COPY)`                     | Hardcoded English or Spanish defaults       |
+| Token CSS variables                                | Hardcoded `px` colors / one-off fonts       |
 
 ---
 
@@ -194,13 +194,11 @@ oninput?: (event: Event) => void;
 ### BEM
 
 ```css
-.ren-card {
+.ren-my-component {
 }
-.ren-card--selected {
+.ren-my-component--selected {
 }
-.ren-card__title {
-}
-.ren-card__body {
+.ren-my-component__title {
 }
 ```
 
@@ -208,7 +206,7 @@ oninput?: (event: Event) => void;
 
 ```css
 /* good */
-background: var(--ren-color-surface-card);
+background: var(--ren-color-surface);
 box-shadow: var(--ren-shadow-md);
 padding: var(--ren-space-md);
 color: var(--ren-color-text);
@@ -233,7 +231,7 @@ Keep accent for the component's existing borders, focus rings, and indicators.
 Rules:
 
 - Foreground belongs to the effective background, never to light/dark mode alone.
-- Do not change a solid or gradient stop after resolving foreground unless every resulting background is validated.
+- Do not change a solid fill after resolving foreground unless every resulting background is validated.
 - Do not force black/white as functional content. Pairing belongs to public seeds and semantic tokens; decorative neutral effects may consume the corresponding neutral token.
 - Preserve established soft-surface recipes unless a measured defect requires a shared contract.
 - Text on a background must pass 4.5:1. Functional icons, checks, thumbs, focus, and required borders must pass 3:1.
@@ -259,7 +257,7 @@ transition:
 
 ### Where CSS lives
 
-A component's required CSS lives in its scoped `<style>`, in `base.css` (recipes every page needs) or in a stylesheet the `.svelte` component imports itself (`Field/field.css`, `styles/charts.css`, `styles/switcher.css`, `styles/switcher-group.css`, `styles/skeleton.css`, `styles/floating.css`, layer `ren.components`). Never import CSS from an `index.ts` barrel: with `sideEffects: ["**/*.css"]`, bundlers skip re-export-only modules and their CSS. Never depend on `utilities.css` or `patterns.css` — pages may not load them. Layout components may rely on `layout.css` shell classes.
+A component's required CSS lives in its scoped `<style>`, in `base.css` (recipes every page needs) or in a stylesheet the `.svelte` component imports itself (`Field/field.css`, `styles/identity.css`, `styles/floating.css`, `styles/switcher.css`…, layer `ren.components`). Never import CSS from an `index.ts` barrel: with `sideEffects: ["**/*.css"]`, bundlers skip re-export-only modules and their CSS. Never depend on `layout.css` or `utilities.css`: pages may not load them.
 
 ### Responsive
 
@@ -272,30 +270,27 @@ Prefer layout tokens (`--ren-layout-*`, breakpoints already used in `core.css`) 
 Interactive components must cover what applies:
 
 - [ ] Keyboard operable (Enter/Space/Arrows/Escape as relevant)
-- [ ] Visible focus (`--ren-control-focus-shadow` or `--ren-focus-outline`)
+- [ ] Visible focus: the outline of `base.css`, not one of its own
 - [ ] `aria-label` / `aria-labelledby` when text is absent
 - [ ] `aria-expanded` / `aria-controls` for disclosure & menus
 - [ ] `aria-invalid` + described-by message for form errors
 - [ ] `disabled` / `aria-disabled` + no silent click-through
-- [ ] Focus trap + restore for modal dialogs
-- [ ] Portal content still reachable / announced appropriately
+- [ ] What opens over the page returns the focus when it closes
 - [ ] Loading state announced or button disabled while loading
 
 ---
 
 ## 7. Overlay Components
 
-If the surface can be clipped by `overflow: hidden` parents:
+The browser owns the hard parts: the top layer, light dismissal, Escape, focus and placement. Two helpers tie them to component state.
 
-1. Apply `use:portal` (default `body`).
-2. Position with `createFloating` from `utils/floating.svelte.ts`; it follows the anchor by itself, and `onoutside` handles dismissal, so add no scroll, resize or document listeners. Geometry lives in the pure `utils/position.ts`.
-3. Use z-index tokens (`--ren-z-dropdown`, `--ren-z-modal`, etc.) and `.ren-floating` for the surface.
-4. On open: cancel pending close timers/transitions before rebinding target.
-5. On close: restore focus to the trigger when the user opened via keyboard/pointer interaction that expects it.
+1. **Beside something** (menu, list, picker): `createOverlay` from `utils/overlay.svelte.ts` on a `popover`, with the class `.ren-floating` of `styles/floating.css`, which places it against its `.ren-anchor` and turns it into a sheet on a phone.
+2. **Over everything** (dialog, drawer): `createModal` from `utils/modal.svelte.ts` on a `<dialog>`.
+3. Render the content while `mounted`: it is in the page only when open, and stays until the exit transition ends.
+4. Entrances and exits are CSS (`@starting-style`, `transition-behavior: allow-discrete`). No timers, and no listeners for scroll or resize.
+5. Lists navigate with `rovingIndex` from `utils/roving.ts`.
 
-Release listeners and scroll locks in the effect that acquired them; destroying a closed overlay must not change another overlay's state. A surface stays `visibility: hidden` until placed and hidden elements refuse focus, so move focus after `tick()` once `hasPosition` is true. Lists navigate with `rovingIndex` from `utils/roving.ts`.
-
-Reference implementations: `Dialog`, `Dropdown`, `Context`, `Select`, `Tooltip`.
+Check that a surface works inside a `Dialog`, closes with Escape one level at a time and gives the focus back. `tests/browser` covers this in Chromium; jsdom has no top layer.
 
 ---
 
@@ -303,38 +298,37 @@ Reference implementations: `Dialog`, `Dropdown`, `Context`, `Select`, `Tooltip`.
 
 Forms and interactive peers should feel like one system:
 
-| Concern            | Approach                                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------------------- |
-| Heights            | `--ren-control-height-xs` … `--ren-control-height-xl`                                                 |
-| Radius             | `--ren-radius-control`                                                                                |
-| Fill / border      | `--ren-color-control-*`                                                                               |
-| Accent             | `--ren-control-accent` on the control root (drives focus fill, ring, and outline)                     |
-| Filled accent      | `solidAccent(color)` plus `--ren-control-solid` / `-foreground` defaults on the control root          |
-| Focus (field)      | `--ren-control-focus-shadow` on the shell / peer visual                                               |
-| Focus (affordance) | `--ren-focus-outline` + offset                                                                        |
-| Disabled           | `opacity: var(--ren-opacity-disabled)` + `pointer-events: none`, so hover rules need no guard         |
-| Motion             | `--ren-transition-control` (+ `transform` only when lift/press is used)                               |
-| Autofill           | Class `ren-autofill` + `--ren-control-autofill-bg` (default + `:focus-within` focus fill)             |
-| Labels             | `FieldLabel` (accent on `:focus-within`, decorative `*` for `required`) above the shell               |
-| Validation         | `error?: FieldError` (`true` or a message) plus `hint`; render internal `FieldLabel` / `FieldMessage` |
+| Concern       | Approach                                                                                              |
+| ------------- | ----------------------------------------------------------------------------------------------------- |
+| Heights       | `--ren-control-height-xs` … `--ren-control-height-xl`                                                 |
+| Radius        | `--ren-radius-control`                                                                                |
+| Fill / border | `--ren-color-control-*`                                                                               |
+| Accent        | `.ren-tone` with `--ren-control-accent` on the control root: soft, strong and ink roles               |
+| Focus         | A field takes its accent on the border; the keyboard outline comes from `base.css`                    |
+| Disabled      | `opacity: var(--ren-opacity-disabled)` + `pointer-events: none`, so hover rules need no guard         |
+| Motion        | `--ren-transition-control` (+ `transform` only when lift/press is used)                               |
+| Labels        | `FieldLabel` (accent on `:focus-within`, decorative `*` for `required`) above the shell               |
+| Validation    | `error?: FieldError` (`true` or a message) plus `hint`; render internal `FieldLabel` / `FieldMessage` |
 
-When adding a new control, **side-by-side with Input** at the sizes that control actually supports and match padding/typography. Focus recipes resolve on the focused element by themselves, so read `--ren-focus-outline` or `--ren-control-focus-shadow` on `:focus-visible` or on the sibling right after a hidden input; nothing needs registering. Do not invent private focus-ring or transition variables.
+Put a new control **side by side with `Input`** at the sizes it supports and match its height, padding and type.
 
 ### Shared visual recipes (copy peers — do not fork)
 
 One role → one CSS recipe. Match the nearest peer; do not invent a second shell, spinner, or tile.
 
-| Role                  | Peers                                    | Recipe (tokens only)                                                                                                                                                                                                                         |
-| --------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Field / binary active | Input, Checkbox, Radio, Switch           | Control fill/border; active via `--ren-control-active-*`; field focus via `--ren-control-focus-shadow`                                                                                                                                       |
-| Switcher              | Tabs, SegmentedControl, ToggleGroup      | `styles/switcher.css` (+ `switcher-group.css` for SegmentedControl and ToggleGroup): recessed track (`surface-inset`, light border, `--ren-control-shadow`); neutral hover (no lift); raised **active pill** with tone ink and quiet shadow. |
-| Spinner               | Button, Select, Table                    | Global `.ren-spinner` (base.css): `currentColor` 18% track + solid arc, `--ren-duration-spin`; reduced motion handled globally. `Loading` draws its own SVG arc on a tone-soft track                                                         |
-| Skeleton              | Skeleton, Image, Table loading           | `styles/skeleton.css`: `.ren-skeleton` (+ `--text`, `--rect`, `--circle`); decorative, the loading region carries `aria-busy`                                                                                                                |
-| Floating surface      | Dropdown, Context, Select                | `styles/floating.css`: `.ren-floating` opaque raised surface                                                                                                                                                                                 |
-| Row tint              | Menu items, options, list and table rows | Neutral `--ren-color-hover` on hover; `--ren-tone-soft` / `--ren-tone-strong` when selected                                                                                                                                                  |
-| Field shell           | Input, NumberInput, Select, Textarea     | `Field/field.css` (`.ren-field*`, layer `ren.components`) with `FieldLabel` / `FieldMessage`                                                                                                                                                 |
-| Icon tile             | IconBadge, InfoItem icon                 | 12% accent fill, 20% accent border, `--ren-radius-lg`, 30% top sheen; IconBadge may keep `--ren-shadow-sm` as a free-standing tile                                                                                                           |
-| Affordance focus      | Chip close/action, list/menu items, tabs | `--ren-focus-outline` + offset; set `--ren-control-accent` on the root                                                                                                                                                                       |
+| Role                          | Peers                                         | Owner                                                                  |
+| ----------------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
+| Name, detail and actions      | Heading, Card, Person, ListItem, FileUpload   | `styles/identity.css`: `.ren-identity` and its sizes                   |
+| Field shell                   | Input, NumberInput, Select, Textarea, pickers | `Field/field.css` with `FieldLabel` and `FieldMessage`                 |
+| Choice                        | Checkbox, Radio, Switch                       | `styles/choice.css`                                                    |
+| Switcher                      | Tabs, SegmentedControl, ToggleGroup           | `styles/switcher.css`: a recessed track, a raised pill that slides     |
+| What opens beside something   | Dropdown, Context, Select, pickers            | `styles/floating.css`: `.ren-floating`, `.ren-option`                  |
+| Drawer                        | AppShell, PageSidebar                         | `styles/drawer.css`                                                    |
+| Disclosure                    | Collapse, groups of AppShell                  | `styles/disclosure.css`                                                |
+| Pending content               | Skeleton, Image, Table                        | `styles/skeleton.css`; the region that loads carries `aria-busy`       |
+| Spinner                       | Button, Select, Table                         | `.ren-spinner` of `base.css`; `Loading` draws its own                  |
+| Row tint                      | Menu items, options, list and table rows      | `--ren-color-hover` under the pointer; `--ren-tone-soft` when selected |
+| Marks of RenUI's own controls | Chevrons, checks, crosses                     | A path in `Icon/Glyph.svelte`                                          |
 
 Surface roles: [GUIDE §6](./GUIDE.md#6-design-language).
 
@@ -361,7 +355,7 @@ For every touched component:
 - [ ] Interactive → keyboard operable + accessible name
 - [ ] Every filled chromatic surface uses its paired solid foreground
 - [ ] Text ≥ 4.5:1; required non-text indicators/focus/borders ≥ 3:1
-- [ ] Overlay → portal + focus trap/restore + dismissal
+- [ ] Overlay → `createOverlay` or `createModal`, with a case in `tests/browser`
 - [ ] Visual: light theme, and dark seeds if colors touched
 - [ ] `pnpm run check` clean
 - [ ] `pnpm run package` clean, and `pnpm run size` within budget
@@ -391,18 +385,18 @@ Rate 1–5. Ship only if each ≥ 4.
 | -------------------------- | --------------------------------- |
 | Action control + loading   | `Button`                          |
 | Text field + validation UI | `Input`                           |
-| Modal a11y + portal        | `Dialog`                          |
+| Modal                      | `Dialog`                          |
 | Floating menu              | `Dropdown`, `Context`             |
 | Async options              | `Select` / `RemoteSelect`         |
 | Shared config              | `config.ts`                       |
-| Layout shell classes       | `core.css` dashboard layout       |
+| App and page layout        | `AppShell`, `PageSidebar`         |
 | Token seeds                | `tokens.base.css` header comments |
 
 ---
 
 ## 13. Anti-Patterns to Reject in Review
 
-[Avoid](./GUIDE.md#7-library-design) in GUIDE §7 lists the structural anti-patterns (domain names, raw palettes, component-selector patches, clipped overlays, public helpers without a consumer). In review also reject:
+[Avoid](./GUIDE.md#7-library-design) in GUIDE §7 lists the structural anti-patterns (domain names, raw palettes, component-selector patches, public helpers without a consumer). In review also reject:
 
 1. New component without `types.ts` / `index.ts`
 2. Silent a11y regressions (icon-only control with no accessible name)

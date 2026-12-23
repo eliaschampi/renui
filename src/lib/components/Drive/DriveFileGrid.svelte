@@ -41,32 +41,12 @@
 </div>
 
 <style>
+	/* The cells carry their own padding, so the grid needs little gap. */
 	.ren-drive-file-grid {
-		--ren-drive-column-min: var(--ren-drive-file-grid-min-desktop);
 		display: grid;
-		gap: var(--ren-space-md);
-		min-width: 0;
-		grid-template-columns: repeat(
-			auto-fill,
-			minmax(min(100%, var(--ren-drive-column-min)), 1fr)
-		);
-	}
-
-	@media (max-width: 64rem) {
-		.ren-drive-file-grid {
-			--ren-drive-column-min: var(--ren-drive-file-grid-min-tablet);
-		}
-	}
-
-	@media (max-width: 48rem) {
-		.ren-drive-file-grid {
-			--ren-drive-column-min: var(--ren-drive-file-grid-min-mobile);
-		}
-	}
-
-	@media (max-width: 30rem) {
-		.ren-drive-file-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+		align-items: start;
+		gap: var(--ren-space-2xs);
+		min-inline-size: 0;
 	}
 </style>

@@ -13,21 +13,13 @@ export interface DialogProps {
 	/** @default "md" */
 	size?: DialogSize;
 
-	/** Ignore backdrop clicks */
+	/** Holds a draft: Escape and a press outside do not close it, its buttons do */
 	persistent?: boolean;
 
-	/** Scroll the body instead of the page when content is tall */
-	scrollable?: boolean;
+	/** Its work is under way: nothing closes it until that is done */
+	busy?: boolean;
 
 	fullScreen?: boolean;
-
-	hideClose?: boolean;
-
-	/** Close button name; defaults to the localized "Close dialog" */
-	closeLabel?: string;
-
-	/** @default true */
-	closeOnEscape?: boolean;
 
 	class?: string;
 

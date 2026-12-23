@@ -16,11 +16,9 @@
 </script>
 
 <script lang="ts">
-	import Minus from '@lucide/svelte/icons/minus';
-	import Plus from '@lucide/svelte/icons/plus';
 	import { useRenLocale } from '../../i18n';
 	import { FieldLabel, FieldMessage } from '../Field';
-	import Icon from '../Icon/Icon.svelte';
+	import Glyph, { MINUS, PLUS } from '../Icon/Glyph.svelte';
 	import type { NumberInputProps } from './types';
 
 	let {
@@ -111,7 +109,7 @@
 	]}
 >
 	{#if label}
-		<FieldLabel for={id} {label} required={!!required} />
+		<FieldLabel for={id} {label} {required} />
 	{/if}
 
 	<div class="ren-field__control">
@@ -123,7 +121,7 @@
 			disabled={disabled || readonly || !canDecrease}
 			onclick={() => stepBy(-1)}
 		>
-			<Icon icon={Minus} size="sm" />
+			<Glyph d={MINUS} />
 		</button>
 
 		<input
@@ -154,7 +152,7 @@
 			disabled={disabled || readonly || !canIncrease}
 			onclick={() => stepBy(1)}
 		>
-			<Icon icon={Plus} size="sm" />
+			<Glyph d={PLUS} />
 		</button>
 	</div>
 
@@ -174,11 +172,11 @@
 		margin: 0;
 	}
 
-	/* Square steppers set off by hairlines. */
+	/* Steppers set off by hairlines. */
 	.ren-number-input .ren-field__button {
-		inline-size: var(--ren-field-height);
-		padding: 0;
+		margin: 0;
 		border-inline: var(--ren-border-width-thin) solid var(--ren-color-border);
+		border-radius: 0;
 	}
 
 	.ren-number-input .ren-field__button:first-child {

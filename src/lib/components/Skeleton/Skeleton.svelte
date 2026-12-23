@@ -41,8 +41,8 @@
 	.ren-skeleton-lines {
 		display: flex;
 		flex-direction: column;
-		/* Gaps match the leading of real text at the same font size. */
-		gap: calc((var(--ren-line-height-normal) - 1) * 1em);
+		/* What --ren-line-height-normal leaves between lines of text. */
+		gap: var(--ren-space-xs);
 	}
 
 	.ren-skeleton-lines > :last-child {

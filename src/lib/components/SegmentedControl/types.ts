@@ -19,8 +19,6 @@ export interface SegmentedControlProps {
 	fullWidth?: boolean;
 	/** @default 'horizontal' */
 	orientation?: 'horizontal' | 'vertical';
-	/** Compact padding for icon-only options */
-	iconOnly?: boolean;
 	/** Activating the selected option again clears it */
 	clearable?: boolean;
 	class?: string;

@@ -2,7 +2,7 @@ import { flushSync, tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Calendar, DatePicker } from '../src/lib';
 import SpanishMonth from './fixtures/SpanishMonth.svelte';
-import { cleanupRendered, press, render, stubViewport } from './helpers';
+import { cleanupRendered, press, render } from './helpers';
 
 // Pin wall-clock date so tests opening an empty calendar are deterministic in every month.
 beforeEach(() => {
@@ -309,14 +309,15 @@ describe('Calendar', () => {
 describe('DatePicker', () => {
 	const field = (root: ParentNode) =>
 		root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
-	const surface = () => document.querySelector<HTMLElement>('[role="dialog"]');
 
+	/** The calendar of `target`, open and with the focus inside. */
 	async function open(target: HTMLElement) {
-		stubViewport();
 		field(target).click();
 		flushSync();
-		await vi.waitFor(() => expect(surface()).not.toBeNull());
-		return surface()!;
+		await tick();
+		const surface = target.querySelector<HTMLElement>('[role="dialog"]')!;
+		expect(surface.matches(':popover-open')).toBe(true);
+		return surface;
 	}
 
 	it('shows the formatted value, or the placeholder when empty', () => {
@@ -341,14 +342,12 @@ describe('DatePicker', () => {
 		expect(proxy.checkValidity()).toBe(false);
 	});
 
-	it('opens a portaled dialog on click and closes it on Escape, back to the field', async () => {
+	it('opens its calendar on click and closes it on Escape, back to the field', async () => {
 		const target = render(DatePicker, { value: '2026-11-19' });
 		const input = field(target);
 		expect(input.getAttribute('aria-expanded')).toBe('false');
 
 		const dialog = await open(target);
-		expect(dialog.parentElement).toBe(document.body);
-		expect(target.contains(dialog)).toBe(false);
 		expect(input.getAttribute('aria-expanded')).toBe('true');
 		expect(input.getAttribute('aria-controls')).toBe(dialog.id);
 		expect(dialog.querySelector('[role="grid"]')).not.toBeNull();
@@ -357,15 +356,15 @@ describe('DatePicker', () => {
 		flushSync();
 		expect(input.getAttribute('aria-expanded')).toBe('false');
 		expect(document.activeElement).toBe(input);
-		await vi.waitFor(() => expect(surface()).toBeNull());
+		await vi.waitFor(() =>
+			expect(dialog.querySelector('[role="grid"]')).toBeNull()
+		);
 	});
 
-	it('moves focus to the selected day once the surface is placed', async () => {
+	it('moves the focus to the selected day', async () => {
 		const target = render(DatePicker, { value: '2026-11-19' });
 		const dialog = await open(target);
-		await vi.waitFor(() =>
-			expect(document.activeElement).toBe(day(dialog, '2026-11-19'))
-		);
+		expect(document.activeElement).toBe(day(dialog, '2026-11-19'));
 	});
 
 	it('closes and reports the date when a day is chosen', async () => {
@@ -380,7 +379,7 @@ describe('DatePicker', () => {
 		expect(onchange.mock.calls[0][0]).toBe('2026-11-24');
 		expect(field(target).getAttribute('aria-expanded')).toBe('false');
 		expect(field(target).value).toBe('Nov 24, 2026');
-		await vi.waitFor(() => expect(surface()).toBeNull());
+		expect(document.activeElement).toBe(field(target));
 	});
 
 	it('shows a range as one formatted span and submits it as an ISO interval', () => {

@@ -45,26 +45,37 @@
 
 <style>
 	.ren-status-indicator {
+		position: relative;
 		display: inline-block;
 		flex-shrink: 0;
 		inline-size: var(--ren-space-xs);
 		block-size: var(--ren-space-xs);
 		border-radius: var(--ren-radius-full);
 		background: var(--ren-control-accent);
-		box-shadow: 0 0 0 var(--ren-border-width-thick)
-			color-mix(in srgb, var(--ren-control-accent) 18%, transparent);
 		transition: background-color var(--ren-duration-fast)
 			var(--ren-easing-default);
 	}
 
-	.ren-status-indicator--pulse {
+	/* A ring that leaves the dot: it is live. */
+	.ren-status-indicator--pulse::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: inherit;
 		animation: ren-status-pulse var(--ren-duration-pulse)
-			var(--ren-easing-in-out) infinite;
+			var(--ren-easing-default) infinite;
 	}
 
 	@keyframes ren-status-pulse {
-		50% {
-			opacity: var(--ren-opacity-disabled);
+		from {
+			opacity: 0.55;
+		}
+
+		70%,
+		to {
+			opacity: 0;
+			scale: 2.75;
 		}
 	}
 </style>

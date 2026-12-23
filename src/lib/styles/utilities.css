@@ -2,7 +2,7 @@
 /* RenUI Utilities                                                        */
 /* Flex, grid, sizing, text, spacing and surface helpers. Optional.         */
 /* ========================================================================== */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.utilities {
 	/* ========================================================================== */
@@ -30,10 +30,6 @@
 		justify-content: center;
 	}
 
-	.ren-flex--between {
-		justify-content: space-between;
-	}
-
 	/* Gap variants */
 	.ren-flex--gap-2xs {
 		gap: var(--ren-space-2xs);
@@ -53,10 +49,6 @@
 
 	.ren-flex--gap-lg {
 		gap: var(--ren-space-lg);
-	}
-
-	.ren-flex--gap-xl {
-		gap: var(--ren-space-xl);
 	}
 
 	/* Alignment helpers */
@@ -144,10 +136,14 @@
 		max-width: 100%;
 	}
 
-	.ren-grid--identity-split {
-		grid-template-columns:
-			minmax(0, 21fr)
-			minmax(min(100%, var(--ren-grid-identity-split-min)), 20fr);
+	/* A wide part and a narrow one: the second, or an <aside> that comes first. */
+	.ren-grid--aside {
+		grid-template-columns: minmax(0, 2fr) minmax(var(--ren-min-width-xl), 1fr);
+		align-items: start;
+	}
+
+	.ren-grid--aside:has(> :where(aside:first-child)) {
+		grid-template-columns: minmax(var(--ren-min-width-xl), 1fr) minmax(0, 2fr);
 	}
 
 	.ren-grid-item--span-all {
@@ -244,6 +240,7 @@
 
 	.ren-text--sm {
 		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
 	}
 
 	.ren-text--lg {
@@ -291,10 +288,6 @@
 		color: var(--ren-color-danger);
 	}
 
-	.ren-text--info {
-		color: var(--ren-color-info);
-	}
-
 	.ren-line-height--relaxed {
 		line-height: var(--ren-line-height-relaxed);
 	}
@@ -320,13 +313,6 @@
 
 	.ren-position--absolute {
 		position: absolute;
-	}
-
-	/* ========================================================================== */
-	/* Z-INDEX UTILITIES */
-	/* ========================================================================== */
-	.ren-z--dropdown {
-		z-index: var(--ren-z-dropdown);
 	}
 
 	/* ========================================================================== */
@@ -370,26 +356,13 @@
 	/* ========================================================================== */
 	/* BACKGROUND UTILITIES */
 	/* ========================================================================== */
-	.ren-bg--transparent {
-		background-color: transparent;
-	}
-
 	.ren-bg--primary {
 		background-color: var(--ren-color-primary-solid);
 		color: var(--ren-color-primary-foreground);
 	}
 
 	.ren-bg--surface {
-		background: var(--ren-color-surface-card);
-	}
-
-	.ren-bg--control {
-		background-color: var(--ren-color-control-fill);
-	}
-
-	.ren-bg--glass {
 		background: var(--ren-color-surface);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
 	}
 
 	/* ========================================================================== */
@@ -453,20 +426,8 @@
 		padding: var(--ren-space-sm);
 	}
 
-	.ren-padding--md {
-		padding: var(--ren-space-md);
-	}
-
-	.ren-padding--lg {
-		padding: var(--ren-space-lg);
-	}
-
 	.ren-padding--xl {
 		padding: var(--ren-space-xl);
-	}
-
-	.ren-padding-x--2xs {
-		padding-inline: var(--ren-space-2xs);
 	}
 
 	.ren-padding-x--xs {
@@ -475,10 +436,6 @@
 
 	.ren-padding-x--sm {
 		padding-inline: var(--ren-space-sm);
-	}
-
-	.ren-padding-x--md {
-		padding-inline: var(--ren-space-md);
 	}
 
 	.ren-padding-y--2xs {
@@ -495,10 +452,6 @@
 
 	.ren-padding-y--md {
 		padding-block: var(--ren-space-md);
-	}
-
-	.ren-margin--none {
-		margin: 0;
 	}
 
 	.ren-margin-top--2xs {
@@ -525,31 +478,16 @@
 		margin-block-end: var(--ren-space-2xs);
 	}
 
-	.ren-margin-bottom--xs {
-		margin-block-end: var(--ren-space-xs);
-	}
-
-	.ren-margin-bottom--sm {
-		margin-block-end: var(--ren-space-sm);
-	}
-
 	.ren-margin-bottom--md {
 		margin-block-end: var(--ren-space-md);
-	}
-
-	.ren-margin-bottom--lg {
-		margin-block-end: var(--ren-space-lg);
 	}
 
 	/* ========================================================================== */
 	/* ADDITIONAL UTILITIES */
 	/* ========================================================================== */
-	.ren-opacity--80 {
-		opacity: var(--ren-opacity-hover);
-	}
-
+	/* Clips along the line only, so tall letters keep their ends. */
 	.ren-text-ellipsis {
-		overflow: hidden;
+		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -564,22 +502,12 @@
 		white-space: pre-line;
 	}
 
-	.ren-text-clamp--2,
-	.ren-text-clamp--3 {
+	.ren-text-clamp--2 {
 		display: -webkit-box;
 		overflow: hidden;
-		-webkit-line-clamp: var(--ren-text-clamp-lines, 2);
-		line-clamp: var(--ren-text-clamp-lines, 2);
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		-webkit-box-orient: vertical;
-	}
-
-	.ren-text-clamp--3 {
-		--ren-text-clamp-lines: 3;
-	}
-
-	.ren-position--bottom-right {
-		bottom: 0;
-		right: 0;
 	}
 
 	/* ========================================================================== */
@@ -587,10 +515,6 @@
 	/* ========================================================================== */
 	.ren-max-w--sm {
 		max-width: var(--ren-max-width-sm);
-	}
-
-	.ren-max-w--lg {
-		max-width: var(--ren-max-width-lg);
 	}
 
 	.ren-max-w--4xl {
@@ -616,7 +540,7 @@
 	/* RESPONSIVE UTILITIES */
 	/* ========================================================================== */
 	@media (max-width: 64rem) {
-		.ren-grid--identity-split {
+		.ren-grid.ren-grid--aside {
 			grid-template-columns: minmax(0, 1fr);
 		}
 

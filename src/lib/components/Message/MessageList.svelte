@@ -12,7 +12,7 @@
 </script>
 
 <script lang="ts">
-	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import Glyph, { ARROW_DOWN } from '../Icon/Glyph.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { MessageListProps } from './types';
 
@@ -151,14 +151,16 @@
 
 	<button
 		type="button"
-		class="ren-surface ren-message-list__latest"
-		class:ren-message-list__latest--visible={!atEnd}
+		class={[
+			'ren-surface ren-message-list__latest',
+			!atEnd && 'ren-message-list__latest--visible'
+		]}
 		aria-label={i18n.t.messagesLatest}
 		title={i18n.t.messagesLatest}
 		inert={atEnd}
 		onclick={jumpToLatest}
 	>
-		<ArrowDown />
+		<Glyph d={ARROW_DOWN} />
 	</button>
 </div>
 
@@ -179,11 +181,6 @@
 		min-block-size: 0;
 		overflow-y: auto;
 		border-radius: inherit;
-	}
-
-	.ren-message-list__viewport:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-focus-outline-offset);
 	}
 
 	.ren-message-list__sentinel {
@@ -220,6 +217,8 @@
 
 	.ren-message-list__latest {
 		--ren-surface-radius-local: var(--ren-radius-full);
+		--ren-surface-shadow: var(--ren-shadow-md);
+		--ren-icon-size: var(--ren-icon-sm);
 		position: absolute;
 		inset-block-end: var(--ren-space-md);
 		inset-inline: 0;
@@ -248,15 +247,5 @@
 
 	.ren-message-list__latest:hover {
 		color: var(--ren-color-primary);
-	}
-
-	.ren-message-list__latest:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-space-2xs);
-	}
-
-	.ren-message-list__latest :global(svg) {
-		inline-size: var(--ren-icon-sm);
-		block-size: var(--ren-icon-sm);
 	}
 </style>

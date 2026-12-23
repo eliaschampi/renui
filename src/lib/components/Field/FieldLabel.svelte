@@ -4,32 +4,28 @@
 	import './field.css';
 	import type { FieldLabelProps } from './types';
 
-	const { for: htmlFor, label, required = false }: FieldLabelProps = $props();
+	const { for: htmlFor, label, required }: FieldLabelProps = $props();
 </script>
 
-<label for={htmlFor} class="ren-field-label">
-	{label}
-	{#if required}
-		<span class="ren-field-label__required" aria-hidden="true">*</span>
-	{/if}
-</label>
+<label
+	for={htmlFor}
+	class={['ren-field-label', required && 'ren-field-label--required']}
+	>{label}</label
+>
 
 <style>
 	.ren-field-label {
-		margin-block-end: var(--ren-space-xs);
+		inline-size: fit-content;
+		margin-block-end: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
+		color: var(--ren-color-text);
 		font-size: var(--ren-font-size-sm);
 		font-weight: var(--ren-font-weight-semibold);
-		color: var(--ren-color-text);
-		cursor: pointer;
-		transition: color var(--ren-duration-fast) var(--ren-easing-default);
+		line-height: var(--ren-line-height-tight);
 	}
 
-	/* The field root owns the accent, including the danger accent when invalid. */
-	:global(:focus-within) > .ren-field-label {
-		color: var(--ren-control-accent, var(--ren-color-primary));
-	}
-
-	.ren-field-label__required {
+	/* Seen, not read: the control already says that it is required. */
+	.ren-field-label--required::after {
+		content: '*' / '';
 		margin-inline-start: var(--ren-space-2xs);
 		color: var(--ren-color-danger);
 	}

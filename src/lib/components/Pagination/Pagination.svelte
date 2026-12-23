@@ -81,7 +81,7 @@
 {#snippet step(target: number, rel: 'prev' | 'next')}
 	{@const outside = target < 1 || target > total}
 	<Button
-		variant="border"
+		variant="ghost"
 		{size}
 		icon={rel === 'prev' ? ChevronLeft : ChevronRight}
 		iconAfter={rel === 'next'}
@@ -145,7 +145,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: var(--ren-space-xs);
+		gap: var(--ren-space-2xs);
 		inline-size: 100%;
 		font-variant-numeric: tabular-nums;
 	}
@@ -157,7 +157,7 @@
 	.ren-pagination__pages {
 		display: flex;
 		align-items: center;
-		gap: var(--ren-space-2xs);
+		gap: var(--ren-space-3xs);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -182,6 +182,7 @@
 		padding-inline: var(--ren-space-sm);
 		white-space: nowrap;
 		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
 		font-weight: var(--ren-font-weight-medium);
 		color: var(--ren-color-text-muted);
 	}

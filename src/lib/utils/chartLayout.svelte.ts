@@ -1,66 +1,8 @@
 import { untrack } from 'svelte';
-import { portal } from '../actions/portal';
 import { CHART_LABEL_GAP, CHART_PADDING } from './chartCoordinates';
 
 const INITIAL_CHART_WIDTH = 320;
 const MAX_GUTTER_RATIO = 1 / 3;
-
-const TOOLTIP_PAD = 8;
-const TOOLTIP_OFFSET_X = 14;
-const TOOLTIP_OFFSET_Y = 12;
-
-/** Portal and remeasure tooltips after mount, content changes, and viewport resize. */
-export function chartTooltip(
-	node: HTMLElement,
-	anchor: Pick<PointerEvent, 'clientX' | 'clientY'>
-) {
-	const portaled = portal(node);
-	let width = 0;
-	let height = 0;
-	function position() {
-		const rightX = anchor.clientX + TOOLTIP_OFFSET_X;
-		const fitsRight = rightX + width + TOOLTIP_PAD <= window.innerWidth;
-		const preferredX = fitsRight
-			? rightX
-			: anchor.clientX - width - TOOLTIP_OFFSET_X;
-		const x = Math.max(
-			TOOLTIP_PAD,
-			Math.min(preferredX, window.innerWidth - width - TOOLTIP_PAD)
-		);
-		const aboveY = anchor.clientY - TOOLTIP_OFFSET_Y;
-		const fitsBelow = aboveY + height + TOOLTIP_PAD <= window.innerHeight;
-		const preferredY = fitsBelow
-			? aboveY
-			: anchor.clientY - height - TOOLTIP_OFFSET_Y;
-		const y = Math.max(
-			TOOLTIP_PAD,
-			Math.min(preferredY, window.innerHeight - height - TOOLTIP_PAD)
-		);
-		node.style.left = `${x}px`;
-		node.style.top = `${y}px`;
-	}
-	width = node.offsetWidth;
-	height = node.offsetHeight;
-	position();
-	const observer = new ResizeObserver(() => {
-		width = node.offsetWidth;
-		height = node.offsetHeight;
-		position();
-	});
-	observer.observe(node, { box: 'border-box' });
-	window.addEventListener('resize', position);
-	return {
-		update(next: typeof anchor) {
-			anchor = next;
-			position();
-		},
-		destroy() {
-			observer.disconnect();
-			window.removeEventListener('resize', position);
-			portaled.destroy();
-		}
-	};
-}
 
 /** One interaction state for pointer, keyboard, and focus across chart shapes. */
 export function useChartInteraction() {

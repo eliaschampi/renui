@@ -186,13 +186,13 @@
 		{:else}
 			<Icon
 				icon={getFileIcon(file.type)}
-				size="var(--ren-drive-file-icon-size)"
+				size="2xl"
 				color={getFileColor(file.type)}
 			/>
 		{/if}
 	</div>
 
-	<div>
+	<div class="ren-drive-file-card__text">
 		<div class="ren-drive-file-card__name" title={file.name}>
 			{file.name}
 		</div>
@@ -209,42 +209,34 @@
 </button>
 
 <style>
+	/* The picture is the thing; its cell only shows under the pointer. */
 	.ren-drive-file-card {
-		--drive-file-card-padding: var(--ren-drive-file-card-padding);
 		display: flex;
 		flex-direction: column;
-		align-items: stretch;
 		gap: var(--ren-space-xs);
-		width: 100%;
-		min-width: 0;
-		padding: var(--drive-file-card-padding);
-		background: var(--ren-color-surface-card);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: var(--ren-surface-radius);
+		inline-size: 100%;
+		min-inline-size: 0;
+		padding: var(--ren-drive-file-card-padding);
+		background: none;
+		border: 0;
+		border-radius: var(--ren-radius-floating);
+		color: var(--ren-color-text);
+		text-align: start;
 		cursor: pointer;
 		transition: var(--ren-transition-interactive);
-		text-align: start;
-		overflow: hidden;
-		box-shadow: var(--ren-shadow-sm);
 	}
 
 	.ren-drive-file-card:hover {
-		transform: translateY(var(--ren-interactive-lift));
-		border-color: var(--ren-color-border-interactive);
-		background: var(--ren-color-surface-card-hover);
-		box-shadow: var(--ren-shadow-md);
+		background: var(--ren-color-hover);
 	}
 
-	.ren-drive-file-card:focus-visible {
-		outline: none;
-		border-color: var(--ren-color-border-interactive);
-		box-shadow: var(--ren-focus-ring), var(--ren-shadow-md);
+	.ren-drive-file-card:active {
+		transform: scale(var(--ren-interactive-press-scale));
 	}
 
-	.ren-drive-file-card--selected {
-		border-color: var(--ren-color-primary);
+	.ren-drive-file-card--selected,
+	.ren-drive-file-card--drop-target {
 		background: var(--ren-color-primary-bg);
-		box-shadow: var(--ren-shadow-md);
 	}
 
 	.ren-drive-file-card--dragging {
@@ -252,42 +244,38 @@
 	}
 
 	.ren-drive-file-card--drop-target {
-		border: var(--ren-border-width-thin) dashed var(--ren-color-primary);
-		background: var(--ren-color-primary-bg);
-		transform: scale(var(--ren-interactive-hover-scale));
+		outline: var(--ren-border-width-thick) dashed var(--ren-color-primary);
+		outline-offset: var(--ren-focus-outline-offset);
 	}
 
 	.ren-drive-file-card__preview {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 100%;
+		display: grid;
+		place-items: center;
+		inline-size: 100%;
 		aspect-ratio: var(--ren-drive-file-preview-ratio);
-		border-radius: var(--ren-radius-panel);
-		background: var(--ren-color-surface-inset);
 		overflow: hidden;
+		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
+		border-radius: var(--ren-radius-control);
+		background: var(--ren-color-surface);
 	}
 
 	.ren-drive-file-card__preview :global(.ren-drive-file-card__image) {
-		width: 100%;
-		height: 100%;
+		inline-size: 100%;
+		block-size: 100%;
 	}
 
-	.ren-drive-file-card:hover
-		.ren-drive-file-card__preview
-		:global(.ren-drive-file-card__image img) {
-		transform: scale(var(--ren-card-media-hover-scale));
+	.ren-drive-file-card__text {
+		display: grid;
+		gap: var(--ren-space-3xs);
+		min-inline-size: 0;
 	}
 
 	.ren-drive-file-card__name {
-		width: 100%;
-		font-size: var(--ren-font-size-sm);
-		font-weight: var(--ren-font-weight-medium);
-		line-height: var(--ren-line-height-tight);
-		color: var(--ren-color-text);
-		min-height: calc(var(--ren-font-size-sm) * 2.4);
 		display: -webkit-box;
 		overflow: hidden;
+		font-size: var(--ren-font-size-sm);
+		font-weight: var(--ren-font-weight-medium);
+		line-height: var(--ren-line-height-snug);
 		overflow-wrap: anywhere;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
@@ -295,17 +283,12 @@
 	}
 
 	.ren-drive-file-card__meta {
-		font-size: var(--ren-font-size-xs);
-		color: var(--ren-color-text-muted);
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--ren-space-2xs);
-	}
-
-	@media (max-width: 40rem) {
-		.ren-drive-file-card {
-			--drive-file-card-padding: var(--ren-drive-file-card-padding-mobile);
-		}
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-xs);
+		line-height: var(--ren-line-height-snug);
 	}
 </style>

@@ -5,10 +5,9 @@
 </script>
 
 <script lang="ts">
-	import CircleX from '@lucide/svelte/icons/circle-x';
-	import X from '@lucide/svelte/icons/x';
 	import { useRenLocale } from '../../i18n';
 	import { FieldLabel, FieldMessage } from '../Field';
+	import Glyph, { CROSS } from '../Icon/Glyph.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import type { InputProps } from './types';
 
@@ -49,9 +48,6 @@
 			.filter(Boolean)
 			.join(' ') || undefined
 	);
-	const iconSize = $derived(
-		size === 'xs' ? 'xs' : size === 'lg' || size === 'xl' ? 'md' : 'sm'
-	);
 	const showClear = $derived(
 		clearable && !disabled && !readonly && value != null && value !== ''
 	);
@@ -87,14 +83,12 @@
 	]}
 >
 	{#if label}
-		<FieldLabel for={id} {label} required={!!required} />
+		<FieldLabel for={id} {label} {required} />
 	{/if}
 
 	<div class="ren-field__control">
 		{#if icon}
-			<span class="ren-input__icon" aria-hidden="true">
-				<Icon {icon} size={iconSize} />
-			</span>
+			<Icon {icon} />
 		{/if}
 
 		<input
@@ -113,20 +107,14 @@
 			aria-describedby={description}
 		/>
 
-		{#if invalid}
-			<span class="ren-input__invalid" aria-hidden="true">
-				<Icon icon={CircleX} size={iconSize} />
-			</span>
-		{/if}
-
 		{#if showClear}
 			<button
 				type="button"
-				class="ren-field__button"
+				class="ren-field__button ren-field__clear"
 				aria-label={i18n.t.clear}
 				onclick={clear}
 			>
-				<Icon icon={X} size={iconSize} />
+				<Glyph d={CROSS} />
 			</button>
 		{/if}
 
@@ -138,7 +126,7 @@
 				{disabled}
 				onclick={action}
 			>
-				<Icon icon={actionIcon} size={iconSize} />
+				<Icon icon={actionIcon} />
 			</button>
 		{/if}
 	</div>
@@ -147,37 +135,37 @@
 </div>
 
 <style>
-	.ren-input__icon {
-		display: inline-flex;
-		padding-inline-start: var(--ren-field-pad-x);
-	}
+	/* A native picker (time, date, month…) opens from the end of the shell, where
+	   Select and DatePicker have their glyph, and clearing sits before it. */
+	@supports selector(::-webkit-calendar-picker-indicator) {
+		.ren-field__control:has(
+			> :is([type='time'], [type='month'], [type='week'], [type^='date'])
+		) {
+			padding-inline-end: calc(
+				var(--ren-field-height) - var(--ren-space-3xs) -
+					var(--ren-field-pad-x) * 0.5
+			);
+		}
 
-	.ren-input__icon + .ren-field__input {
-		padding-inline-start: var(--ren-space-xs);
-	}
-
-	.ren-input__invalid {
-		display: inline-flex;
-		padding-inline: var(--ren-space-2xs);
-		color: var(--ren-control-accent);
-	}
-
-	.ren-input__invalid:last-child {
-		padding-inline-end: var(--ren-field-pad-x);
-	}
-
-	/* Native date/time pickers: theme-aware (inherits color-scheme), quiet
-	   indicator that wakes on hover and focus, no layout jump in WebKit. */
-	.ren-field__input::-webkit-calendar-picker-indicator {
-		margin: 0;
-		opacity: 0.55;
-		cursor: pointer;
-		transition: opacity var(--ren-duration-fast) var(--ren-easing-default);
-	}
-
-	.ren-field__control:is(:hover, :focus-within)
 		.ren-field__input::-webkit-calendar-picker-indicator {
-		opacity: 1;
+			position: absolute;
+			inset: 0 0 0 auto;
+			box-sizing: border-box;
+			inline-size: calc(var(--ren-field-height) - var(--ren-space-3xs));
+			block-size: auto;
+			margin: 0;
+			padding: 0;
+			background-position: center;
+			background-size: var(--ren-icon-size);
+			background-repeat: no-repeat;
+			opacity: 0.6;
+			cursor: pointer;
+			transition: opacity var(--ren-duration-fast) var(--ren-easing-default);
+		}
+
+		.ren-field__input::-webkit-calendar-picker-indicator:hover {
+			opacity: 1;
+		}
 	}
 
 	.ren-field__input::-webkit-datetime-edit {

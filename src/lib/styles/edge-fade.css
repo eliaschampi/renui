@@ -1,0 +1,51 @@
+/* A row that scrolls sideways fades at the edge that hides more of it, and only
+   there; imported by Table and Tabs. The scroll position drives it, so there is
+   nothing to measure or to listen to. A browser without scroll timelines shows a
+   plain cut. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+
+@property --ren-fade-start {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --ren-fade-end {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@layer ren.components {
+	@supports (animation-timeline: scroll()) {
+		.ren-edge-fade {
+			mask-image: linear-gradient(
+				90deg,
+				transparent,
+				#000 var(--ren-fade-start),
+				#000 calc(100% - var(--ren-fade-end)),
+				transparent
+			);
+			animation: ren-edge-fade linear both;
+			animation-timeline: scroll(self inline);
+		}
+	}
+
+	@keyframes ren-edge-fade {
+		from {
+			--ren-fade-start: 0px;
+			--ren-fade-end: 2.5rem;
+		}
+
+		10%,
+		90% {
+			--ren-fade-start: 2.5rem;
+			--ren-fade-end: 2.5rem;
+		}
+
+		to {
+			--ren-fade-start: 2.5rem;
+			--ren-fade-end: 0px;
+		}
+	}
+}

@@ -2,32 +2,25 @@
    Textarea. Imported by those components, so only pages with a field ship it.
    Root: .ren-field (+ --{size}, --invalid, --disabled) with .ren-tone;
    shell: .ren-field__control; native element: .ren-field__input. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
 	.ren-field {
 		--ren-field-height: var(--ren-control-height-md);
 		--ren-field-font: var(--ren-font-size-base);
-		--ren-field-pad-y: var(--ren-space-xs);
 		--ren-field-pad-x: var(--ren-space-sm);
-		--ren-field-border: var(--ren-color-control-border);
-		--ren-control-autofill-bg: var(--ren-color-control-fill);
-		--ren-color-control-focus-fill: var(--ren-color-surface-raised);
+		--ren-icon-size: var(--ren-icon-sm);
 		display: flex;
 		flex-direction: column;
 		inline-size: 100%;
 		min-inline-size: 0;
 	}
 
-	.ren-field:focus-within {
-		--ren-control-autofill-bg: var(--ren-color-control-focus-fill);
-	}
-
 	.ren-field--xs {
 		--ren-field-height: var(--ren-control-height-xs);
 		--ren-field-font: var(--ren-font-size-xs);
-		--ren-field-pad-y: var(--ren-space-2xs);
 		--ren-field-pad-x: var(--ren-space-xs);
+		--ren-icon-size: var(--ren-icon-xs);
 	}
 
 	.ren-field--sm {
@@ -39,19 +32,21 @@
 	.ren-field--lg {
 		--ren-field-height: var(--ren-control-height-lg);
 		--ren-field-font: var(--ren-font-size-lg);
-		--ren-field-pad-y: var(--ren-space-sm);
-		--ren-field-pad-x: var(--ren-space-md);
+		--ren-icon-size: var(--ren-icon-md);
 	}
 
 	.ren-field--xl {
 		--ren-field-height: var(--ren-control-height-xl);
-		--ren-field-font: var(--ren-font-size-xl);
-		--ren-field-pad-y: var(--ren-space-md);
-		--ren-field-pad-x: var(--ren-space-lg);
+		--ren-field-font: var(--ren-font-size-lg);
+		--ren-field-pad-x: var(--ren-space-md);
+		--ren-icon-size: var(--ren-icon-md);
 	}
 
-	.ren-field--invalid {
-		--ren-field-border: var(--ren-control-accent);
+	/* Under 16px, a phone zooms the page on focus and never zooms back. */
+	@media (pointer: coarse) {
+		.ren-field {
+			--ren-field-font: 1rem;
+		}
 	}
 
 	.ren-field--disabled {
@@ -64,74 +59,96 @@
 		display: flex;
 		align-items: center;
 		min-block-size: var(--ren-field-height);
-		color: var(--ren-color-text-muted);
-		background: var(--ren-color-control-fill);
-		border: var(--ren-border-width-thin) solid var(--ren-field-border);
-		border-radius: var(--ren-radius-control);
-		box-shadow: var(--ren-control-shadow);
 		overflow: hidden;
+		background: var(--ren-color-surface-inset);
+		border: var(--ren-border-width-thin) solid var(--ren-color-border);
+		border-block-end-color: var(--ren-color-text-light);
+		border-radius: var(--ren-radius-control);
+		color: var(--ren-color-text-muted);
 		transition: var(--ren-transition-control);
 	}
 
-	.ren-field:not(.ren-field--invalid)
-		.ren-field__control:hover:not(:focus-within) {
-		border-color: var(--ren-color-border-strong);
-		background: var(--ren-color-control-hover-fill);
+	.ren-field__control:hover {
+		border-color: var(--ren-color-text-light);
+	}
+
+	.ren-field--invalid .ren-field__control {
+		border-color: var(--ren-control-accent);
 	}
 
 	.ren-field__control:focus-within {
-		color: var(--ren-control-accent);
+		background: var(--ren-color-surface);
 		border-color: var(--ren-control-accent);
-		background: var(--ren-color-control-focus-fill);
-		box-shadow:
-			0 0 0 var(--ren-border-width-thick)
-				color-mix(
-					in srgb,
-					var(--ren-control-accent) var(--ren-control-focus-ring-strength),
-					transparent
-				),
-			var(--ren-control-shadow);
+		box-shadow: 0 0 0
+			calc(var(--ren-border-width-thick) + var(--ren-border-width-thin))
+			color-mix(
+				in srgb,
+				var(--ren-control-accent) var(--ren-control-focus-ring-strength),
+				transparent
+			);
 	}
 
+	/* As tall as the shell, so a press anywhere lands on it. */
 	.ren-field__input {
 		flex: 1;
+		align-self: stretch;
 		inline-size: 100%;
 		min-inline-size: 0;
-		padding: var(--ren-field-pad-y) var(--ren-field-pad-x);
-		font: inherit;
-		font-size: var(--ren-field-font);
-		line-height: var(--ren-line-height-normal);
-		color: var(--ren-color-text);
+		padding: 0 var(--ren-field-pad-x);
 		background: transparent;
 		border: 0;
 		outline: 0;
+		color: var(--ren-color-text);
+		font-size: var(--ren-field-font);
+		line-height: var(--ren-line-height-snug);
+		text-overflow: ellipsis;
+	}
+
+	/* A leading icon shares the start padding with the text. */
+	.ren-field__control > .ren-icon:first-child {
+		margin-inline-start: var(--ren-field-pad-x);
+	}
+
+	.ren-field__control > .ren-icon + .ren-field__input {
+		padding-inline-start: var(--ren-space-xs);
 	}
 
 	.ren-field__input::placeholder {
-		color: var(--ren-color-placeholder);
+		color: var(--ren-color-text-muted);
+		opacity: 1;
 	}
 
-	/* Icon buttons inside the shell (clear, action, stepper, trigger). */
+	/* A square at either end of the shell: clear, action, stepper, trigger. */
 	.ren-field__button {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		align-self: stretch;
+		display: inline-grid;
 		flex-shrink: 0;
-		padding: 0 var(--ren-field-pad-x);
-		color: inherit;
+		align-self: stretch;
+		place-items: center;
+		inline-size: calc(var(--ren-field-height) - var(--ren-space-3xs));
+		padding: 0;
 		background: transparent;
 		border: 0;
+		border-radius: var(--ren-radius-control);
+		color: inherit;
 		cursor: pointer;
 		transition: color var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	.ren-field__button:hover {
-		color: var(--ren-control-accent);
+	/* The text already ends with its own padding, and two buttons share one. */
+	.ren-field__input + .ren-field__button,
+	.ren-field__clear + .ren-field__button {
+		margin-inline-start: calc(var(--ren-field-pad-x) * -0.5);
 	}
 
-	.ren-field__button:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: calc(var(--ren-border-width-thick) * -1);
+	/* Beside the glyph that names the field, clearing waits until it is needed. */
+	@media (hover: hover) {
+		.ren-field__control:not(:hover, :focus-within)
+			> .ren-field__clear:not(:last-of-type) {
+			opacity: 0;
+		}
+	}
+
+	.ren-field__button:hover {
+		color: var(--ren-color-text);
 	}
 }

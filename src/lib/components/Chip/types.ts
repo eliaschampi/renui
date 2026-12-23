@@ -14,7 +14,7 @@ export interface ChipProps {
 
 	/**
 	 * Size variant of the chip
-	 * @default "md"
+	 * @default "sm"
 	 */
 	size?: ChipSize;
 

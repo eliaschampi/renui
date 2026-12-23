@@ -93,8 +93,8 @@ export const chartEmpty = 'Not enough data to show this chart.';
 
 export const tabs = 'Tabs';
 export const contextMenu = 'Context menu';
-export const sidebar = 'Sidebar';
-export const sidebarToggle = 'Toggle sidebar';
+export const navigation = 'Navigation';
+export const skipToContent = 'Skip to content';
 export const pageActions = 'Page actions';
 export const pageSidebarTitle = 'Filters';
 export const pageSidebarClose = 'Close side panel';

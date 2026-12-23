@@ -29,14 +29,16 @@
 </script>
 
 <script lang="ts">
+	import '../../styles/identity.css';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CloudUpload from '@lucide/svelte/icons/cloud-upload';
 	import FileIcon from '@lucide/svelte/icons/file';
-	import Plus from '@lucide/svelte/icons/plus';
-	import X from '@lucide/svelte/icons/x';
 	import { useRenLocale } from '../../i18n';
 	import { formatFileSize } from '../../utils/file';
+	import { CloseButton } from '../CloseButton';
+	import Glyph, { PLUS } from '../Icon/Glyph.svelte';
 	import Icon from '../Icon/Icon.svelte';
+	import IconTile from '../IconTile/IconTile.svelte';
 	import type { FileUploadFile, FileUploadProps } from './types';
 
 	let {
@@ -56,11 +58,10 @@
 		onremove
 	}: FileUploadProps = $props();
 
-	let picker: HTMLInputElement | undefined = $state();
 	let dragging = $state(false);
 
 	const i18n = useRenLocale(COPY);
-	const invalid = $derived(files.some((file) => file.status === 'error'));
+	const title = $derived(placeholderText ?? i18n.t.fileUploadTitle);
 
 	function validate(file: File): string | null {
 		if (!accepts(file, accept)) return i18n.t.fileUploadType(file.name);
@@ -73,11 +74,14 @@
 		return validateFile?.(file) ?? null;
 	}
 
-	function add(list: FileList | null | undefined): void {
-		if (disabled || !list?.length) return;
-		const incoming = multiple ? Array.from(list) : [list[0]];
+	/** Picked or dropped: the browser reports both as a change of the input. */
+	function add(event: Event): void {
+		const input = event.currentTarget as HTMLInputElement;
+		const incoming = Array.from(input.files ?? []);
+		// Cleared, so choosing the same file again is a change too.
+		input.value = '';
 		const next: FileUploadFile[] = [];
-		for (const file of incoming) {
+		for (const file of multiple ? incoming : incoming.slice(0, 1)) {
 			const error = validate(file);
 			if (error && oninvalid) {
 				oninvalid(error, file);
@@ -101,355 +105,245 @@
 		onremove?.(id);
 		onchange?.(files);
 	}
-
-	function handleDrop(event: DragEvent): void {
-		event.preventDefault();
-		dragging = false;
-		add(event.dataTransfer?.files);
-	}
-
-	function handlePick(event: Event): void {
-		const input = event.currentTarget as HTMLInputElement;
-		add(input.files);
-		input.value = '';
-	}
 </script>
 
-<div
-	class={[
-		'ren-file-upload',
-		'ren-tone',
-		invalid && 'ren-tone--danger',
-		dragging && 'ren-file-upload--dragging',
-		disabled && 'ren-file-upload--disabled',
-		invalid && 'ren-file-upload--invalid',
-		className
-	]}
-	role="presentation"
-	ondragover={(event) => {
-		event.preventDefault();
-		dragging = !disabled;
-	}}
-	ondragleave={(event) => {
-		// Ignore moves between children of the zone.
-		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-			dragging = false;
-		}
-	}}
-	ondrop={handleDrop}
->
+<!-- The native input lies over what it stands for, transparent: the browser
+     opens the picker, takes the drop and moves the focus. -->
+{#snippet input(name?: string)}
 	<input
-		bind:this={picker}
 		type="file"
-		hidden
+		class="ren-file-upload__input"
+		aria-label={name}
 		{accept}
 		{multiple}
 		{disabled}
-		onchange={handlePick}
+		onchange={add}
+		ondragenter={() => (dragging = true)}
+		ondragleave={() => (dragging = false)}
+		ondrop={() => (dragging = false)}
 	/>
+{/snippet}
 
-	{#if files.length === 0}
-		<button
-			type="button"
-			class="ren-file-upload__placeholder"
-			{disabled}
-			onclick={() => picker?.click()}
-		>
-			<span class="ren-file-upload__glyph" aria-hidden="true">
-				<Icon icon={CloudUpload} size="xl" />
-			</span>
-			<span class="ren-file-upload__title">
-				{placeholderText ?? i18n.t.fileUploadTitle}
-			</span>
-			<span class="ren-file-upload__hint">
-				{hintText ?? i18n.t.fileUploadHint}
-			</span>
-		</button>
-	{:else}
+<div
+	class={[
+		'ren-file-upload ren-tone',
+		dragging && 'ren-file-upload--dragging',
+		disabled && 'ren-file-upload--disabled',
+		className
+	]}
+>
+	{#if files.length}
 		<ul class="ren-file-upload__list" aria-label={i18n.t.fileUploadList}>
 			{#each files as item (item.id)}
+				{@const uploading = item.status === 'uploading'}
+				{@const failed = item.status === 'error'}
 				<li
 					class={[
-						'ren-file-upload__item',
-						`ren-file-upload__item--${item.status}`
+						'ren-file-upload__file ren-identity',
+						failed && 'ren-tone ren-tone--danger'
 					]}
 				>
-					<span class="ren-file-upload__file-icon" aria-hidden="true">
-						<Icon icon={FileIcon} size="md" />
-					</span>
-					<span class="ren-file-upload__details">
-						<span class="ren-file-upload__name" title={item.file.name}>
-							{item.file.name}
-						</span>
-						<span class="ren-file-upload__meta">
-							{item.status === 'error'
-								? item.error
-								: formatFileSize(item.file.size)}
-						</span>
-					</span>
-					{#if item.status === 'uploading'}
+					<IconTile
+						icon={FileIcon}
+						size="sm"
+						color={failed ? 'danger' : 'primary'}
+					/>
+					<span class="ren-identity__text">
+						<span class="ren-identity__name">{item.file.name}</span>
 						<span
-							class="ren-spinner ren-file-upload__spinner"
-							aria-hidden="true"
-						></span>
-					{:else if item.status === 'success'}
-						<Icon icon={CircleCheck} color="success" size="md" />
-					{:else if !disabled}
-						<button
-							type="button"
-							class="ren-file-upload__remove"
-							aria-label={i18n.t.fileUploadRemove(item.file.name)}
-							onclick={() => remove(item.id)}
+							class={[
+								'ren-identity__detail',
+								failed && 'ren-file-upload__error'
+							]}
 						>
-							<Icon icon={X} size="sm" />
-						</button>
-					{/if}
-					{#if item.status === 'uploading' || item.status === 'success'}
-						{@const inProgress = item.status === 'uploading'}
-						{@const pct = Math.min(100, Math.max(0, item.progress || 0))}
+							{failed ? item.error : formatFileSize(item.file.size)}
+						</span>
+					</span>
+					<span class="ren-identity__end">
+						{#if uploading}
+							<span class="ren-spinner" aria-hidden="true"></span>
+						{:else if item.status === 'success'}
+							<Icon icon={CircleCheck} color="success" />
+						{:else if !disabled}
+							<CloseButton
+								label={i18n.t.fileUploadRemove(item.file.name)}
+								onclick={() => remove(item.id)}
+							/>
+						{/if}
+					</span>
+					{#if uploading}
+						{@const progress = Math.min(100, Math.max(0, item.progress || 0))}
 						<span
 							class="ren-file-upload__progress"
-							style:inline-size="{pct}%"
-							role={inProgress ? 'progressbar' : undefined}
-							aria-label={inProgress ? item.file.name : undefined}
-							aria-valuenow={inProgress ? pct : undefined}
-							aria-valuemin={inProgress ? 0 : undefined}
-							aria-valuemax={inProgress ? 100 : undefined}
+							style:--ren-file-progress={progress / 100}
+							role="progressbar"
+							aria-label={item.file.name}
+							aria-valuenow={progress}
+							aria-valuemin={0}
+							aria-valuemax={100}
 						></span>
 					{/if}
+					<!-- One file only: pressing it, or dropping another on it, swaps it. -->
+					{#if !multiple && !uploading}{@render input(title)}{/if}
 				</li>
 			{/each}
 		</ul>
+	{/if}
 
-		{#if multiple}
-			<button
-				type="button"
-				class="ren-file-upload__add"
-				{disabled}
-				onclick={() => picker?.click()}
-			>
-				<Icon icon={Plus} size="sm" />
-				{addMoreText ?? i18n.t.fileUploadAddMore}
-			</button>
-		{/if}
+	{#if !files.length}
+		<label class="ren-file-upload__zone">
+			<IconTile icon={CloudUpload} />
+			<span class="ren-file-upload__title">{title}</span>
+			<span class="ren-file-upload__hint">
+				{hintText ?? i18n.t.fileUploadHint}
+			</span>
+			{@render input()}
+		</label>
+	{:else if multiple}
+		<label class="ren-file-upload__zone ren-file-upload__zone--more">
+			<Glyph d={PLUS} />
+			{addMoreText ?? i18n.t.fileUploadAddMore}
+			{@render input()}
+		</label>
 	{/if}
 </div>
 
 <style>
 	.ren-file-upload {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-sm);
+		display: grid;
+		gap: var(--ren-space-xs);
 		inline-size: 100%;
-		min-block-size: calc(var(--ren-space-6xl) + var(--ren-space-4xl));
-		padding: var(--ren-space-md);
-		font-family: var(--ren-font-family-sans);
-		background: var(--ren-color-surface);
-		border: var(--ren-border-width-thick) dashed var(--ren-color-border);
-		border-radius: var(--ren-radius-panel);
-		transition: var(--ren-transition-interactive);
-	}
-
-	.ren-file-upload:hover,
-	.ren-file-upload:focus-within,
-	.ren-file-upload--dragging {
-		border-color: var(--ren-control-accent);
-	}
-
-	.ren-file-upload--dragging {
-		background: var(--ren-tone-soft);
-		transform: scale(var(--ren-interactive-hover-scale));
-	}
-
-	.ren-file-upload--invalid {
-		border-color: var(--ren-control-accent);
 	}
 
 	.ren-file-upload--disabled {
 		opacity: var(--ren-opacity-disabled);
 		pointer-events: none;
-		border-style: solid;
 	}
 
-	/* Empty state: the whole zone is one button. */
-	.ren-file-upload__placeholder {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: var(--ren-space-xs);
-		padding: var(--ren-space-lg);
-		font: inherit;
-		color: var(--ren-color-text-muted);
-		text-align: center;
-		background: transparent;
-		border: 0;
-		border-radius: var(--ren-radius-control);
-		cursor: pointer;
-	}
-
-	.ren-file-upload__placeholder:focus-visible,
-	.ren-file-upload__remove:focus-visible,
-	.ren-file-upload__add:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-focus-outline-offset);
-	}
-
-	.ren-file-upload__glyph {
+	/* A dashed outline is where something can be dropped. */
+	.ren-file-upload__zone {
+		position: relative;
 		display: grid;
-		place-items: center;
-		inline-size: var(--ren-space-3xl);
-		block-size: var(--ren-space-3xl);
-		margin-block-end: var(--ren-space-xs);
-		background: var(--ren-color-background-secondary);
-		border-radius: var(--ren-radius-full);
+		justify-items: center;
+		align-content: center;
+		gap: var(--ren-space-2xs);
+		min-block-size: calc(var(--ren-space-4xl) * 2.5);
+		padding: var(--ren-space-md);
+		border: var(--ren-border-width-thin) dashed var(--ren-color-border-strong);
+		border-radius: var(--ren-radius-panel);
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
+		text-align: center;
 		transition: var(--ren-transition-interactive);
 	}
 
-	.ren-file-upload__placeholder:hover .ren-file-upload__glyph {
-		color: var(--ren-control-accent);
+	.ren-file-upload__zone--more {
+		--ren-icon-size: var(--ren-icon-sm);
+		grid-auto-flow: column;
+		place-content: center;
+		align-items: center;
+		gap: var(--ren-space-xs);
+		min-block-size: var(--ren-control-height-lg);
+		padding: var(--ren-space-xs);
+		font-weight: var(--ren-font-weight-medium);
+	}
+
+	.ren-file-upload__zone:hover {
+		--ren-surface-hover: 1;
+		border-color: var(--ren-control-accent);
+		color: var(--ren-color-text);
+	}
+
+	.ren-file-upload__zone:has(:focus-visible) {
+		outline: var(--ren-border-width-thick) solid var(--ren-control-accent);
+		outline-offset: var(--ren-focus-outline-offset);
+	}
+
+	.ren-file-upload--dragging .ren-file-upload__zone,
+	.ren-file-upload--dragging .ren-file-upload__file {
+		--ren-surface-hover: 1;
+		border-color: var(--ren-control-accent);
 		background: var(--ren-tone-soft);
-		transform: scale(var(--ren-interactive-zoom-scale));
+		color: var(--ren-tone-ink);
 	}
 
 	.ren-file-upload__title {
-		font-size: var(--ren-font-size-lg);
-		font-weight: var(--ren-font-weight-medium);
+		margin-block-start: var(--ren-space-xs);
 		color: var(--ren-color-text);
+		font-size: var(--ren-font-size-base);
+		font-weight: var(--ren-font-weight-semibold);
 	}
 
-	.ren-file-upload__hint {
-		font-size: var(--ren-font-size-sm);
+	.ren-file-upload__input {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	/* The whole input opens the picker, not only its own button. */
+	.ren-file-upload__input::file-selector-button {
+		inline-size: 100%;
+		block-size: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		cursor: pointer;
 	}
 
 	.ren-file-upload__list {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-sm);
-		margin: 0;
-		padding: 0;
+		display: grid;
+		gap: var(--ren-space-xs);
 		list-style: none;
 	}
 
-	.ren-file-upload__item {
+	.ren-file-upload__file {
 		position: relative;
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
-		gap: var(--ren-space-md);
-		padding: var(--ren-space-sm) var(--ren-space-md);
-		background: var(--ren-color-background);
+		padding: var(--ren-space-xs);
+		overflow: hidden;
 		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: var(--ren-radius-control);
-		overflow: hidden;
-		transition: var(--ren-transition-control);
+		border-radius: var(--ren-radius-panel);
+		transition: var(--ren-transition-interactive);
 	}
 
-	.ren-file-upload__item--success {
-		--ren-file-tone: var(--ren-color-success);
+	.ren-file-upload__file:has(> :focus-visible) {
+		outline: var(--ren-border-width-thick) solid var(--ren-control-accent);
+		outline-offset: var(--ren-focus-outline-offset);
 	}
 
-	.ren-file-upload__item--error {
-		--ren-file-tone: var(--ren-color-danger);
-	}
-
-	.ren-file-upload__item--success,
-	.ren-file-upload__item--error {
-		color: var(--ren-file-tone);
-		background: color-mix(
-			in srgb,
-			var(--ren-file-tone) 6%,
-			var(--ren-color-surface)
-		);
-		border-color: color-mix(in srgb, var(--ren-file-tone) 45%, transparent);
-	}
-
-	.ren-file-upload__file-icon {
-		display: grid;
-		place-items: center;
-		inline-size: var(--ren-space-xxl);
-		block-size: var(--ren-space-xxl);
-		color: inherit;
-		background: color-mix(in srgb, currentColor 10%, transparent);
-		border-radius: var(--ren-radius-control);
-	}
-
-	.ren-file-upload__details {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-2xs);
-		min-inline-size: 0;
-	}
-
-	.ren-file-upload__name {
-		overflow: hidden;
+	.ren-file-upload__file .ren-identity__name {
 		font-size: var(--ren-font-size-sm);
 		font-weight: var(--ren-font-weight-medium);
-		color: var(--ren-color-text);
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 	}
 
-	.ren-file-upload__meta {
+	.ren-file-upload__file .ren-identity__detail {
 		font-size: var(--ren-font-size-xs);
-		color: var(--ren-color-text-muted);
+		font-variant-numeric: tabular-nums;
 	}
 
-	.ren-file-upload__item--error .ren-file-upload__meta {
-		color: var(--ren-color-danger);
+	.ren-file-upload__file .ren-file-upload__error {
+		color: var(--ren-tone-ink);
 	}
 
-	.ren-file-upload__spinner {
-		--ren-spinner-size: var(--ren-icon-sm);
+	/* Above the input that covers the row. */
+	.ren-file-upload__file .ren-identity__end {
+		position: relative;
+		z-index: 1;
 		color: var(--ren-control-accent);
-	}
-
-	.ren-file-upload__remove {
-		display: grid;
-		place-items: center;
-		padding: var(--ren-space-xs);
-		color: var(--ren-color-text-muted);
-		background: transparent;
-		border: 0;
-		border-radius: var(--ren-radius-full);
-		cursor: pointer;
-		transition: var(--ren-transition-control);
-	}
-
-	.ren-file-upload__remove:hover {
-		color: var(--ren-color-danger);
-		background: var(--ren-color-danger-bg);
 	}
 
 	.ren-file-upload__progress {
 		position: absolute;
-		inset-block-end: 0;
-		inset-inline-start: 0;
+		inset: auto 0 0;
 		block-size: var(--ren-border-width-thick);
-		background: var(--ren-file-tone, var(--ren-control-accent));
-		transition: inline-size var(--ren-duration-slow) var(--ren-easing-default);
-	}
-
-	.ren-file-upload__add {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--ren-space-xs);
-		padding: var(--ren-space-sm);
-		font: inherit;
-		font-size: var(--ren-font-size-sm);
-		color: var(--ren-color-text-muted);
-		background: transparent;
-		border: var(--ren-border-width-thin) dashed var(--ren-color-border);
-		border-radius: var(--ren-radius-control);
-		cursor: pointer;
-		transition: var(--ren-transition-control);
-	}
-
-	.ren-file-upload__add:hover {
-		color: var(--ren-control-accent);
-		background: var(--ren-tone-soft);
-		border-color: var(--ren-control-accent);
+		background: var(--ren-tone-beam);
+		transform: scaleX(var(--ren-file-progress, 0));
+		transform-origin: left;
+		transition: transform var(--ren-duration-slow) var(--ren-easing-default);
 	}
 </style>

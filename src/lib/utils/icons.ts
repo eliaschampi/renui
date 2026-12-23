@@ -22,7 +22,6 @@ export type IconComponent = Component<{
 	class?: string;
 	style?: string;
 	size?: number | string;
-	strokeWidth?: number | string;
 	role?: 'img';
 	'aria-label'?: string;
 }>;

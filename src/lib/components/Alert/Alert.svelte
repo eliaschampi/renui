@@ -5,11 +5,10 @@
 </script>
 
 <script lang="ts">
-	import { fade } from 'svelte/transition';
-	import { DURATION_BASE, motion } from '../config';
+	import { useRenLocale } from '../../i18n';
+	import { createPresence } from '../../utils/presence.svelte';
 	import StatusSurface from '../Notification/StatusSurface.svelte';
 	import { statusRole } from '../Notification/status';
-	import { useRenLocale } from '../../i18n';
 	import type { AlertProps } from './types';
 
 	let {
@@ -25,10 +24,18 @@
 	}: AlertProps = $props();
 
 	const i18n = useRenLocale(COPY);
+	let node: HTMLElement | undefined = $state();
+	const presence = createPresence(
+		() => active,
+		() => node,
+		() => onclose?.()
+	);
 </script>
 
-{#if active}
+{#if presence.mounted}
 	<StatusSurface
+		bind:node
+		leaving={!active}
 		{color}
 		{title}
 		{icon}
@@ -36,9 +43,6 @@
 		class={className ? `ren-alert ${className}` : 'ren-alert'}
 		role={statusRole(color)}
 		closeLabel={closable ? (closeLabel ?? i18n.t.alertDismiss) : undefined}
-		motion={fade}
-		params={{ duration: motion(DURATION_BASE) }}
 		onclose={() => (active = false)}
-		onoutroend={onclose}
 	/>
 {/if}

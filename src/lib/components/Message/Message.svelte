@@ -70,7 +70,11 @@
 
 	.ren-message--neutral {
 		--ren-control-accent: var(--ren-color-border-strong);
-		--ren-tone-soft: var(--ren-color-background-secondary);
+		--ren-tone-soft: color-mix(
+			in srgb,
+			var(--ren-color-text) calc(var(--ren-state-hover-strength) * 1.5),
+			transparent
+		);
 		--ren-control-solid: var(--ren-color-surface-elevated);
 		--ren-control-foreground: var(--ren-color-text);
 	}
@@ -129,13 +133,11 @@
 	.ren-message__bubble {
 		max-inline-size: 100%;
 		padding: var(--ren-space-xs) var(--ren-space-sm);
-		font-size: var(--ren-font-size-sm);
 		line-height: var(--ren-line-height-normal);
 		color: var(--ren-color-text);
 		overflow-wrap: anywhere;
 		background: var(--ren-tone-soft);
-		border: var(--ren-border-width-thin) solid
-			color-mix(in srgb, var(--ren-control-accent) 18%, transparent);
+		border: var(--ren-border-width-thin) solid transparent;
 		border-radius: var(--ren-radius-lg);
 		/* The corner beside the sender stays tight, like a tail. */
 		border-start-start-radius: var(--ren-radius-xs);
@@ -149,8 +151,6 @@
 	.ren-message--filled .ren-message__bubble {
 		color: var(--ren-control-foreground);
 		background: var(--ren-control-solid);
-		border-color: transparent;
-		box-shadow: var(--ren-shadow-sm);
 	}
 
 	.ren-message--filled .ren-message__bubble :global(a) {
@@ -159,11 +159,7 @@
 
 	.ren-message--outline .ren-message__bubble {
 		background: transparent;
-		border-color: color-mix(
-			in srgb,
-			var(--ren-control-accent) 45%,
-			var(--ren-color-border)
-		);
+		border-color: var(--ren-color-border-strong);
 	}
 
 	.ren-message--ghost {

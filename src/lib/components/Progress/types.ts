@@ -17,10 +17,7 @@ export interface ProgressProps {
 	/** Whether to show progress text */
 	showLabel?: boolean;
 
-	/** Whether progress is striped */
-	striped?: boolean;
-
-	/** Whether progress is animated */
+	/** A glint runs along the bar while the work goes on */
 	animated?: boolean;
 
 	/** Custom progress text */

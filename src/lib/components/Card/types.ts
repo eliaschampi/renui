@@ -1,13 +1,37 @@
 import type { Snippet } from 'svelte';
+import type { IconSource } from '../../utils/icons';
+import type { RenColor } from '../config';
+import type { HeadingLevel } from '../Heading/types';
+
 /**
- * RenUI - Card Component Types
+ * A surface that holds one thing. With `href` or `onclick` the whole card is
+ * the target, and controls inside it still work on their own.
  */
-
 export interface CardProps {
-	/** Renders the card as a button. Children must not contain interactive controls. */
-	clickable?: boolean;
+	title?: string;
 
-	/** Optional link destination; renders the card as an anchor */
+	/** Short line over the title: what kind of thing it is */
+	eyebrow?: string;
+
+	/** Secondary line under the title */
+	description?: string;
+
+	/** Mark of the title */
+	icon?: IconSource;
+
+	/** Tone of the icon, and of the light @default 'primary' */
+	color?: RenColor;
+
+	/** Lit from its corner by its tone: the card that says what the page is about */
+	lit?: boolean;
+
+	/** Place of the title in the outline @default 3 */
+	level?: HeadingLevel;
+
+	/** What can be done with the card, beside its title */
+	actions?: Snippet;
+
+	/** Where the card leads */
 	href?: string;
 
 	/** Link browsing context */
@@ -16,50 +40,41 @@ export interface CardProps {
 	/** Link relationship metadata */
 	rel?: string;
 
-	/** Whether card shows hover effects (shadow/transform) */
-	hoverable?: boolean;
+	/** Makes the card a button; with `href`, runs on the way to it */
+	onclick?: (event: MouseEvent) => void;
 
 	/**
-	 * Selected state: `aria-current` on a link card, `aria-pressed` on a
-	 * clickable card (omit for a plain action)
+	 * The current one of its set: `aria-pressed` on a button card (omit it for a
+	 * plain action), `aria-current` on any other
 	 */
 	selected?: boolean;
 
 	/** Image URL */
 	image?: string;
 
-	/** Image height in pixels */
-	imageHeight?: number;
-
-	/** Image alt text. Omit for decorative card media. */
+	/** Omit it for a decorative image */
 	imageAlt?: string;
 
-	/** Card title */
-	title?: string;
-
-	/** Card subtitle */
-	subtitle?: string;
-
-	/** Whether to add spacing between content items */
-	spaced?: boolean;
-
-	/** Additional CSS classes */
-	class?: string;
-
-	/** Inline styles */
-	style?: string;
-
-	'aria-label'?: string;
-
-	onclick?: (event: MouseEvent) => void;
+	/** Image height in pixels */
+	imageHeight?: number;
 
 	/** Custom media, replacing `image` */
 	media?: Snippet;
 
-	/** Custom header, replacing `title`/`subtitle` */
+	/** Custom header, replacing `title`, `description`, `icon` and `actions` */
 	header?: Snippet;
+
+	children?: Snippet;
 
 	footer?: Snippet;
 
-	children?: Snippet;
+	/** Stacks the content with a gap @default true */
+	spaced?: boolean;
+
+	/** Name of the target when the card has no `title`; its content otherwise */
+	'aria-label'?: string;
+
+	class?: string;
+
+	style?: string;
 }

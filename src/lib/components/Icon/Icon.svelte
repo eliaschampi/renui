@@ -16,20 +16,20 @@
 	const {
 		icon,
 		color = 'inherit',
-		size = 'md',
-		stroke = 2,
+		size,
+		stroke,
 		class: className = '',
 		'aria-label': ariaLabel
 	}: IconProps = $props();
 
 	const Resolved = $derived(resolveIcon(icon));
-	// Default size and inherited color come from CSS; emit only overrides.
+	// Without a size it fits what holds it; color is inherited. Emit only overrides.
 	const style = $derived.by(() => {
 		const tint = paint(color);
-		const length =
-			size === 'md' ? '' : SCALE.test(size) ? `var(--ren-icon-${size})` : size;
 		const rules = [
-			length && `--ren-icon-size: ${length}`,
+			size &&
+				`--ren-icon-size: ${SCALE.test(size) ? `var(--ren-icon-${size})` : size}`,
+			stroke && `--ren-icon-stroke: ${stroke}px`,
 			tint && `--ren-icon-color: ${tint}`
 		].filter(Boolean);
 		return rules.length ? rules.join('; ') : undefined;
@@ -41,7 +41,6 @@
 	<Resolved
 		class={className ? `ren-icon ${className}` : 'ren-icon'}
 		{style}
-		strokeWidth={stroke}
 		{...ariaLabel ? { role: 'img', 'aria-label': ariaLabel } : {}}
 	/>
 {/if}

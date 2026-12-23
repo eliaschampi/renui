@@ -13,13 +13,8 @@ export interface ContextProps {
 	/** Defaults to the localized "Context menu" */
 	'aria-label'?: string;
 
-	/** Opened at the pointer; `top`/`left` are the resolved menu coordinates */
-	onopen?: (
-		event: MouseEvent,
-		data?: unknown,
-		top?: number,
-		left?: number
-	) => void;
+	/** Opened at the pointer of `event` */
+	onopen?: (event: MouseEvent, data?: unknown) => void;
 
 	onclose?: () => void;
 

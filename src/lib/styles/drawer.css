@@ -1,0 +1,51 @@
+/* A column of the page that small screens keep in a drawer: the navigation of
+   AppShell, the side of PageSidebar. It is one element, a popover, that wide
+   screens show in its place while it is closed; the browser opens it over the
+   page, closes it and hands the focus back. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-drawer {
+		--ren-surface-shadow: var(--ren-shadow-xl);
+		--ren-drawer-edge: var(--ren-space-xs);
+		position: fixed;
+		inset: max(var(--ren-drawer-edge), var(--ren-safe-area-top)) auto
+			max(var(--ren-drawer-edge), var(--ren-safe-area-bottom))
+			max(var(--ren-drawer-edge), var(--ren-safe-area-left));
+		inline-size: min(var(--ren-sidebar-width-mobile), 85vw);
+		block-size: auto;
+		margin: 0;
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		color: var(--ren-color-text);
+		outline: none;
+		transition:
+			opacity var(--ren-duration-slow) var(--ren-easing-default),
+			translate var(--ren-duration-slow) var(--ren-easing-default),
+			display var(--ren-duration-slow) allow-discrete,
+			overlay var(--ren-duration-slow) allow-discrete;
+	}
+
+	.ren-drawer:not(:popover-open) {
+		translate: calc(-110% - var(--ren-safe-area-left));
+	}
+
+	@starting-style {
+		.ren-drawer:popover-open {
+			translate: calc(-110% - var(--ren-safe-area-left));
+		}
+	}
+
+	@media (width > 64rem) {
+		.ren-drawer:not(:popover-open) {
+			--ren-surface-shadow: initial;
+			position: sticky;
+			inset: auto;
+			display: block;
+			inline-size: auto;
+			overscroll-behavior: auto;
+			translate: none;
+			transition: none;
+		}
+	}
+}

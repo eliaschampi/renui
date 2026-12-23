@@ -1,52 +1,100 @@
+<script module lang="ts">
+	import { getContext, setContext } from 'svelte';
+
+	const KEY = Symbol('ren-menu');
+
+	/** Closes the menu an item sits in; undefined outside of one. */
+	export const useMenuClose = () => getContext<(() => void) | undefined>(KEY);
+</script>
+
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { scale } from 'svelte/transition';
 	import '../../styles/floating.css';
-	import { portal } from '../../actions/portal';
+	import type { FloatingPlacement } from '../../types/placement';
+	import { createOverlay } from '../../utils/overlay.svelte';
 	import { rovingIndex } from '../../utils/roving';
-	import { DURATION_FAST, motion } from '../config';
 
 	interface Props {
-		element?: HTMLDivElement;
 		id?: string;
+		open?: boolean;
+		/** Context menus open at the pointer, where the browser would dismiss them */
+		manual?: boolean;
+		placement?: FloatingPlacement;
 		size?: 'sm' | 'md' | 'lg';
-		style: string;
 		'aria-label'?: string;
 		'aria-labelledby'?: string;
 		class?: string;
-		onclose: (restoreFocus: boolean) => void;
+		onopen?: () => void;
+		onclose?: () => void;
 		onclick?: (event: MouseEvent) => void;
 		children?: Snippet;
 	}
 
 	let {
-		element = $bindable(),
+		open = $bindable(false),
+		manual = false,
+		placement,
 		size = 'md',
-		style,
 		class: className,
+		onopen,
 		onclose,
 		onclick,
 		children,
-		...aria
+		...rest
 	}: Props = $props();
 
 	const ITEM = '[role^="menuitem"]:not([aria-disabled="true"])';
 
+	let surface: HTMLDivElement | undefined = $state();
+	let focusAt: 'first' | 'last' | undefined;
+
+	// svelte-ignore state_referenced_locally (A menu never changes its kind.)
+	const overlay = createOverlay(() => surface, {
+		popover: manual ? 'manual' : 'auto',
+		closeOnScroll: manual,
+		onopen() {
+			open = true;
+			onopen?.();
+			// A keyboard user lands on an item; a pointer user on the menu itself.
+			if (document.activeElement?.matches(':focus-visible'))
+				focusAt ??= 'first';
+		},
+		onshown() {
+			if (focusAt) focusItem(focusAt);
+			focusAt = undefined;
+		},
+		onclose() {
+			open = false;
+			onclose?.();
+		}
+	});
+
+	setContext(KEY, overlay.hide);
+
+	$effect(() => (open ? overlay.show() : overlay.hide()));
+
 	const enabledItems = () => [
-		...(element?.querySelectorAll<HTMLElement>(ITEM) ?? [])
+		...(surface?.querySelectorAll<HTMLElement>(ITEM) ?? [])
 	];
 
-	/** Focus the first or last enabled item (used right after opening). */
-	export function focusItem(target: 'first' | 'last'): void {
-		const items = enabledItems();
-		((target === 'first' ? items[0] : items.at(-1)) ?? element)?.focus();
+	function focusItem(at: 'first' | 'last'): void {
+		enabledItems()
+			.at(at === 'first' ? 0 : -1)
+			?.focus();
 	}
 
-	// One keyboard model for every menu: roving focus, Home/End, Escape/Tab close.
+	/** Open with the focus on an end of the list (arrow keys on the trigger). */
+	export function openAt(at: 'first' | 'last'): void {
+		if (overlay.open) return focusItem(at);
+		focusAt = at;
+		overlay.show();
+	}
+
+	// One keyboard model for every menu: roving focus, Home/End, Escape and Tab.
 	function handleKeydown(event: KeyboardEvent): void {
-		const { key } = event;
-		if (key === 'Tab') return onclose(true);
-		if (key === 'Escape') onclose(true);
+		// Closing first hands the focus back, so Tab moves on from the trigger.
+		if (event.key === 'Tab') return overlay.hide();
+		if (event.key === 'Escape') overlay.hide();
 		else {
 			const items = enabledItems();
 			const active = items.indexOf(document.activeElement as HTMLElement);
@@ -60,54 +108,52 @@
 	}
 </script>
 
-<!-- Internal: the one menu surface shared by Dropdown and Context. -->
+<!-- Internal: the one menu surface shared by Dropdown and Context. The surface
+     takes the focus on open, so arrows work at once; that is no text field. -->
+<!-- svelte-ignore a11y_autofocus -->
 <div
-	bind:this={element}
-	use:portal
-	{...aria}
-	class={['ren-floating', 'ren-menu', `ren-menu--${size}`, className]}
-	{style}
+	bind:this={surface}
+	{...rest}
+	{...overlay.props}
+	class={[
+		'ren-floating ren-menu ren-tone ren-tone--primary',
+		`ren-menu--${size}`,
+		className
+	]}
+	data-placement={placement}
 	role="menu"
 	tabindex="-1"
+	autofocus
 	onkeydown={handleKeydown}
 	{onclick}
-	transition:scale={{ duration: motion(DURATION_FAST), start: 0.96 }}
 >
-	<div class="ren-menu__content ren-scrollbar">{@render children?.()}</div>
+	{#if overlay.mounted}{@render children?.()}{/if}
 </div>
 
 <style>
 	.ren-menu {
-		/* Items opt into an accent with `color`; nothing leaks in from outside. */
-		--ren-control-accent: initial;
-		display: flex;
-		flex-direction: column;
-		max-inline-size: calc(var(--ren-space-5xl) * 3 + var(--ren-space-xl));
-		padding: var(--ren-space-xs);
-		overflow: hidden;
-		outline: none;
-	}
-
-	.ren-menu__content {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-2xs);
-		max-block-size: inherit;
-		overflow-y: auto;
-		overscroll-behavior: contain;
+		--ren-menu-width: 10rem;
 	}
 
 	.ren-menu--sm {
-		min-inline-size: calc(
-			var(--ren-space-4xl) + var(--ren-space-xl) + var(--ren-space-sm)
-		);
-	}
-
-	.ren-menu--md {
-		min-inline-size: calc(var(--ren-space-5xl) * 2 + var(--ren-space-sm));
+		--ren-menu-width: 7rem;
 	}
 
 	.ren-menu--lg {
-		min-inline-size: calc(var(--ren-space-5xl) * 3);
+		--ren-menu-width: 14rem;
+	}
+
+	@media (min-width: 40rem) {
+		.ren-menu {
+			min-inline-size: var(--ren-menu-width);
+		}
+	}
+
+	/* Whose menu it is: a Person at the top, over a line. */
+	.ren-menu > :global(.ren-person) {
+		margin-block-end: var(--ren-space-2xs);
+		padding: var(--ren-space-xs) var(--ren-space-xs) var(--ren-space-sm);
+		border-block-end: var(--ren-border-width-thin) solid var(--ren-color-border);
+		border-radius: 0;
 	}
 </style>

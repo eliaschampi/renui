@@ -1,20 +1,17 @@
-/* ========================================================================== */
-/* RenUI Base                                                               */
-/* Reset, the tone engine, focus and control contracts, surfaces and the     */
-/* recipes every page needs                                                   */
-/* (icon, spinner, sr-only) and scrollbars. Required by every component.      */
-/* Recipes a few components share ship with them: styles/switcher*.css,       */
-/* styles/skeleton.css, styles/floating.css, Field/field.css.                 */
-/* ========================================================================== */
-/* Cascade layers, weakest first; every RenUI stylesheet repeats this order so */
-/* import order never changes it. ren.components holds shared stylesheets    */
-/* that components import (e.g. Field/field.css). Component-scoped <style>    */
-/* blocks stay unlayered, as does any app CSS, so both win over all layers.   */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
+/* RenUI base: reset, the tone engine, focus, surfaces and the recipes every page
+   needs (icon, spinner, sr-only, scrollbars). Every component requires it.
+   Recipes a few components share ship with them: the other stylesheets of this
+   folder and Field/field.css.
+
+   Cascade layers, weakest first; every RenUI stylesheet repeats this order so
+   import order never changes it. ren.components holds the stylesheets components
+   import. Component <style> blocks stay unlayered, as does app CSS, so both win
+   over all layers. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.base {
 	/* ========================================================================== */
-	/* GLOBAL RESET */
+	/* RESET                                                                      */
 	/* ========================================================================== */
 	*,
 	*::before,
@@ -24,39 +21,144 @@
 		box-sizing: border-box;
 	}
 
+	/* The root keeps the reader's own text size: every rem follows it. */
 	html {
 		font-family: var(--ren-font-family-sans);
-		font-size: var(--ren-font-size-sm);
-		line-height: var(--ren-line-height-normal);
+		line-height: 1.5;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
-		scroll-behavior: smooth;
 		-webkit-text-size-adjust: 100%;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	body {
+		min-height: 100dvh;
+		font-size: var(--ren-font-size-base);
+		color: var(--ren-color-text);
+		background: var(--ren-color-canvas);
+		/* Not `hidden`: that would make it a scroller, and sticky parts would let go. */
+		overflow-x: clip;
+	}
+
+	/* The page behind a modal does not scroll. */
+	:root:has(dialog:modal) {
+		overflow: hidden;
+	}
+
+	/* What opens over the page dims it, at the pace it moves itself. */
+	:where(.ren-dialog, .ren-drawer, .ren-floating)::backdrop {
+		background: var(--ren-color-overlay);
+		transition: inherit;
+	}
+
+	:where(.ren-dialog, .ren-drawer, .ren-floating):not(
+			[open],
+			:popover-open
+		)::backdrop {
+		opacity: 0;
+	}
+
+	@starting-style {
+		:where(.ren-dialog, .ren-drawer, .ren-floating):is(
+				[open],
+				:popover-open
+			)::backdrop {
+			opacity: 0;
+		}
+	}
+
+	/* A press or a swipe on the dimmed page closes what dims it, nothing else. */
+	:root:has(:where(.ren-drawer, .ren-floating):popover-open) {
+		touch-action: none;
+	}
+
+	body:has(:where(.ren-drawer, .ren-floating):popover-open) {
+		pointer-events: none;
+	}
+
+	:where(.ren-drawer, .ren-floating) {
+		pointer-events: auto;
+	}
+
+	/* A nested theme restates the colors it inherits from the page. */
+	[data-theme]:not(html) {
+		color: var(--ren-color-text);
+	}
+
+	:where(h1, h2, h3, h4, h5, h6) {
+		font-size: var(--ren-font-size-base);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-tight);
+		letter-spacing: var(--ren-letter-spacing-tight);
+		text-wrap: balance;
+	}
+
+	:where(h1) {
+		font-size: var(--ren-font-size-2xl);
+	}
+
+	:where(h2) {
+		font-size: var(--ren-font-size-xl);
+	}
+
+	:where(h3) {
+		font-size: var(--ren-font-size-lg);
+	}
+
+	:where(p) {
+		text-wrap: pretty;
+	}
+
+	/* The detail of what it follows. */
+	:where(small) {
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-xs);
+		font-weight: var(--ren-font-weight-normal);
+	}
+
+	/* A link in running text; one with a class has a design of its own. */
+	:where(a:not([class])) {
+		border-radius: var(--ren-radius-xs);
+		color: var(--ren-color-primary);
+		text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+		text-underline-offset: 0.2em;
+	}
+
+	:where(a:not([class])):hover {
+		text-decoration-color: currentColor;
+	}
+
+	/* Native controls speak the type and the ink of the page. */
+	:where(button, input, select, textarea) {
+		font: inherit;
+		color: inherit;
+	}
+
+	::selection {
+		background: color-mix(in srgb, var(--ren-color-primary) 24%, transparent);
+		color: var(--ren-color-text);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		/* One global guard instead of a block per component. --ren-motion-scale
-		   flattens every lift/press/zoom magnitude at the token level; the resets
-		   below collapse durations and stop looping animations. Durations land on a
-		   non-zero value so transitionend/animationend listeners still fire.
-		   Layered !important outranks every unlayered rule, even !important ones:
-		   motion that is essential must be conveyed without animation. */
+		   flattens every lift, press and zoom; below, loops stop, keyframes end at
+		   once and transitions never start: with any duration, every property of
+		   every element would have one. Layered !important outranks every unlayered
+		   rule, even !important ones: essential motion must be conveyed another
+		   way. */
 		:root {
 			--ren-motion-scale: 0;
 		}
 
-		html {
-			scroll-behavior: auto;
-		}
-
 		*,
 		*::before,
-		*::after {
+		*::after,
+		*::backdrop {
 			animation-duration: 1ms !important;
 			animation-delay: 0ms !important;
 			animation-iteration-count: 1 !important;
-			transition-duration: 1ms !important;
-			transition-delay: 0ms !important;
+			transition-duration: 0s !important;
+			transition-delay: 0s !important;
 			scroll-behavior: auto !important;
 		}
 	}
@@ -68,55 +170,15 @@
 		}
 	}
 
-	body {
-		min-height: 100dvh;
-		color: var(--ren-color-text);
-		background: var(--ren-color-background);
-		overflow-x: hidden;
-	}
-
-	::selection {
-		background: color-mix(in srgb, var(--ren-color-primary) 28%, transparent);
-		color: var(--ren-color-text);
-	}
-
 	/* ========================================================================== */
-	/* SHARED COMPONENT PRIMITIVES */
+	/* TONE ENGINE                                                                */
 	/* ========================================================================== */
-	/* Focus recipes embed the local accent, which a :root token can only bake to
-	   primary. They resolve here instead, on the focused element or the sibling
-	   that draws for a hidden input: one selector, no list of components to keep
-	   in sync, and only the focused element pays for it. */
-	:where(:focus-visible, :focus-visible + *) {
-		--ren-focus-outline: var(--ren-border-width-thick) solid
-			color-mix(
-				in srgb,
-				var(--ren-control-accent, var(--ren-color-primary))
-					var(--ren-focus-outline-strength),
-				transparent
-			);
-		--ren-focus-ring: 0 0 0 var(--ren-border-width-thick)
-			color-mix(
-				in srgb,
-				var(--ren-control-accent, var(--ren-color-primary))
-					var(--ren-focus-outline-strength),
-				transparent
-			);
-		--ren-focus-ring-offset:
-			0 0 0 var(--ren-border-width-thick)
-				color-mix(in srgb, var(--ren-color-background) 88%, transparent),
-			0 0 0 calc(var(--ren-border-width-thick) * 2)
-				var(--ren-control-accent, var(--ren-color-primary));
-		--ren-control-focus-shadow:
-			var(--ren-focus-ring), var(--ren-control-shadow);
-	}
-
-	/* Tone engine — one accent in, five roles out. .ren-tone anchors the accent
-	   trio (primary unless a color class or an inline accent says otherwise) and
-	   derives the rest for itself and its descendants: soft, strong and ink keep
-	   only the accent hue, on the theme planes; the beam shades the solid toward
-	   dusk at its tail and toward the sun at its head. An accent change without
-	   .ren-tone keeps the roles it inherited. */
+	/* One accent in, five roles out. .ren-tone anchors the accent trio (primary
+	   unless a color class or an app rule says otherwise) and derives the rest for
+	   itself and its descendants: soft, strong and ink keep only the accent hue, on
+	   the planes of the theme; the beam shades the solid toward dusk at its tail
+	   and toward the sun at its head. An accent change without .ren-tone keeps the
+	   roles it inherited. */
 	:where(.ren-tone) {
 		--ren-control-accent: var(--ren-color-primary);
 		--ren-control-solid: var(--ren-color-primary-solid);
@@ -172,40 +234,42 @@
 		--ren-control-foreground: var(--ren-color-info-foreground);
 	}
 
-	/* Binary peers: a tinted fill and an accent border while hovered or active. */
-	:where(.ren-checkbox, .ren-radio, .ren-switch) {
-		--ren-control-active-fill: color-mix(
-			in srgb,
-			var(--ren-control-accent, var(--ren-color-primary))
-				var(--ren-state-hover-strength),
-			var(--ren-color-control-fill)
-		);
-		--ren-control-active-border: color-mix(
-			in srgb,
-			var(--ren-control-accent, var(--ren-color-primary)) 55%,
-			transparent
-		);
-		--ren-control-active-shadow: var(--ren-shadow-sm);
+	/* ========================================================================== */
+	/* FOCUS                                                                      */
+	/* ========================================================================== */
+	/* One outline for whatever the keyboard is on, components and app markup alike.
+	   It takes the local accent, which a :root token can only bake to primary, so
+	   the recipe resolves on the focused element, or on the sibling that draws for
+	   a hidden input. */
+	:where(:focus-visible, :focus-visible + *) {
+		--ren-focus-outline: var(--ren-border-width-thick) solid
+			var(--ren-control-accent, var(--ren-color-primary));
 	}
 
-	/* A link in the label stays usable while the control is disabled. */
-	:where(.ren-checkbox, .ren-radio, .ren-switch) a {
-		pointer-events: auto;
+	:where(:focus-visible) {
+		outline: var(--ren-focus-outline);
+		outline-offset: var(--ren-focus-outline-offset);
 	}
 
-	/* Shared autofill override — UA yellow only yields to a large inset shadow. */
-	:where(.ren-autofill):autofill,
-	:where(.ren-autofill):-webkit-autofill {
+	/* A link in running text and a small mark have no room inside. */
+	:where(a:not([class]), [type='checkbox'], [type='radio']) {
+		outline-offset: var(--ren-border-width-thick);
+	}
+
+	/* ========================================================================== */
+	/* CONTROLS AND SURFACES                                                      */
+	/* ========================================================================== */
+	/* The browser's autofill yellow only yields to a large inset shadow. */
+	:where(.ren-autofill):autofill {
 		-webkit-text-fill-color: var(--ren-color-text);
 		caret-color: var(--ren-color-text);
-		box-shadow: inset 0 0 0 100vmax
-			var(--ren-control-autofill-bg, var(--ren-color-control-fill));
+		box-shadow: inset 0 0 0 100vmax var(--ren-color-surface);
 		transition: background-color calc(var(--ren-duration-slower) * 20)
 			var(--ren-easing-default);
 	}
 
 	/* One opaque shell for every raised surface: depth is elevation, not blur. */
-	:where(.ren-surface, .ren-card, .ren-navbar, .ren-sidebar, .ren-dialog) {
+	:where(.ren-surface, .ren-card, .ren-dialog) {
 		background: var(--ren-surface-bg, var(--ren-color-surface-raised));
 		border: var(
 			--ren-surface-border,
@@ -215,46 +279,37 @@
 		box-shadow: var(--ren-surface-shadow, var(--ren-shadow-md));
 	}
 
-	/* Frosting is opt-in per card (--ren-surface-blur-filter). */
-	:where(.ren-card) {
-		-webkit-backdrop-filter: var(--ren-surface-blur-filter, none);
-		backdrop-filter: var(--ren-surface-blur-filter, none);
-	}
-
-	/* Ambient card: a wash of its tone, lit from the top corner. */
-	.ren-card--ambient::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		pointer-events: none;
-		background: linear-gradient(
-			145deg,
-			var(--ren-color-primary-bg),
-			transparent 58%
-		);
-		z-index: 0;
+	/* Paper on paper: a line and a tighter corner, no shadow. */
+	:where(.ren-surface, .ren-card, .ren-dialog) :where(.ren-surface, .ren-card) {
+		--ren-surface-shadow: none;
+		--ren-surface-radius-local: var(--ren-radius-panel);
 	}
 
 	/* ========================================================================== */
-	/* SCROLLBARS */
+	/* SCROLLING                                                                  */
 	/* ========================================================================== */
-	:where(
-		.ren-scrollbar,
-		.ren-dashboard-layout__content,
-		.ren-table__wrapper,
-		.ren-list,
-		.ren-result-list,
-		.ren-metric-rank-list--scroll-capped
-	) {
+	:where(.ren-scrollbar, .ren-table__wrapper, .ren-list) {
 		scrollbar-width: thin;
 		scrollbar-color: var(--ren-color-border-strong) transparent;
 	}
 
+	/* Scroll surfaces inside a page hold the wheel only while they really scroll:
+	   a plain `overscroll-behavior: contain` also traps it with nothing to scroll.
+	   A scroll timeline is active only with overflow; without support they chain.
+	   Overlays keep plain `contain`, because the page behind must never move. */
+	@supports (animation-timeline: scroll()) {
+		:where(.ren-scroll-contain) {
+			animation: ren-scroll-contain linear both;
+			animation-timeline: scroll(self block);
+		}
+	}
+
 	/* ========================================================================== */
-	/* SHARED RECIPES — one global class per visual role                         */
+	/* SHARED RECIPES — one global class per visual role                          */
 	/* ========================================================================== */
-	/* Icon (Icon component and direct Lucide imports that pass class="ren-icon"). */
+	/* Icon component, and Lucide imports that pass class="ren-icon". A control sets
+	   --ren-icon-size once and every icon it holds fits it. The stroke does not
+	   scale with the glyph, so every icon draws the same line. */
 	.ren-icon {
 		display: inline-block;
 		width: var(--ren-icon-size, var(--ren-icon-md));
@@ -262,8 +317,13 @@
 		flex-shrink: 0;
 		vertical-align: middle;
 		color: var(--ren-icon-color, inherit);
+		stroke-width: var(--ren-icon-stroke);
 		transition: color var(--ren-duration-fast) var(--ren-easing-default);
 		user-select: none;
+	}
+
+	.ren-icon > * {
+		vector-effect: non-scaling-stroke;
 	}
 
 	/* Visually hidden, still announced. !important: layered rules lose to any
@@ -280,8 +340,8 @@
 		border: 0 !important;
 	}
 
-	/* Spinner (Button, Select, Table, Loading): currentColor 18% track + solid
-	   arc. Size with --ren-spinner-size; color follows `color`. */
+	/* Spinner (Button, Select, Table, Loading): a faint track and a solid arc in
+	   currentColor. Size it with --ren-spinner-size. */
 	.ren-spinner {
 		display: inline-block;
 		flex-shrink: 0;
@@ -294,26 +354,6 @@
 		animation: ren-spin var(--ren-duration-spin) linear infinite;
 	}
 
-	/* Scroll surfaces inside a page hold the wheel only while they really scroll:
-	   a plain `overscroll-behavior: contain` also traps it with nothing to scroll.
-	   A scroll timeline is active only with overflow; without support they chain.
-	   Overlays keep plain `contain`, because the page behind must never move. */
-	@supports (animation-timeline: scroll()) {
-		:where(
-			.ren-scroll-contain,
-			.ren-scroll-well,
-			.ren-page-sidebar__bounded-list,
-			.ren-metric-rank-list--scroll-capped,
-			.ren-result-list
-		) {
-			animation: ren-scroll-contain linear both;
-			animation-timeline: scroll(self block);
-		}
-	}
-
-	/* ========================================================================== */
-	/* ANIMATIONS (shared keyframes) */
-	/* ========================================================================== */
 	@keyframes ren-scroll-contain {
 		from,
 		to {
@@ -322,27 +362,8 @@
 	}
 
 	@keyframes ren-spin {
-		from {
-			transform: rotate(0deg);
-		}
-
 		to {
 			transform: rotate(360deg);
-		}
-	}
-
-	/* Compact heading scale on small screens. */
-	@media (max-width: 48rem) {
-		h1 {
-			font-size: var(--ren-font-size-2xl);
-		}
-
-		h2 {
-			font-size: var(--ren-font-size-xl);
-		}
-
-		h3 {
-			font-size: var(--ren-font-size-lg);
 		}
 	}
 }

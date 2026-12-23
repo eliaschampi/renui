@@ -5,6 +5,9 @@
 		chartBar: en.chartBar,
 		chartEmpty: en.chartEmpty
 	};
+
+	/** Wider bands leave air between the bars instead of making blocks. */
+	const MAX_BAR_WIDTH = 24;
 </script>
 
 <script lang="ts">
@@ -19,12 +22,12 @@
 	import { chartAxis } from '../../utils/chartAxis';
 	import { formatChartValue } from '../../utils/chartFormat';
 	import {
-		chartTooltip,
 		useChartGutter,
 		useChartInteraction,
 		useChartWidth
 	} from '../../utils/chartLayout.svelte';
 	import '../../styles/charts.css';
+	import ChartTooltip from '../DashboardChart/ChartTooltip.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { DashboardBarChartProps } from './types';
 
@@ -42,7 +45,6 @@
 	const i18n = useRenLocale(COPY);
 
 	const instanceId = $props.id();
-	const gradientId = `ren-bar-gradient-${instanceId}`;
 	const layout = useChartWidth();
 	const gutter = useChartGutter(() => layout.chartW);
 
@@ -61,7 +63,7 @@
 	);
 	const bandW = $derived(plotW / Math.max(data.length, 1));
 	const barW = $derived(
-		Math.min(bandW, Math.max(4, Math.min(bandW * 0.58, plotH * 0.18)))
+		Math.min(bandW, Math.max(4, Math.min(bandW * 0.58, MAX_BAR_WIDTH)))
 	);
 	const yTicks = $derived(
 		scale.ticks.map((tick) => ({
@@ -127,13 +129,6 @@
 			onpointerleave={hover.clear}
 			onpointercancel={hover.clear}
 		>
-			<defs>
-				<linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-					<stop offset="0%" stop-color={fillColor} stop-opacity="0.86" />
-					<stop offset="100%" stop-color={fillColor} stop-opacity="0.38" />
-				</linearGradient>
-			</defs>
-
 			{#each yTicks as tick}
 				<line
 					x1={gutter.left}
@@ -163,10 +158,14 @@
 					y={Math.min(y, zeroY)}
 					width={barW}
 					height={Math.abs(y - zeroY)}
-					fill="url(#{gradientId})"
-					class="ren-bar-chart__bar"
-					class:ren-bar-chart__bar--muted={hoveredPoint !== null &&
-						hover.index !== index}
+					fill={fillColor}
+					class={[
+						'ren-bar-chart__bar',
+						y > zeroY && 'ren-bar-chart__bar--below',
+						hoveredPoint !== null &&
+							hover.index !== index &&
+							'ren-bar-chart__bar--muted'
+					]}
 				/>
 			{/each}
 
@@ -218,25 +217,22 @@
 </div>
 
 {#if hoveredPoint}
-	<div
-		class="ren-chart-tooltip"
-		role="tooltip"
-		id={`${instanceId}-tooltip`}
-		use:chartTooltip={hover.anchor}
-	>
-		<span class="ren-chart-tooltip__title">{hoveredPoint.label}</span>
-		<div class="ren-chart-tooltip__row">
-			<span class="ren-chart-tooltip__dot" style:background={fillColor}></span>
-			<span class="ren-chart-tooltip__value"
-				>{formatChartValue(
+	<ChartTooltip
+		id="{instanceId}-tooltip"
+		at={hover.anchor}
+		title={hoveredPoint.label}
+		rows={[
+			{
+				color: fillColor,
+				value: formatChartValue(
 					hoveredPoint.value,
 					valueFormat,
 					'tooltip',
 					i18n
-				)}</span
-			>
-		</div>
-	</div>
+				)
+			}
+		]}
+	/>
 {/if}
 
 <style>
@@ -246,10 +242,15 @@
 		min-width: 0;
 	}
 
+	/* Round where the value is, square where every bar starts. */
 	.ren-bar-chart__bar {
+		clip-path: inset(0 round var(--ren-radius-xs) var(--ren-radius-xs) 0 0);
 		pointer-events: none;
-		rx: var(--ren-radius-xs);
 		transition: opacity var(--ren-duration-fast) var(--ren-easing-default);
+	}
+
+	.ren-bar-chart__bar--below {
+		clip-path: inset(0 round 0 0 var(--ren-radius-xs) var(--ren-radius-xs));
 	}
 
 	.ren-bar-chart__bar--muted {

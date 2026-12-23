@@ -1,0 +1,43 @@
+/* A native <details> whose content slides open under its <summary>, and the
+   chevron at the end that says so. Imported by Collapse and AppShell.
+
+   .ren-disclosure > summary (… > .ren-icon) + .ren-disclosure__clip */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-disclosure > summary {
+		list-style: none;
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.ren-disclosure > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.ren-disclosure > summary > .ren-icon:last-child {
+		transition: rotate var(--ren-duration-base) var(--ren-easing-default);
+	}
+
+	.ren-disclosure[open] > summary > .ren-icon:last-child {
+		rotate: 180deg;
+	}
+
+	/* 0fr → 1fr reaches the real height of the content without measuring it. */
+	.ren-disclosure::details-content {
+		display: grid;
+		grid-template-rows: 0fr;
+		transition:
+			grid-template-rows var(--ren-duration-base) var(--ren-easing-default),
+			content-visibility var(--ren-duration-base) allow-discrete;
+	}
+
+	.ren-disclosure[open]::details-content {
+		grid-template-rows: 1fr;
+	}
+
+	.ren-disclosure__clip {
+		min-block-size: 0;
+		overflow: hidden;
+	}
+}

@@ -10,19 +10,14 @@
 </script>
 
 <!-- Always mounted so the live region announces messages as they appear. -->
-<div
-	class="ren-field-message"
-	class:ren-field-message--visible={!!text}
-	aria-live="polite"
->
+<div class="ren-field-message" aria-live="polite">
 	{#if text}
-		<span
+		<div
 			{id}
-			class="ren-field-message__text"
-			class:ren-field-message__text--error={!!error}
+			class={['ren-field-message__text', error && 'ren-field-message--error']}
 		>
 			{text}
-		</span>
+		</div>
 	{/if}
 </div>
 
@@ -30,28 +25,39 @@
 	.ren-field-message {
 		display: grid;
 		grid-template-rows: 0fr;
-		margin-block-start: 0;
-		overflow: hidden;
-		transition:
-			grid-template-rows var(--ren-duration-base) var(--ren-easing-default),
-			margin-block-start var(--ren-duration-base) var(--ren-easing-default);
+		transition: grid-template-rows var(--ren-duration-base)
+			var(--ren-easing-default);
 	}
 
-	.ren-field-message--visible {
+	.ren-field-message:has(*) {
 		grid-template-rows: 1fr;
-		margin-block-start: var(--ren-space-xs);
 	}
 
 	.ren-field-message__text {
-		min-height: 0;
+		display: flex;
+		gap: var(--ren-space-2xs);
+		min-block-size: 0;
 		overflow: hidden;
 		padding-block-start: var(--ren-space-2xs);
-		font-size: var(--ren-font-size-xs);
 		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-xs);
+		line-height: var(--ren-line-height-tight);
 	}
 
-	.ren-field-message__text--error {
-		font-weight: var(--ren-font-weight-medium);
+	.ren-field-message--error {
 		color: var(--ren-color-danger);
+	}
+
+	/* The alert sign, with the line of the icons, centered on the first line. */
+	.ren-field-message--error::before {
+		content: '';
+		flex-shrink: 0;
+		inline-size: var(--ren-icon-xs);
+		block-size: var(--ren-icon-xs);
+		margin-block-start: var(--ren-space-3xs);
+		border: var(--ren-icon-stroke) solid;
+		border-radius: var(--ren-radius-full);
+		background: linear-gradient(currentColor 55%, #0000 0 75%, currentColor 0)
+			center / var(--ren-icon-stroke) 6px no-repeat;
 	}
 </style>

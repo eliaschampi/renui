@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Icon } from '../Icon';
+	import Icon from '../Icon/Icon.svelte';
 	import type { ListHeaderProps } from './types';
 
 	const { title, icon, actions, class: className }: ListHeaderProps = $props();
@@ -17,25 +17,22 @@
 	.ren-list-header {
 		display: flex;
 		align-items: center;
-		gap: var(--ren-space-sm);
-		margin-block-end: var(--ren-space-2xs);
-		padding: var(--ren-space-xs) var(--ren-space-sm);
-		border-block-end: var(--ren-border-width-thin) solid
-			var(--ren-color-border-light);
-		color: var(--ren-control-accent, var(--ren-color-text-muted));
+		gap: var(--ren-space-xs);
+		min-block-size: var(--ren-row-height);
+		color: var(--ren-color-text-muted);
+	}
+
+	/* On the same line as the names of the rows it heads. */
+	.ren-list-header:has(+ :global(.ren-list-item--target)) {
+		padding-inline: var(--ren-space-xs);
 	}
 
 	.ren-list-header__title {
 		flex: 1;
 		min-inline-size: 0;
-		overflow: hidden;
-		font-size: var(--ren-font-size-xs);
+		font-size: var(--ren-font-size-sm);
 		font-weight: var(--ren-font-weight-semibold);
-		letter-spacing: var(--ren-letter-spacing-wide);
 		line-height: var(--ren-line-height-tight);
-		text-overflow: ellipsis;
-		text-transform: uppercase;
-		white-space: nowrap;
 	}
 
 	.ren-list-header__actions {

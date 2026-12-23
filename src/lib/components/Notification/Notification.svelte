@@ -5,9 +5,8 @@
 </script>
 
 <script lang="ts">
-	import { fly } from 'svelte/transition';
-	import { DURATION_BASE, motion } from '../config';
 	import { useRenLocale } from '../../i18n';
+	import { createPresence } from '../../utils/presence.svelte';
 	import StatusSurface from './StatusSurface.svelte';
 	import { statusRole } from './status';
 	import type { NotificationProps } from './types';
@@ -25,10 +24,18 @@
 	}: NotificationProps = $props();
 
 	const i18n = useRenLocale(COPY);
+	let node: HTMLElement | undefined = $state();
+	const presence = createPresence(
+		() => active,
+		() => node,
+		() => onclose?.()
+	);
 </script>
 
-{#if active}
+{#if presence.mounted}
 	<StatusSurface
+		bind:node
+		leaving={!active}
 		floating
 		{color}
 		{title}
@@ -39,10 +46,19 @@
 		closeLabel={closable
 			? (closeLabel ?? i18n.t.notificationDismiss)
 			: undefined}
-		motion={fly}
-		params={{ y: 12, duration: motion(DURATION_BASE) }}
 		onclose={() => (active = false)}
-		onexpire={() => (active = false)}
-		onoutroend={onclose}
 	/>
 {/if}
+
+<style>
+	:global(.ren-notification.ren-status--leaving) {
+		translate: 0 var(--ren-space-sm);
+	}
+
+	@starting-style {
+		:global(.ren-notification) {
+			opacity: 0;
+			translate: 0 var(--ren-space-sm);
+		}
+	}
+</style>

@@ -81,13 +81,9 @@
 		inline-size: var(--ren-avatar-size);
 		block-size: var(--ren-avatar-size);
 		border-radius: var(--ren-radius-full);
-		background: color-mix(
-			in srgb,
-			var(--ren-color-surface-inset) 88%,
-			var(--ren-color-text) 12%
-		);
+		background: var(--ren-color-background-secondary);
 		color: var(--ren-color-text-muted);
-		font-size: calc(var(--ren-avatar-size) * 0.34);
+		font-size: round(var(--ren-avatar-size) * 0.34, 1px);
 		font-weight: var(--ren-font-weight-semibold);
 		line-height: var(--ren-line-height-none);
 		user-select: none;

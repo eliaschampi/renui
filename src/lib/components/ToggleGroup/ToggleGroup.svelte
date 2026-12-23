@@ -6,7 +6,6 @@
 
 <script lang="ts">
 	import '../../styles/switcher.css';
-	import '../../styles/switcher-group.css';
 	import { Icon } from '../Icon';
 	import { useRenLocale } from '../../i18n';
 	import type { RenChoiceOption } from '../../types/choice';
@@ -89,9 +88,7 @@
 			type="button"
 			class={[
 				'ren-switcher__option',
-				isPressed && 'ren-switcher__option--active',
-				option.disabled && 'ren-switcher__option--disabled',
-				!option.label && 'ren-toggle-group__option--icon'
+				isPressed && 'ren-switcher__option--active'
 			]}
 			aria-pressed={isPressed}
 			aria-label={option.ariaLabel ??
@@ -103,7 +100,7 @@
 			onfocus={() => (focused = index)}
 		>
 			{#if option.icon}
-				<Icon icon={option.icon} size="sm" />
+				<Icon icon={option.icon} />
 			{/if}
 			{#if option.label}
 				<span class="ren-switcher__label">{option.label}</span>
@@ -111,10 +108,3 @@
 		</button>
 	{/each}
 </div>
-
-<style>
-	/* Shell, options and pressed pill come from the shared .ren-switcher recipe. */
-	.ren-toggle-group > .ren-toggle-group__option--icon {
-		padding-inline: var(--ren-segmented-control-icon-only-padding);
-	}
-</style>

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import '../../styles/disclosure.css';
+	import Glyph, { CHEVRON_DOWN } from '../Icon/Glyph.svelte';
 	import type { CollapseProps } from './types';
 
 	let {
@@ -7,154 +8,121 @@
 		open = $bindable(false),
 		color = 'primary',
 		size = 'md',
+		name,
 		disabled = false,
 		class: className,
 		children,
 		ontoggle
 	}: CollapseProps = $props();
 
-	const instanceId = $props.id();
-	const panelId = `ren-collapse-panel-${instanceId}`;
-
-	function toggle(): void {
-		open = !open;
-		ontoggle?.(open);
+	// `toggle` also reports what `open` asked for; only a person's press differs.
+	function handleToggle(event: Event): void {
+		const next = (event.currentTarget as HTMLDetailsElement).open;
+		if (next === open) return;
+		open = next;
+		ontoggle?.(next);
 	}
 </script>
 
-<div
+<!-- Native disclosure: it opens before hydration, find-in-page reaches inside
+     and `name` keeps one open at a time. -->
+<details
 	class={[
-		'ren-collapse',
-		'ren-surface',
+		'ren-collapse ren-disclosure ren-surface',
 		size !== 'md' && `ren-collapse--${size}`,
-		open && 'ren-collapse--open',
 		`ren-tone ren-tone--${color}`,
 		className
 	]}
+	{name}
+	{open}
+	ontoggle={handleToggle}
 >
-	<button
-		type="button"
+	<summary
 		class="ren-collapse__trigger"
-		aria-expanded={open}
-		aria-controls={panelId}
-		{disabled}
-		onclick={toggle}
+		aria-disabled={disabled || undefined}
+		tabindex={disabled ? -1 : undefined}
 	>
 		<span class="ren-collapse__title">{title}</span>
-		<ChevronDown class="ren-icon ren-collapse__icon" aria-hidden="true" />
-	</button>
-
-	<!-- Always rendered: the grid row animates open in CSS and `inert` keeps
-	     the closed panel out of the tab order. -->
-	<div id={panelId} class="ren-collapse__content" inert={!open}>
-		<div class="ren-collapse__clip">
-			<div class="ren-collapse__body">{@render children?.()}</div>
-		</div>
+		<Glyph d={CHEVRON_DOWN} />
+	</summary>
+	<div class="ren-disclosure__clip">
+		<div class="ren-collapse__body">{@render children?.()}</div>
 	</div>
-</div>
+</details>
 
 <style>
 	.ren-collapse {
-		--collapse-padding: var(--ren-space-md) var(--ren-space-lg);
-		--collapse-min-height: var(--ren-control-height-lg);
-		--collapse-title-size: var(--ren-font-size-base);
-		--collapse-body-padding: var(--ren-space-lg);
-		--ren-surface-bg: var(--ren-color-surface-card);
-		--ren-surface-radius-local: var(--ren-radius-control);
-		--ren-surface-shadow: var(--ren-shadow-sm);
-		margin-block-end: var(--ren-space-sm);
+		--ren-collapse-height: var(--ren-control-height-lg);
+		--ren-collapse-pad: var(--ren-space-md);
+		--ren-surface-radius-local: var(--ren-radius-panel);
+		--ren-surface-shadow: none;
 		overflow: hidden;
 	}
 
 	.ren-collapse--sm {
-		--collapse-padding: var(--ren-space-sm) var(--ren-space-md);
-		--collapse-min-height: var(--ren-control-height-md);
-		--collapse-title-size: var(--ren-font-size-sm);
-		--collapse-body-padding: var(--ren-space-md);
+		--ren-collapse-height: var(--ren-control-height-md);
+		--ren-collapse-pad: var(--ren-space-sm);
 	}
 
 	.ren-collapse--lg {
-		--collapse-padding: var(--ren-space-lg) var(--ren-space-xl);
-		--collapse-min-height: var(--ren-control-height-xl);
-		--collapse-title-size: var(--ren-font-size-lg);
-		--collapse-body-padding: var(--ren-space-xl);
+		--ren-collapse-height: var(--ren-control-height-xl);
+	}
+
+	:global(.ren-collapse) + .ren-collapse {
+		margin-block-start: var(--ren-space-xs);
 	}
 
 	.ren-collapse__trigger {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--ren-space-md);
-		inline-size: 100%;
-		min-block-size: var(--collapse-min-height);
-		padding: var(--collapse-padding);
-		background: transparent;
-		border: 0;
-		color: var(--ren-color-text);
-		font: inherit;
-		text-align: start;
-		cursor: pointer;
-		transition: var(--ren-transition-control);
+		gap: var(--ren-space-sm);
+		min-block-size: var(--ren-collapse-height);
+		padding: var(--ren-space-xs) var(--ren-collapse-pad);
+		border-radius: inherit;
+		transition: background-color var(--ren-duration-fast)
+			var(--ren-easing-default);
 	}
 
-	.ren-collapse__trigger:disabled {
+	.ren-collapse__trigger[aria-disabled] {
 		opacity: var(--ren-opacity-disabled);
-		cursor: default;
+		pointer-events: none;
 	}
 
-	.ren-collapse__trigger:enabled:hover,
-	.ren-collapse__trigger:focus-visible {
+	.ren-collapse__trigger:hover {
 		background: var(--ren-color-hover);
 	}
 
-	.ren-collapse__trigger:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-focus-outline-offset);
-	}
-
 	.ren-collapse__title {
-		font-size: var(--collapse-title-size);
+		flex: 1;
+		min-inline-size: 0;
 		font-weight: var(--ren-font-weight-medium);
 		line-height: var(--ren-line-height-snug);
 		overflow-wrap: anywhere;
 	}
 
-	.ren-collapse__trigger :global(.ren-collapse__icon) {
+	.ren-collapse--sm .ren-collapse__title {
+		font-size: var(--ren-font-size-sm);
+	}
+
+	.ren-collapse--lg .ren-collapse__title {
+		font-size: var(--ren-font-size-lg);
+	}
+
+	.ren-collapse__trigger > :global(.ren-icon) {
 		color: var(--ren-color-text-muted);
-		transition:
-			transform var(--ren-duration-slow) var(--ren-easing-default),
-			color var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	.ren-collapse--open .ren-collapse__trigger :global(.ren-collapse__icon) {
-		color: var(--ren-tone-ink);
-		transform: rotate(180deg);
-	}
-
-	/* 0fr → 1fr animates to the content's real height without measuring. */
-	.ren-collapse__content {
-		display: grid;
-		grid-template-rows: 0fr;
-		border-block-start: var(--ren-border-width-thin) solid transparent;
-		transition:
-			grid-template-rows var(--ren-duration-slow) var(--ren-easing-default),
-			border-color var(--ren-duration-slow) var(--ren-easing-default);
-	}
-
-	.ren-collapse--open .ren-collapse__content {
-		grid-template-rows: 1fr;
-		border-block-start-color: var(--ren-color-border);
-	}
-
-	.ren-collapse__clip {
-		min-block-size: 0;
-		overflow: hidden;
+	.ren-collapse[open] > .ren-collapse__trigger > :global(.ren-icon) {
+		color: var(--ren-control-accent);
 	}
 
 	.ren-collapse__body {
-		padding: var(--collapse-body-padding);
-		color: var(--ren-color-text-muted);
+		padding: var(--ren-space-2xs) var(--ren-collapse-pad)
+			var(--ren-collapse-pad);
+	}
+
+	.ren-collapse--sm .ren-collapse__body {
 		font-size: var(--ren-font-size-sm);
-		line-height: var(--ren-line-height-relaxed);
+		line-height: var(--ren-line-height-normal);
 	}
 </style>

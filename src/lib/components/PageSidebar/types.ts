@@ -1,33 +1,22 @@
 import type { Snippet } from 'svelte';
+import type { IconSource } from '../../utils/icons';
 
 export interface PageSidebarProps {
-	/** Whether the mobile drawer is currently open */
-	mobileOpen?: boolean;
+	/** Name of the side, and of the button that opens it on small screens @default "Filters" */
+	title?: string;
 
-	/** Mobile drawer heading */
-	mobileTitle?: string;
-
-	/** Backdrop aria-label for accessibility */
-	mobileAriaLabel?: string;
-
-	/** Hides the built-in mobile drawer header when true */
-	hideMobileHeader?: boolean;
-
-	/** Additional class names applied to the internal card */
-	class?: string;
+	/** Icon of that button @default sliders */
+	icon?: IconSource;
 
 	/**
-	 * Optional semantic variant applied as `data-variant` on the root aside.
-	 * Consumers can target `[data-variant="..."]` for per-section styling.
+	 * Drawer state on small screens (bindable): set it to `false` once what was
+	 * chosen there is applied. Wide screens always show the side
 	 */
-	variant?: string;
+	open?: boolean;
 
-	/** Sidebar content rendered in desktop and mobile (fallback) */
-	sidebar?: Snippet;
+	/** The side: filters, a tree, a list to choose from */
+	sidebar: Snippet;
 
-	/** Optional mobile-specific content */
-	drawer?: Snippet;
-
-	/** Called when the drawer is closed from inside this component */
-	onclose?: () => void;
+	/** The page beside it */
+	children: Snippet;
 }

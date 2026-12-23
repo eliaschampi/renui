@@ -31,38 +31,30 @@
 	.ren-tag-option {
 		display: flex;
 		align-items: center;
-		gap: var(--ren-space-sm);
-		width: 100%;
-		padding: var(--ren-space-md);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
-		border-radius: var(--ren-radius-option);
+		gap: var(--ren-space-xs);
+		inline-size: 100%;
+		min-block-size: var(--ren-row-height);
+		padding: var(--ren-space-2xs) var(--ren-space-xs);
+		border: 0;
+		border-radius: var(--ren-radius-control);
 		background: transparent;
 		color: var(--ren-color-text);
-		font-family: inherit;
 		font-size: var(--ren-font-size-sm);
-		cursor: pointer;
+		line-height: var(--ren-line-height-tight);
 		text-align: start;
-		transition: var(--ren-transition-interactive);
+		cursor: pointer;
+		transition: background-color var(--ren-duration-fast)
+			var(--ren-easing-default);
 	}
 
 	.ren-tag-option:hover {
-		border-color: var(--ren-color-border-strong);
 		background: var(--ren-color-hover);
 	}
 
-	.ren-tag-option:active {
-		transform: scale(var(--ren-interactive-press-scale));
-	}
-
-	.ren-tag-option:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-focus-outline-offset);
-	}
-
 	.ren-tag-option--selected {
-		border-color: transparent;
-		color: var(--ren-tone-ink);
 		background: var(--ren-tone-soft);
+		color: var(--ren-tone-ink);
+		font-weight: var(--ren-font-weight-semibold);
 	}
 
 	.ren-tag-option--selected:hover {
@@ -74,21 +66,19 @@
 		pointer-events: none;
 	}
 
+	/* The dot sits in the space an icon would take, so rows line up. */
 	.ren-tag-option__dot {
-		width: var(--ren-icon-xs);
-		height: var(--ren-icon-xs);
-		border-radius: var(--ren-radius-full);
 		flex-shrink: 0;
+		inline-size: var(--ren-space-xs);
+		aspect-ratio: 1;
+		margin-inline: calc((var(--ren-icon-sm) - var(--ren-space-xs)) / 2);
+		border-radius: var(--ren-radius-full);
 		background: var(--ren-control-accent);
-		box-shadow: 0 0 0 var(--ren-border-width-thick)
-			color-mix(in srgb, var(--ren-control-accent) 20%, transparent);
 	}
 
 	.ren-tag-option__label {
 		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
 	}
 </style>

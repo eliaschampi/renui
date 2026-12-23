@@ -27,17 +27,12 @@
 				onchange={() => (value = option.value)}
 				class="ren-sr-only"
 			/>
-			<span
-				class="ren-avatar-picker__image"
-				class:ren-avatar-picker__image--selected={value === option.value}
-			>
-				<img
-					src={option.src}
-					alt={option.label}
-					loading="lazy"
-					decoding="async"
-				/>
-			</span>
+			<img
+				src={option.src}
+				alt={option.label}
+				loading="lazy"
+				decoding="async"
+			/>
 		</label>
 	{/each}
 </div>
@@ -46,46 +41,47 @@
 	.ren-avatar-picker {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--ren-space-sm);
 		justify-content: center;
+		gap: var(--ren-space-md);
 	}
 
+	/* The ring stands off the picture, so it reads on any image. */
 	.ren-avatar-picker__option {
 		position: relative;
-		cursor: pointer;
-	}
-
-	.ren-avatar-picker__image {
-		width: var(--ren-space-4xl);
-		height: var(--ren-space-4xl);
+		inline-size: var(--ren-space-4xl);
+		aspect-ratio: 1;
 		border-radius: var(--ren-radius-full);
-		overflow: hidden;
-		border: var(--ren-border-width-thick) solid var(--ren-color-border);
-		transition: var(--ren-transition-interactive);
-		transform: scale(1);
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		outline: var(--ren-border-width-thick) solid transparent;
+		outline-offset: var(--ren-border-width-thick);
+		cursor: pointer;
+		transition:
+			outline-color var(--ren-duration-fast) var(--ren-easing-default),
+			transform var(--ren-duration-base) var(--ren-easing-spring);
 	}
 
-	.ren-avatar-picker__image:hover {
-		border-color: var(--ren-color-primary);
-		transform: scale(var(--ren-interactive-hover-scale));
+	.ren-avatar-picker__option:hover {
+		outline-color: var(--ren-color-border-strong);
 	}
 
-	.ren-avatar-picker__image--selected {
-		border-color: var(--ren-color-primary);
+	.ren-avatar-picker__option:has(:checked) {
+		outline-color: var(--ren-color-primary);
 		transform: scale(var(--ren-interactive-zoom-scale));
 	}
 
-	input:focus-visible + .ren-avatar-picker__image {
-		box-shadow: var(--ren-control-focus-shadow);
+	.ren-avatar-picker__option:has(:focus-visible) {
+		box-shadow: 0 0 0 var(--ren-space-xs)
+			color-mix(
+				in srgb,
+				var(--ren-color-primary) var(--ren-control-focus-ring-strength),
+				transparent
+			);
 	}
 
-	.ren-avatar-picker__image img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
+	img {
 		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		border-radius: inherit;
+		object-fit: cover;
 	}
 </style>

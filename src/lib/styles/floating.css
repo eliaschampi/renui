@@ -1,13 +1,265 @@
-/* Floating surface shared by menus, listboxes and date pickers; imported by
-   those components. Opaque and raised: the page behind never competes with
-   the options on top. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
+/* Where an overlay appears; imported by the components that open one. The browser
+   does the work: `popover` puts the surface in the top layer, so nothing clips or
+   covers it, and anchor positioning keeps it beside its control, flips it when
+   space runs out and caps it to what is left.
+
+   .ren-anchor    the control; each one scopes its own anchor name
+   .ren-floating  the surface, inside it; data-placement mirrors `placement`,
+                  data-title heads the sheet
+   .ren-option    a row in it: menu item or list option
+
+   A sheet at the bottom of the screen is the base style, which phones get. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
+	.ren-anchor {
+		anchor-name: --ren-anchor;
+		anchor-scope: --ren-anchor;
+	}
+
 	.ren-floating {
-		background: var(--ren-color-surface-overlay);
+		--ren-floating-gap: var(--ren-space-2xs);
+		--ren-floating-edge: var(--ren-space-xs);
+		/* The pose it enters from and leaves to. */
+		--ren-floating-translate: 0 var(--ren-space-lg);
+		--ren-floating-scale: 1;
+
+		position: fixed;
+		inset: auto var(--ren-floating-edge)
+			max(var(--ren-floating-edge), var(--ren-safe-area-bottom));
+		box-sizing: border-box;
+		inline-size: auto;
+		max-inline-size: 30rem;
+		block-size: auto;
+		max-block-size: 72dvh;
+		margin: 0 auto;
+		padding: var(--ren-space-2xs);
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		background: var(--ren-color-surface-raised);
 		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: var(--ren-surface-radius);
+		border-radius: var(--ren-radius-floating);
 		box-shadow: var(--ren-shadow-lg);
+		outline: none;
+
+		/* It sits inside its control in the document: nothing leaks in. */
+		color: var(--ren-color-text);
+		font-family: var(--ren-font-family-sans);
+		font-size: var(--ren-font-size-lg);
+		font-weight: var(--ren-font-weight-normal);
+		line-height: var(--ren-line-height-normal);
+		letter-spacing: normal;
+		text-align: start;
+		text-transform: none;
+		white-space: normal;
+		cursor: auto;
+
+		transition:
+			opacity var(--ren-duration-fast) var(--ren-easing-default),
+			translate var(--ren-duration-base) var(--ren-easing-default),
+			scale var(--ren-duration-fast) var(--ren-easing-default),
+			display var(--ren-duration-fast) allow-discrete,
+			overlay var(--ren-duration-fast) allow-discrete;
+	}
+
+	/* Empty: pressed before the script that fills it is there. */
+	.ren-floating:is(:not(:popover-open), :empty) {
+		opacity: 0;
+		translate: var(--ren-floating-translate);
+		scale: var(--ren-floating-scale);
+	}
+
+	@starting-style {
+		.ren-floating:popover-open {
+			opacity: 0;
+			translate: var(--ren-floating-translate);
+			scale: var(--ren-floating-scale);
+		}
+	}
+
+	.ren-floating[data-title]::before {
+		content: attr(data-title) / '';
+		position: sticky;
+		inset-block-start: calc(var(--ren-space-2xs) * -1);
+		display: block;
+		padding: var(--ren-space-xs);
+		background: var(--ren-color-surface-raised);
+		font-size: var(--ren-font-size-base);
+		font-weight: var(--ren-font-weight-semibold);
+	}
+
+	/* Neutral until it is the chosen one or carries a tone of its own. */
+	.ren-option {
+		--ren-icon-size: var(--ren-icon-sm);
+		display: flex;
+		align-items: center;
+		gap: var(--ren-space-xs);
+		inline-size: 100%;
+		min-block-size: var(--ren-row-height);
+		padding: var(--ren-space-2xs) var(--ren-space-xs);
+		background: transparent;
+		border: 0;
+		border-radius: var(--ren-radius-control);
+		color: inherit;
+		line-height: var(--ren-line-height-tight);
+		text-align: start;
+		text-decoration: none;
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.ren-option > .ren-icon {
+		color: var(--ren-color-text-muted);
+	}
+
+	.ren-option.ren-tone,
+	.ren-option.ren-tone > .ren-icon {
+		color: var(--ren-control-accent);
+	}
+
+	.ren-option:is(:hover, :focus-visible, .ren-option--active) {
+		background: var(--ren-color-hover);
+		outline: none;
+	}
+
+	.ren-option.ren-tone:is(:hover, :focus-visible) {
+		background: var(--ren-tone-soft);
+	}
+
+	.ren-option:is([aria-selected='true'], [aria-checked='true']) {
+		background: var(--ren-tone-soft);
+		color: var(--ren-tone-ink);
+		font-weight: var(--ren-font-weight-semibold);
+	}
+
+	.ren-option:is([aria-selected='true'], [aria-checked='true']):is(
+			:hover,
+			:focus-visible,
+			.ren-option--active
+		) {
+		background: var(--ren-tone-strong);
+	}
+
+	.ren-option[aria-selected='true'] > .ren-icon,
+	.ren-option[aria-checked='true'] > .ren-icon {
+		color: inherit;
+	}
+
+	.ren-option[aria-disabled='true'] {
+		opacity: var(--ren-opacity-disabled);
+		pointer-events: none;
+	}
+
+	.ren-option__label {
+		flex: 1;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+
+	@media (pointer: fine), (min-width: 40rem) {
+		.ren-floating {
+			--ren-floating-translate: none;
+			--ren-floating-scale: 0.97;
+			inset: auto;
+			inline-size: max-content;
+			max-inline-size: 20rem;
+			max-block-size: 20rem;
+			font-size: var(--ren-font-size-sm);
+			margin: var(--ren-floating-gap) var(--ren-floating-edge)
+				var(--ren-floating-edge) 0;
+			position-anchor: --ren-anchor;
+			position-area: block-end span-inline-end;
+			position-visibility: anchors-visible;
+			position-try-fallbacks:
+				flip-block,
+				flip-inline,
+				flip-block flip-inline,
+				--ren-fit,
+				--ren-fit flip-block;
+		}
+
+		.ren-floating[data-placement='bottom'] {
+			margin-inline: var(--ren-floating-edge);
+			position-area: block-end;
+		}
+
+		.ren-floating[data-placement='bottom-end'] {
+			margin-inline: var(--ren-floating-edge) 0;
+			position-area: block-end span-inline-start;
+		}
+
+		.ren-floating[data-placement^='top'] {
+			margin-block: var(--ren-floating-edge) var(--ren-floating-gap);
+			position-area: block-start span-inline-end;
+		}
+
+		.ren-floating[data-placement='top'] {
+			margin-inline: var(--ren-floating-edge);
+			position-area: block-start;
+		}
+
+		.ren-floating[data-placement='top-end'] {
+			margin-inline: var(--ren-floating-edge) 0;
+			position-area: block-start span-inline-start;
+		}
+
+		.ren-floating:is([data-placement^='left'], [data-placement^='right']) {
+			margin: 0 var(--ren-floating-edge) var(--ren-floating-edge)
+				var(--ren-floating-gap);
+			position-area: inline-end span-block-end;
+			position-try-fallbacks:
+				flip-inline,
+				flip-block,
+				flip-block flip-inline,
+				--ren-below;
+		}
+
+		.ren-floating[data-placement^='left'] {
+			margin-inline: var(--ren-floating-edge) var(--ren-floating-gap);
+			position-area: inline-start span-block-end;
+		}
+
+		.ren-floating[data-placement='right-end'] {
+			margin-block: var(--ren-floating-edge) 0;
+			position-area: inline-end span-block-start;
+		}
+
+		.ren-floating[data-placement='left-end'] {
+			margin-block: var(--ren-floating-edge) 0;
+			position-area: inline-start span-block-start;
+		}
+
+		.ren-floating[data-placement='right'] {
+			margin-block: var(--ren-floating-edge);
+			position-area: inline-end;
+		}
+
+		.ren-floating[data-placement='left'] {
+			margin-block: var(--ren-floating-edge);
+			position-area: inline-start;
+		}
+
+		.ren-floating::backdrop,
+		.ren-floating[data-title]::before {
+			display: none;
+		}
+
+		:root:has(.ren-floating:popover-open),
+		body:has(.ren-floating:popover-open) {
+			pointer-events: auto;
+			touch-action: auto;
+		}
+	}
+
+	/* Neither side holds the surface whole: take what is left, if that still shows
+	   a few rows. */
+	@position-try --ren-fit {
+		min-block-size: 9rem;
+		max-block-size: calc(100% - 0.75rem);
+	}
+
+	@position-try --ren-below {
+		margin: 0.25rem 0.5rem 0.5rem 0;
+		position-area: block-end span-inline-end;
 	}
 }

@@ -1,8 +1,8 @@
-import type { HTMLAttributes } from 'svelte/elements';
+import type { HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
 import type { IconSource } from '../../utils/icons';
 import type { RenColor, RenDisplaySize } from '../config';
 
-export type ButtonVariant = 'filled' | 'border' | 'flat' | 'ghost' | 'gradient';
+export type ButtonVariant = 'filled' | 'border' | 'flat' | 'ghost';
 
 /**
  * Action or link. Any global HTML attribute (`title`, `id`, `data-*`,
@@ -12,9 +12,13 @@ export interface ButtonProps extends Omit<
 	HTMLAttributes<HTMLElement>,
 	'color'
 > {
-	/** Visual style @default 'filled' */
+	/**
+	 * How much it asks for: `filled` is the one action of a view, `border` and
+	 * `ghost` stay quiet around it, `flat` is a tinted shortcut
+	 * @default 'filled'
+	 */
 	variant?: ButtonVariant;
-	/** Semantic accent color @default 'primary' */
+	/** Tone @default 'primary' */
 	color?: RenColor;
 	/** Size on the shared display scale @default 'md' */
 	size?: RenDisplaySize;
@@ -29,6 +33,8 @@ export interface ButtonProps extends Omit<
 	pressed?: boolean;
 	/** Native button type @default 'button' */
 	type?: 'button' | 'submit' | 'reset';
+	/** Id of the popover it opens and closes; the browser does it, without script */
+	popovertarget?: HTMLButtonAttributes['popovertarget'];
 	/** Renders a crawlable link instead of a button */
 	href?: string;
 	/** Link target (only with `href`) */

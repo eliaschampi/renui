@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { setContext, tick } from 'svelte';
-	import { createFloating } from '../../utils/floating.svelte';
 	import MenuSurface from './MenuSurface.svelte';
 	import type { DropdownProps, DropdownTriggerProps } from './types';
 
@@ -19,26 +17,11 @@
 		children
 	}: DropdownProps = $props();
 
-	let root: HTMLElement | undefined = $state();
-	let menuElement: HTMLDivElement | undefined = $state();
 	let surface: MenuSurface | undefined = $state();
 
-	const instanceId = $props.id();
-	const triggerId = `ren-dropdown-trigger-${instanceId}`;
-	const menuId = `ren-dropdown-menu-${instanceId}`;
-
-	// The wrapper anchors the menu; the trigger itself is a real button.
-	const floating = createFloating(
-		() => root,
-		() => menuElement,
-		() => ({
-			placement,
-			offset: 8,
-			maxHeight: 320,
-			viewportPadding: 12,
-			onoutside: () => hide()
-		})
-	);
+	const uid = $props.id();
+	const triggerId = `ren-dropdown-trigger-${uid}`;
+	const menuId = `ren-dropdown-menu-${uid}`;
 
 	// Content rule (no double render): a trigger snippet frees `children` for the menu.
 	const triggerBody = $derived(
@@ -48,66 +31,24 @@
 		content ?? (trigger || triggerContent ? children : undefined)
 	);
 
-	$effect(() => {
-		if (open && !disabled) show();
-		else hide();
-	});
-
-	setContext('dropdownClose', () => hide(true));
-
-	// Hidden menus refuse focus, so keyboard focus waits for the first position
-	// to reach the DOM.
-	let pendingFocus = $state<'first' | 'last' | null>(null);
-
-	function show(focus?: 'first' | 'last'): void {
-		if (disabled) return;
-		if (!floating.isOpen) {
-			floating.open();
-			open = true;
-			onopen?.();
-		}
-		if (focus) pendingFocus = focus;
-	}
-
-	$effect(() => {
-		if (!floating.hasPosition || !pendingFocus) return;
-		const target = pendingFocus;
-		pendingFocus = null;
-		void tick().then(() => surface?.focusItem(target));
-	});
-
-	function hide(restoreFocus = false): void {
-		if (!floating.isOpen) return;
-		pendingFocus = null;
-		floating.close();
-		open = false;
-		if (restoreFocus) document.getElementById(triggerId)?.focus();
-		onclose?.();
-	}
-
 	const triggerProps = $derived<DropdownTriggerProps>({
 		id: triggerId,
 		'aria-haspopup': 'menu',
-		'aria-expanded': floating.isOpen,
-		'aria-controls': floating.isOpen ? menuId : undefined,
+		'aria-expanded': open,
+		'aria-controls': menuId,
+		// The browser toggles the menu, and knows the trigger is not "outside".
+		popovertarget: menuId,
 		disabled,
-		onclick: () => (floating.isOpen ? hide() : show()),
-		onkeydown: (event) => {
+		onkeydown(event) {
 			const { key } = event;
-			if (key === 'ArrowDown' || key === 'ArrowUp') {
-				event.preventDefault();
-				show(key === 'ArrowDown' ? 'first' : 'last');
-			} else if (key === 'Escape' && floating.isOpen) {
-				// Ours to handle: keep an enclosing dialog open.
-				event.preventDefault();
-				event.stopPropagation();
-				hide(true);
-			}
+			if (key !== 'ArrowDown' && key !== 'ArrowUp') return;
+			event.preventDefault();
+			surface?.openAt(key === 'ArrowDown' ? 'first' : 'last');
 		}
 	});
 </script>
 
-<div bind:this={root} class={['ren-dropdown', className]}>
+<div class={['ren-dropdown', 'ren-anchor', className]}>
 	{#if trigger}
 		{@render trigger(triggerProps)}
 	{:else}
@@ -121,46 +62,42 @@
 		</button>
 	{/if}
 
-	{#if floating.isOpen}
-		<MenuSurface
-			bind:this={surface}
-			bind:element={menuElement}
-			id={menuId}
-			aria-labelledby={triggerId}
-			{size}
-			style={floating.styleString}
-			onclose={hide}
-		>
-			{@render menuBody?.()}
-		</MenuSurface>
-	{/if}
+	<MenuSurface
+		bind:this={surface}
+		bind:open={() => open && !disabled, (next) => (open = next)}
+		id={menuId}
+		aria-labelledby={triggerId}
+		{placement}
+		{size}
+		{onopen}
+		{onclose}
+	>
+		{@render menuBody?.()}
+	</MenuSurface>
 </div>
 
 <style>
 	.ren-dropdown {
 		position: relative;
-		display: inline-block;
+		display: inline-flex;
+		max-inline-size: 100%;
 	}
 
 	.ren-dropdown__trigger {
 		display: inline-flex;
 		align-items: center;
+		min-inline-size: 0;
 		padding: 0;
 		background: none;
 		border: 0;
 		border-radius: var(--ren-radius-control);
 		color: inherit;
-		font: inherit;
+		text-align: inherit;
 		cursor: pointer;
 	}
 
 	.ren-dropdown__trigger:disabled {
 		opacity: var(--ren-opacity-disabled);
 		pointer-events: none;
-	}
-
-	.ren-dropdown__trigger:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-focus-outline-offset);
 	}
 </style>

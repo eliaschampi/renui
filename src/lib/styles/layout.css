@@ -1,443 +1,60 @@
 /* ========================================================================== */
-/* RenUI Layout                                                           */
-/* App and dashboard shells, two-column and page-sidebar                  */
-/* layouts, scroll wells, containers and centered pages. Optional.          */
+/* RenUI Layout                                                               */
+/* The measures of a page. Optional: AppShell frames an app and PageSidebar a */
+/* page with a side; these arrange what is left.                              */
 /* ========================================================================== */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.layout {
-	/* ========================================================================== */
-	/* APP LAYOUT SYSTEM */
-	/* ========================================================================== */
 	#app {
-		min-height: 100dvh;
-		width: 100%;
-		background: transparent;
-		color: var(--ren-color-text);
-		transition:
-			color var(--ren-duration-base) var(--ren-easing-default),
-			background var(--ren-duration-base) var(--ren-easing-default);
+		min-block-size: 100dvh;
 	}
 
-	/* Dashboard layout */
-	.ren-dashboard-layout {
-		--ren-shell-padding: var(--ren-layout-shell-padding);
-		display: grid;
-		height: 100dvh;
-		padding: max(var(--ren-shell-padding), var(--ren-safe-area-top))
-			max(var(--ren-shell-padding), var(--ren-safe-area-right))
-			max(var(--ren-shell-padding), var(--ren-safe-area-bottom))
-			max(var(--ren-shell-padding), var(--ren-safe-area-left));
-		gap: var(--ren-layout-shell-gap);
-		grid-template-areas:
-			'sidebar navbar'
-			'sidebar content';
-		grid-template-columns: var(--ren-sidebar-width) minmax(0, 1fr);
-		grid-template-rows: auto minmax(0, 1fr);
-		transition: grid-template-columns var(--ren-duration-base)
-			var(--ren-easing-default);
-	}
-
-	.ren-dashboard-layout.ren-sidebar--is-collapsed {
-		grid-template-columns: var(--ren-sidebar-width-collapsed) minmax(0, 1fr);
-	}
-
-	/* ========================================================================== */
-	/* MAIN CONTENT AREA */
-	/* ========================================================================== */
-	/* Navbar - branch chip and shell actions */
-	.ren-navbar-branch {
-		min-width: 0;
-		max-width: var(--ren-navbar-branch-max-width);
-	}
-
-	.ren-navbar-branch__chip {
-		max-width: 100%;
-		min-width: 0;
-	}
-
-	.ren-navbar-user-dropdown {
-		max-width: var(--ren-navbar-user-dropdown-max-width);
-	}
-
-	.ren-dashboard-layout__content {
-		grid-area: content;
-		position: relative;
-		min-width: 0;
-		min-height: 0;
-		background: var(--ren-dashboard-content-bg);
-		border-radius: var(--ren-layout-floating-radius);
-		padding: var(--ren-layout-content-padding);
-		overflow-y: auto;
-		overflow-x: hidden;
-	}
-
-	/* ========================================================================== */
-	/* MOBILE OVERLAY */
-	/* ========================================================================== */
-	.ren-mobile-overlay {
-		display: none;
-		position: fixed;
-		inset: 0;
-		background: var(--ren-color-overlay);
-		z-index: calc(var(--ren-z-sidebar) - 1);
-		cursor: pointer;
-		opacity: 0;
-		visibility: hidden;
-		transition:
-			opacity var(--ren-duration-base) var(--ren-easing-default),
-			visibility var(--ren-duration-base) var(--ren-easing-default);
-	}
-
-	/* ========================================================================== */
-	/* TWO-COLUMN LAYOUT SYSTEM */
-	/* ========================================================================== */
-	.ren-layout--two-columns {
-		display: grid;
-		grid-template-columns:
-			minmax(var(--ren-layout-sidebar-min-width), 30%)
-			minmax(0, 1fr);
-		gap: var(--ren-space-lg);
-		width: 100%;
-	}
-
-	.ren-layout--sidebar-left,
-	.ren-layout--content-right {
-		min-width: 0;
-	}
-
-	/* ========================================================================== */
-	/* PAGE SIDEBAR SHELL */
-	/* ========================================================================== */
-	.ren-page-sidebar-layout {
-		align-items: start;
-	}
-
-	.ren-page-sidebar__desktop {
-		position: sticky;
-		inset-block-start: 0;
-		align-self: start;
-		min-width: 0;
-	}
-
-	.ren-page-sidebar__card {
-		height: 100%;
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		background: var(--ren-color-surface-card);
-		box-shadow: var(--ren-shadow-sm);
-	}
-
-	.ren-page-sidebar__content,
-	.ren-page-sidebar__section {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-sm);
-	}
-
-	.ren-page-sidebar__label {
-		margin: 0;
-		font-size: var(--ren-font-size-xs);
-		font-weight: var(--ren-font-weight-semibold);
-		letter-spacing: var(--ren-letter-spacing-wide);
-		text-transform: uppercase;
-		color: var(--ren-color-text-muted);
-	}
-
-	.ren-page-sidebar__header-actions {
-		flex-wrap: wrap;
-		justify-content: flex-end;
-	}
-
-	.ren-page-sidebar__bounded-list {
-		max-height: var(--ren-page-sidebar-list-max-height);
-		min-height: 0;
-		overflow-x: hidden;
-		overflow-y: auto;
-		padding: var(--ren-space-xs);
-		border-radius: var(--ren-radius-panel);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		background: var(--ren-page-sidebar-list-bg);
-	}
-
-	/* Recessed internally scrolling surface (the design-language "well" role on
-	   the inset ladder step). Retune the cap per surface through
-	   --ren-scroll-well-max-height. */
-	.ren-scroll-well {
-		max-height: var(--ren-scroll-well-max-height);
-		min-height: 0;
-		overflow-x: hidden;
-		overflow-y: auto;
-		padding: var(--ren-space-sm);
-		border-radius: var(--ren-radius-panel);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		background: var(--ren-scroll-well-bg);
-	}
-
-	.ren-page-sidebar__radio-group {
-		display: grid;
-		gap: var(--ren-space-sm);
-	}
-
-	.ren-page-sidebar__radio-option {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-2xs);
-	}
-
-	.ren-page-sidebar__radio-description {
-		font-size: var(--ren-font-size-xs);
-		color: var(--ren-color-text-muted);
-		padding-left: calc(var(--ren-icon-md) + var(--ren-space-sm));
-	}
-
-	.ren-page-sidebar__backdrop {
-		display: none;
-		border: none;
-		padding: 0;
-		margin: 0;
-		cursor: pointer;
-	}
-
-	.ren-page-sidebar__modal,
-	.ren-page-sidebar__drawer {
-		display: none;
-	}
-
-	.ren-page-sidebar__drawer-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	@media (max-width: 64rem) {
-		.ren-page-sidebar-layout {
-			grid-template-columns: 1fr;
-		}
-
-		.ren-page-sidebar__desktop {
-			display: none;
-		}
-
-		.ren-page-sidebar__header-actions {
-			justify-content: flex-start;
-		}
-
-		.ren-page-sidebar__backdrop {
-			display: block;
-			position: absolute;
-			inset: 0;
-			background: var(--ren-color-overlay);
-			animation: ren-fade-in var(--ren-duration-base) var(--ren-easing-default);
-		}
-		.ren-page-sidebar__modal {
-			display: block;
-			position: fixed;
-			inset: 0;
-			z-index: var(--ren-z-modal-backdrop);
-		}
-
-		.ren-page-sidebar__drawer {
-			display: block;
-			position: absolute;
-			top: 0;
-			left: 0;
-			bottom: 0;
-			width: min(var(--ren-page-sidebar-drawer-width), 85vw);
-			padding: max(var(--ren-space-sm), var(--ren-safe-area-top))
-				max(var(--ren-space-sm), var(--ren-safe-area-right))
-				max(var(--ren-space-sm), var(--ren-safe-area-bottom))
-				max(var(--ren-space-sm), var(--ren-safe-area-left));
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			animation: ren-page-sidebar-slide var(--ren-duration-slow)
-				var(--ren-easing-default);
-		}
-	}
-
-	@keyframes ren-fade-in {
-		from {
-			opacity: 0;
-		}
-	}
-
-	@keyframes ren-page-sidebar-slide {
-		from {
-			transform: translateX(-100%);
-			opacity: 0;
-		}
-		to {
-			transform: translateX(0);
-			opacity: 1;
-		}
-	}
-
-	/* ========================================================================== */
-	/* CONTAINERS AND CENTERED PAGES */
-	/* ========================================================================== */
-
-	/* Container - Centered with max-width */
+	/* A page no wider than it reads well. */
 	.ren-container {
-		width: 100%;
+		inline-size: 100%;
+		max-inline-size: var(--ren-container-width-2xl);
 		margin-inline: auto;
-		padding-left: max(var(--ren-space-md), var(--ren-safe-area-left));
-		padding-right: max(var(--ren-space-md), var(--ren-safe-area-right));
+		padding-inline: max(var(--ren-space-md), var(--ren-safe-area-left))
+			max(var(--ren-space-md), var(--ren-safe-area-right));
 	}
 
 	.ren-container--sm {
-		max-width: var(--ren-container-width-sm);
+		max-inline-size: var(--ren-container-width-sm);
 	}
 
-	/* Centered card layout (sign-in, onboarding) */
+	/* The shell already insets what it holds. */
+	.ren-shell__main > .ren-container {
+		padding-inline: 0;
+	}
+
+	/* One card in the middle of the page: sign-in, onboarding, an error. */
 	.ren-centered-layout {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 100dvh;
+		display: grid;
+		place-items: center;
+		min-block-size: 100dvh;
 		padding: var(--ren-space-lg);
-		overflow-x: hidden;
-		overflow-y: auto;
 	}
 
 	.ren-centered-card {
-		width: 100%;
-		max-width: var(--ren-centered-card-width-md);
+		--ren-surface-shadow: var(--ren-shadow-xl);
+		inline-size: 100%;
+		max-inline-size: var(--ren-centered-card-width-md);
 	}
 
-	.ren-centered-card--md {
-		max-width: var(--ren-centered-card-width-md);
+	/* Fields and what acts on them, on the baseline of the controls. */
+	.ren-field-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: var(--ren-space-sm);
 	}
 
-	/* ========================================================================== */
-	/* BRAND: horizontal wordmark on dark chrome (auth topbar, sidebar header) */
-	/* ========================================================================== */
-	[data-theme='dark'] .ren-brand-logo-wordmark {
-		filter: var(--ren-brand-logo-filter-dark);
-		opacity: var(--ren-brand-logo-opacity-dark);
+	.ren-field-row > .ren-field {
+		flex: 1 1 var(--ren-min-width-md);
 	}
 
-	/* ========================================================================== */
-	/* RESPONSIVE SHELLS */
-	/* ========================================================================== */
-	/* Tablet & Mobile Layout (64rem / 1024px and below) */
-	@media (max-width: 64rem) {
-		/* Transform to mobile layout - remove sidebar from grid */
-		.ren-dashboard-layout {
-			grid-template-areas:
-				'navbar'
-				'content';
-			grid-template-columns: 1fr;
-			--ren-shell-padding: var(--ren-layout-shell-padding-tablet);
-		}
-
-		/* Override any collapsed state classes */
-		.ren-dashboard-layout.ren-sidebar--is-collapsed {
-			grid-template-columns: 1fr;
-		}
-
-		/* When mobile sidebar is open, prevent body scroll */
-		.ren-dashboard-layout.ren-sidebar--mobile-open {
-			overflow: hidden;
-		}
-
-		/* Mobile overlay — base rule already owns opacity/visibility/transition */
-		.ren-mobile-overlay {
-			display: block;
-		}
-
-		/* Show overlay when sidebar is open */
-		.ren-dashboard-layout.ren-sidebar--mobile-open .ren-mobile-overlay {
-			opacity: 1;
-			visibility: visible;
-		}
-
-		/* Content adjustments */
-		.ren-dashboard-layout__content {
-			padding: var(--ren-layout-content-padding-tablet);
-			border-radius: var(--ren-layout-floating-radius-tablet);
-		}
-
-		/* Two-column layout becomes single column */
-		.ren-layout--two-columns {
-			grid-template-columns: 1fr;
-			gap: var(--ren-space-md);
-		}
-	}
-
-	@media (max-width: 48rem) {
-		.ren-dashboard-layout {
-			--ren-shell-padding: var(--ren-layout-shell-padding-mobile);
-		}
-
-		.ren-dashboard-layout__content {
-			padding: var(--ren-layout-content-padding-mobile);
-			border-radius: var(--ren-layout-floating-radius-mobile);
-		}
-
-		.ren-navbar-branch {
-			max-width: var(--ren-navbar-branch-max-width-mobile);
-		}
-	}
-
-	@media (max-width: 30rem) {
-		.ren-dashboard-layout__content {
-			padding: var(--ren-layout-content-padding-compact);
-		}
-	}
-
-	@media (min-width: 80rem) {
-		.ren-dashboard-layout__content {
-			padding: var(--ren-space-xl);
-		}
-	}
-
-	@media (min-width: 96rem) {
-		.ren-container--ultrawide {
-			max-width: var(--ren-container-width-2xl);
-		}
-	}
-}
-
-/* Overrides of component-owned classes stay unlayered: component styles are
-   unlayered too, so these keep winning by specificity as before. */
-.ren-navbar-branch__chip .ren-chip__text {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	min-width: 0;
-	max-width: var(--ren-navbar-branch-text-max-width);
-}
-
-.ren-page-sidebar__header-actions .ren-button.ren-page-sidebar__mobile-trigger {
-	display: none;
-}
-
-.ren-page-sidebar__radio-group .ren-radio {
-	width: 100%;
-	padding: var(--ren-space-sm) var(--ren-space-md);
-	border: var(--ren-border-width-thin) solid var(--ren-color-border);
-	border-radius: var(--ren-radius-option);
-	background: var(--ren-color-surface-card);
-	transition: var(--ren-transition-colors);
-}
-
-.ren-page-sidebar__radio-group .ren-radio:not(.ren-radio--disabled):hover {
-	border-color: var(--ren-color-border-strong);
-}
-
-.ren-page-sidebar__radio-group .ren-radio--checked {
-	border-color: transparent;
-	background: var(--ren-color-primary-bg);
-}
-
-@media (max-width: 64rem) {
-	.ren-page-sidebar__header-actions
-		.ren-button.ren-page-sidebar__mobile-trigger {
-		display: inline-flex;
-	}
-}
-
-@media (max-width: 48rem) {
-	.ren-navbar-branch__chip .ren-chip__text {
-		max-width: var(--ren-navbar-branch-text-max-width-mobile);
+	.ren-field-row > small {
+		align-self: center;
 	}
 }

@@ -5,13 +5,9 @@
 </script>
 
 <script lang="ts">
-	import { untrack } from 'svelte';
-	import { fade, scale } from 'svelte/transition';
-	import { portal } from '../../actions/portal';
-	import { registerModal } from '../../utils/modal';
-	import { CloseButton } from '../CloseButton';
-	import { DURATION_BASE, motion } from '../config';
 	import { useRenLocale } from '../../i18n';
+	import { createModal } from '../../utils/modal.svelte';
+	import { CloseButton } from '../CloseButton';
 	import type { DialogProps } from './types';
 
 	let {
@@ -19,11 +15,8 @@
 		title = '',
 		size = 'md',
 		persistent = false,
-		scrollable = false,
+		busy = false,
 		fullScreen = false,
-		hideClose = false,
-		closeLabel,
-		closeOnEscape = true,
 		class: className,
 		onclose,
 		onopen,
@@ -35,299 +28,212 @@
 	}: DialogProps = $props();
 
 	const i18n = useRenLocale(COPY);
-	let dialogElement: HTMLDivElement | undefined = $state();
-	let pointerDownOnOverlay = false;
+	const uid = $props.id();
+	const titleId = `ren-dialog-title-${uid}`;
+	const held = $derived(persistent || busy);
 
-	const uniqueId = $props.id();
-	const titleId = `ren-dialog-title-${uniqueId}`;
+	const modal = createModal({
+		open: () => open,
+		ondismiss: close,
+		persistent: () => held,
+		onopen: () => onopen?.(),
+		onafteropen: () => onafteropen?.(),
+		onafterclose: () => onafterclose?.()
+	});
 
-	function handleClose(): void {
+	function close(): void {
 		if (!open) return;
 		open = false;
 		onclose?.();
 	}
-
-	function handleOverlayPointerDown(event: PointerEvent): void {
-		pointerDownOnOverlay = !persistent && event.target === event.currentTarget;
-	}
-
-	function handleOverlayClick(event: MouseEvent): void {
-		const pressedOverlay = pointerDownOnOverlay;
-		pointerDownOnOverlay = false;
-		if (pressedOverlay && event.target === event.currentTarget) handleClose();
-	}
-
-	$effect(() => {
-		if (!open || !dialogElement) return;
-		untrack(() => onopen?.());
-		return registerModal(dialogElement, () => {
-			if (!closeOnEscape) return false;
-			handleClose();
-		});
-	});
 </script>
 
-{#if open}
-	<!-- svelte-ignore a11y_click_events_have_key_events (Backdrop dismissal is pointer-only; keyboard users close with Escape or the close button.) -->
-	<div
-		bind:this={dialogElement}
-		use:portal={'body'}
+{#if modal.mounted}
+	<dialog
+		bind:this={modal.node}
+		{...modal.props}
 		class={[
-			'ren-dialog-overlay',
-			persistent && 'ren-dialog-overlay--persistent',
-			fullScreen && 'ren-dialog-overlay--full-screen'
+			'ren-dialog',
+			fullScreen ? 'ren-dialog--full-screen' : `ren-dialog--${size}`,
+			className
 		]}
-		transition:fade={{ duration: motion(DURATION_BASE) }}
-		onintroend={onafteropen}
-		onoutroend={onafterclose}
-		onpointerdown={handleOverlayPointerDown}
-		onclick={handleOverlayClick}
-		role="dialog"
-		aria-modal="true"
+		closedby={held ? 'none' : undefined}
+		aria-busy={busy || undefined}
 		aria-labelledby={title && !header ? titleId : undefined}
 		aria-label={header || !title ? title || i18n.t.dialog : undefined}
-		tabindex="-1"
 	>
-		<div
-			class={[
-				'ren-dialog',
-				!fullScreen && `ren-dialog--${size}`,
-				scrollable && 'ren-dialog--scrollable',
-				fullScreen && 'ren-dialog--full-screen',
-				className
-			]}
-			transition:scale={{ duration: motion(DURATION_BASE), start: 0.96 }}
-		>
-			{#if header || title || !hideClose}
-				<header class="ren-dialog__header">
-					<div class="ren-dialog__header-content">
-						{#if header}
-							{@render header()}
-						{:else if title}
-							<h2 id={titleId} class="ren-dialog__title">{title}</h2>
-						{/if}
-					</div>
-					{#if !hideClose}
-						<CloseButton
-							class="ren-dialog__close"
-							label={closeLabel ?? i18n.t.dialogClose}
-							onclick={handleClose}
-						/>
-					{/if}
-				</header>
-			{/if}
+		{#if header || title}
+			<header class="ren-dialog__header">
+				{#if header}
+					{@render header()}
+				{:else}
+					<h2 id={titleId} class="ren-dialog__title">{title}</h2>
+				{/if}
+			</header>
+		{/if}
 
-			<div class="ren-dialog__content ren-scrollbar">
-				{@render children?.()}
-			</div>
-
-			{#if footer}
-				<footer class="ren-dialog__footer">{@render footer()}</footer>
-			{/if}
+		<div class="ren-dialog__content ren-scrollbar">
+			{@render children?.()}
 		</div>
-	</div>
+
+		{#if footer}
+			<footer class="ren-dialog__footer">{@render footer()}</footer>
+		{/if}
+
+		<!-- Last, so the focus starts on the first field, or on the first choice. -->
+		{#if !busy}
+			<CloseButton
+				class="ren-dialog__close"
+				label={i18n.t.dialogClose}
+				onclick={close}
+			/>
+		{/if}
+	</dialog>
 {/if}
 
 <style>
-	/*
-	 * Layout contract on the portal root. Children inherit.
-	 * Tokens must not live only on `.ren-dialog` — overlay padding and
-	 * size vars are consumed by the parent and would resolve as invalid.
-	 */
-	.ren-dialog-overlay {
-		--ren-dialog-width-sm: 25rem;
-		--ren-dialog-width-md: 31.25rem;
-		--ren-dialog-width-lg: 43.75rem;
-		--ren-dialog-width-xl: 56.25rem;
-		--ren-dialog-max-height: 90dvh;
-		--ren-dialog-content-max-height: 60dvh;
-		--ren-dialog-full-width: 100vw;
-		--ren-dialog-full-height: 100dvh;
-		--ren-dialog-overlay-padding: var(--ren-space-lg);
-		--ren-dialog-overlay-padding-mobile: var(--ren-space-sm);
-		--ren-dialog-mobile-max-width: calc(
-			100vw - (var(--ren-dialog-overlay-padding-mobile) * 2)
-		);
-		--ren-dialog-mobile-max-height: calc(
-			100dvh -
-				max(
-					var(--ren-dialog-overlay-padding-mobile),
-					var(--ren-safe-area-top)
-				) -
-				max(
-					var(--ren-dialog-overlay-padding-mobile),
-					var(--ren-safe-area-bottom)
-				)
-		);
-		position: fixed;
-		inset: 0;
-		background: var(--ren-color-overlay);
-		z-index: var(--ren-z-modal-backdrop);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: max(var(--ren-dialog-overlay-padding), var(--ren-safe-area-top))
-			max(var(--ren-dialog-overlay-padding), var(--ren-safe-area-right))
-			max(var(--ren-dialog-overlay-padding), var(--ren-safe-area-bottom))
-			max(var(--ren-dialog-overlay-padding), var(--ren-safe-area-left));
-		cursor: pointer;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		outline: none;
-	}
-
-	.ren-dialog-overlay--full-screen {
-		padding: 0;
-	}
-
-	.ren-dialog-overlay--persistent,
-	/* Layers portaled into the overlay (menus, tooltips, listboxes) are not backdrop. */
-	.ren-dialog-overlay > :global(:not(.ren-dialog)) {
-		cursor: default;
-	}
-
 	.ren-dialog {
-		--ren-surface-bg: var(--ren-color-surface-overlay);
-		--ren-surface-radius-local: var(--ren-layout-floating-radius);
+		--ren-surface-bg: var(--ren-color-surface-raised);
+		--ren-surface-radius-local: var(--ren-radius-xl);
 		--ren-surface-shadow: var(--ren-shadow-xl);
-		position: relative;
-		max-height: var(--ren-dialog-max-height);
-		width: 100%;
-		display: flex;
+		--ren-dialog-edge: var(--ren-space-lg);
+		--ren-dialog-pad: var(--ren-space-lg);
+		--ren-dialog-width: 27.5rem;
+		--ren-dialog-translate: 0 0;
+		--ren-dialog-scale: 0.97;
+
+		inline-size: calc(100% - 2 * var(--ren-dialog-edge));
+		max-inline-size: var(--ren-dialog-width);
+		max-block-size: calc(100dvh - 2 * var(--ren-dialog-edge));
+		margin: auto;
 		flex-direction: column;
-		cursor: default;
-		z-index: var(--ren-z-modal);
 		overflow: hidden;
+		color: var(--ren-color-text);
+		outline: none;
+		transition:
+			opacity var(--ren-duration-base) var(--ren-easing-default),
+			translate var(--ren-duration-base) var(--ren-easing-default),
+			scale var(--ren-duration-base) var(--ren-easing-default),
+			display var(--ren-duration-base) allow-discrete,
+			overlay var(--ren-duration-base) allow-discrete;
+	}
+
+	.ren-dialog[open] {
+		display: flex;
 	}
 
 	.ren-dialog--sm {
-		max-width: var(--ren-dialog-width-sm);
-	}
-
-	.ren-dialog--md {
-		max-width: var(--ren-dialog-width-md);
+		--ren-dialog-width: 22rem;
 	}
 
 	.ren-dialog--lg {
-		max-width: var(--ren-dialog-width-lg);
+		--ren-dialog-width: 38rem;
 	}
 
 	.ren-dialog--xl {
-		max-width: var(--ren-dialog-width-xl);
+		--ren-dialog-width: 50rem;
 	}
 
-	.ren-dialog--scrollable .ren-dialog__content {
-		overflow-y: auto;
-		max-height: var(--ren-dialog-content-max-height);
+	.ren-dialog:not([open]) {
+		opacity: 0;
+		translate: var(--ren-dialog-translate);
+		scale: var(--ren-dialog-scale);
 	}
 
-	.ren-dialog--full-screen {
-		max-width: none;
-		max-height: none;
-		width: var(--ren-dialog-full-width);
-		height: var(--ren-dialog-full-height);
-		padding: var(--ren-safe-area-top) var(--ren-safe-area-right)
-			var(--ren-safe-area-bottom) var(--ren-safe-area-left);
-		--ren-surface-radius-local: var(--ren-radius-none);
-	}
-
-	.ren-dialog--full-screen .ren-dialog__content {
-		flex: 1;
-		max-height: none;
-		overflow-y: auto;
+	@starting-style {
+		.ren-dialog[open] {
+			opacity: 0;
+			translate: var(--ren-dialog-translate);
+			scale: var(--ren-dialog-scale);
+		}
 	}
 
 	.ren-dialog__header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: var(--ren-space-lg);
-		border-bottom: var(--ren-border-width-thin) solid var(--ren-color-border);
-		background: var(--ren-color-surface-raised);
-		border-top-left-radius: var(--ren-surface-radius-local);
-		border-top-right-radius: var(--ren-surface-radius-local);
 		flex-shrink: 0;
-	}
-
-	.ren-dialog__header-content {
-		flex: 1;
-		min-width: 0;
+		padding: var(--ren-dialog-pad);
+		padding-block-end: var(--ren-space-md);
+		padding-inline-end: calc(var(--ren-dialog-pad) + var(--ren-space-2xl));
 	}
 
 	.ren-dialog__title {
-		margin: 0;
 		font-size: var(--ren-font-size-lg);
-		font-weight: var(--ren-font-weight-bold);
-		color: var(--ren-color-text);
-		line-height: var(--ren-line-height-tight);
+		font-weight: var(--ren-font-weight-semibold);
 		/* Long unbroken names (files, emails) wrap instead of overflowing. */
 		overflow-wrap: anywhere;
 	}
 
-	.ren-dialog__header :global(.ren-dialog__close) {
-		margin-inline-start: var(--ren-space-md);
+	/* Half the difference between the title line and the button centers it on it. */
+	.ren-dialog :global(.ren-dialog__close) {
+		position: absolute;
+		inset-block-start: calc(var(--ren-dialog-pad) - var(--ren-space-2xs));
+		inset-inline-end: calc(var(--ren-dialog-pad) - var(--ren-space-2xs));
 	}
 
+	/* A hairline shows on the edge that still hides content: the line stays put
+	   while its cover scrolls away with the text. */
 	.ren-dialog__content {
+		--ren-dialog-cover: linear-gradient(
+			var(--ren-surface-bg),
+			var(--ren-surface-bg)
+		);
+		--ren-dialog-line: linear-gradient(
+			var(--ren-color-border-strong),
+			var(--ren-color-border-strong)
+		);
 		flex: 1;
-		padding: var(--ren-space-lg);
-		color: var(--ren-color-text);
-		line-height: var(--ren-line-height-normal);
-		background: var(--ren-color-surface);
-		overflow-x: hidden;
-		overflow-y: auto;
-		min-width: 0;
-		min-height: 0;
+		min-block-size: 0;
+		padding: var(--ren-space-2xs) var(--ren-dialog-pad) var(--ren-dialog-pad);
+		overflow: hidden auto;
 		overscroll-behavior: contain;
+		background:
+			var(--ren-dialog-cover) top / 100% 1px local no-repeat,
+			var(--ren-dialog-cover) bottom / 100% 1px local no-repeat,
+			var(--ren-dialog-line) top / 100% 1px no-repeat,
+			var(--ren-dialog-line) bottom / 100% 1px no-repeat;
+	}
+
+	.ren-dialog__content:first-child {
+		padding-block-start: var(--ren-dialog-pad);
 	}
 
 	.ren-dialog__footer {
 		display: flex;
+		flex-wrap: wrap;
+		flex-shrink: 0;
 		align-items: center;
 		justify-content: flex-end;
-		gap: var(--ren-space-md);
-		padding: var(--ren-space-lg);
-		border-top: var(--ren-border-width-thin) solid var(--ren-color-border);
-		flex-shrink: 0;
-		background: var(--ren-color-surface-raised);
-		border-bottom-left-radius: var(--ren-surface-radius-local);
-		border-bottom-right-radius: var(--ren-surface-radius-local);
+		gap: var(--ren-space-xs);
+		padding: var(--ren-space-md) var(--ren-dialog-pad);
 	}
 
-	@media (max-width: 48rem) {
-		.ren-dialog-overlay {
-			--ren-dialog-overlay-padding: var(--ren-dialog-overlay-padding-mobile);
-			align-items: center;
-		}
-
+	/* A sheet where a thumb reaches; its actions share the width. */
+	@media (pointer: coarse) and (max-width: 40rem) {
 		.ren-dialog {
-			max-width: var(--ren-dialog-mobile-max-width);
-			max-height: var(--ren-dialog-mobile-max-height);
-			--ren-surface-radius-local: var(--ren-layout-floating-radius-mobile);
+			--ren-dialog-edge: var(--ren-space-xs);
+			--ren-dialog-pad: var(--ren-space-md);
+			--ren-dialog-translate: 0 var(--ren-space-xl);
+			--ren-dialog-scale: 1;
+			max-inline-size: none;
+			margin-block-end: max(
+				var(--ren-dialog-edge),
+				var(--ren-safe-area-bottom)
+			);
 		}
 
-		.ren-dialog--full-screen {
-			height: var(--ren-dialog-full-height);
-			max-height: var(--ren-dialog-full-height);
-			--ren-surface-radius-local: var(--ren-radius-none);
+		.ren-dialog__footer > :global(*) {
+			flex: 1 1 auto;
 		}
+	}
 
-		.ren-dialog__header {
-			padding: var(--ren-space-md);
-		}
-
-		.ren-dialog__content {
-			padding: var(--ren-space-md);
-		}
-
-		.ren-dialog__footer {
-			padding: var(--ren-space-md);
-			flex-direction: column-reverse;
-			gap: var(--ren-space-sm);
-		}
-
-		.ren-dialog__footer :global(.ren-button) {
-			width: 100%;
-		}
+	.ren-dialog--full-screen {
+		--ren-surface-radius-local: 0;
+		--ren-surface-border: 0;
+		inline-size: 100%;
+		max-inline-size: none;
+		block-size: 100dvh;
+		max-block-size: none;
+		margin: 0;
+		padding: var(--ren-safe-area-top) var(--ren-safe-area-right)
+			var(--ren-safe-area-bottom) var(--ren-safe-area-left);
 	}
 </style>

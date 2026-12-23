@@ -1,271 +1,244 @@
 <script lang="ts">
-	import Image from '../Image/Image.svelte';
+	import '../../styles/identity.css';
+	import Icon from '../Icon/Icon.svelte';
+	import IconTile from '../IconTile/IconTile.svelte';
 	import type { CardProps } from './types';
 
 	const {
-		clickable = false,
+		title,
+		eyebrow,
+		description,
+		icon,
+		color = 'primary',
+		lit = false,
+		level = 3,
+		actions,
 		href,
 		target,
 		rel,
-		hoverable,
+		onclick,
 		selected,
 		image,
+		imageAlt = '',
 		imageHeight,
-		imageAlt,
-		title,
-		subtitle,
-		spaced = false,
-		class: className,
-		style,
-		'aria-label': ariaLabel,
-		onclick,
-		children,
 		media,
 		header,
-		footer
+		children,
+		footer,
+		spaced = true,
+		'aria-label': ariaLabel,
+		class: className,
+		style
 	}: CardProps = $props();
 
-	const tag = $derived(href !== undefined ? 'a' : clickable ? 'button' : 'div');
-	// A button may only hold phrasing content, so its sections become spans.
-	const part = $derived(tag === 'button' ? 'span' : 'div');
-	const interactive = $derived(tag !== 'div');
+	const uid = $props.id();
+	const contentId = `ren-card-${uid}-content`;
+	const interactive = $derived(href !== undefined || Boolean(onclick));
+	const inTitle = $derived(Boolean(title) && !header);
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions (`onclick` only reaches the native <a> or <button> branches.) -->
-<svelte:element
-	this={tag}
-	{href}
-	target={href && target}
-	rel={href && (target === '_blank' ? (rel ?? 'noopener noreferrer') : rel)}
-	type={tag === 'button' ? 'button' : undefined}
+<!-- The title is the target when there is one; otherwise the content names it. -->
+{#snippet link(text?: string)}
+	{@const leads = href !== undefined}
+	<svelte:element
+		this={leads ? 'a' : 'button'}
+		{...leads
+			? {
+					href,
+					target,
+					rel: target === '_blank' ? (rel ?? 'noopener noreferrer') : rel,
+					'aria-current': selected || undefined
+				}
+			: { type: 'button', 'aria-pressed': selected }}
+		class="ren-identity__link"
+		aria-label={ariaLabel}
+		aria-labelledby={text || ariaLabel ? undefined : contentId}
+		{onclick}>{text}</svelte:element
+	>
+{/snippet}
+
+<div
 	class={[
 		'ren-card',
 		interactive && 'ren-card--interactive',
-		(hoverable ?? (interactive || media || image)) && 'ren-card--hoverable',
 		selected && 'ren-card--selected',
-		spaced && 'ren-card--spaced',
+		lit && 'ren-card--lit',
+		(lit || selected) && `ren-tone ren-tone--${selected ? 'primary' : color}`,
 		className
 	]}
 	{style}
 	style:--ren-card-image-height={imageHeight && `${imageHeight}px`}
-	aria-label={ariaLabel}
-	aria-current={href && selected ? 'true' : undefined}
-	aria-pressed={tag === 'button' ? selected : undefined}
-	onclick={interactive ? onclick : undefined}
+	aria-current={(selected && !interactive) || undefined}
 >
 	{#if media || image}
-		<svelte:element this={part} class="ren-card__media">
+		<div class="ren-card__media">
 			{#if media}
 				{@render media()}
-			{:else if image && part === 'span'}
-				<!-- Phrasing content only inside a button card. -->
-				<img
-					class="ren-card__image"
-					src={image}
-					alt={imageAlt ?? ''}
-					loading="lazy"
-					decoding="async"
-				/>
-			{:else if image}
-				<Image
-					src={image}
-					alt={imageAlt ?? ''}
-					radius="none"
-					class="ren-card__image"
-				/>
+			{:else}
+				<img src={image} alt={imageAlt} loading="lazy" decoding="async" />
 			{/if}
-		</svelte:element>
+		</div>
 	{/if}
 
-	{#if header || title || subtitle}
-		<svelte:element this={part} class="ren-card__header">
-			{#if header}
-				{@render header()}
-			{:else}
-				{#if title}
-					<svelte:element
-						this={part === 'span' ? 'span' : 'h4'}
-						class="ren-card__title">{title}</svelte:element
-					>
-				{/if}
-				{#if subtitle}
-					<svelte:element
-						this={part === 'span' ? 'span' : 'p'}
-						class="ren-card__subtitle">{subtitle}</svelte:element
-					>
-				{/if}
+	{#if header}
+		<div class="ren-card__header">{@render header()}</div>
+	{:else if title}
+		<div
+			class="ren-card__header ren-identity ren-identity--lg ren-tone ren-tone--{color}"
+		>
+			{#if icon && interactive}
+				<IconTile {icon} {color} />
+			{:else if icon}
+				<Icon {icon} class="ren-identity__glyph" />
 			{/if}
-		</svelte:element>
+			<hgroup class="ren-identity__text">
+				{#if eyebrow}<p class="ren-identity__detail">{eyebrow}</p>{/if}
+				<svelte:element this={`h${level}`} class="ren-identity__name">
+					{#if interactive}{@render link(title)}{:else}{title}{/if}
+				</svelte:element>
+				{#if description}<p class="ren-identity__detail">{description}</p>{/if}
+			</hgroup>
+			{#if actions}
+				<div class="ren-identity__end ren-card__above">{@render actions()}</div>
+			{/if}
+		</div>
 	{/if}
 
 	{#if children}
-		<svelte:element this={part} class="ren-card__content">
+		<div
+			id={interactive && !inTitle ? contentId : undefined}
+			class={['ren-card__content', spaced && 'ren-card__content--spaced']}
+		>
 			{@render children()}
-		</svelte:element>
+		</div>
 	{/if}
 
+	{#if interactive && !inTitle}{@render link()}{/if}
+
 	{#if footer}
-		<svelte:element this={part} class="ren-card__footer">
-			{@render footer()}
-		</svelte:element>
+		<div class="ren-card__footer ren-card__above">{@render footer()}</div>
 	{/if}
-</svelte:element>
+</div>
 
 <style>
 	.ren-card {
-		--ren-surface-bg: var(--ren-card-surface-bg, var(--ren-color-surface-card));
-		--ren-surface-shadow: var(--ren-card-surface-shadow, var(--ren-shadow-sm));
+		--ren-card-pad: calc(var(--ren-space-md) + var(--ren-space-2xs));
+		--ren-surface-bg: var(--ren-color-surface);
 		position: relative;
-		min-width: 0;
-		overflow: hidden;
+		isolation: isolate;
 		display: flex;
 		flex-direction: column;
+		inline-size: 100%;
+		min-inline-size: 0;
+		overflow: hidden;
 		transition: var(--ren-transition-interactive);
-		width: 100%;
-		text-align: start;
-		color: var(--ren-color-text);
-		appearance: none;
-		font: inherit;
-		text-decoration: none;
-		padding: 0;
-		isolation: isolate;
 	}
 
-	.ren-card > * {
-		position: relative;
-		z-index: 1;
-	}
-
-	/* Interactive state */
-	.ren-card--interactive {
-		cursor: pointer;
-		outline: var(--ren-border-width-thick) solid transparent;
-	}
-
-	.ren-card--interactive:focus-visible {
-		--ren-surface-hover: 1;
-		outline-color: transparent;
-		border-color: var(--ren-color-border-interactive);
-		box-shadow: var(--ren-focus-ring), var(--ren-shadow-md);
-	}
-
-	.ren-card--hoverable:hover {
-		transform: translateY(var(--ren-interactive-lift));
-		border-color: var(--ren-color-border-interactive);
-		background: var(--ren-color-surface-card-hover);
-		box-shadow: var(--ren-shadow-md);
-	}
-
-	@media (hover: hover) {
-		.ren-card--hoverable:hover {
-			--ren-surface-hover: 1;
+	@media (max-width: 48rem) {
+		.ren-card {
+			--ren-card-pad: var(--ren-space-md);
 		}
 	}
 
-	.ren-card--interactive:active {
-		transform: translateY(0);
-		box-shadow: var(--ren-shadow-sm);
+	/* Sections share one inset and never pad twice between them. */
+	.ren-card__header,
+	.ren-card__content,
+	.ren-card__footer {
+		position: relative;
+		padding: var(--ren-card-pad);
 	}
 
-	.ren-card--selected,
-	.ren-card--selected:hover {
-		--ren-surface-border: var(--ren-border-width-base) solid
-			var(--ren-color-primary);
-		--ren-surface-shadow: var(--ren-shadow-md);
-		border-color: var(--ren-color-primary);
+	.ren-card__header + .ren-card__content {
+		padding-block-start: 0;
 	}
 
-	/* Spaced content */
-	.ren-card--spaced .ren-card__content {
+	.ren-card__content {
+		flex: 1;
+		min-inline-size: 0;
+	}
+
+	.ren-card__content--spaced {
 		display: flex;
 		flex-direction: column;
 		gap: var(--ren-space-md);
 	}
 
-	/* Image */
+	/* Equal-height media cards keep their body aligned below variable titles. */
+	.ren-card__media + .ren-card__header + .ren-card__content {
+		flex: none;
+		margin-block-start: auto;
+	}
+
+	.ren-card__footer {
+		padding-block: var(--ren-space-sm);
+		border-block-start: var(--ren-border-width-thin) solid
+			var(--ren-color-border);
+	}
+
 	.ren-card__media {
-		width: 100%;
-		height: var(--ren-card-image-height, var(--ren-card-media-height));
-		overflow: hidden;
-		flex-shrink: 0;
 		position: relative;
+		flex-shrink: 0;
+		block-size: var(--ren-card-image-height, var(--ren-card-media-height));
+		overflow: hidden;
 		background: var(--ren-color-background-secondary);
-		border-bottom: var(--ren-border-width-thin) solid var(--ren-color-border);
 	}
 
-	.ren-card__media :global(.ren-card__image) {
-		width: 100%;
-		height: 100%;
+	.ren-card__media > img {
 		display: block;
+		inline-size: 100%;
+		block-size: 100%;
 		object-fit: cover;
+		transition: scale var(--ren-duration-slow) var(--ren-easing-default);
 	}
 
-	.ren-card--hoverable:hover .ren-card__media :global(.ren-image img) {
-		transform: scale(var(--ren-card-media-hover-scale));
+	/* A target rises to meet the pointer; what it holds answers with it. */
+	.ren-card--interactive {
+		cursor: pointer;
 	}
 
-	/* Sections (spans inside a button card, so display is explicit) */
-	.ren-card__media,
-	.ren-card__content,
-	.ren-card__footer,
-	.ren-card__title,
-	.ren-card__subtitle {
-		display: block;
+	.ren-card--interactive .ren-card__header,
+	.ren-card--interactive .ren-card__content {
+		position: static;
 	}
 
-	.ren-card__header,
-	.ren-card__content,
-	.ren-card__footer {
-		padding: var(--ren-space-lg);
+	.ren-card--interactive .ren-card__above,
+	.ren-card--interactive
+		.ren-card__content
+		:global(:is(a, button, input, select, textarea, label, summary)) {
+		position: relative;
+		z-index: 1;
 	}
 
-	.ren-card__header {
-		display: grid;
-		gap: var(--ren-space-2xs);
-		padding-bottom: var(--ren-space-xs);
+	.ren-card--interactive:has(:global(.ren-identity__link:focus-visible)) {
+		--ren-surface-hover: 1;
 	}
 
-	.ren-card__header:last-child {
-		padding-bottom: var(--ren-space-lg);
-	}
-
-	.ren-card__content {
-		flex: 1;
-		min-width: 0;
-		padding-top: var(--ren-space-sm);
-		padding-bottom: var(--ren-space-lg);
-	}
-
-	/* Comfortable breathing room when content leads (no header) or follows the image,
-	   instead of relying on :first-child which fails whenever an image is rendered. */
-	.ren-card__media + .ren-card__content,
-	.ren-card__content:first-child {
-		padding-top: var(--ren-space-lg);
-	}
-
-	.ren-card__footer {
-		padding-top: var(--ren-space-md);
-		border-top: var(--ren-border-width-thin) solid var(--ren-color-border);
-	}
-
-	/* Typography */
-	.ren-card__title {
-		color: var(--ren-color-text);
-		line-height: var(--ren-line-height-tight);
-		font-size: var(--ren-font-size-lg);
-		font-weight: var(--ren-font-weight-semibold);
-	}
-
-	.ren-card__subtitle {
-		color: var(--ren-color-text-muted);
-		font-size: var(--ren-font-size-sm);
-		line-height: var(--ren-line-height-normal);
-	}
-
-	@media (forced-colors: active) {
-		.ren-card--interactive:focus-visible {
-			outline-color: CanvasText;
-			box-shadow: none;
+	@media (hover: hover) {
+		.ren-card--interactive:hover {
+			--ren-surface-hover: 1;
+			--ren-surface-shadow: var(--ren-shadow-lg);
+			border-color: var(--ren-color-border-strong);
+			transform: translateY(calc(var(--ren-interactive-lift) * 2));
 		}
+
+		.ren-card--interactive:hover > .ren-card__media > img {
+			scale: var(--ren-interactive-zoom-scale);
+		}
+	}
+
+	.ren-card--interactive:active {
+		--ren-surface-shadow: var(--ren-shadow-sm);
+		transform: none;
+	}
+
+	.ren-card--lit {
+		background: linear-gradient(120deg, var(--ren-tone-soft), transparent 60%)
+			var(--ren-surface-bg);
+	}
+
+	/* The selection ring spans the image without changing layout. */
+	.ren-card--selected {
+		outline: var(--ren-border-width-thick) solid var(--ren-control-accent);
+		outline-offset: calc(-1 * var(--ren-border-width-thin));
 	}
 </style>

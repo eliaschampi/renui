@@ -1,13 +1,9 @@
 <script module lang="ts">
-	import * as en from '../../i18n/en';
 	import { renDriveEn } from '../../i18n/drive';
-
-	const COPY = { ...renDriveEn, close: en.close };
 </script>
 
 <script lang="ts">
 	import HardDrive from '@lucide/svelte/icons/hard-drive';
-	import { CloseButton } from '../CloseButton';
 	import { List, ListItem } from '../List';
 	import { Progress } from '../Progress';
 	import { SegmentedControl } from '../SegmentedControl';
@@ -31,29 +27,23 @@
 		currentScope?: DriveScope;
 		selectedMenu: DriveMenuOption | null;
 		storageInfo: StorageInfo;
-		closable?: boolean;
 		showScopeControl?: boolean;
 		onscopechange?: (scope: DriveScope) => void;
 		onmenuselect?: (menu: DriveMenuOption | null) => void;
-		onclose?: () => void;
 	}
 
 	const {
 		currentScope,
 		selectedMenu,
 		storageInfo,
-		closable = false,
 		showScopeControl = currentScope !== undefined,
 		onscopechange,
-		onmenuselect,
-		onclose
+		onmenuselect
 	}: Props = $props();
 
-	const i18n = useRenLocale(COPY);
+	const i18n = useRenLocale(renDriveEn);
 	const menuOptions = $derived(getDriveMenuOptions(i18n.t));
 	const scopeOptions = $derived(getDriveScopeSegmentOptions(i18n.t));
-	const effectiveScope = $derived(currentScope ?? 'shared');
-	const isMyDriveActive = $derived(!selectedMenu);
 	const storageColor = $derived(
 		storageInfo.percentage >= 95
 			? 'danger'
@@ -63,112 +53,79 @@
 	);
 </script>
 
-{#if closable}
-	<div class="ren-drive-sidebar__header">
-		<span class="ren-drive-sidebar__title">{i18n.t.driveTitle}</span>
-		<CloseButton label={i18n.t.close} onclick={onclose} />
-	</div>
-{/if}
+{#snippet place(menu: DriveMenuOption)}
+	<ListItem
+		title={menu.name}
+		description={menu.description}
+		icon={menu.icon}
+		selected={selectedMenu?.value === menu.value}
+		onclick={() => onmenuselect?.(menu)}
+	/>
+{/snippet}
 
-{#if showScopeControl}
-	<div class="ren-page-sidebar__section">
-		<p class="ren-page-sidebar__label">{i18n.t.driveScope}</p>
-		<div class="ren-drive-sidebar__scope">
-			<SegmentedControl
-				value={effectiveScope}
-				options={scopeOptions}
-				color="info"
-				fullWidth
-				aria-label={i18n.t.driveScopeLabel}
-				onchange={(value) => {
-					if (typeof value === 'string' && isValidDriveScope(value)) {
-						onscopechange?.(value);
-					}
-				}}
-			/>
-		</div>
-	</div>
-{/if}
-
-<div class="ren-page-sidebar__section">
-	<p class="ren-page-sidebar__label">{i18n.t.driveNavigation}</p>
-	<List
-		size="sm"
-		color="primary"
-		class="ren-drive-sidebar__nav ren-scroll-contain"
-	>
-		<ListItem
-			title={i18n.t.driveMyDrive}
-			description={i18n.t.driveMyDriveHint}
-			icon={HardDrive}
-			selected={isMyDriveActive}
-			onclick={() => onmenuselect?.(null)}
+<div class="ren-drive-sidebar">
+	{#if showScopeControl}
+		<SegmentedControl
+			value={currentScope ?? 'shared'}
+			options={scopeOptions}
+			fullWidth
+			aria-label={i18n.t.driveScopeLabel}
+			onchange={(value) => {
+				if (typeof value === 'string' && isValidDriveScope(value)) {
+					onscopechange?.(value);
+				}
+			}}
 		/>
-		{#each menuOptions.main as menu (menu.value)}
-			<ListItem
-				title={menu.name}
-				description={menu.description}
-				icon={menu.icon}
-				selected={selectedMenu?.value === menu.value}
-				onclick={() => onmenuselect?.(menu)}
-			/>
-		{/each}
-		{#each menuOptions.trash as menu (menu.value)}
-			<ListItem
-				title={menu.name}
-				description={menu.description}
-				icon={menu.icon}
-				selected={selectedMenu?.value === menu.value}
-				onclick={() => onmenuselect?.(menu)}
-			/>
-		{/each}
-	</List>
-</div>
+	{/if}
 
-<div class="ren-page-sidebar__section">
-	<p class="ren-page-sidebar__label">{i18n.t.driveStorage}</p>
-	<Progress value={storageInfo.percentage} color={storageColor} />
-	<div class="ren-drive-sidebar__storage-meta">
-		<span class="ren-drive-sidebar__meta">
-			{i18n.t.driveStorageUsage(
-				formatFileSize(storageInfo.used),
-				formatFileSize(storageInfo.total)
-			)}
-		</span>
-		<span class="ren-drive-sidebar__meta">{storageInfo.percentage}%</span>
+	<div role="group" aria-label={i18n.t.driveNavigation}>
+		<List size="sm">
+			<ListItem
+				title={i18n.t.driveMyDrive}
+				description={i18n.t.driveMyDriveHint}
+				icon={HardDrive}
+				selected={!selectedMenu}
+				onclick={() => onmenuselect?.(null)}
+			/>
+			{#each menuOptions.main as menu (menu.value)}{@render place(menu)}{/each}
+			{#each menuOptions.trash as menu (menu.value)}{@render place(menu)}{/each}
+		</List>
+	</div>
+
+	<div>
+		<Progress
+			value={storageInfo.percentage}
+			color={storageColor}
+			aria-label={i18n.t.driveStorage}
+		/>
+		<p class="ren-drive-sidebar__storage">
+			<span>
+				{i18n.t.driveStorageUsage(
+					formatFileSize(storageInfo.used),
+					formatFileSize(storageInfo.total)
+				)}
+			</span>
+			<span>{storageInfo.percentage}%</span>
+		</p>
 	</div>
 </div>
 
 <style>
-	.ren-drive-sidebar__title {
-		font-size: var(--ren-font-size-sm);
-		font-weight: var(--ren-font-weight-bold);
+	.ren-drive-sidebar {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ren-space-md);
 	}
 
-	.ren-drive-sidebar__meta {
+	.ren-drive-sidebar__storage {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ren-space-sm);
+		margin-block-start: var(--ren-space-xs);
 		color: var(--ren-color-text-muted);
-		font-size: var(--ren-font-size-xs);
-	}
-
-	:global(.ren-drive-sidebar__nav) {
-		max-height: var(--ren-drive-sidebar-nav-max-height);
-		overflow-x: hidden;
-		overflow-y: auto;
-	}
-
-	.ren-drive-sidebar__scope {
-		width: 100%;
-	}
-
-	.ren-drive-sidebar__header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	.ren-drive-sidebar__storage-meta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
+		font-variant-numeric: tabular-nums;
 	}
 </style>

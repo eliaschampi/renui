@@ -2,6 +2,198 @@
 
 Changes for applications upgrading RenUI, including the package rename from Lumi UI 1.x.
 
+## 2.3 → 3.0.0
+
+A **breaking release**: names say what things are, the browser does what used to take JavaScript, and every measure sits on a whole pixel. There are no aliases and no compatibility layer; a codemod rewrites what can be decided by a program and lists the rest with its place.
+
+### Update an app
+
+1. Start from the locked 2.3.x release with a clean working tree and passing checks. Save screenshots with the same data, permissions and theme you will use for comparison.
+2. From a RenUI checkout, run the codemod. It works on the app's git files, tracked or not, and exits 1 while something needs a decision.
+
+   ```bash
+   node scripts/migrate-3.0.mjs <app-dir>           # dry run: every change and problem
+   node scripts/migrate-3.0.mjs <app-dir> --write   # rewrite the files
+   node scripts/migrate-3.0.mjs <app-dir> --list    # name every place, not the first three
+   ```
+
+3. Go through its `error:` and `manual:` lines with the recipes below.
+4. Install, format, and run the type check, the build and the tests. The type check finds what travels inside objects, which the codemod does not follow.
+5. Read the app in both themes and on a phone. [What changes on screen](#what-changes-on-screen) lists what to expect.
+
+Browsers: Chrome and Edge 131, Safari 26, Firefox 147 ([Baseline 2026](../README.md#browser-support)). RenUI has no fallback for older ones.
+
+### Migración de Aeduca y FactSur
+
+Migra una aplicación a la vez en una rama limpia. Conserva las rutas, las acciones, los permisos y los colores del producto. Antes del cambio captura una lista, un formulario y una pantalla con importes en claro y oscuro a 390 y 1366 px. Incluye nombres largos y una cuenta con permisos limitados.
+
+Desde RenUI, elige una de las dos rutas. Mantén el manifiesto en 2.x hasta ejecutar la conversión.
+
+```bash
+app=../aeduca
+# Para FactSur usa app=../factsur/web
+node scripts/migrate-3.0.mjs "$app" --list
+node scripts/migrate-3.0.mjs "$app" --write --list
+git -C "$app" diff --stat
+```
+
+El código de salida 1 indica que quedan decisiones pendientes y puede aparecer tras escribir los archivos. La versión 3 del manifiesto cambia el script a modo de comprobación. Revisa cada diagnóstico en su contexto. Si la versión aún no está publicada, prueba un paquete local generado con `pnpm pack` en una copia desechable. Para integrar, instala la versión publicada y confirma el manifiesto y el lockfile juntos, sin rutas locales.
+
+**Primero el marco compartido.** Carga `@renui/svelte/styles` una vez y conserva las semillas de marca después de los estilos. Retira `styles/patterns.css`. Usa un solo `AppShell` para barra, navegación y contenido. Comprueba navegación móvil, teclado y vuelta atrás antes de continuar. Si falta una capacidad compartida, corrígela en RenUI con una prueba. Evita selectores privados, copias de componentes y ajustes CSS por pantalla.
+
+**Aeduca**
+
+- En `resources/js/Layouts/DashboardLayout.svelte`, pasa a `AppShell` los enlaces visibles de `lib/navigation.ts`. Conserva el enlace activo más específico, el portal del alumno, el contador de mensajes y la delegación de enlaces de Inertia. Una pulsación debe producir una sola visita.
+- En Sedes conserva el dato interactivo. Sustituye el botón que envolvía `InfoItem` y su snippet por el siguiente bloque. La ficha conserva el valor cuando no hay permiso para abrirla. Mantén las acciones de elegir y editar aparte.
+- En Ciclos usa el encabezado de `Card` para el nombre y su pie para acciones. Compara las barras de progreso entre títulos de una y tres líneas. Verifica que cambiar de pestaña conserve las ediciones. En Caja usa `Facts` con un `Fact` por importe y comprueba el ocultamiento de saldos, los filtros y la exportación.
+
+```svelte
+<Fact
+	label="Usuarios asignados"
+	icon={UsersIcon}
+	color="info"
+	value={branch.employees_count ?? 0}
+	aria-label={`Usuarios asignados a ${branch.name}: ${branch.employees_count ?? 0}`}
+	onclick={can_view_catalog ? () => usersDialog?.open(branch) : undefined}
+/>
+```
+
+**FactSur Web**
+
+- En `src/routes/(app)/[tenant=slug]/+layout.svelte` conserva el slug, los permisos y la sección activa. Elimina el layout padre únicamente si al quitar la importación de patrones solo reenvía `children`. En `CompanySwitcher` usa `SidebarHeader` como disparador y comprueba tanto el acceso a la misma sección como el regreso al inicio de la empresa de destino cuando corresponda.
+- Migra `FilteredPage` una vez. Usa `Heading` para título y acciones, y `PageSidebar` para filtros y resultados. Evita duplicar el disparador móvil. Comprueba que a 390 px sigan accesibles filtros, menú y acción principal. Conserva la paleta azul y orquídea en `ren-theme.css`.
+- Verifica `MoneyCard` con importes largos, el cambio de empresa y el menú dentro del diálogo de venta. La prueba aislada de una tarjeta no cubre el flujo de venta.
+
+**Cierre.** Repite `node scripts/migrate-3.0.mjs "$app" --list` y resuelve los diagnósticos. Ejecuta los controles del proyecto y `pnpm --dir "$app" run check` y `pnpm --dir "$app" run build`. Compara las mismas capturas y acciones antes de extender el cambio. Mide por separado los bytes transferidos y la respuesta a las interacciones.
+
+### Names
+
+| 2.x                                   | 3.0                    | Why                                                                          |
+| ------------------------------------- | ---------------------- | ---------------------------------------------------------------------------- |
+| `PageHeader`, `Title`                 | `Heading` with `level` | One heading for a page (1) and a section (2, 3…); the size follows the level |
+| `InfoItem`                            | `Fact`, inside `Facts` | A name and its value: a `<dl>`, not a grid of `<div>`s                       |
+| `UserInfo`                            | `Person`               | Someone, by their face and name                                              |
+| `IconBadge`                           | `IconTile`             | A tile holding an icon; a badge counts things                                |
+| `DashboardSection`, `QuickAccessCard` | `Card`                 | They were cards                                                              |
+| `Sidebar`, `SidebarItem`, `Navbar`    | `AppShell`             | One frame drawn from your data                                               |
+| `subtitle`                            | `description`          | One word for the second line, everywhere                                     |
+| `iconColor`                           | `color`                | A component has one tone                                                     |
+
+### Recipes
+
+**The frame of an app.** `AppShell` takes the navigation as data and draws the column, its rail, the drawer of a phone, the bar and `<main>`. Remove the layout classes, the overlay, the collapsed and open states and their effects.
+
+```svelte
+<AppShell {items} bind:rail title={page.data.title}>
+	{#snippet header()}
+		<SidebarHeader name={user.name} description={user.role} src={user.photo} />
+	{/snippet}
+	{#snippet actions()}
+		<UserMenu {user} />
+	{/snippet}
+	{@render children()}
+</AppShell>
+```
+
+An item is a link (`label`, `href`, `icon`, `current`, `badge`) or a group (`label`, `icon`, `items`). The document scrolls now, not a box inside the shell: SvelteKit restores and resets the position by itself, and `position: sticky` counts from `--ren-sticky-top`, the height of the bar. With a router that needs its own call, such as Inertia's, use `onnavigate`.
+
+Where the header switches something, such as the company or the branch, it is the button itself: give `SidebarHeader` an `onclick`, or make it the trigger of a `Dropdown` with `{#snippet trigger(props)}<SidebarHeader {...props} … />{/snippet}`.
+
+**The account menu.** A `Person` as the first thing in the `content` of a `Dropdown`, then its `DropdownItem`s.
+
+**A page with a side.** `PageSidebar` holds both columns, and on a phone draws the button that opens the side in a drawer. Remove the two-column classes, the button in the heading and, unless something else opens it, the state.
+
+```svelte
+<PageSidebar title="Payment filters" bind:open={filtersOpen}>
+	{#snippet sidebar()}
+		<Fieldset legend="State">…</Fieldset>
+	{/snippet}
+	<Table … />
+</PageSidebar>
+```
+
+A side that is no drawer, such as the card of a person beside their record, is a `ren-grid ren-grid--aside`: the narrow column is the second one, or an `<aside>` that comes first.
+
+**What the page is about** (`ren-filter-summary`). A `Card` lit by its tone. `--secondary`, `--warning`… become `color`, `__meta` becomes `actions`; `--compact` and `--split` need nothing.
+
+```svelte
+<Card
+	lit
+	level={2}
+	color="secondary"
+	eyebrow="Current list"
+	title={section}
+	description={cycle}
+>
+	{#snippet actions()}<Chip color="primary">{total} enrolled</Chip>{/snippet}
+</Card>
+```
+
+**A section and its actions** (`ren-section-toolbar`). `<Heading level={2} title description>` with `actions`, or the `title`, `description` and `actions` of the `Card` that holds it.
+
+**A name and its detail.** Two spans in a stack become the text and a `<small>`. In a cell of a `Table` that is all; elsewhere give the pair its own block.
+
+```svelte
+<td>{row.name}<small>DNI {row.dni}</small></td>
+<td><a href="/students/{row.code}">{row.name}</a><small>{row.phone}</small></td>
+```
+
+With a face it is a `Person` (`name`, `description`, `src`, `href`, `size="sm"` in a table).
+
+**Rows** (`ren-item-row`, `ren-metric-rank-row`, `ren-result-list`). `List` with `ListItem`: `title`, `description`, `leading`, `trailing`, and `href` or `onclick` with `selected` when the row is a choice. `maxHeight` makes it scroll.
+
+**Fields and buttons in a line** (`ren-form-action-row`, `ren-inline-filters`, `ren-toolbar-field`). Put them straight inside `ren-field-row`; a field sizes itself, so its wrapper goes. A field in the `actions` of a `Card` or a `Heading` needs no wrapper either.
+
+**Groups of a sidebar** (`ren-page-sidebar__section` and `__label`). `<Fieldset legend>` around fields, or a `List` that starts with a `ListHeader`.
+
+**A total** (`ren-total-box`). The `tfoot` snippet of the `Table` it sums up.
+
+**A dialog that works.** `persistent`, `hideClose` and `closeOnEscape` with the same flag are `busy`: nothing closes the dialog until it is done. `persistent` alone keeps a draft: only its buttons close it, not Escape or a press outside.
+
+**The brand.** The default colors changed. To keep those of 2.x, declare the seeds the codemod prints:
+
+```css
+:root {
+	--ren-brand-primary: oklch(54% 0.21 261);
+	--ren-brand-secondary: oklch(54% 0.21 322);
+	--ren-status-danger: oklch(54% 0.21 24);
+	--ren-status-info: oklch(54% 0.09 210);
+}
+```
+
+### Gone
+
+| 2.x                                                | 3.0                                                                                      |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `styles/patterns.css` and its layer `ren.patterns` | Remove the import; the recipes above replace its classes                                 |
+| `portal`                                           | A popover or a `<dialog>` lies above the page without moving in it                       |
+| `--ren-z-*`                                        | What opens over the page is in the top layer, above every number: count your own from 1  |
+| `--ren-focus-ring`, `--ren-control-focus-shadow`   | Remove the rule: the keyboard gets one outline everywhere, and `outline-offset` moves it |
+| `Button variant="gradient"`                        | `filled`, the default                                                                    |
+| `hoverable` and `clickable` of cards               | A card answers the pointer when it has `href` or `onclick`                               |
+| `SegmentedControl iconOnly`                        | Leave out the `label` of an option and give it an `ariaLabel`                            |
+| `Dialog scrollable`, `hideClose`, `closeOnEscape`  | The body always scrolls; see `busy` and `persistent`                                     |
+| `Progress striped`                                 | Nothing                                                                                  |
+| `layout` of `InfoItem`                             | A `Fact` has one layout                                                                  |
+
+### Behavior
+
+- A custom trigger of `Dropdown` has to put its props on a native `<button>` (`Button` and `SidebarHeader` do): the browser opens the menu through `popovertarget`.
+- `Context onopen` receives the event and the data of what was pressed.
+- `Select` and `DatePicker` can be cleared unless they are `required`; `clearable={false}` still decides.
+- `Collapse` is a `<details>`: those that share a `name` close each other, and find-in-page opens them.
+- `Card` is `spaced` by default and `Chip` is `sm`. The codemod writes out `spaced={false}` and `size="md"` where an app relied on the old defaults: look at each and drop it where the new one reads better.
+- An app with its own copy of `RenMessages` gets the changed keys from its type check.
+
+### What changes on screen
+
+- **The root is 16px**, the size the reader chose, not 14px. RenUI drew its scales again for it, on whole pixels; `rem` values of the app's own CSS grow by 14% and are worth a look.
+- **Paper on a canvas.** Cards, level-one headings, navigation and the sticky bar have their own surfaces. The bar shows the current page from the start.
+- **Action color.** All button variants use the primary tone by default. Set `color="secondary"` for a secondary action. Tooltips remain neutral.
+- **Icons take the size of the text or the control that holds them.** `Icon` has no default size of its own.
+- **On a phone** menus, lists and date pickers open as a sheet at the bottom.
+- **Reduced motion** changes things at once, without shorter transitions in between.
+
 ## 2.3.0 → 2.3.1
 
 Patch release. No component props, tokens or entry points are removed or renamed; no code changes are required. Install the exact release with `pnpm add --save-exact @renui/svelte@2.3.1`, then run the app's type check and build.
@@ -102,7 +294,7 @@ Includes the 1.2.1 fixes for narrow table pagination and scroll chaining. The cu
 
 ### Codemod
 
-Run it from a RenUI checkout. The 1.x codemod rewrites the version to 2.2.0 and preserves the existing range operator. A range such as `^2.2.0` allows 2.3.0. Check the [2.3.0 migration](#22--230) if the app uses `TimePicker`.
+It left the repository with 3.0: run it from a RenUI checkout at tag `v2.3.1`. The 1.x codemod rewrites the version to 2.2.0 and preserves the existing range operator. A range such as `^2.2.0` allows 2.3.0. Check the [2.3.0 migration](#22--230) if the app uses `TimePicker`.
 
 ```bash
 node scripts/migrate-2.0.mjs <app-dir>           # dry run: every change and problem

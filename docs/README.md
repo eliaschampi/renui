@@ -17,17 +17,17 @@ Coding agents: [AGENTS.md](../AGENTS.md) → [Agent Guide](./AGENT_GUIDE.md). Wo
 
 ## Authority
 
-| Question                     | Source of truth                                                                                                                                                                                                                                      |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository rules             | [`AGENTS.md`](../AGENTS.md)                                                                                                                                                                                                                          |
-| Entry points, peer versions  | [`package.json`](../package.json)                                                                                                                                                                                                                    |
-| Exported symbols             | Root or subpath `index.ts`                                                                                                                                                                                                                           |
-| Props and snippets           | Component `types.ts` **and** `.svelte` (`types.ts` is not always exhaustive)                                                                                                                                                                         |
-| Tokens and CSS classes       | [`tokens.base.css`](../src/lib/styles/tokens.base.css), [`base.css`](../src/lib/styles/base.css), [`layout.css`](../src/lib/styles/layout.css), [`utilities.css`](../src/lib/styles/utilities.css), [`patterns.css`](../src/lib/styles/patterns.css) |
-| Built-in copy                | [`i18n/en.ts`](../src/lib/i18n/en.ts), [`i18n/es.ts`](../src/lib/i18n/es.ts)                                                                                                                                                                         |
-| Intent and composition       | [Guide](./GUIDE.md)                                                                                                                                                                                                                                  |
-| App integration recipes      | [Consumer reference](./CONSUMER_REFERENCE.md)                                                                                                                                                                                                        |
-| Breaking / visual migrations | [Upgrade](./UPGRADE.md)                                                                                                                                                                                                                              |
+| Question                     | Source of truth                                                                                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository rules             | [`AGENTS.md`](../AGENTS.md)                                                                                                                                                                        |
+| Entry points, peer versions  | [`package.json`](../package.json)                                                                                                                                                                  |
+| Exported symbols             | Root or subpath `index.ts`                                                                                                                                                                         |
+| Props and snippets           | Component `types.ts` **and** `.svelte` (`types.ts` is not always exhaustive)                                                                                                                       |
+| Tokens and CSS classes       | [`tokens.base.css`](../src/lib/styles/tokens.base.css), [`base.css`](../src/lib/styles/base.css), [`layout.css`](../src/lib/styles/layout.css), [`utilities.css`](../src/lib/styles/utilities.css) |
+| Built-in copy                | [`i18n/en.ts`](../src/lib/i18n/en.ts), [`i18n/es.ts`](../src/lib/i18n/es.ts)                                                                                                                       |
+| Intent and composition       | [Guide](./GUIDE.md)                                                                                                                                                                                |
+| App integration recipes      | [Consumer reference](./CONSUMER_REFERENCE.md)                                                                                                                                                      |
+| Breaking / visual migrations | [Upgrade](./UPGRADE.md)                                                                                                                                                                            |
 
 ## When Public Behavior Changes
 

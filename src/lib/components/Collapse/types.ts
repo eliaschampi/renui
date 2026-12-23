@@ -10,11 +10,14 @@ export interface CollapseProps {
 	/** Expanded state (bindable) */
 	open?: boolean;
 
-	/** Accent for focus and the open chevron @default "primary" */
+	/** Accent of focus and of the open chevron @default "primary" */
 	color?: CollapseColor;
 
 	/** @default "md" */
 	size?: CollapseSize;
+
+	/** Panels that share a name open one at a time */
+	name?: string;
 
 	disabled?: boolean;
 

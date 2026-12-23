@@ -1,193 +1,334 @@
-/* RenUI - Base Design Tokens */
-/* Lumen: one accent in, five roles out.
-   Seeds own identity: two brand hues, four status hues, and a light pair (sun,
-   dusk). Everything else is derived. A toned element (.ren-tone, base.css)
-   reads its accent and resolves soft / strong / ink on the fixed OKLCH planes
-   below, plus a beam for anything that measures — so every hue, including a
-   product's own brand, lands with the same weight and the same contrast.
-   Override seeds and plane dials; never reassign derived --ren-color-* tokens. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
+/* RenUI design tokens
+   Lumen: one light, one line, one grid.
+
+   Light  A product sets seeds; every other color is computed from them here and
+          in the tone engine (.ren-tone, base.css). Text, icons and lines dim or
+          lift a seed until it reads 4.5:1, and the text on a solid fill is black
+          or white by measured luminance, so any brand passes AA in both themes.
+   Line   Edges are 1px and icon strokes 1.5px, at every size.
+   Grid   Lengths are rem on a 16px root and land on whole pixels; line heights
+          add a constant to the text size, so lines of text do too.
+
+   Override seeds and dials. Never reassign a derived --ren-color-* token.
+   data-theme works on any element: the subtree gets that theme. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.tokens {
+	/* ========================================================================== */
+	/* SEEDS — the identity of a product                                          */
+	/* ========================================================================== */
 	:root {
-		color-scheme: light;
-
-		/* ========================================================================== */
-		/* COLOR SYSTEM (Light)                                                        */
-		/* ========================================================================== */
-
-		/* --- SEEDS --------------------------------------------------------------- */
-		/* All chromatic roles share one lightness plane (--ren-accent-lightness) and
-		   a chroma ceiling (--ren-accent-chroma-max) so no accent outweighs another.
-		   Every chroma below is inside the sRGB gamut at that lightness — requesting
-		   more makes the browser clip and silently shift hue. Rebrand by moving hue. */
-		--ren-accent-lightness: 54%;
-		--ren-accent-chroma-max: 0.21;
-		--ren-brand-primary: oklch(
-			var(--ren-accent-lightness) min(0.21, var(--ren-accent-chroma-max)) 261
-		); /* azure */
-		--ren-brand-secondary: oklch(
-			var(--ren-accent-lightness) min(0.21, var(--ren-accent-chroma-max)) 322
-		); /* orchid — ceiling-capped */
-		/* Neutrals carry the brand hue at a whisper of chroma: one seed tints the
-		   ink, the canvas and (through the ink) every border and shadow. */
-		--ren-color-neutral: oklch(from var(--ren-brand-primary) 21% 0.03 h);
-		--ren-color-canvas: oklch(from var(--ren-brand-primary) 97.2% 0.008 h);
-		/* The light pair. A beam leans toward the sun at its head and toward dusk at
-		   its tail, on the shorter hue arc — one light source for every accent. */
+		--ren-brand-primary: oklch(58.5% 0.237 29.2); /* ember */
+		--ren-brand-secondary: oklch(38% 0.024 60); /* graphite */
+		--ren-status-success: oklch(54% 0.121 158); /* emerald */
+		--ren-status-warning: oklch(80% 0.162 82); /* amber */
+		--ren-status-danger: oklch(54% 0.195 1); /* crimson, apart from ember */
+		--ren-status-info: oklch(54% 0.15 251); /* azure */
+		/* The light pair: a beam leans toward the sun at its head and toward dusk
+		   at its tail, on the shorter hue arc. */
 		--ren-sun: oklch(88% 0.17 95);
 		--ren-dusk: oklch(38% 0.16 285);
-		/* Single dark-mode accent lift. */
-		--ren-dark-accent-mix: 70%;
-		--ren-color-primary: var(--ren-brand-primary);
+		--ren-color-white: rgb(255, 255, 255);
+		--ren-color-black: rgb(0, 0, 0);
+	}
+
+	/* ========================================================================== */
+	/* DAY — warm paper, white surfaces, depth from shadow                        */
+	/* ========================================================================== */
+	:root,
+	[data-theme='light'] {
+		color-scheme: light;
+		--ren-color-canvas: oklch(96% 0.011 76.6);
+		--ren-color-neutral: oklch(23.3% 0.01 39.3);
+
+		/* Brightest an accent may be as text: 4.5:1 on every light surface. */
+		--ren-accent-luminance: 0.135;
+		--ren-color-primary: color(
+			from var(--ren-brand-primary) xyz-d65
+				calc(x * min(1, var(--ren-accent-luminance) / y))
+				calc(y * min(1, var(--ren-accent-luminance) / y))
+				calc(z * min(1, var(--ren-accent-luminance) / y))
+		);
+		--ren-color-secondary: color(
+			from var(--ren-brand-secondary) xyz-d65
+				calc(x * min(1, var(--ren-accent-luminance) / y))
+				calc(y * min(1, var(--ren-accent-luminance) / y))
+				calc(z * min(1, var(--ren-accent-luminance) / y))
+		);
+		--ren-color-success: color(
+			from var(--ren-status-success) xyz-d65
+				calc(x * min(1, var(--ren-accent-luminance) / y))
+				calc(y * min(1, var(--ren-accent-luminance) / y))
+				calc(z * min(1, var(--ren-accent-luminance) / y))
+		);
+		--ren-color-warning: color(
+			from var(--ren-status-warning) xyz-d65
+				calc(x * min(1, var(--ren-accent-luminance) / y))
+				calc(y * min(1, var(--ren-accent-luminance) / y))
+				calc(z * min(1, var(--ren-accent-luminance) / y))
+		);
+		--ren-color-danger: color(
+			from var(--ren-status-danger) xyz-d65
+				calc(x * min(1, var(--ren-accent-luminance) / y))
+				calc(y * min(1, var(--ren-accent-luminance) / y))
+				calc(z * min(1, var(--ren-accent-luminance) / y))
+		);
+		--ren-color-info: color(
+			from var(--ren-status-info) xyz-d65
+				calc(x * min(1, var(--ren-accent-luminance) / y))
+				calc(y * min(1, var(--ren-accent-luminance) / y))
+				calc(z * min(1, var(--ren-accent-luminance) / y))
+		);
+
+		/* Solid fills keep the seed itself. */
 		--ren-color-primary-solid: var(--ren-brand-primary);
-		--ren-color-secondary: var(--ren-brand-secondary);
 		--ren-color-secondary-solid: var(--ren-brand-secondary);
-
-		/* --- STATUS SEEDS -------------------------------------------------------- */
-		/* Same lightness plane as brand, chroma clamped into sRGB. Hue carries the
-		   semantic identity; warning is the one exception — amber below L≈70% reads
-		   brown, so it keeps its own plane and takes a black foreground. */
-		--ren-status-success: oklch(
-			var(--ren-accent-lightness) min(0.121, var(--ren-accent-chroma-max)) 158
-		); /* emerald — gamut max 0.126 at default lightness */
-		--ren-status-warning: oklch(
-			80% 0.162 82
-		); /* amber fill; ink darkens below */
-		--ren-status-danger: oklch(
-			var(--ren-accent-lightness) min(0.21, var(--ren-accent-chroma-max)) 24
-		); /* vermilion */
-		/* Teal-cyan, not a second blue. Gamut ceiling here is 0.093 — do not raise. */
-		--ren-status-info: oklch(
-			var(--ren-accent-lightness) min(0.09, var(--ren-accent-chroma-max)) 210
-		);
-
-		/* Consumed accents (line, icon, focus on a neutral surface): light = seed;
-		   dark applies --ren-dark-accent-mix. */
-		--ren-color-success: var(--ren-status-success);
-		--ren-color-warning: color-mix(
-			in oklch,
-			var(--ren-status-warning) 68%,
-			var(--ren-color-black)
-		);
-		--ren-color-danger: var(--ren-status-danger);
-		--ren-color-info: var(--ren-status-info);
-		/* Calibrated solids stay invariant while dark-mode accents may brighten. */
 		--ren-color-success-solid: var(--ren-status-success);
 		--ren-color-warning-solid: var(--ren-status-warning);
 		--ren-color-danger-solid: var(--ren-status-danger);
 		--ren-color-info-solid: var(--ren-status-info);
-		--ren-color-white: rgb(255, 255, 255);
-		--ren-color-black: rgb(0, 0, 0);
-		/* Elevation key tracks neutral ink — hue-true shadows without dual RGB seeds. */
+
+		/* "lightness chroma" of each tone role; .ren-tone keeps only the hue of its
+		   accent. soft = tinted container, strong = its hover, pressed or selected
+		   step, ink = content on either. Below 0.02 chroma a browser may drop the
+		   hue, which would read as pink: there the tone goes fully neutral. */
+		--ren-tone-soft-lc: 93.5% min(c, 0.042, max(0, (c - 0.02) * 100));
+		--ren-tone-strong-lc: 88.5% min(c, 0.068, max(0, (c - 0.02) * 100));
+		--ren-tone-ink-lc: 37% min(c, 0.12, max(0, (c - 0.02) * 100));
+
+		--ren-color-surface: var(--ren-color-white);
+		--ren-color-surface-raised: var(--ren-color-white);
+		--ren-color-surface-elevated: var(--ren-color-white);
+
+		/* Dials: how much ink a line, a hover wash and a shadow carry. */
+		--ren-line-strength: 9%;
+		--ren-state-hover-strength: 5%;
 		--ren-color-shadow-key: var(--ren-color-neutral);
+		--ren-shadow-strength: 14%;
+		--ren-elevation-rim-strength: 0%;
+		--ren-control-focus-ring-strength: 22%;
+		--ren-color-overlay: color-mix(
+			in oklch,
+			var(--ren-color-neutral) 38%,
+			transparent
+		);
+	}
 
-		/* --- TONE PLANES --------------------------------------------------------- */
-		/* "lightness chroma" of each derived role; .ren-tone keeps only the hue of
-		   its accent. soft = tinted container, strong = its hover / pressed /
-		   selected step, ink = content on either (≥ 7:1 on soft). */
-		--ren-tone-soft-lc: 93.5% 0.042;
-		--ren-tone-strong-lc: 88.5% 0.068;
-		--ren-tone-ink-lc: 37% 0.12;
+	/* ========================================================================== */
+	/* NIGHT — near black, surfaces rise by lift, an ember glow under them        */
+	/* ========================================================================== */
+	[data-theme='dark'] {
+		color-scheme: dark;
+		--ren-color-canvas: oklch(
+			from var(--ren-brand-primary) 14.5% min(c, 0.004) h
+		);
+		--ren-color-neutral: oklch(
+			from var(--ren-brand-primary) 97% min(c, 0.003) h
+		);
 
-		/* --- DERIVED TEXT -------------------------------------------------------- */
+		/* How much of the seed stays when an accent is lifted for a dark surface. */
+		--ren-dark-accent-mix: 70%;
+		--ren-color-primary: oklch(
+			from
+				color-mix(
+					in oklch,
+					var(--ren-brand-primary) var(--ren-dark-accent-mix),
+					var(--ren-color-white)
+				)
+				max(l, 0.7) c h
+		);
+		--ren-color-secondary: oklch(
+			from
+				color-mix(
+					in oklch,
+					var(--ren-brand-secondary) var(--ren-dark-accent-mix),
+					var(--ren-color-white)
+				)
+				max(l, 0.7) c h
+		);
+		--ren-color-success: oklch(
+			from
+				color-mix(
+					in oklch,
+					var(--ren-status-success) var(--ren-dark-accent-mix),
+					var(--ren-color-white)
+				)
+				max(l, 0.7) c h
+		);
+		--ren-color-warning: oklch(
+			from
+				color-mix(
+					in oklch,
+					var(--ren-status-warning) var(--ren-dark-accent-mix),
+					var(--ren-color-white)
+				)
+				max(l, 0.7) c h
+		);
+		--ren-color-danger: oklch(
+			from
+				color-mix(
+					in oklch,
+					var(--ren-status-danger) var(--ren-dark-accent-mix),
+					var(--ren-color-white)
+				)
+				max(l, 0.7) c h
+		);
+		--ren-color-info: oklch(
+			from
+				color-mix(
+					in oklch,
+					var(--ren-status-info) var(--ren-dark-accent-mix),
+					var(--ren-color-white)
+				)
+				max(l, 0.7) c h
+		);
+
+		/* A near-black brand rises just enough to be seen. */
+		--ren-color-primary-solid: oklch(
+			from var(--ren-brand-primary) max(l, 0.46) c h
+		);
+		--ren-color-secondary-solid: oklch(
+			from var(--ren-brand-secondary) max(l, 0.46) c h
+		);
+		--ren-color-success-solid: oklch(
+			from var(--ren-status-success) max(l, 0.46) c h
+		);
+		--ren-color-warning-solid: oklch(
+			from var(--ren-status-warning) max(l, 0.46) c h
+		);
+		--ren-color-danger-solid: oklch(
+			from var(--ren-status-danger) max(l, 0.46) c h
+		);
+		--ren-color-info-solid: oklch(from var(--ren-status-info) max(l, 0.46) c h);
+
+		--ren-tone-soft-lc: 28% min(c, 0.06, max(0, (c - 0.02) * 100));
+		--ren-tone-strong-lc: 34% min(c, 0.085, max(0, (c - 0.02) * 100));
+		--ren-tone-ink-lc: 87% min(c, 0.085, max(0, (c - 0.02) * 100));
+
+		--ren-color-surface: color-mix(
+			in srgb,
+			var(--ren-color-canvas) 94%,
+			var(--ren-color-white)
+		);
+		--ren-color-surface-raised: color-mix(
+			in srgb,
+			var(--ren-color-canvas) 91%,
+			var(--ren-color-white)
+		);
+		--ren-color-surface-elevated: color-mix(
+			in srgb,
+			var(--ren-color-canvas) 89%,
+			var(--ren-color-white)
+		);
+
+		--ren-line-strength: 11%;
+		--ren-state-hover-strength: 7%;
+		--ren-color-shadow-key: var(--ren-color-black);
+		--ren-shadow-strength: 44%;
+		--ren-elevation-rim-strength: 5%;
+		--ren-control-focus-ring-strength: 28%;
+		--ren-color-overlay: color-mix(
+			in oklch,
+			var(--ren-color-black) 62%,
+			transparent
+		);
+	}
+
+	/* ========================================================================== */
+	/* DERIVED — computed wherever a theme starts                                 */
+	/* ========================================================================== */
+	:root,
+	[data-theme] {
+		/* Text. Muted reads 4.5:1 on every surface, light 3:1 (ticks, dots). */
 		--ren-color-text: var(--ren-color-neutral);
 		--ren-color-text-muted: color-mix(
 			in srgb,
 			var(--ren-color-text) 70%,
 			var(--ren-color-surface)
 		);
-		/* Tertiary ink (range labels, neutral status dots): ≥ 3:1 on surfaces. */
 		--ren-color-text-light: color-mix(
 			in srgb,
 			var(--ren-color-text) 54%,
 			var(--ren-color-surface)
 		);
-		--ren-color-primary-foreground: var(--ren-color-white);
-		--ren-color-secondary-foreground: var(--ren-color-white);
-		--ren-color-success-foreground: var(--ren-color-white);
-		--ren-color-warning-foreground: var(--ren-color-black);
-		--ren-color-danger-foreground: var(--ren-color-white);
-		--ren-color-info-foreground: var(--ren-color-white);
 
-		--ren-color-placeholder: var(--ren-color-text-muted);
+		/* Text on a solid fill: white below the luminance where both read alike,
+		   black above it, so the pair never drops under 4.58:1. */
+		--ren-color-primary-foreground: color(
+			from var(--ren-color-primary-solid) xyz-d65
+				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
+				clamp(0, (0.1791 - y) * 1e4, 1)
+				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+		);
+		--ren-color-secondary-foreground: color(
+			from var(--ren-color-secondary-solid) xyz-d65
+				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
+				clamp(0, (0.1791 - y) * 1e4, 1)
+				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+		);
+		--ren-color-success-foreground: color(
+			from var(--ren-color-success-solid) xyz-d65
+				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
+				clamp(0, (0.1791 - y) * 1e4, 1)
+				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+		);
+		--ren-color-warning-foreground: color(
+			from var(--ren-color-warning-solid) xyz-d65
+				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
+				clamp(0, (0.1791 - y) * 1e4, 1)
+				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+		);
+		--ren-color-danger-foreground: color(
+			from var(--ren-color-danger-solid) xyz-d65
+				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
+				clamp(0, (0.1791 - y) * 1e4, 1)
+				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+		);
+		--ren-color-info-foreground: color(
+			from var(--ren-color-info-solid) xyz-d65
+				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
+				clamp(0, (0.1791 - y) * 1e4, 1)
+				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+		);
 
-		/* --- DERIVED BACKGROUND -------------------------------------------------- */
-		--ren-color-background: var(--ren-color-canvas);
+		/* Surfaces. A recess is the canvas with a little ink. */
 		--ren-color-background-secondary: color-mix(
 			in srgb,
-			var(--ren-color-background) 94%,
+			var(--ren-color-canvas) 95%,
 			var(--ren-color-text)
 		);
-		--ren-color-background-hover: color-mix(
+		--ren-color-surface-inset: color-mix(
 			in srgb,
-			var(--ren-color-background) 88%,
+			var(--ren-color-canvas) 97.5%,
 			var(--ren-color-text)
 		);
-		/* Neutral hover wash for rows, options and quiet controls. Translucent ink,
-		   so it reads on any surface; color is reserved for selection. */
+
+		/* Neutral wash under the pointer: translucent, so it reads on any surface.
+		   Color is kept for selection. */
 		--ren-color-hover: color-mix(
 			in srgb,
 			var(--ren-color-text) var(--ren-state-hover-strength),
 			transparent
 		);
 
-		/* --- DERIVED SURFACE LADDER --------------------------------------------- */
-		/* Light: recessed wells sit below the canvas, every raised surface is the
-		   same clean white and depth comes from elevation. Dark lifts each step. */
-		--ren-color-surface-inset: color-mix(
+		/* Lines. */
+		--ren-color-border-light: color-mix(
 			in srgb,
-			var(--ren-color-background) 95%,
-			var(--ren-color-text)
+			var(--ren-color-text) calc(var(--ren-line-strength) * 0.7),
+			transparent
 		);
-		--ren-color-surface: var(--ren-color-white);
-		--ren-color-surface-card: var(--ren-color-surface);
-		--ren-color-surface-card-hover: var(--ren-color-surface);
-		--ren-color-surface-elevated: var(--ren-color-surface);
-		--ren-color-surface-raised: var(--ren-color-surface);
-		--ren-color-surface-overlay: var(--ren-color-surface);
-
-		/* --- DERIVED BORDERS / RINGS --------------------------------------------- */
 		--ren-color-border: color-mix(
 			in srgb,
-			var(--ren-color-text) 7%,
+			var(--ren-color-text) var(--ren-line-strength),
 			transparent
 		);
 		--ren-color-border-strong: color-mix(
 			in srgb,
-			var(--ren-color-text) 12%,
+			var(--ren-color-text) calc(var(--ren-line-strength) * 2),
 			transparent
-		);
-		--ren-color-border-light: color-mix(
-			in srgb,
-			var(--ren-color-border) 60%,
-			transparent
-		);
-		--ren-color-border-interactive: color-mix(
-			in srgb,
-			var(--ren-color-primary) 32%,
-			var(--ren-color-border)
 		);
 
-		/* --- DERIVED CONTROL SURFACES -------------------------------------------- */
-		--ren-color-control-fill: color-mix(
-			in srgb,
-			var(--ren-color-surface-inset) 60%,
-			var(--ren-color-surface) 40%
-		);
-		--ren-color-control-border: color-mix(
-			in srgb,
-			var(--ren-color-border) 80%,
-			transparent
-		);
-		--ren-color-control-hover-fill: color-mix(
-			in srgb,
-			var(--ren-color-control-fill) 80%,
-			var(--ren-color-surface) 20%
-		);
-		/* --- DERIVED STATE BACKGROUNDS ------------------------------------------- */
-		/* Soft status surfaces for app CSS, on the same plane as .ren-tone. */
-		--ren-state-hover-strength: 6%;
+		/* Soft status surfaces for app CSS, on the plane of .ren-tone. */
 		--ren-color-primary-bg: oklch(
 			from var(--ren-color-primary) var(--ren-tone-soft-lc) h
 		);
@@ -207,19 +348,58 @@
 			from var(--ren-color-info) var(--ren-tone-soft-lc) h
 		);
 
-		/* --- DERIVED SURFACES / FX ----------------------------------------------- */
-		/* Cards float directly over the app canvas; tint the content well only
-		   when a theme wants a visible panel. */
-		--ren-dashboard-content-bg: transparent;
-		/* Quiet filled controls in light mode; dark adds the inset depth below.
-		   Focus keeps its own accent border and halo. */
-		--ren-control-shadow: none;
-		--ren-control-focus-shadow:
-			var(--ren-focus-ring), var(--ren-control-shadow);
+		/* Contact at the edge, then a softer shadow on the canvas. */
+		--ren-elevation-rim: inset 0 var(--ren-border-width-thin) 0
+			color-mix(
+				in srgb,
+				var(--ren-color-white) var(--ren-elevation-rim-strength),
+				transparent
+			);
+		--ren-shadow-sm: 0 2px 6px -2px
+			color-mix(
+				in srgb,
+				var(--ren-color-shadow-key) var(--ren-shadow-strength),
+				transparent
+			);
+		--ren-shadow-md:
+			var(--ren-shadow-sm),
+			0 10px 24px -12px
+				color-mix(
+					in srgb,
+					var(--ren-color-shadow-key) var(--ren-shadow-strength),
+					transparent
+				);
+		--ren-shadow-lg:
+			var(--ren-elevation-rim),
+			0 16px 32px -12px
+				color-mix(
+					in srgb,
+					var(--ren-color-shadow-key) calc(var(--ren-shadow-strength) * 1.6),
+					transparent
+				);
+		--ren-shadow-xl:
+			var(--ren-elevation-rim),
+			0 32px 64px -20px
+				color-mix(
+					in srgb,
+					var(--ren-color-shadow-key) calc(var(--ren-shadow-strength) * 2.2),
+					transparent
+				);
 
-		/* ========================================================================== */
-		/* SPACING SYSTEM - quarter-rem base unit                                     */
-		/* ========================================================================== */
+		/* Focus. :root bakes the primary accent; base.css declares the same recipe
+		   again on the focused element with its own. */
+		--ren-focus-outline: var(--ren-border-width-thick) solid
+			var(--ren-color-primary);
+	}
+
+	:root {
+		/* Outline position: on the edge of the element, so no container clips it. */
+		--ren-focus-outline-offset: calc(var(--ren-border-width-thick) * -1);
+
+		/* ======================================================================== */
+		/* SPACE — 2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96                      */
+		/* ======================================================================== */
+		--ren-space-3xs: 0.125rem;
 		--ren-space-2xs: 0.25rem;
 		--ren-space-xs: 0.5rem;
 		--ren-space-sm: 0.75rem;
@@ -227,483 +407,201 @@
 		--ren-space-lg: 1.5rem;
 		--ren-space-xl: 2rem;
 		--ren-space-2xl: 2.5rem;
-		--ren-space-xxl: var(--ren-space-2xl);
 		--ren-space-3xl: 3rem;
 		--ren-space-4xl: 4rem;
 		--ren-space-5xl: 5rem;
 		--ren-space-6xl: 6rem;
 
-		/* ========================================================================== */
-		/* TYPOGRAPHY SYSTEM                                                          */
-		/* ========================================================================== */
+		/* ======================================================================== */
+		/* TYPE — 12, 13, 14, 16, 18, 22, 28, 36                                    */
+		/* ======================================================================== */
 		--ren-font-size-xs: 0.75rem;
-		--ren-font-size-sm: 0.875rem;
-		--ren-font-size-base: 1rem;
-		--ren-font-size-lg: 1.125rem;
-		--ren-font-size-xl: 1.25rem;
-		--ren-font-size-2xl: 1.5rem;
-		--ren-font-size-3xl: 1.875rem;
+		--ren-font-size-sm: 0.8125rem;
+		--ren-font-size-base: 0.875rem;
+		--ren-font-size-lg: 1rem;
+		--ren-font-size-xl: 1.125rem;
+		--ren-font-size-2xl: 1.375rem;
+		--ren-font-size-3xl: 1.75rem;
 		--ren-font-size-4xl: 2.25rem;
 		--ren-font-weight-normal: 400;
 		--ren-font-weight-medium: 500;
 		--ren-font-weight-semibold: 600;
 		--ren-font-weight-bold: 700;
+		/* Text size plus a constant: whole pixels at every size, and larger text
+		   sets tighter, as it should. */
 		--ren-line-height-none: 1;
-		--ren-line-height-tight: 1.25;
-		--ren-line-height-snug: 1.375;
-		--ren-line-height-normal: 1.5;
-		--ren-line-height-relaxed: 1.625;
-		--ren-letter-spacing-tight: -0.01em;
+		--ren-line-height-tight: calc(1em + 0.25rem);
+		--ren-line-height-snug: calc(1em + 0.375rem);
+		--ren-line-height-normal: calc(1em + 0.5rem);
+		--ren-line-height-relaxed: calc(1em + 0.625rem);
+		--ren-letter-spacing-tight: -0.012em;
 		--ren-letter-spacing-wide: 0.01em;
 		--ren-letter-spacing-wider: 0.04em;
 		--ren-opacity-muted: 0.4;
 		--ren-opacity-disabled: 0.5;
-		--ren-opacity-hover: 0.8;
 		--ren-font-family-sans:
 			'Inter', system-ui, -apple-system, BlinkMacSystemFont,
 			'Segoe UI Variable', 'Segoe UI', sans-serif;
 		--ren-font-family-mono: ui-monospace, Menlo, Monaco, Consolas, monospace;
 
-		/* ========================================================================== */
-		/* BORDER RADIUS SYSTEM - continuous ~1.25× ladder, no hard corners           */
-		/* ========================================================================== */
-		--ren-radius-none: 0;
-		--ren-radius-2xs: 0.3125rem;
+		/* ======================================================================== */
+		/* CORNERS — 4, 6, 8, 10, 12, 14, 16, 24                                    */
+		/* ======================================================================== */
+		--ren-radius-2xs: 0.25rem;
 		--ren-radius-xs: 0.375rem;
 		--ren-radius-sm: 0.5rem;
 		--ren-radius-base: 0.625rem;
 		--ren-radius-md: 0.75rem;
-		--ren-radius-lg: 1rem;
-		--ren-radius-xl: 1.25rem;
-		--ren-radius-2xl: 1.75rem;
+		--ren-radius-lg: 0.875rem;
+		--ren-radius-xl: 1rem;
+		--ren-radius-2xl: 1.5rem;
 		--ren-radius-full: 9999px;
-
-		/* Radius ROLES — pick by what the element is, never by t-shirt size.
-		   Nesting order is surface > panel > option > control, so an inner corner
-		   never out-rounds the box that contains it. */
-		--ren-radius-control: var(--ren-radius-md); /* buttons, fields, menu rows */
-		--ren-radius-option: var(--ren-radius-lg); /* self-bordered option cards */
-		--ren-radius-tile: var(--ren-radius-lg); /* icon tiles, badges, thumbs */
-		--ren-radius-panel: var(--ren-radius-xl); /* blocks nested in a surface */
-		--ren-radius-tooltip: var(--ren-radius-lg); /* every floating bubble */
+		/* Pick a corner by what the element is. Corners are concentric: a menu or a
+		   switcher rounds by its control plus the 4px around it. */
+		--ren-radius-control: var(--ren-radius-base); /* buttons, fields, rows */
+		--ren-radius-tile: var(--ren-radius-md); /* icon tiles, thumbnails */
+		--ren-radius-tooltip: var(--ren-radius-sm);
+		--ren-radius-option: var(--ren-radius-base); /* bordered option cards */
+		--ren-radius-panel: var(--ren-radius-xl); /* blocks inside a surface */
+		--ren-radius-floating: calc(
+			var(--ren-radius-control) + var(--ren-space-2xs)
+		); /* menus, listboxes, switcher tracks */
 		--ren-surface-radius: var(--ren-radius-2xl);
 
-		/* ========================================================================== */
-		/* FOCUS SYSTEM                                                               */
-		/* ========================================================================== */
-		/* Soft halo around a field, whose solid border carries the contrast. */
-		--ren-control-focus-ring-strength: 26%;
-		/* Outline: :root is a primary fallback only (explicit primary — never
-		   var(--ren-control-accent) here, or it bakes primary for everyone).
-		   base.css re-declares the recipes on the focused element with its accent.
-		   A standalone focus indicator must reach 3:1 in every role and theme. */
-		--ren-focus-outline-strength: 80%;
-		--ren-focus-outline-offset: calc(var(--ren-space-2xs) * -1);
-		--ren-focus-outline: var(--ren-border-width-thick) solid
-			color-mix(
-				in srgb,
-				var(--ren-color-primary) var(--ren-focus-outline-strength),
-				transparent
-			);
-		/* Focus rings as box-shadow. Same accent-baking caveat as the outline above. */
-		--ren-focus-ring: 0 0 0 var(--ren-border-width-thick)
-			color-mix(
-				in srgb,
-				var(--ren-color-primary) var(--ren-focus-outline-strength),
-				transparent
-			);
-		/* Gap ring for solid fills, where a translucent halo would be invisible. */
-		--ren-focus-ring-offset:
-			0 0 0 var(--ren-border-width-thick)
-				color-mix(in srgb, var(--ren-color-background) 88%, transparent),
-			0 0 0 calc(var(--ren-border-width-thick) * 2) var(--ren-color-primary);
-
-		/* ========================================================================== */
-		/* ELEVATION — contact and ambient shadows scale with the surface's role.     */
-		/* Geometry is optical and stays in px. Large overlays also catch a faint
-		   top edge. Products can tune either shadow color through the strength dials. */
-		--ren-elevation-key: var(--ren-color-shadow-key);
-		--ren-elevation-light: var(--ren-color-white);
-		--ren-elevation-rim-strength: 24%;
-		--ren-elevation-contact-strength: 5%;
-		--ren-elevation-ambient-strength: 8%;
-
-		--ren-elevation-rim: inset 0 var(--ren-border-width-thin) 0
-			color-mix(
-				in srgb,
-				var(--ren-elevation-light) var(--ren-elevation-rim-strength),
-				transparent
-			);
-
-		--ren-elevation-contact: color-mix(
-			in srgb,
-			var(--ren-elevation-key) var(--ren-elevation-contact-strength),
-			transparent
-		);
-		--ren-elevation-ambient: color-mix(
-			in srgb,
-			var(--ren-elevation-key) var(--ren-elevation-ambient-strength),
-			transparent
-		);
-
-		--ren-shadow-sm:
-			0 1px 3px -1px var(--ren-elevation-contact),
-			0 3px 9px -3px var(--ren-elevation-ambient);
-		--ren-shadow-md:
-			0 2px 4px -1px var(--ren-elevation-contact),
-			0 8px 16px -6px var(--ren-elevation-ambient);
-		--ren-shadow-lg:
-			var(--ren-elevation-rim), 0 3px 8px -2px var(--ren-elevation-contact),
-			0 14px 28px -10px var(--ren-elevation-ambient);
-		--ren-shadow-xl:
-			var(--ren-elevation-rim), 0 6px 14px -4px var(--ren-elevation-contact),
-			0 24px 48px -14px var(--ren-elevation-ambient);
-
-		/* Recessed counterpart: the rim moves to the bottom and the shade inward, so
-		   a control looks pressed into its surface instead of sitting on it. */
-		--ren-shadow-inset:
-			inset 0 var(--ren-border-width-base) 3px -1px var(--ren-elevation-contact),
-			inset 0 calc(var(--ren-border-width-thin) * -1) 0
-				color-mix(
-					in srgb,
-					var(--ren-elevation-light)
-						calc(var(--ren-elevation-rim-strength) * 0.6),
-					transparent
-				);
-
-		/* ========================================================================== */
-		/* ICON SIZE SYSTEM                                                           */
-		/* ========================================================================== */
-		--ren-icon-xs: var(--ren-space-sm);
-		--ren-icon-sm: var(--ren-space-md);
-		--ren-icon-md: 1.25rem;
-		--ren-icon-lg: var(--ren-space-lg);
-		--ren-icon-xl: var(--ren-space-xl);
-		--ren-icon-2xl: var(--ren-space-2xl);
-
-		/* ========================================================================== */
-		/* BORDER WIDTHS                                                              */
-		/* ========================================================================== */
+		/* ======================================================================== */
+		/* LINES AND ICONS                                                          */
+		/* ======================================================================== */
 		--ren-border-width-thin: 1px;
-		--ren-border-width-base: 1.5px;
 		--ren-border-width-thick: 2px;
+		--ren-icon-xs: 0.75rem;
+		--ren-icon-sm: 1rem;
+		--ren-icon-md: 1.125rem;
+		--ren-icon-lg: 1.5rem;
+		--ren-icon-xl: 2rem;
+		--ren-icon-2xl: 2.5rem;
+		/* The same line at every icon size (non-scaling stroke, base.css). */
+		--ren-icon-stroke: 1.5px;
 
-		/* ========================================================================== */
-		/* OVERLAY & BRAND MEDIA                                                      */
-		/* ========================================================================== */
-		--ren-color-overlay: color-mix(
-			in oklch,
-			var(--ren-color-text) 42%,
-			transparent
-		);
-		--ren-brand-logo-filter-dark: brightness(0) invert(1);
-		--ren-brand-logo-opacity-dark: 0.94;
-
-		/* ========================================================================== */
-		/* TRANSITION SYSTEM                                                          */
-		/* ========================================================================== */
-		/* One dial gates every interaction magnitude in the library. base.css drops it
-		   to 0 under prefers-reduced-motion; a consumer can do the same to calm the
-		   whole UI. Durations stay unscaled so loading animations keep their cadence —
-		   base.css handles those separately. */
+		/* ======================================================================== */
+		/* MOTION                                                                   */
+		/* ======================================================================== */
+		/* One dial gates every movement. base.css drops it to 0 under
+		   prefers-reduced-motion; an app can do the same to calm the whole UI. */
 		--ren-motion-scale: 1;
 		--ren-interactive-lift: calc(
-			var(--ren-space-2xs) * -0.5 * var(--ren-motion-scale)
+			var(--ren-border-width-thin) * -1 * var(--ren-motion-scale)
 		);
 		--ren-interactive-press-scale: calc(1 - 0.02 * var(--ren-motion-scale));
-		--ren-interactive-hover-scale: calc(1 + 0.02 * var(--ren-motion-scale));
-		--ren-interactive-zoom-scale: calc(1 + 0.08 * var(--ren-motion-scale));
+		--ren-interactive-zoom-scale: calc(1 + 0.04 * var(--ren-motion-scale));
 		/* 1 while the nearest interactive surface is hovered or keyboard-focused.
 		   Nested tiles and glyphs react to their container, never to themselves. */
 		--ren-surface-hover: 0;
-		--ren-transition-colors:
-			color var(--ren-duration-base) var(--ren-easing-default),
-			background-color var(--ren-duration-base) var(--ren-easing-default),
-			border-color var(--ren-duration-base) var(--ren-easing-default);
-		--ren-transition-opacity: opacity var(--ren-duration-base)
-			var(--ren-easing-default);
-		/* Form control micro-interactions (color, fill, border, shadow). */
+		--ren-duration-fast: 150ms;
+		--ren-duration-base: 220ms;
+		--ren-duration-slow: 300ms;
+		--ren-duration-slower: 500ms;
+		/* Looping cadences: a spinner must read as a spinner at any motion scale. */
+		--ren-duration-spin: calc(var(--ren-duration-slower) * 2);
+		--ren-duration-pulse: calc(var(--ren-duration-slower) * 4);
+		--ren-duration-shimmer: calc(var(--ren-duration-slower) * 3);
+		--ren-easing-default: cubic-bezier(0.22, 1, 0.36, 1);
+		--ren-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+		/* A thumb or an indicator settling into place. */
+		--ren-easing-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
 		--ren-transition-control:
 			color var(--ren-duration-fast) var(--ren-easing-default),
 			background-color var(--ren-duration-fast) var(--ren-easing-default),
 			border-color var(--ren-duration-fast) var(--ren-easing-default),
 			box-shadow var(--ren-duration-fast) var(--ren-easing-default);
-		/* Control micro-interactions plus the lift/press transform. Anything that
-		   moves on hover or press uses this — never a hand-rolled variant. */
+		/* Anything that moves on hover or press uses this one. */
 		--ren-transition-interactive:
 			var(--ren-transition-control),
 			transform var(--ren-duration-fast) var(--ren-easing-default);
 
-		/* ========================================================================== */
-		/* Z-INDEX LAYERS                                                             */
-		/* ========================================================================== */
-		--ren-z-base: 1;
-		--ren-z-fixed: 1040;
-		--ren-z-sidebar: 1050;
-		--ren-z-modal-backdrop: 2020;
-		--ren-z-modal: 2030;
-		--ren-z-dropdown: 2040;
-		--ren-z-tooltip: 2050;
-		--ren-z-toast: 2060;
-		--ren-z-max: 999999;
+		/* ======================================================================== */
+		/* CONTROLS — 24, 32, 40, 44, 52                                            */
+		/* ======================================================================== */
+		--ren-control-height-xs: 1.5rem;
+		--ren-control-height-sm: 2rem;
+		--ren-control-height-md: 2.5rem;
+		--ren-control-height-lg: 2.75rem;
+		--ren-control-height-xl: 3.25rem;
+		--ren-row-height: 2rem; /* menu items, options, list and tree rows */
 
-		/* ========================================================================== */
-		/* LAYOUT & COMPONENT SIZING                                                  */
-		/* ========================================================================== */
-		--ren-sidebar-width: 16.25rem;
-		--ren-sidebar-width-collapsed: 5rem;
-		--ren-sidebar-width-mobile: 20rem;
-		--ren-sidebar-item-height: calc(
-			var(--ren-space-xxl) + var(--ren-space-2xs)
-		);
-		--ren-sidebar-subitem-height: var(--ren-space-xl);
-		--ren-sidebar-subitem-indent: var(--ren-space-lg);
-		--ren-sidebar-subitem-icon-size: var(--ren-icon-sm);
-		--ren-sidebar-subitem-icon-opacity: 0.82;
-		--ren-navbar-height: 4rem;
+		/* ======================================================================== */
+		/* LAYOUT                                                                   */
+		/* ======================================================================== */
+		--ren-sidebar-width: 14.5rem;
+		--ren-sidebar-width-collapsed: 3.75rem;
+		--ren-sidebar-width-mobile: 17.5rem;
+		--ren-navbar-height: 3.5rem;
 		--ren-safe-area-top: env(safe-area-inset-top, 0px);
 		--ren-safe-area-right: env(safe-area-inset-right, 0px);
 		--ren-safe-area-bottom: env(safe-area-inset-bottom, 0px);
 		--ren-safe-area-left: env(safe-area-inset-left, 0px);
 		--ren-layout-shell-padding: var(--ren-space-md);
-		--ren-layout-shell-padding-tablet: var(--ren-space-sm);
-		--ren-layout-shell-padding-mobile: var(--ren-space-xs);
-		--ren-layout-shell-gap: var(--ren-space-md);
-		--ren-layout-content-padding: var(--ren-space-lg);
-		--ren-layout-content-padding-tablet: var(--ren-space-md);
-		--ren-layout-content-padding-mobile: var(--ren-space-sm);
-		--ren-layout-content-padding-compact: var(--ren-space-xs);
-		--ren-layout-floating-radius: var(--ren-radius-2xl);
-		--ren-layout-floating-radius-tablet: var(--ren-radius-xl);
-		--ren-layout-floating-radius-mobile: var(--ren-radius-lg);
-		--ren-layout-sidebar-min-width: 15.5rem;
-		--ren-grid-responsive-min: 17.5rem;
-		--ren-grid-mobile-min: 12.5rem;
-		--ren-sidebar-mobile-offset: var(--ren-layout-shell-padding-tablet);
-		--ren-sidebar-mobile-width: min(
-			var(--ren-sidebar-width-mobile),
-			calc(100vw - (var(--ren-sidebar-mobile-offset) * 2))
-		);
-		--ren-sidebar-mobile-height: calc(
-			100dvh - (var(--ren-sidebar-mobile-offset) * 2)
-		);
-		--ren-sidebar-mobile-closed-shift: calc(
-			-100% - var(--ren-sidebar-mobile-offset)
-		);
-		--ren-toast-portal-max-width: 23.75rem;
-		--ren-navbar-branch-max-width: min(10rem, 34vw);
-		--ren-navbar-branch-text-max-width: 7rem;
-		--ren-navbar-branch-max-width-mobile: min(12rem, 52vw);
-		--ren-navbar-branch-text-max-width-mobile: min(8.5rem, 42vw);
-		--ren-navbar-user-dropdown-max-width: 13.75rem;
-		--ren-segmented-control-icon-only-padding: var(--ren-space-xs);
-		--ren-control-height-xs: calc(var(--ren-space-lg) + var(--ren-space-2xs));
-		--ren-control-height-sm: var(--ren-space-xl);
-		--ren-control-height-md: var(--ren-space-xxl);
-		--ren-control-height-lg: var(--ren-space-3xl);
-		--ren-control-height-xl: var(--ren-space-4xl);
-		--ren-min-width-sm: 9.5rem;
-		--ren-min-width-md: 12.5rem;
-		--ren-min-width-lg: 15.5rem;
-		--ren-min-width-xl: 18rem;
-		--ren-container-width-sm: 40rem;
-		--ren-container-width-lg: 64rem;
-		--ren-container-width-xl: 80rem;
-		--ren-container-width-2xl: 96rem;
-		--ren-centered-card-width-sm: 22.5rem;
-		--ren-centered-card-width-md: 26.25rem;
-		--ren-centered-card-width-lg: 32.5rem;
-		--ren-grid-identity-split-min: 20rem;
-		--ren-max-width-sm: 24rem;
-		--ren-max-width-lg: 32rem;
-		--ren-max-width-2xl: 42rem;
-		--ren-max-width-3xl: 48rem;
-		--ren-max-width-4xl: 56rem;
-		--ren-prose-max-width: 58ch;
+		--ren-layout-content-padding: var(--ren-space-sm);
+		--ren-grid-responsive-min: 15rem;
+		--ren-grid-mobile-min: 11rem;
 		--ren-dashboard-card-grid-min: 17.5rem;
-		--ren-card-media-height: 12.5rem;
-		--ren-card-media-hover-scale: 1.04;
-		--ren-drive-file-grid-min-desktop: 10.5rem;
-		--ren-drive-file-grid-min-tablet: 9.75rem;
-		--ren-drive-file-grid-min-mobile: 8.5rem;
+		--ren-min-width-sm: 8.5rem;
+		--ren-min-width-md: 11rem;
+		--ren-min-width-lg: 13.5rem;
+		--ren-min-width-xl: 16rem;
+		--ren-max-width-sm: 21rem;
+		--ren-max-width-lg: 28rem;
+		--ren-max-width-2xl: 37rem;
+		--ren-max-width-3xl: 42rem;
+		--ren-max-width-4xl: 49rem;
+		--ren-prose-max-width: 62ch;
+		--ren-container-width-sm: 35rem;
+		--ren-container-width-lg: 56rem;
+		--ren-container-width-xl: 70rem;
+		--ren-container-width-2xl: 84rem;
+		--ren-centered-card-width-sm: 20rem;
+		--ren-centered-card-width-md: 23rem;
+		--ren-centered-card-width-lg: 28.5rem;
+		--ren-card-media-height: 11rem;
 		--ren-drive-file-preview-ratio: 4 / 3;
-		--ren-drive-file-icon-size: 2.25rem;
-		--ren-drive-file-card-padding: var(--ren-space-sm);
-		--ren-drive-file-card-padding-mobile: var(--ren-space-xs);
-		--ren-drive-tag-dot-size: var(--ren-space-xs);
-		--ren-page-sidebar-drawer-width: var(--ren-sidebar-width-mobile);
-		--ren-drive-sidebar-nav-max-height: 20rem;
-		--ren-drive-uploader-queue-max-height: 15rem;
-		--ren-drive-preview-min-height: 17.5rem;
-		--ren-drive-preview-min-height-mobile: 13.75rem;
-		--ren-drive-preview-audio-max-width: 27.5rem;
-		--ren-drive-preview-title-max-width: 20rem;
-		--ren-scroll-well-max-height: min(34rem, 62dvh);
-		--ren-scroll-well-bg: var(--ren-color-surface-inset);
-		--ren-page-sidebar-list-max-height: min(18rem, 42dvh);
-		--ren-page-sidebar-list-bg: var(--ren-scroll-well-bg);
-
-		/* ========================================================================== */
-		/* MOTION DURATIONS & EASING                                                  */
-		/* ========================================================================== */
-		--ren-duration-fast: 150ms;
-		--ren-duration-base: 220ms;
-		--ren-duration-slow: 300ms;
-		--ren-duration-slower: 500ms;
-		/* Looping cadences. Independent of --ren-motion-scale so a spinner still
-		   reads as a spinner; base.css stops them under prefers-reduced-motion. */
-		--ren-duration-spin: calc(var(--ren-duration-slower) * 2);
-		--ren-duration-pulse: calc(var(--ren-duration-slower) * 4);
-		--ren-duration-shimmer: calc(var(--ren-duration-slower) * 3);
-
-		--ren-easing-default: cubic-bezier(0.22, 1, 0.36, 1);
-		--ren-easing-out: cubic-bezier(0, 0, 0.2, 1);
-		--ren-easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-		--ren-easing-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+		--ren-drive-file-card-padding: var(--ren-space-xs);
 	}
 
-	/* ========================================================================== */
-	/* DARK THEME                                                                  */
-	/* ========================================================================== */
-	[data-theme='dark'] {
-		color-scheme: dark;
+	/* Fingers need room: the same markup gives 44px controls on touch screens. */
+	@media (pointer: coarse) {
+		:root {
+			--ren-control-height-xs: 2rem;
+			--ren-control-height-sm: 2.25rem;
+			--ren-control-height-md: 2.75rem;
+			--ren-control-height-lg: 3rem;
+			--ren-row-height: 2.75rem;
+		}
+	}
 
-		/* Dark surfaces retain their edge definition; light relies on fill. */
-		--ren-color-border: color-mix(
-			in srgb,
-			var(--ren-color-text) 10%,
-			transparent
-		);
-		--ren-color-border-strong: color-mix(
-			in srgb,
-			var(--ren-color-text) 16%,
-			transparent
-		);
-		--ren-control-shadow: var(--ren-shadow-inset);
+	/* The shell tightens on a phone and opens up on a wide screen. */
+	@media (max-width: 48rem) {
+		:root {
+			--ren-surface-radius: var(--ren-radius-panel);
+			--ren-layout-shell-padding: var(--ren-space-xs);
+			--ren-layout-content-padding: var(--ren-space-xs);
+		}
+	}
 
-		/* --- SEEDS ---------------------------------------------------------------- */
-		--ren-color-neutral: oklch(from var(--ren-brand-primary) 96% 0.008 h);
-		--ren-color-canvas: oklch(from var(--ren-brand-primary) 15.5% 0.016 h);
-		/* Dark elevation sits on black for depth without muddy shadows. */
-		--ren-color-shadow-key: var(--ren-color-black);
-		/* Accents brighten by --ren-dark-accent-mix; override a light seed and dark tracks it. */
-		--ren-color-primary: color-mix(
-			in oklch,
-			var(--ren-brand-primary) var(--ren-dark-accent-mix),
-			var(--ren-color-white)
-		);
-		--ren-color-secondary: color-mix(
-			in oklch,
-			var(--ren-brand-secondary) var(--ren-dark-accent-mix),
-			var(--ren-color-white)
-		);
-		--ren-color-success: color-mix(
-			in oklch,
-			var(--ren-status-success) var(--ren-dark-accent-mix),
-			var(--ren-color-white)
-		);
-		--ren-color-warning: color-mix(
-			in oklch,
-			var(--ren-status-warning) var(--ren-dark-accent-mix),
-			var(--ren-color-white)
-		);
-		--ren-color-danger: color-mix(
-			in oklch,
-			var(--ren-status-danger) var(--ren-dark-accent-mix),
-			var(--ren-color-white)
-		);
-		--ren-color-info: color-mix(
-			in oklch,
-			var(--ren-status-info) var(--ren-dark-accent-mix),
-			var(--ren-color-white)
-		);
+	@media (min-width: 80rem) {
+		:root {
+			--ren-layout-content-padding: var(--ren-space-xl);
+		}
+	}
 
-		/* --- TONE PLANES ---------------------------------------------------------- */
-		/* Same roles, mirrored: deep pigment containers, luminous ink. */
-		--ren-tone-soft-lc: 29% 0.06;
-		--ren-tone-strong-lc: 35% 0.085;
-		--ren-tone-ink-lc: 87% 0.085;
-
-		/* --- DERIVED BACKGROUND / LIFT ------------------------------------------- */
-		/* Elevation is neutral; brand color belongs to interaction, not every surface. */
-		--ren-lift: var(--ren-color-white);
-		--ren-color-background-secondary: color-mix(
-			in srgb,
-			var(--ren-color-background) 97.5%,
-			var(--ren-lift)
-		);
-		--ren-color-background-hover: color-mix(
-			in srgb,
-			var(--ren-color-background) 91%,
-			var(--ren-lift)
-		);
-
-		/* --- DERIVED SURFACE LADDER ---------------------------------------------- */
-		--ren-color-surface-inset: color-mix(
-			in srgb,
-			var(--ren-color-background) 98%,
-			var(--ren-lift)
-		);
-		--ren-color-surface: color-mix(
-			in srgb,
-			var(--ren-color-background) 94%,
-			var(--ren-lift)
-		);
-		--ren-color-surface-card-hover: color-mix(
-			in srgb,
-			var(--ren-color-background) 92%,
-			var(--ren-lift)
-		);
-		--ren-color-surface-raised: color-mix(
-			in srgb,
-			var(--ren-color-background) 90%,
-			var(--ren-lift)
-		);
-		--ren-color-surface-elevated: color-mix(
-			in srgb,
-			var(--ren-color-background) 87%,
-			var(--ren-lift)
-		);
-		--ren-color-surface-overlay: var(--ren-color-surface-raised);
-
-		/* --- DERIVED BORDERS / RINGS --------------------------------------------- */
-		--ren-color-border-light: color-mix(
-			in srgb,
-			var(--ren-color-border) 56%,
-			transparent
-		);
-		--ren-color-border-interactive: color-mix(
-			in srgb,
-			var(--ren-color-primary) 36%,
-			var(--ren-color-border)
-		);
-
-		/* --- DERIVED CONTROL SURFACES -------------------------------------------- */
-		--ren-color-control-fill: color-mix(
-			in srgb,
-			var(--ren-color-background) 96.5%,
-			var(--ren-lift)
-		);
-		--ren-color-control-hover-fill: color-mix(
-			in srgb,
-			var(--ren-color-background) 92.5%,
-			var(--ren-lift)
-		);
-		--ren-control-focus-ring-strength: 28%;
-
-		/* --- DERIVED STATE BACKGROUNDS / OVERLAY --------------------------------- */
-		--ren-state-hover-strength: 8%;
-		--ren-color-overlay: color-mix(
-			in oklch,
-			var(--ren-color-background) 82%,
-			transparent
-		);
-
-		/* Elevation: geometry is shared with light; only the three dials move. The rim
-		   drops to a faint sheen because there is no white to catch, and the key is
-		   pure black so depth reads without milky haze. */
-		--ren-elevation-rim-strength: 6%;
-		--ren-elevation-contact-strength: 15%;
-		--ren-elevation-ambient-strength: 22%;
+	/* More contrast on request: firmer lines and text, same hues. */
+	@media (prefers-contrast: more) {
+		:root,
+		[data-theme] {
+			--ren-line-strength: 30%;
+			--ren-color-text-muted: color-mix(
+				in srgb,
+				var(--ren-color-text) 86%,
+				var(--ren-color-surface)
+			);
+		}
 	}
 }

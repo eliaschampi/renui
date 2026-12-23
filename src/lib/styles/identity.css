@@ -1,0 +1,120 @@
+/* What something is: a mark, a name, a detail and what can be done with it. One
+   grammar for Heading, Person, Card and list rows, imported by each of them, so
+   a page, a section, a person and a row read the same way at different sizes.
+
+   .ren-identity (+ --{size}) > mark, __text (__name, __detail), __end
+   A mark is an icon tile, an avatar or a bare glyph (__glyph). */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-identity {
+		--ren-identity-name: var(--ren-font-size-base);
+		--ren-identity-detail: var(--ren-font-size-sm);
+		display: flex;
+		align-items: flex-start;
+		gap: var(--ren-space-sm);
+		min-inline-size: 0;
+	}
+
+	.ren-identity--sm {
+		--ren-identity-detail: var(--ren-font-size-xs);
+		gap: var(--ren-space-xs);
+	}
+
+	.ren-identity--lg {
+		--ren-identity-name: var(--ren-font-size-lg);
+	}
+
+	.ren-identity--xl {
+		--ren-identity-name: var(--ren-font-size-xl);
+		--ren-identity-detail: var(--ren-font-size-base);
+		gap: var(--ren-space-md);
+	}
+
+	/* Beside a taller mark the text centers; past it, the mark stays on top. */
+	.ren-identity__text {
+		flex: 1;
+		align-self: center;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ren-space-3xs);
+		min-inline-size: 0;
+	}
+
+	.ren-identity__name {
+		color: var(--ren-color-text);
+		font-size: var(--ren-identity-name);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-tight);
+		overflow-wrap: anywhere;
+	}
+
+	.ren-identity__detail {
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-identity-detail);
+		font-weight: var(--ren-font-weight-normal);
+		line-height: var(--ren-line-height-snug);
+		overflow-wrap: anywhere;
+	}
+
+	/* A bare glyph is as tall as the first line of the name and centers in it. */
+	.ren-identity__glyph {
+		block-size: calc(var(--ren-identity-name) + 0.25rem);
+		color: var(--ren-control-accent, var(--ren-color-text-muted));
+	}
+
+	.ren-identity__end {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: var(--ren-space-xs);
+	}
+
+	/* A field among the actions needs a width of its own to grow from. */
+	.ren-identity__end > .ren-field {
+		inline-size: min(var(--ren-min-width-xl), 100%);
+	}
+
+	/* A heading keeps a readable width: what it can do goes under it before that. */
+	.ren-identity:has(> hgroup) {
+		flex-wrap: wrap;
+	}
+
+	hgroup.ren-identity__text {
+		flex-basis: min(var(--ren-min-width-xl), 60%);
+	}
+
+	hgroup + .ren-identity__end {
+		max-inline-size: 100%;
+		flex-wrap: wrap;
+		align-self: center;
+	}
+
+	/* The name is the link; ::after stretches it over the whole surface, so the
+	   target is large and other controls stay outside of it, not inside. */
+	.ren-identity__link {
+		color: inherit;
+		text-align: start;
+		text-decoration: none;
+		outline: none;
+	}
+
+	button.ren-identity__link {
+		padding: 0;
+		background: none;
+		border: 0;
+		cursor: pointer;
+	}
+
+	.ren-identity__link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.ren-identity__link:focus-visible::after {
+		outline: var(--ren-focus-outline);
+		outline-offset: var(--ren-focus-outline-offset);
+	}
+}

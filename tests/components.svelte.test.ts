@@ -6,21 +6,28 @@ import {
 	unmount,
 	type Component
 } from 'svelte';
+import UsersIcon from '@lucide/svelte/icons/users';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	Alert,
+	AppShell,
 	Button,
+	Card,
 	Checkbox,
+	Collapse,
 	createToaster,
-	DashboardSection,
 	DropdownItem,
+	Fact,
+	FileUpload,
+	Heading,
 	Notification,
 	NumberInput,
 	Pagination,
+	Person,
 	Radio,
 	RemoteSelect,
 	Select,
-	SidebarItem,
+	SidebarHeader,
 	Slider,
 	Switch,
 	Table,
@@ -33,17 +40,14 @@ import ContextMenu from './fixtures/ContextMenu.svelte';
 import DialogToaster from './fixtures/DialogToaster.svelte';
 import Menu from './fixtures/Menu.svelte';
 import SelectForm from './fixtures/SelectForm.svelte';
-import SidebarGroup from './fixtures/SidebarGroup.svelte';
 import SubmitMenu from './fixtures/SubmitMenu.svelte';
 import Spanish from './fixtures/Spanish.svelte';
-import {
-	cleanupRendered,
-	press as keydown,
-	render,
-	stubViewport
-} from './helpers';
+import { cleanupRendered, press as keydown, render } from './helpers';
 
 const extraMounted: ReturnType<typeof mount>[] = [];
+
+const html = (markup: string) =>
+	createRawSnippet(() => ({ render: () => markup }));
 
 afterEach(() => {
 	while (extraMounted.length) unmount(extraMounted.pop()!);
@@ -58,7 +62,8 @@ describe('Toaster', () => {
 		await tick();
 
 		const region = document.querySelector('.ren-toaster')!;
-		expect(region.closest('[aria-modal="true"]')).not.toBeNull();
+		const place = region.closest('dialog');
+		expect(place).not.toBeNull();
 
 		props.dialog = false;
 		flushSync();
@@ -67,35 +72,170 @@ describe('Toaster', () => {
 		toaster.show({ title: 'Saved' });
 		flushSync();
 		expect(region.isConnected).toBe(true);
-		expect(region.parentElement).toBe(document.body);
+		expect(region.closest('dialog')).toBeNull();
+		expect(region.matches(':popover-open')).toBe(true);
 		expect(region.textContent).toContain('Saved');
 	});
 });
 
-it('renders dashboard actions, body and footer in their Card sections', () => {
-	const target = render(DashboardSection, {
-		title: 'Activity',
-		actions: createRawSnippet(() => ({
-			render: () => '<button>Refresh</button>'
-		})),
-		children: createRawSnippet(() => ({ render: () => '<p>Updates</p>' })),
-		footer: createRawSnippet(() => ({
-			render: () => '<a href="/all">See all</a>'
-		}))
+describe('Card', () => {
+	it('places the title, actions, body and footer', () => {
+		const target = render(Card, {
+			title: 'Activity',
+			description: 'Today',
+			actions: html('<button>Refresh</button>'),
+			children: html('<p>Updates</p>'),
+			footer: html('<a href="/all">See all</a>')
+		});
+		const card = target.querySelector('.ren-card')!;
+		const header = card.querySelector('.ren-card__header')!;
+		expect(header.querySelector('h3')?.textContent).toBe('Activity');
+		expect(header.querySelector('p')?.textContent).toBe('Today');
+		expect(header.querySelector('button')?.textContent).toBe('Refresh');
+		expect(card.querySelector('.ren-card__content')?.textContent.trim()).toBe(
+			'Updates'
+		);
+		expect(
+			card.querySelector('.ren-card__footer a')?.getAttribute('href')
+		).toBe('/all');
 	});
-	const card = target.querySelector('.ren-card')!;
-	expect(card.querySelector('.ren-card__header h3')?.textContent).toBe(
-		'Activity'
-	);
-	expect(card.querySelector('.ren-card__header button')?.textContent).toBe(
-		'Refresh'
-	);
-	expect(card.querySelector('.ren-card__content')?.textContent.trim()).toBe(
-		'Updates'
-	);
-	expect(card.querySelector('.ren-card__footer a')?.getAttribute('href')).toBe(
-		'/all'
-	);
+
+	it('is a link named by its title, with its actions beside it and not inside', () => {
+		const onclick = vi.fn();
+		const target = render(Card, {
+			title: 'Students',
+			href: '/students',
+			actions: html('<button>More</button>'),
+			onclick
+		});
+		const link = target.querySelector<HTMLAnchorElement>('h3 > a')!;
+		expect(link.getAttribute('href')).toBe('/students');
+		expect(link.textContent).toBe('Students');
+		expect(target.querySelector('a button')).toBeNull();
+	});
+
+	it('is a button named by its content without a title', () => {
+		const target = render(Card, {
+			onclick: vi.fn(),
+			selected: true,
+			children: html('<p>Monthly plan</p>')
+		});
+		const button = target.querySelector('button')!;
+		expect(button.getAttribute('aria-pressed')).toBe('true');
+		expect(
+			document
+				.getElementById(button.getAttribute('aria-labelledby')!)
+				?.textContent.trim()
+		).toBe('Monthly plan');
+	});
+});
+
+describe('identity', () => {
+	it('puts a Heading in the outline at its level and names its actions on a page', () => {
+		const page = render(Heading, {
+			title: 'Students',
+			description: '12 enrolled',
+			level: 1,
+			actions: html('<button>New</button>')
+		});
+		expect(page.querySelector('h1')?.textContent?.trim()).toBe('Students');
+		expect(page.querySelector('[role="group"]')?.ariaLabel).toBe(
+			'Page actions'
+		);
+		const section = render(Heading, { title: 'Payments', level: 2 });
+		expect(section.querySelector('h2')).not.toBeNull();
+		expect(section.querySelector('[role="group"]')).toBeNull();
+	});
+
+	it('names a Person once, and says so when there is no name', () => {
+		const target = render(Person, { name: 'Ana Quispe', href: '/ana' });
+		expect(target.querySelector('a')?.textContent).toBe('Ana Quispe');
+		expect(target.querySelector('img, [role="img"]')).toBeNull();
+		expect(render(Person, { name: '  ' }).textContent).toContain('Unnamed');
+	});
+
+	it('pairs the name and the value of a Fact, alone or in Facts', () => {
+		const target = render(Fact, { label: 'Due', value: 250 });
+		const list = target.querySelector('dl')!;
+		expect(list.querySelector('dt')?.textContent.trim()).toBe('Due');
+		expect(list.querySelector('dd')?.textContent.trim()).toBe('250');
+	});
+});
+
+describe('Collapse', () => {
+	it('is a native disclosure that reports only what a person toggles', async () => {
+		const ontoggle = vi.fn();
+		const props = $state({ title: 'More', name: 'faq', open: false, ontoggle });
+		const target = render(Collapse, props);
+		const details = target.querySelector('details')!;
+		expect(details.getAttribute('name')).toBe('faq');
+
+		props.open = true;
+		flushSync();
+		details.dispatchEvent(new Event('toggle'));
+		expect(details.open).toBe(true);
+		expect(ontoggle).not.toHaveBeenCalled();
+
+		details.open = false;
+		details.dispatchEvent(new Event('toggle'));
+		expect(ontoggle).toHaveBeenCalledExactlyOnceWith(false);
+	});
+});
+
+describe('FileUpload', () => {
+	function choose(target: Element, ...files: File[]): void {
+		const input = target.querySelector<HTMLInputElement>('input[type="file"]')!;
+		Object.defineProperty(input, 'files', { configurable: true, value: files });
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+		flushSync();
+	}
+	const names = (target: Element) =>
+		[...target.querySelectorAll('.ren-identity__name')].map(
+			(name) => name.textContent
+		);
+	const file = (name: string, type = 'text/plain') =>
+		new File(['12345'], name, { type });
+
+	it('replaces a single file and adds to several', () => {
+		const single = render(FileUpload, {});
+		choose(single, file('a.txt'), file('b.txt'));
+		expect(names(single)).toEqual(['a.txt']);
+		choose(single, file('c.txt'));
+		expect(names(single)).toEqual(['c.txt']);
+
+		const several = render(FileUpload, { multiple: true });
+		choose(several, file('a.txt'));
+		choose(several, file('b.txt'));
+		expect(names(several)).toEqual(['a.txt', 'b.txt']);
+	});
+
+	it('hands what it refuses to oninvalid, a dropped type included', () => {
+		const oninvalid = vi.fn();
+		const target = render(FileUpload, {
+			accept: 'image/*,.pdf',
+			maxSize: 3,
+			oninvalid
+		});
+		choose(target, file('notes.txt'));
+		choose(target, file('photo.png', 'image/png'));
+		expect(oninvalid.mock.calls.map(([, { name }]) => name)).toEqual([
+			'notes.txt',
+			'photo.png'
+		]);
+		expect(names(target)).toEqual([]);
+	});
+
+	it('removes a file and keeps the native input reachable', () => {
+		const onremove = vi.fn();
+		const target = render(FileUpload, { onremove });
+		choose(target, file('a.txt'));
+		target
+			.querySelector<HTMLButtonElement>('button[aria-label="Remove a.txt"]')!
+			.click();
+		flushSync();
+		expect(onremove).toHaveBeenCalledTimes(1);
+		expect(target.querySelector('label input[type="file"]')).not.toBeNull();
+	});
 });
 
 describe('Button', () => {
@@ -263,37 +403,26 @@ describe('menus', () => {
 		const surface = document.querySelector<HTMLElement>('[role="menu"]')!;
 		surface.focus();
 		press(surface, 'ArrowUp');
+		expect(document.activeElement?.getAttribute('role')).toBe('menuitem');
 		expect(document.activeElement?.textContent).toContain('Three');
 	});
 
-	it('moves keyboard focus in only once the surface is visible', async () => {
+	it('opens from the trigger with the focus on the end the arrow points to', async () => {
 		const target = render(Menu, {});
 		const trigger = target.querySelector('[aria-haspopup="menu"]')!;
-		const styles: (string | null | undefined)[] = [];
-		const focus = vi
-			.spyOn(HTMLElement.prototype, 'focus')
-			.mockImplementation(function (this: HTMLElement) {
-				styles.push(this.closest('[role="menu"]')?.getAttribute('style'));
-			});
+		expect(trigger.getAttribute('popovertarget')).toBe(
+			trigger.getAttribute('aria-controls')
+		);
 		press(trigger, 'ArrowDown');
-		await vi.waitFor(() => expect(styles.length).toBeGreaterThan(0));
-		focus.mockRestore();
-		expect(styles[0]).toContain('visibility: visible');
-	});
-
-	it('follows an anchor that moves without raising any event', async () => {
-		stubViewport();
-		const target = render(Menu, { open: true });
 		await tick();
-		const anchor = target.querySelector<HTMLElement>('.ren-dropdown')!;
-		const at = (y: number) => ({ x: 20, y, width: 100, height: 40 }) as DOMRect;
-		const style = () =>
-			document.querySelector('[role="menu"]')?.getAttribute('style');
+		expect(document.activeElement?.textContent).toContain('One');
+		expect(trigger.getAttribute('aria-expanded')).toBe('true');
 
-		anchor.getBoundingClientRect = () => at(100);
-		await vi.waitFor(() => expect(style()).toContain('top: 148px'));
-		anchor.getBoundingClientRect = () => at(300);
-		await vi.waitFor(() => expect(style()).toContain('top: 348px'));
+		press(document.activeElement!, 'Escape');
+		expect(trigger.getAttribute('aria-expanded')).toBe('false');
+		press(trigger, 'ArrowUp');
+		await tick();
+		expect(document.activeElement?.textContent).toContain('Three');
 	});
 
 	it('skips disabled items', async () => {
@@ -305,93 +434,87 @@ describe('menus', () => {
 		expect(document.activeElement).toBe(items[2]);
 	});
 
-	it('closes on a press outside and stays open on a press inside', async () => {
+	it('closes when an item is chosen, unless the item keeps it', async () => {
 		const target = render(Menu, { open: true });
 		await tick();
-		const menu = () => document.querySelector('[role="menu"]');
-		menu()!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-		flushSync();
-		expect(menu()).not.toBeNull();
-		target
-			.querySelector('#outside')!
-			.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+		document.querySelector<HTMLElement>('[role="menuitem"]')!.click();
 		flushSync();
 		expect(target.querySelector('[aria-expanded="true"]')).toBeNull();
-		await vi.waitFor(() => expect(menu()).toBeNull());
 	});
 });
 
-describe('SidebarItem', () => {
-	it('passes attributes through to the link and keeps its own state', () => {
-		const target = render(SidebarItem, {
-			href: '/files',
-			current: true,
-			title: 'Files',
-			'data-rail': 'files',
-			children: createRawSnippet(() => ({ render: () => '<span>Files</span>' }))
-		});
-		const link = target.querySelector('a')!;
-		expect(link.getAttribute('title')).toBe('Files');
-		expect(link.dataset.rail).toBe('files');
-		expect(link.getAttribute('aria-current')).toBe('page');
+describe('AppShell', () => {
+	const icon = UsersIcon;
+	const items = [
+		{ label: 'Home', href: '#home', icon },
+		{
+			label: 'Cash',
+			icon,
+			items: [
+				{ label: 'Payments', href: '#payments', icon, current: true, badge: 3 },
+				{ label: 'Closings', href: '#closings', icon }
+			]
+		},
+		{ label: 'Staff', icon, items: [{ label: 'Roles', href: '#roles', icon }] }
+	];
+
+	it('opens the group of the current page and names the bar after it', () => {
+		const target = render(AppShell, { items });
+		expect(
+			[...target.querySelectorAll('details')].map(({ open }) => open)
+		).toEqual([true, false]);
+		const current = target.querySelector('a[aria-current="page"]')!;
+		expect(current.getAttribute('href')).toBe('#payments');
+		expect(target.querySelector('header')!.textContent).toContain('Payments');
 	});
 
-	it('reports a group toggle through expanded', () => {
-		const target = render(SidebarItem, {
-			expanded: false,
-			children: createRawSnippet(() => ({ render: () => '<span>Group</span>' }))
-		});
-		expect(target.querySelector('button')!.getAttribute('aria-expanded')).toBe(
-			'false'
+	it('lets a client router take a link over', () => {
+		const onnavigate = vi.fn((event: MouseEvent) => event.preventDefault());
+		const target = render(AppShell, { items, onnavigate });
+		const press = new MouseEvent('click', { bubbles: true, cancelable: true });
+		target.querySelector('a[href="#closings"]')!.dispatchEvent(press);
+		expect(press.defaultPrevented).toBe(true);
+		expect(onnavigate).toHaveBeenCalledExactlyOnceWith(
+			press,
+			items[1].items![1]
 		);
 	});
 
-	it('is a menu trigger that opens, closes and restores focus', async () => {
-		const target = render(SidebarGroup, { current: true });
-		const trigger = target.querySelector<HTMLElement>(
-			'button.ren-sidebar-item'
-		)!;
-		expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
-		expect(trigger.getAttribute('aria-expanded')).toBe('false');
-		expect(trigger.classList.contains('ren-sidebar-item--active')).toBe(true);
-
-		trigger.click();
+	it('gives each group a surface of its own only as a rail', () => {
+		const props = $state({ items, rail: false });
+		const target = render(AppShell, props);
+		const groups = () =>
+			[...target.querySelectorAll('nav button[popovertarget]')].map((button) =>
+				button.textContent!.trim()
+			);
+		expect(groups()).toEqual([]);
+		target.querySelector<HTMLElement>('header [aria-expanded="true"]')!.click();
 		flushSync();
-		await tick();
-		expect(trigger.getAttribute('aria-expanded')).toBe('true');
-		expect(document.querySelector('[role="menu"]')).not.toBeNull();
-
-		press(document.querySelector('[role="menu"]')!, 'Escape');
-		await vi.waitFor(() =>
-			expect(trigger.getAttribute('aria-expanded')).toBe('false')
-		);
-		expect(document.activeElement).toBe(trigger);
+		expect(groups()).toEqual(['Cash', 'Staff']);
+		expect(
+			target.querySelector('header [aria-expanded="false"]')
+		).not.toBeNull();
 	});
 });
 
-describe('Tooltip', () => {
-	it('anchors to its child when the wrapper stretches', async () => {
-		stubViewport();
-		const target = render(Tooltip, {
-			text: 'Tip',
-			children: createRawSnippet(() => ({
-				render: () => '<button>Go</button>'
-			}))
-		});
-		const wrapper = target.querySelector<HTMLElement>('.ren-tooltip')!;
-		const button = wrapper.querySelector('button')!;
-		const rect = (width: number) =>
-			({ x: 0, y: 100, width, height: 40 }) as DOMRect;
-		wrapper.getBoundingClientRect = () => rect(400);
-		button.getBoundingClientRect = () => rect(100);
-		button.getClientRects = () => [rect(100)] as unknown as DOMRectList;
+describe('SidebarHeader', () => {
+	const company = { name: 'Bodega Sol', description: 'Owner' };
 
-		wrapper.dispatchEvent(new PointerEvent('pointerenter'));
-		await vi.waitFor(() =>
-			expect(
-				document.querySelector('.ren-tooltip__content')?.getAttribute('style')
-			).toContain('left: 50px')
-		);
+	it('is the button of a switcher only when it switches', () => {
+		const onclick = vi.fn();
+		expect(render(SidebarHeader, company).querySelector('button')).toBeNull();
+
+		const target = render(SidebarHeader, {
+			...company,
+			'aria-haspopup': 'dialog',
+			onclick
+		});
+		const button = target.querySelector('button')!;
+		expect(button.type).toBe('button');
+		expect(button.getAttribute('aria-haspopup')).toBe('dialog');
+		expect(button.textContent).toContain('Bodega Sol');
+		button.click();
+		expect(onclick).toHaveBeenCalledOnce();
 	});
 });
 
@@ -414,32 +537,33 @@ describe('Context', () => {
 		const list = menu.firstElementChild!;
 		list.dispatchEvent(new Event('scroll'));
 		flushSync();
-		expect(menu.isConnected).toBe(true);
-		expect(menu.getAttribute('style')).toContain('visibility: visible');
+		expect(menu.matches(':popover-open')).toBe(true);
 
 		document.querySelector('#page')!.dispatchEvent(new Event('scroll'));
 		flushSync();
-		await vi.waitFor(() =>
-			expect(document.querySelector('[role="menu"]')).toBeNull()
-		);
+		expect(menu.matches(':popover-open')).toBe(false);
 	});
 });
 
 describe('Select', () => {
-	it('points aria-controls at the listbox only while it exists', async () => {
+	it('names the listbox it controls, which holds options only while open', async () => {
 		const target = render(Select, {
 			id: 'fruit',
 			label: 'Fruit',
 			options: ['Apple', 'Pear']
 		});
 		const input = target.querySelector<HTMLInputElement>('#fruit')!;
+		const listbox = document.getElementById(
+			input.getAttribute('aria-controls')!
+		)!;
 		expect(input.getAttribute('role')).toBe('combobox');
-		expect(input.hasAttribute('aria-controls')).toBe(false);
+		expect(listbox.getAttribute('role')).toBe('listbox');
+		expect(listbox.children).toHaveLength(0);
 		input.click();
 		flushSync();
 		await tick();
-		const id = input.getAttribute('aria-controls')!;
-		expect(document.getElementById(id)?.getAttribute('role')).toBe('listbox');
+		expect(input.getAttribute('aria-expanded')).toBe('true');
+		expect(listbox.querySelectorAll('[role="option"]')).toHaveLength(2);
 	});
 });
 
@@ -582,15 +706,13 @@ describe('DropdownItem & Tooltip regressions', () => {
 		expect(button.getAttribute('aria-describedby')).toMatch(/^ren-tooltip-/);
 	});
 
-	it('submits the enclosing form from a portaled submit item', async () => {
+	it('submits the form the menu sits in', async () => {
 		const onsubmit = vi.fn();
 		render(SubmitMenu, { onsubmit });
 		await tick();
 		const item = document.querySelector<HTMLButtonElement>(
 			'[role="menu"] button[type="submit"]'
 		)!;
-		// The menu is portaled out of the form, so the native submit has no form.
-		expect(item.form).toBeNull();
 		item.click();
 		expect(onsubmit).toHaveBeenCalledTimes(1);
 	});

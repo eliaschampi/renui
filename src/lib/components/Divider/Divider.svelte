@@ -91,8 +91,8 @@
 	}
 
 	.ren-divider__label {
-		font-size: var(--ren-font-size-xs);
-		font-weight: var(--ren-font-weight-medium);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-tight);
 		white-space: nowrap;
 	}
 </style>

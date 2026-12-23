@@ -1,99 +1,143 @@
 /* Switcher shared by Tabs, SegmentedControl and ToggleGroup; imported by those
-   components, so only pages that render one ship it. Recessed track + raised
-   active pill in the tone ink. The root carries .ren-tone; options are
-   buttons or labels wrapping a visually hidden input. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.patterns, ren.utilities;
+   components, so only pages that render one ship it. A recessed track as tall as
+   the button of its size, and a raised pill under each chosen option. The root
+   carries .ren-tone; options are buttons, or labels wrapping a hidden input. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
 	.ren-switcher {
+		--ren-switcher-height: var(--ren-control-height-md);
+		--ren-switcher-pad: var(--ren-space-2xs);
+		position: relative;
+		isolation: isolate;
 		display: inline-flex;
-		align-items: stretch;
-		gap: var(--ren-space-2xs);
-		max-width: 100%;
-		padding: var(--ren-space-2xs);
-		background: var(--ren-color-surface-inset);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
-		border-radius: var(--ren-radius-panel);
-		box-shadow: var(--ren-control-shadow);
-		overflow-x: auto;
-		overflow-y: hidden;
+		max-inline-size: 100%;
+		padding: var(--ren-switcher-pad);
+		overflow: auto hidden;
 		overscroll-behavior-inline: contain;
-		scrollbar-width: thin;
-		scrollbar-color: var(--ren-color-border-strong) transparent;
+		scrollbar-width: none;
+		background: var(--ren-color-background-secondary);
+		border-radius: var(--ren-radius-floating);
 		user-select: none;
-		transition: var(--ren-transition-control);
 	}
 
-	.ren-switcher:hover {
-		border-color: var(--ren-color-border-strong);
-	}
-
-	.ren-switcher:focus-within {
-		border-color: color-mix(
-			in srgb,
-			var(--ren-control-accent) 30%,
-			var(--ren-color-border-strong)
-		);
+	.ren-switcher--sm {
+		--ren-switcher-height: var(--ren-control-height-sm);
+		--ren-switcher-pad: var(--ren-space-3xs);
+		border-radius: calc(var(--ren-radius-xs) + var(--ren-space-3xs));
 	}
 
 	.ren-switcher--vertical {
 		flex-direction: column;
-		overflow-x: hidden;
-		overflow-y: auto;
+		overflow: hidden auto;
 	}
 
-	.ren-switcher--vertical > .ren-switcher__option {
-		justify-content: flex-start;
-		width: 100%;
-		min-width: 0;
-		text-align: start;
+	.ren-switcher--full {
+		display: flex;
+		inline-size: 100%;
+	}
+
+	.ren-switcher--disabled {
+		opacity: var(--ren-opacity-disabled);
+		pointer-events: none;
 	}
 
 	.ren-switcher__option {
+		--ren-icon-size: var(--ren-icon-sm);
 		position: relative;
 		display: flex;
+		flex-shrink: 0;
 		align-items: center;
 		justify-content: center;
-		gap: var(--ren-space-xs);
-		min-width: max-content;
-		min-height: var(--ren-control-height-sm);
-		padding: var(--ren-space-xs) var(--ren-space-md);
-		font: inherit;
-		font-size: var(--ren-font-size-sm);
-		font-weight: var(--ren-font-weight-medium);
-		line-height: var(--ren-line-height-tight);
-		color: var(--ren-color-text-muted);
-		white-space: nowrap;
+		gap: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
+		min-inline-size: calc(
+			var(--ren-switcher-height) - 2 * var(--ren-switcher-pad)
+		);
+		min-block-size: calc(
+			var(--ren-switcher-height) - 2 * var(--ren-switcher-pad)
+		);
+		padding: 0 calc(var(--ren-space-xs) + var(--ren-space-3xs));
 		background: transparent;
-		border: var(--ren-border-width-thin) solid transparent;
+		border: 0;
 		border-radius: var(--ren-radius-control);
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-sm);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-tight);
+		white-space: nowrap;
 		cursor: pointer;
 		transition: var(--ren-transition-interactive);
 	}
 
-	.ren-switcher__option:hover:not(.ren-switcher__option--active) {
-		color: var(--ren-color-text);
-		background: var(--ren-color-hover);
+	.ren-switcher--sm > .ren-switcher__option {
+		padding-inline: var(--ren-space-xs);
+		border-radius: var(--ren-radius-xs);
+		font-size: var(--ren-font-size-xs);
 	}
 
-	.ren-switcher__option:active:not(.ren-switcher__option--active) {
-		transform: scale(var(--ren-interactive-press-scale));
+	/* Without a name it is as wide as it is tall. */
+	.ren-switcher__option:not(:has(> .ren-switcher__label)) {
+		padding: 0;
+	}
+
+	.ren-switcher--vertical > .ren-switcher__option {
+		justify-content: flex-start;
+	}
+
+	/* Equal shares; when they do not fit, the names win and the track scrolls. */
+	.ren-switcher--full:not(.ren-switcher--vertical) > .ren-switcher__option {
+		flex: 1 0 0;
+		min-inline-size: fit-content;
+	}
+
+	.ren-switcher__option:where(:hover) {
+		color: var(--ren-color-text);
 	}
 
 	.ren-switcher__option--active {
 		color: var(--ren-tone-ink);
-		font-weight: var(--ren-font-weight-semibold);
-		background: var(--ren-color-surface-raised);
+	}
+
+	.ren-switcher:not(.ren-switcher--slides) > .ren-switcher__option--active,
+	.ren-switcher--slides::before {
+		background: var(--ren-color-surface-elevated);
 		box-shadow: var(--ren-shadow-sm);
 	}
 
-	.ren-switcher__option:focus-visible {
-		outline: var(--ren-focus-outline);
+	.ren-switcher__option:has(> :focus-visible) {
+		outline: var(--ren-border-width-thick) solid var(--ren-control-accent);
 		outline-offset: var(--ren-focus-outline-offset);
 	}
 
-	.ren-switcher__option--disabled {
+	.ren-switcher__option:is(:disabled, :has(> :disabled)) {
 		opacity: var(--ren-opacity-disabled);
 		pointer-events: none;
+	}
+
+	.ren-switcher--disabled > .ren-switcher__option {
+		opacity: 1;
+	}
+
+	/* One choice: a single pill, anchored to it, slides when it changes. */
+	.ren-switcher--slides {
+		anchor-scope: --ren-active;
+	}
+
+	.ren-switcher--slides > .ren-switcher__option--active {
+		anchor-name: --ren-active;
+	}
+
+	.ren-switcher--slides:has(> .ren-switcher__option--active)::before {
+		content: '';
+		position: absolute;
+		position-anchor: --ren-active;
+		inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+		z-index: -1;
+		border-radius: var(--ren-radius-control);
+		transition: inset var(--ren-duration-base) var(--ren-easing-default);
+	}
+
+	.ren-switcher--sm:has(> .ren-switcher__option--active)::before {
+		border-radius: var(--ren-radius-xs);
 	}
 }

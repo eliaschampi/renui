@@ -15,7 +15,7 @@
 		description = '',
 		image = '',
 		icon = Inbox,
-		iconColor = 'muted',
+		color,
 		class: className,
 		visual,
 		actions
@@ -36,78 +36,78 @@
 			decoding="async"
 		/>
 	{:else}
-		<span class="ren-empty-state__icon" aria-hidden="true">
-			<Icon {icon} size="xl" color={iconColor} />
+		<span
+			class={['ren-empty-state__icon', color && `ren-tone ren-tone--${color}`]}
+			aria-hidden="true"
+		>
+			<Icon {icon} size="lg" />
 		</span>
 	{/if}
 
-	<div class="ren-empty-state__content">
-		<p class="ren-empty-state__title">{title ?? i18n.t.emptyTitle}</p>
-		{#if description}
-			<p class="ren-empty-state__description">{description}</p>
-		{/if}
-		{#if actions}
-			<div class="ren-empty-state__actions">{@render actions()}</div>
-		{/if}
-	</div>
+	<p class="ren-empty-state__title">{title ?? i18n.t.emptyTitle}</p>
+	{#if description}
+		<p class="ren-empty-state__description">{description}</p>
+	{/if}
+	{#if actions}
+		<div class="ren-empty-state__actions">{@render actions()}</div>
+	{/if}
 </div>
 
 <style>
 	.ren-empty-state {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: var(--ren-space-lg);
-		padding: var(--ren-space-2xl);
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		gap: var(--ren-space-2xs);
+		padding: var(--ren-space-xl) var(--ren-space-md);
 		text-align: center;
-		line-height: var(--ren-line-height-normal);
 	}
 
-	/* A quiet round well keeps the glyph calm on any surface. */
+	/* A quiet round well; a tone says the emptiness means something. */
 	.ren-empty-state__icon {
 		display: grid;
 		place-items: center;
-		inline-size: var(--ren-space-4xl);
-		block-size: var(--ren-space-4xl);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
+		inline-size: var(--ren-space-3xl);
+		aspect-ratio: 1;
+		margin-block-end: var(--ren-space-xs);
 		border-radius: var(--ren-radius-full);
-		background: color-mix(in srgb, var(--ren-color-text) 4%, transparent);
+		background: var(--ren-color-hover);
+		color: var(--ren-color-text-muted);
+	}
+
+	.ren-empty-state__icon:global(.ren-tone) {
+		background: var(--ren-tone-soft);
+		color: var(--ren-tone-ink);
 	}
 
 	.ren-empty-state__image {
 		inline-size: calc(var(--ren-space-4xl) * 2);
 		max-inline-size: 100%;
 		block-size: auto;
+		margin-block-end: var(--ren-space-xs);
 		object-fit: contain;
 	}
 
-	.ren-empty-state__content {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--ren-space-sm);
-		max-inline-size: var(--ren-max-width-sm);
-	}
-
 	.ren-empty-state__title {
-		color: var(--ren-color-text);
-		font-size: var(--ren-font-size-lg);
+		font-size: var(--ren-font-size-base);
 		font-weight: var(--ren-font-weight-semibold);
-		line-height: var(--ren-line-height-tight);
+		line-height: var(--ren-line-height-snug);
+		text-wrap: balance;
 	}
 
 	.ren-empty-state__description {
+		max-inline-size: var(--ren-max-width-sm);
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-normal);
+		text-wrap: balance;
 	}
 
 	.ren-empty-state__actions {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
 		justify-content: center;
-		gap: var(--ren-space-sm);
+		gap: var(--ren-space-xs);
 		margin-block-start: var(--ren-space-sm);
 	}
 </style>

@@ -44,7 +44,7 @@ export interface DatePickerProps extends Pick<
 	error?: FieldError;
 	/** Helper text below the field; an error message replaces it */
 	hint?: string;
-	/** Show a clear button while a date is set @default true */
+	/** Show a clear button while a date is set @default true, unless `required` */
 	clearable?: boolean;
 	/** @default 'md' */
 	size?: DatePickerSize;

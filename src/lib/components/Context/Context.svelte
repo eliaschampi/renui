@@ -5,11 +5,6 @@
 </script>
 
 <script lang="ts">
-	import { tick } from 'svelte';
-	import {
-		createFloating,
-		type FloatingReference
-	} from '../../utils/floating.svelte';
 	import MenuSurface from '../Dropdown/MenuSurface.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { ContextProps } from './types';
@@ -25,95 +20,63 @@
 
 	const i18n = useRenLocale(COPY);
 
-	let menuElement: HTMLDivElement | undefined = $state();
-	let surface: MenuSurface | undefined = $state();
-	let reference: FloatingReference | undefined = $state();
+	let isOpen = $state(false);
+	let pointer = $state.raw({ x: 0, y: 0 });
 	let contextData = $state<unknown>(null);
 	let previousFocus: HTMLElement | null = null;
-	let pendingOpen = $state.raw<{ event: MouseEvent; data?: unknown } | null>(
-		null
-	);
-
-	const floating = createFloating(
-		() => reference,
-		() => menuElement,
-		() => ({
-			offset: 0,
-			maxHeight: 300,
-			viewportPadding: 12,
-			closeOnScroll: true,
-			onoutside: () => hide(false)
-		})
-	);
 
 	/** Open at the pointer of `event`; `data` reaches the children snippet. */
 	export function open(event: MouseEvent, data?: unknown): void {
 		event.preventDefault();
 		event.stopPropagation();
-		const { clientX: x, clientY: y } = event;
-		const active = document.activeElement;
-		const inMenu = !!(active && menuElement?.contains(active));
-		previousFocus = inMenu
-			? event.currentTarget instanceof HTMLElement
-				? event.currentTarget
-				: previousFocus
-			: active instanceof HTMLElement
-				? active
-				: null;
-		reference = {
-			getBoundingClientRect: () => ({ x, y, width: 0, height: 0 })
-		};
+		if (!isOpen) previousFocus = document.activeElement as HTMLElement | null;
+		pointer = { x: event.clientX, y: event.clientY };
 		contextData = data;
-		pendingOpen = { event, data };
-		floating.open();
+		isOpen = true;
+		onopen?.(event, data);
 	}
 
 	export function close(): void {
-		hide(true);
+		isOpen = false;
 	}
 
-	function hide(restoreFocus: boolean): void {
-		if (!floating.isOpen) return;
-		floating.close();
-		pendingOpen = null;
+	function handleClose(): void {
 		onclose?.();
-		const target = previousFocus;
-		previousFocus = null;
-		if (restoreFocus && target?.isConnected)
-			requestAnimationFrame(() => {
-				if (!floating.isOpen) target.focus({ preventScroll: true });
-			});
+		// A press elsewhere already moved the focus; anything else gives it back.
+		const menu = document.activeElement?.closest('[role="menu"]');
+		if (menu) previousFocus?.focus({ preventScroll: true });
 	}
-
-	// Focus the first item once visible, then report the resolved spot.
-	$effect(() => {
-		if (!floating.hasPosition || !pendingOpen) return;
-		const { event, data } = pendingOpen;
-		pendingOpen = null;
-		void tick().then(() => {
-			surface?.focusItem('first');
-			onopen?.(event, data, floating.position.top, floating.position.left);
-		});
-	});
 </script>
 
-{#if floating.isOpen}
+<!-- The menu hangs from a point: an empty anchor under the pointer. -->
+<div
+	class="ren-context ren-anchor"
+	style:--ren-context-x="{pointer.x}px"
+	style:--ren-context-y="{pointer.y}px"
+>
 	<MenuSurface
-		bind:this={surface}
-		bind:element={menuElement}
+		bind:open={isOpen}
+		manual
 		{size}
 		class={className}
-		style={floating.styleString}
 		aria-label={ariaLabel || i18n.t.contextMenu}
-		onclose={hide}
+		onclose={handleClose}
 		onclick={(event) => {
 			if (
 				!event.defaultPrevented &&
 				(event.target as Element).closest('[role^="menuitem"]')
 			)
-				hide(true);
+				close();
 		}}
 	>
 		{@render children?.({ data: contextData })}
 	</MenuSurface>
-{/if}
+</div>
+
+<style>
+	.ren-context {
+		position: fixed;
+		inset-block-start: var(--ren-context-y);
+		left: var(--ren-context-x);
+	}
+</style>

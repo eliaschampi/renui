@@ -1,5 +1,15 @@
 # Reviews
 
+## 3.0.0 review — 2026-12-22
+
+A breaking release. The gap was neither components nor weight: the design language had matured elsewhere and never came back, so each app finished the library by hand. In the four apps on 2.3 a reading of their pages counted 31 page summaries, 17 section headers, about 85 pairs of a name and its detail drawn with classes of their own, and about 279 overrides of a margin. [Migration guide](./UPGRADE.md#23--300) · [Measurements](../README.md#lightweight-contract).
+
+- `AppShell` owns the frame and sticky bar. `Heading`, `Person`, `Card` and `ListItem` share identity styles. `Facts` and `Fact` keep label and value semantics.
+- The default root follows browser settings. Popovers, dialogs and anchor positioning replace the old portal and placement code.
+- The local migration trials were rolled back in both consumer repositories. The [migration guide](./UPGRADE.md#23--300) covers the manual decisions. Running the converter on clean copies changed 77 files in Aeduca and 75 in FactSur Web. Both still required manual work.
+
+**Verification.** RenUI passed lint, type checking, 119 unit tests, 37 Chromium checks and 21 bundle budgets. The visual review used sample data in Aeduca and an isolated FactSur MoneyCard. Full consumer migrations, cross-browser verification and a new runtime benchmark remain outstanding.
+
 ## 2.3.1 review — 2026-12-18
 
 Patch release: no prop, token or entry point is removed. `DriveFilePreview` now accepts a minimal `DriveFilePreviewItem` and stays generic over it, so `DriveFileItem` callers are unchanged and other apps can preview their own file records.

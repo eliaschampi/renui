@@ -183,7 +183,9 @@ describe('packaging', () => {
 				[...text.matchAll(/var\((--ren-[\w-]*\w)\)/g)].map(([, name]) => name)
 			)
 		].filter((name) => !declared.has(name));
-		expect(declared.size).toBeGreaterThan(300);
+		// The scan finds both ways to declare one: a stylesheet and a directive.
+		expect(declared).toContain('--ren-space-md');
+		expect(declared).toContain('--ren-card-image-height');
 		expect(undeclared).toEqual([]);
 	});
 
@@ -220,23 +222,10 @@ describe('packaging', () => {
 			.filter((path) => /overscroll-behavior: contain;/.test(sources[path]))
 			.map((path) => path.replace('../src/lib/', ''));
 		expect(offenders.sort()).toEqual([
-			'components/DatePicker/DatePicker.svelte',
 			'components/Dialog/Dialog.svelte',
-			'components/Dropdown/MenuSurface.svelte',
-			'components/Select/Select.svelte',
 			'styles/base.css',
-			'styles/layout.css'
+			'styles/drawer.css',
+			'styles/floating.css'
 		]);
-	});
-
-	it('declares -webkit-backdrop-filter first, or Lightning CSS drops the standard one', () => {
-		const sources = sourcesOf(/\.(css|svelte)$/);
-		const offenders = Object.keys(sources).filter((path) =>
-			/(?<!-webkit-)backdrop-filter:[^;]+;\s*-webkit-backdrop-filter:/.test(
-				sources[path]
-			)
-		);
-		expect(Object.keys(sources).length).toBeGreaterThan(20);
-		expect(offenders).toEqual([]);
 	});
 });

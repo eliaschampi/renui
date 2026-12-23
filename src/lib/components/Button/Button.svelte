@@ -40,13 +40,13 @@
 		<span class="ren-spinner ren-button__spinner" aria-hidden="true"></span>
 	{/if}
 	{#if icon && !iconAfter}
-		<Icon {icon} size="var(--btn-icon)" />
+		<Icon {icon} />
 	{/if}
 	{#if children}
 		<span class="ren-button__text">{@render children()}</span>
 	{/if}
 	{#if icon && iconAfter}
-		<Icon {icon} size="var(--btn-icon)" />
+		<Icon {icon} />
 	{/if}
 {/snippet}
 
@@ -90,38 +90,31 @@
 {/if}
 
 <style>
-	/* Semantic actions with restrained tactile depth. Disabled and loading
-	   controls drop pointer events, so hover/active rules need no guards. */
+	/* Disabled and loading buttons drop pointer events, so the hover and press
+	   rules need no guards. */
 	.ren-button {
-		--btn-icon: 1.2em;
-		--btn-lift: 0;
-		--btn-shade: var(--ren-color-black);
-		--btn-sheen: inset 0 var(--ren-border-width-thin) 0
-			color-mix(in srgb, var(--ren-color-white) 26%, transparent);
-		--btn-glow: 0 var(--ren-space-xs) var(--ren-space-lg)
-			calc(var(--ren-space-xs) * -1)
-			color-mix(in oklch, var(--ren-control-solid) 34%, transparent);
-		--btn-glow-hover: 0 var(--ren-space-sm) var(--ren-space-xl)
-			calc(var(--ren-space-xs) * -1)
-			color-mix(in oklch, var(--ren-control-solid) 42%, transparent);
+		--ren-icon-size: var(--ren-icon-sm);
 		position: relative;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: var(--ren-space-xs);
-		font-family: var(--ren-font-family-sans);
+		max-inline-size: 100%;
+		block-size: var(--ren-control-height-md);
+		padding: 0 calc(var(--ren-space-md) + var(--ren-space-2xs));
+		border: var(--ren-border-width-thin) solid transparent;
+		border-radius: var(--ren-radius-control);
+		outline-offset: var(--ren-border-width-thick);
+		font-size: var(--ren-font-size-sm);
 		font-weight: var(--ren-font-weight-semibold);
-		line-height: var(--ren-line-height-none);
-		letter-spacing: var(--ren-letter-spacing-wide);
+		line-height: var(--ren-line-height-tight);
 		text-decoration: none;
 		white-space: nowrap;
-		border: var(--ren-border-width-base) solid transparent;
-		border-radius: var(--ren-radius-control);
-		outline: var(--ren-border-width-thick) solid transparent;
 		cursor: pointer;
 		user-select: none;
-		isolation: isolate;
-		transition: var(--ren-transition-interactive);
+		transition:
+			var(--ren-transition-interactive),
+			background-position var(--ren-duration-slow) var(--ren-easing-default);
 	}
 
 	.ren-button:is(:disabled, [aria-disabled='true']) {
@@ -132,97 +125,80 @@
 		opacity: var(--ren-opacity-disabled);
 	}
 
-	.ren-button:hover {
-		transform: translateY(var(--btn-lift));
-	}
-
 	.ren-button:active {
 		transform: scale(var(--ren-interactive-press-scale));
 	}
 
-	/* Sizes */
 	.ren-button--sm {
-		height: var(--ren-control-height-sm);
-		padding: 0 var(--ren-space-md);
+		block-size: var(--ren-control-height-sm);
+		padding: 0 var(--ren-space-sm);
+		gap: var(--ren-space-2xs);
 		font-size: var(--ren-font-size-xs);
 	}
 
-	.ren-button--md {
-		height: var(--ren-control-height-md);
-		padding: 0 var(--ren-space-lg);
-		font-size: var(--ren-font-size-sm);
-	}
-
 	.ren-button--lg {
-		--btn-icon: 1.4em;
-		height: var(--ren-control-height-lg);
-		padding: 0 var(--ren-space-xl);
-		font-size: var(--ren-font-size-base);
+		--ren-icon-size: var(--ren-icon-md);
+		block-size: var(--ren-control-height-lg);
+		padding: 0 var(--ren-space-lg);
+		font-size: var(--ren-font-size-lg);
 	}
 
 	.ren-button--xl {
-		--btn-icon: 1.4em;
-		height: var(--ren-control-height-xl);
-		padding: 0 var(--ren-space-xxl);
+		--ren-icon-size: var(--ren-icon-md);
+		block-size: var(--ren-control-height-xl);
+		padding: 0 var(--ren-space-xl);
 		font-size: var(--ren-font-size-lg);
 	}
 
 	/* Square from the size height. */
 	.ren-button--icon-only {
+		flex-shrink: 0;
 		padding: 0;
 		aspect-ratio: 1;
 	}
 
-	/* Solid fills: filled + gradient pair solid with its foreground. */
-	.ren-button--filled,
-	.ren-button--gradient {
-		--btn-lift: var(--ren-interactive-lift);
+	/* The one action of a view carries the beam. It is wider than the button, so
+	   under the pointer the light slides back and the color deepens; the text only
+	   gains contrast. */
+	.ren-button--filled {
+		--ren-beam-angle: 105deg;
+		--ren-beam-sun: 0%;
 		color: var(--ren-control-foreground);
-		background: var(--ren-control-solid);
-		box-shadow: var(--btn-sheen), var(--btn-glow), var(--ren-shadow-sm);
+		background: var(--ren-tone-beam) 72% 0 / 200% 100%;
+		background-origin: border-box;
+		box-shadow:
+			inset 0 var(--ren-border-width-thin) 0
+				color-mix(in srgb, var(--ren-color-white) 24%, transparent),
+			0 var(--ren-space-2xs) var(--ren-space-sm) calc(var(--ren-space-2xs) * -1)
+				color-mix(in oklch, var(--ren-control-solid) 45%, transparent);
 	}
 
 	.ren-button--filled:hover {
-		background: color-mix(
-			in srgb,
-			var(--ren-control-solid) 90%,
-			var(--btn-shade)
-		);
+		background-position: 0 0;
+		transform: translateY(var(--ren-interactive-lift));
+		box-shadow:
+			inset 0 var(--ren-border-width-thin) 0
+				color-mix(in srgb, var(--ren-color-white) 24%, transparent),
+			0 var(--ren-space-xs) var(--ren-space-md) calc(var(--ren-space-2xs) * -1)
+				color-mix(in oklch, var(--ren-control-solid) 50%, transparent);
 	}
 
-	.ren-button--filled:hover,
-	.ren-button--gradient:hover {
-		box-shadow: var(--btn-sheen), var(--btn-glow-hover), var(--ren-shadow-md);
+	.ren-button--border:active,
+	.ren-button--filled:active {
+		transform: scale(var(--ren-interactive-press-scale));
+		box-shadow: none;
 	}
 
-	.ren-button--filled:active,
-	.ren-button--gradient:active {
-		box-shadow: var(--ren-shadow-sm);
-	}
-
-	/* The beam, cut diagonally and kept deep enough for its foreground. */
-	.ren-button--gradient {
-		--ren-beam-angle: 135deg;
-		--ren-beam-sun: 4%;
-		background: var(--ren-tone-beam);
-	}
-
-	/* Hover shades away from the paired foreground when supported. */
-	@supports (color: contrast-color(red)) {
-		.ren-button {
-			--btn-shade: contrast-color(var(--ren-control-foreground));
-		}
-	}
-
-	/* Quiet variants live on the tone roles: accent on a neutral surface, ink
-	   on a soft one; hover and press step soft → strong. */
+	/* The rest live on the tone roles: accent on a neutral surface, ink on a soft
+	   one; hover and press step soft → strong. */
 	.ren-button--border {
 		color: var(--ren-control-accent);
-		background: var(--ren-color-surface);
+		background: var(--ren-color-surface-raised);
+		box-shadow: var(--ren-shadow-sm);
 		border-color: color-mix(
 			in srgb,
-			var(--ren-control-accent) 34%,
-			var(--ren-color-border)
+			var(--ren-control-accent) 36%,
+			var(--ren-color-surface)
 		);
 	}
 
@@ -249,17 +225,18 @@
 		background: var(--ren-tone-strong);
 	}
 
-	/* Toggle on (or an open disclosure): quiet variants settle into the strong
-	   tone. */
-	.ren-button[aria-pressed='true']:not(
-			.ren-button--filled,
-			.ren-button--gradient
-		),
-	:global(details[open])
-		> .ren-button:not(.ren-button--filled, .ren-button--gradient) {
+	/* Toggle on (or an open disclosure): chosen things take the brand. */
+	.ren-button.ren-button[aria-pressed='true']:not(.ren-button--filled),
+	:global(details[open]) > .ren-button.ren-button:not(.ren-button--filled) {
 		color: var(--ren-tone-ink);
-		background: var(--ren-tone-strong);
+		background: var(--ren-tone-soft);
 		border-color: transparent;
+	}
+
+	.ren-button.ren-button[aria-pressed='true']:not(.ren-button--filled):hover,
+	:global(details[open])
+		> .ren-button.ren-button:not(.ren-button--filled):hover {
+		background: var(--ren-tone-strong);
 	}
 
 	/* A disclosure toggle drops the native marker; the label carries the state. */
@@ -271,14 +248,9 @@
 		display: none;
 	}
 
-	/* Focus wins over hover and pressed fills (doubled class for weight). */
-	.ren-button.ren-button:focus-visible {
-		box-shadow: var(--ren-focus-ring-offset);
-	}
-
 	/* Spinner (shared recipe) centered over the hidden label. */
 	.ren-button__spinner {
-		--ren-spinner-size: var(--btn-icon);
+		--ren-spinner-size: var(--ren-icon-size);
 		position: absolute;
 	}
 
@@ -290,12 +262,7 @@
 	.ren-button__text {
 		display: inline-flex;
 		align-items: center;
+		gap: inherit;
 		min-inline-size: 0;
-	}
-
-	@media (forced-colors: active) {
-		.ren-button:focus-visible {
-			outline-color: Highlight;
-		}
 	}
 </style>

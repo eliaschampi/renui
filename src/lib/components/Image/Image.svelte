@@ -65,7 +65,7 @@
 				viewBox="0 0 24 24"
 				fill="none"
 				stroke="currentColor"
-				stroke-width="2"
+				stroke-width="1.5"
 				stroke-linecap="round"
 				stroke-linejoin="round"
 				aria-hidden="true"
@@ -146,7 +146,8 @@
 		min-block-size: var(--ren-space-4xl);
 		padding: var(--ren-space-md);
 		color: var(--ren-color-text-muted);
-		font-size: var(--ren-font-size-xs);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
 		text-align: center;
 	}
 

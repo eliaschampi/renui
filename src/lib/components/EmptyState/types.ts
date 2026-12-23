@@ -2,8 +2,6 @@ import type { Snippet } from 'svelte';
 import type { IconSource } from '../../utils/icons';
 import type { RenColor } from '../config';
 
-export type EmptyStateColor = RenColor | 'muted';
-
 export interface EmptyStateProps {
 	/** Defaults to the localized "Nothing here yet" */
 	title?: string;
@@ -16,8 +14,8 @@ export interface EmptyStateProps {
 	/** @default Inbox */
 	icon?: IconSource;
 
-	/** @default "muted" */
-	iconColor?: EmptyStateColor;
+	/** Tone of the icon; muted without one */
+	color?: RenColor;
 
 	class?: string;
 

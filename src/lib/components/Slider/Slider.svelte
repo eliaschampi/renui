@@ -30,11 +30,11 @@
 	const uid = $props.id();
 	const sliderId = $derived(id ?? `ren-slider-${uid}`);
 
-	const percentage = $derived.by(() => {
+	const position = $derived.by(() => {
 		const range = max - min;
 		if (!Number.isFinite(value) || !Number.isFinite(range) || range <= 0)
 			return 0;
-		return Math.min(100, Math.max(0, ((value - min) / range) * 100));
+		return Math.min(1, Math.max(0, (value - min) / range));
 	});
 </script>
 
@@ -46,13 +46,13 @@
 		disabled && 'ren-slider--disabled',
 		className
 	]}
-	style:--slider-fill="{percentage}%"
+	style:--ren-slider-at={position}
 >
 	{#if label}
 		<div class="ren-slider__header">
-			<label class="ren-slider__label" for={sliderId}>{label}</label>
+			<label for={sliderId}>{label}</label>
 			{#if showValue}
-				<span class="ren-slider__value-inline">{value}</span>
+				<span class="ren-slider__value">{value}</span>
 			{/if}
 		</div>
 	{/if}
@@ -88,180 +88,162 @@
 </div>
 
 <style>
-	/* A meter is a beam: the filled part of the track is the tone beam, bright
-	   where it meets the thumb; the thumb is a solid bead with a white rim. */
+	/* A slider is a beam: a thin line, lit up to a bead with a white rim. */
 	.ren-slider {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-sm);
-		width: 100%;
-
-		--slider-fill: 0%;
-		--_track-h: calc(var(--ren-space-2xs) * 1.5);
-		--_thumb-size: var(--ren-icon-md);
+		--ren-slider-track: var(--ren-space-2xs);
+		--ren-slider-thumb: var(--ren-icon-md);
+		/* Where the center of the bead is: it never leaves the track. */
+		--ren-slider-x: calc(
+			var(--ren-slider-thumb) / 2 + (100% - var(--ren-slider-thumb)) *
+				var(--ren-slider-at)
+		);
+		display: grid;
+		gap: var(--ren-space-2xs);
+		inline-size: 100%;
 	}
 
 	.ren-slider--sm {
-		--_track-h: var(--ren-space-2xs);
-		--_thumb-size: var(--ren-icon-sm);
+		--ren-slider-track: calc(
+			var(--ren-space-3xs) + var(--ren-border-width-thin)
+		);
+		--ren-slider-thumb: var(--ren-icon-sm);
 	}
 
 	.ren-slider--lg {
-		--_track-h: var(--ren-space-xs);
-		--_thumb-size: var(--ren-icon-lg);
+		--ren-slider-track: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
+		--ren-slider-thumb: var(--ren-icon-lg);
 	}
 
 	.ren-slider__header {
 		display: flex;
+		align-items: center;
 		justify-content: space-between;
-		align-items: baseline;
-	}
-
-	.ren-slider__label {
+		gap: var(--ren-space-sm);
 		font-size: var(--ren-font-size-sm);
-		font-weight: var(--ren-font-weight-semibold);
-		color: var(--ren-color-text);
+		font-weight: var(--ren-font-weight-medium);
+		line-height: var(--ren-line-height-tight);
 	}
 
-	/* Value read-outs are tone chips: soft fill, tone ink. */
-	.ren-slider__value-inline,
 	.ren-slider__value {
-		padding: var(--ren-space-2xs) var(--ren-space-xs);
-		color: var(--ren-tone-ink);
-		font-size: var(--ren-font-size-xs);
-		font-weight: var(--ren-font-weight-bold);
-		font-variant-numeric: tabular-nums;
+		justify-self: center;
+		padding: var(--ren-space-3xs) var(--ren-space-xs);
 		background: var(--ren-tone-soft);
 		border-radius: var(--ren-radius-full);
-	}
-
-	.ren-slider__value {
-		align-self: center;
+		color: var(--ren-tone-ink);
+		font-size: var(--ren-font-size-xs);
+		font-weight: var(--ren-font-weight-semibold);
+		font-variant-numeric: tabular-nums;
+		line-height: var(--ren-line-height-tight);
 	}
 
 	.ren-slider__control {
 		position: relative;
-		display: flex;
-		flex-direction: column;
+		display: grid;
 	}
 
-	/* Track and thumb state live on the input; both engine pseudo-elements read
-	   them. */
 	.ren-slider__input {
-		--_thumb-scale: 1;
-		--_thumb-ring: 0 0 0 0 transparent;
-		--_fill: var(--ren-tone-beam) 0 / var(--slider-fill) 100% no-repeat;
-		width: 100%;
-		height: var(--ren-control-height-sm);
-		margin: 0;
+		--ren-slider-line:
+			var(--ren-tone-beam) 0 / var(--ren-slider-x) 100% no-repeat,
+			var(--ren-color-border-strong);
+		--ren-slider-halo: 0;
 		appearance: none;
-		-webkit-appearance: none;
+		inline-size: 100%;
+		block-size: var(--ren-control-height-sm);
+		margin: 0;
 		background: none;
-		border-radius: var(--ren-radius-full);
-		outline: var(--ren-border-width-thick) solid transparent;
-		outline-offset: var(--ren-focus-outline-offset);
+		outline: none;
 		cursor: pointer;
 	}
 
-	.ren-slider__input:hover,
-	.ren-slider__input:active {
-		--_thumb-scale: var(--ren-interactive-zoom-scale);
-		--_thumb-ring: 0 0 0 var(--ren-space-2xs)
-			color-mix(in srgb, var(--ren-control-accent) 22%, transparent);
-	}
-
-	.ren-slider__input:focus-visible {
-		--_thumb-ring: 0 0 0 var(--ren-space-2xs)
-			color-mix(
-				in srgb,
-				var(--ren-control-accent) var(--ren-focus-outline-strength),
-				transparent
-			);
+	.ren-slider__input:is(:hover, :focus-visible) {
+		--ren-slider-halo: var(--ren-space-2xs);
 	}
 
 	.ren-slider__input:active {
-		--_thumb-ring: 0 0 0 var(--ren-space-xs)
-			color-mix(in srgb, var(--ren-control-accent) 26%, transparent);
+		--ren-slider-halo: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 	}
 
+	/* The same rules twice: one unknown pseudo-element voids a selector list. */
 	.ren-slider__input::-webkit-slider-runnable-track {
-		height: var(--_track-h);
-		background: var(--_fill), var(--ren-tone-soft);
+		block-size: var(--ren-slider-track);
+		background: var(--ren-slider-line);
 		border-radius: var(--ren-radius-full);
 	}
 
 	.ren-slider__input::-moz-range-track {
-		height: var(--_track-h);
-		background: var(--_fill), var(--ren-tone-soft);
+		block-size: var(--ren-slider-track);
+		background: var(--ren-slider-line);
 		border-radius: var(--ren-radius-full);
 	}
 
 	.ren-slider__input::-webkit-slider-thumb {
 		appearance: none;
-		width: var(--_thumb-size);
-		height: var(--_thumb-size);
-		margin-top: calc((var(--_track-h) - var(--_thumb-size)) / 2);
+		box-sizing: border-box;
+		inline-size: var(--ren-slider-thumb);
+		block-size: var(--ren-slider-thumb);
+		margin-block-start: calc(
+			(var(--ren-slider-track) - var(--ren-slider-thumb)) / 2
+		);
 		background: var(--ren-control-solid);
-		border: calc(var(--ren-border-width-base) * 2) solid var(--ren-color-white);
+		border: calc(var(--ren-slider-thumb) / 5) solid var(--ren-color-white);
 		border-radius: var(--ren-radius-full);
-		box-shadow: var(--ren-shadow-md), var(--_thumb-ring);
-		transform: scale(var(--_thumb-scale));
-		transition:
-			transform var(--ren-duration-fast) var(--ren-easing-default),
-			box-shadow var(--ren-duration-fast) var(--ren-easing-default);
+		box-shadow:
+			0 0 0 var(--ren-border-width-thin) var(--ren-color-border-strong),
+			var(--ren-shadow-sm),
+			0 0 0 var(--ren-slider-halo)
+				color-mix(in srgb, var(--ren-control-accent) 26%, transparent);
+		transition: box-shadow var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	/* Same rule body; unknown pseudo-elements invalidate a shared selector list. */
 	.ren-slider__input::-moz-range-thumb {
 		box-sizing: border-box;
-		width: var(--_thumb-size);
-		height: var(--_thumb-size);
+		inline-size: var(--ren-slider-thumb);
+		block-size: var(--ren-slider-thumb);
 		background: var(--ren-control-solid);
-		border: calc(var(--ren-border-width-base) * 2) solid var(--ren-color-white);
+		border: calc(var(--ren-slider-thumb) / 5) solid var(--ren-color-white);
 		border-radius: var(--ren-radius-full);
-		box-shadow: var(--ren-shadow-md), var(--_thumb-ring);
-		transform: scale(var(--_thumb-scale));
-		transition:
-			transform var(--ren-duration-fast) var(--ren-easing-default),
-			box-shadow var(--ren-duration-fast) var(--ren-easing-default);
+		box-shadow:
+			0 0 0 var(--ren-border-width-thin) var(--ren-color-border-strong),
+			var(--ren-shadow-sm),
+			0 0 0 var(--ren-slider-halo)
+				color-mix(in srgb, var(--ren-control-accent) 26%, transparent);
+		transition: box-shadow var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	/* Value bubble: the solid of the thumb it follows. */
+	/* The value, over the bead while it is held. */
 	.ren-slider__tooltip {
 		position: absolute;
-		left: var(--slider-fill);
-		bottom: calc(100% + var(--ren-space-2xs));
-		transform: translate(calc(-1 * var(--slider-fill)), var(--ren-space-xs));
-		padding: var(--ren-space-2xs) var(--ren-space-sm);
-		color: var(--ren-control-foreground);
+		inset: auto auto 100% var(--ren-slider-x);
+		translate: -50% var(--ren-space-2xs);
+		padding: var(--ren-space-3xs) var(--ren-space-xs);
+		background: var(--ren-color-text);
+		border-radius: var(--ren-radius-xs);
+		color: var(--ren-color-canvas);
 		font-size: var(--ren-font-size-xs);
-		font-weight: var(--ren-font-weight-bold);
+		font-weight: var(--ren-font-weight-medium);
 		font-variant-numeric: tabular-nums;
+		line-height: var(--ren-line-height-tight);
 		white-space: nowrap;
-		background: var(--ren-control-solid);
-		border-radius: var(--ren-radius-full);
-		box-shadow: var(--ren-shadow-md);
 		opacity: 0;
 		pointer-events: none;
 		transition:
 			opacity var(--ren-duration-fast) var(--ren-easing-default),
-			transform var(--ren-duration-fast) var(--ren-easing-default);
+			translate var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	/* Show tooltip on hover or active of input, or hover of control */
-	.ren-slider__control:hover .ren-slider__tooltip,
-	.ren-slider__input:focus-visible ~ .ren-slider__tooltip,
-	.ren-slider__input:active ~ .ren-slider__tooltip {
+	.ren-slider__input:is(:hover, :focus-visible, :active)
+		~ .ren-slider__tooltip {
 		opacity: 1;
-		transform: translate(calc(-1 * var(--slider-fill)), 0);
+		translate: -50% 0;
 	}
 
 	.ren-slider__range-labels {
 		display: flex;
 		justify-content: space-between;
-		margin-top: var(--ren-space-2xs);
-		font-size: var(--ren-font-size-xs);
 		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-xs);
+		font-variant-numeric: tabular-nums;
+		line-height: var(--ren-line-height-tight);
 	}
 
 	.ren-slider--disabled {
@@ -270,8 +252,8 @@
 	}
 
 	@media (forced-colors: active) {
-		.ren-slider__input:focus-visible {
-			outline-color: Highlight;
+		.ren-slider__input {
+			appearance: auto;
 		}
 	}
 </style>

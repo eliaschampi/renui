@@ -1,21 +1,23 @@
 import type { IconSource } from '../../utils/icons';
 import type { RenColor } from '../config';
 
+/** One number that matters, and what it is. */
 export interface StatCardProps {
-	/** Card title */
+	/** What the number is */
 	title: string;
-	/** Numeric or string value to display */
+
 	value: number | string;
-	/** Icon component or registered icon name */
-	icon: IconSource;
-	/** Semantic color */
+
+	icon?: IconSource;
+
+	/** Tone of the icon @default 'primary' */
 	color?: RenColor;
-	/** Whether card shows hover effects */
-	hoverable?: boolean;
-	/** Optional link href */
+
+	/** What puts the number in context */
+	description?: string;
+
+	/** Where its detail is */
 	href?: string;
-	/** Optional subtitle text */
-	subtitle?: string;
-	/** Additional CSS classes */
+
 	class?: string;
 }

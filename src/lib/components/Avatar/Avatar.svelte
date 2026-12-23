@@ -33,10 +33,8 @@
 </script>
 
 <span
-	class={['ren-avatar', className]}
+	class={['ren-avatar', `ren-tone ren-tone--${color}`, className]}
 	style:--ren-avatar-size={AVATAR_SIZES[size]}
-	style:--ren-avatar-solid="var(--ren-color-{color}-solid)"
-	style:--ren-avatar-foreground="var(--ren-color-{color}-foreground)"
 	role={decorative ? undefined : 'img'}
 	aria-label={decorative ? undefined : alt || name || i18n.t.avatar}
 	aria-hidden={decorative || undefined}
@@ -65,10 +63,10 @@
 		block-size: var(--ren-avatar-size);
 		overflow: hidden;
 		border-radius: var(--ren-radius-full);
-		background: var(--ren-avatar-solid);
-		color: var(--ren-avatar-foreground);
+		background: var(--ren-control-solid);
+		color: var(--ren-control-foreground);
 		/* Initials scale with the diameter, so every size keeps one proportion. */
-		font-size: calc(var(--ren-avatar-size) * 0.375);
+		font-size: round(var(--ren-avatar-size) * 0.375, 1px);
 		font-weight: var(--ren-font-weight-semibold);
 		line-height: var(--ren-line-height-none);
 		white-space: nowrap;

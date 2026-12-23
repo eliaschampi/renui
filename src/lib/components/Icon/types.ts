@@ -10,10 +10,10 @@ export interface IconProps {
 	/** Semantic color or RenUI color token */
 	color?: IconColor;
 
-	/** Icon size - predefined or custom CSS size */
+	/** A step of the scale or a CSS length @default fits the control that holds it, 18px on its own */
 	size?: RenSize | string;
 
-	/** Stroke width for the icon */
+	/** Line width in px, the same at every size @default `--ren-icon-stroke` (1.5) */
 	stroke?: number;
 
 	/** Additional CSS classes */

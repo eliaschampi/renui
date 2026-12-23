@@ -18,6 +18,10 @@
 		key: number;
 	}
 
+	/** Typing "jose" finds "José". */
+	const fold = (text: string): string =>
+		text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 	/** Structural equality for primitive and plain-object values. */
 	function isEqual(
 		a: unknown,
@@ -58,19 +62,13 @@
 </script>
 
 <script lang="ts">
-	import Check from '@lucide/svelte/icons/check';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import X from '@lucide/svelte/icons/x';
 	import { tick, untrack } from 'svelte';
-	import { scale } from 'svelte/transition';
 	import '../../styles/floating.css';
-	import { portal } from '../../actions/portal';
 	import { useRenLocale } from '../../i18n';
-	import { createFloating } from '../../utils/floating.svelte';
+	import { createOverlay } from '../../utils/overlay.svelte';
 	import { rovingIndex } from '../../utils/roving';
-	import { DURATION_FAST, motion } from '../config';
 	import { FieldLabel, FieldMessage } from '../Field';
-	import Icon from '../Icon/Icon.svelte';
+	import Glyph, { CHECK, CHEVRON_DOWN, CROSS } from '../Icon/Glyph.svelte';
 	import type { SelectProps } from './types';
 
 	let {
@@ -91,7 +89,7 @@
 		hint = '',
 		noDataText,
 		width = '100%',
-		clearable = true,
+		clearable = !required,
 		loading = false,
 		class: className = '',
 		onchange,
@@ -101,24 +99,17 @@
 	}: SelectProps = $props();
 
 	let root: HTMLDivElement | undefined = $state();
-	let control: HTMLDivElement | undefined = $state();
 	let input: HTMLInputElement | undefined = $state();
 	let listbox: HTMLDivElement | undefined = $state();
 	let focusedIndex = $state(-1);
 	let filterText = $state<string | null>(null);
 
 	const i18n = useRenLocale(COPY);
-	const floating = createFloating(
-		() => control,
-		() => listbox,
-		{
-			offset: 4,
-			maxHeight: 250,
-			matchWidth: true,
-			inside: () => root,
-			onoutside: () => closeList()
-		}
-	);
+	const overlay = createOverlay(() => listbox, {
+		inside: () => root,
+		onopen: () => onopen?.(),
+		onclose: () => onclose?.()
+	});
 
 	const uid = $props.id();
 	const inputId = $derived(idProp ?? `ren-select-${uid}`);
@@ -144,11 +135,11 @@
 		normalized.find((opt) => isEqual(opt.value, value))
 	);
 	const selectedLabel = $derived(selected?.label ?? '');
-	const open = $derived(floating.isOpen);
+	const open = $derived(overlay.open);
 	const visible = $derived.by(() => {
 		if (!filterText || searchMode === 'server') return normalized;
-		const query = filterText.toLowerCase();
-		return normalized.filter((opt) => opt.label.toLowerCase().includes(query));
+		const query = fold(filterText);
+		return normalized.filter((opt) => fold(opt.label).includes(query));
 	});
 	const navigable = $derived(
 		visible.flatMap((opt, index) => (opt.disabled ? [] : [index]))
@@ -167,13 +158,11 @@
 	});
 	const invalid = $derived(Boolean(error));
 	const errorText = $derived(typeof error === 'string' ? error : '');
-	// Repeated on the portaled listbox, which does not inherit from the root.
-	const tone = $derived(`ren-tone ren-tone--${invalid ? 'danger' : color}`);
 	const placeholderText = $derived(placeholder ?? i18n.t.selectPlaceholder);
 
+	// What was typed stays until the next opening: the list fades out as it was.
 	function openList(direction?: 1 | -1): void {
 		if (disabled || open) return;
-		floating.open();
 		filterText = null;
 		const current = selected ? visible.indexOf(selected) : -1;
 		focusedIndex =
@@ -182,22 +171,14 @@
 				: direction
 					? (navigable.at(direction > 0 ? 0 : -1) ?? -1)
 					: -1;
-		onopen?.();
-	}
-
-	function closeList(): void {
-		if (!open) return;
-		floating.close();
-		focusedIndex = -1;
-		filterText = null;
-		onclose?.();
+		overlay.show();
 	}
 
 	function choose(option: NormalizedOption): void {
 		if (option.disabled || loading) return;
 		value = option.value;
 		onchange?.(option.value);
-		closeList();
+		overlay.hide();
 	}
 
 	function clearValue(): void {
@@ -216,6 +197,22 @@
 		optionEl(index)?.scrollIntoView({ block: 'nearest' });
 	}
 
+	let typed = '';
+	let typedAt = 0;
+
+	/** As in a native select, letters jump to the next option they start. */
+	function typeahead({ key, timeStamp }: KeyboardEvent): void {
+		typed = timeStamp - typedAt < 600 ? typed + fold(key) : fold(key);
+		typedAt = timeStamp;
+		const from = focusedIndex + (typed.length > 1 ? 0 : 1);
+		const starts = (index: number) =>
+			fold(visible[index].label).startsWith(typed);
+		const match =
+			navigable.find((index) => index >= from && starts(index)) ??
+			navigable.find(starts);
+		if (match !== undefined) void focusOption(match);
+	}
+
 	function handleKeydown(event: KeyboardEvent): void {
 		switch (event.key) {
 			case ' ':
@@ -229,16 +226,27 @@
 				break;
 			case 'Escape':
 				if (open) event.preventDefault();
-				closeList();
+				overlay.hide();
 				break;
 			case 'Tab':
-				closeList();
+				overlay.hide();
 				break;
 			default: {
 				const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp';
 				if (arrow) event.preventDefault();
+				const letter =
+					!searchable &&
+					event.key.length === 1 &&
+					!event.ctrlKey &&
+					!event.metaKey &&
+					!event.altKey;
 				if (!open) {
 					if (arrow) openList(event.key === 'ArrowDown' ? 1 : -1);
+					if (!letter) break;
+					openList();
+				}
+				if (letter) {
+					typeahead(event);
 					break;
 				}
 				// Let Home/End move the caret inside a searchable text input.
@@ -266,25 +274,19 @@
 
 	function handleInputClick(): void {
 		if (!open) openList();
-		else if (!searchable) closeList();
+		else if (!searchable) overlay.hide();
 	}
 
 	function handleTrigger(): void {
-		if (open) closeList();
+		if (open) overlay.hide();
 		else openList();
 		input?.focus();
 	}
 
-	function handleFocusOut(event: FocusEvent): void {
-		const next = event.relatedTarget as Node | null;
-		if (next && (root?.contains(next) || listbox?.contains(next))) return;
-		closeList();
-	}
-
-	// A long list opens centered on its selection once placed (max height
-	// applied); scrolling only the listbox never moves the page.
+	// A long list opens centered on its selection; scrolling only the listbox
+	// never moves the page.
 	$effect(() => {
-		if (!floating.hasPosition || !listbox) return;
+		if (!open || !listbox) return;
 		const option = untrack(() => optionEl(focusedIndex));
 		if (option)
 			listbox.scrollTop =
@@ -292,7 +294,26 @@
 	});
 
 	$effect(() => {
-		if (disabled) closeList();
+		if (disabled) overlay.hide();
+	});
+
+	// A phone's keyboard covers the page without resizing it, and CSS cannot
+	// tell: the list needs to know where it starts.
+	$effect(() => {
+		const viewport = window.visualViewport;
+		if (!open || !searchable || !viewport) return;
+		const measure = (): void =>
+			listbox?.style.setProperty(
+				'--ren-keyboard',
+				`${document.documentElement.clientHeight - viewport.offsetTop - viewport.height}px`
+			);
+		measure();
+		viewport.addEventListener('resize', measure);
+		viewport.addEventListener('scroll', measure);
+		return () => {
+			viewport.removeEventListener('resize', measure);
+			viewport.removeEventListener('scroll', measure);
+		};
 	});
 </script>
 
@@ -305,17 +326,16 @@
 		open && 'ren-select--open',
 		invalid && 'ren-field--invalid',
 		disabled && 'ren-field--disabled',
-		tone,
+		`ren-tone ren-tone--${invalid ? 'danger' : color}`,
 		className
 	]}
 	style:width
-	onfocusout={handleFocusOut}
 >
 	{#if label}
 		<FieldLabel for={inputId} {label} {required} />
 	{/if}
 
-	<div bind:this={control} class="ren-field__control">
+	<div class="ren-field__control ren-anchor">
 		{#if name || required}
 			<!-- Form proxy: a hidden input cannot be validated, so `required`
 			     uses a visually hidden one that sends focus to the combobox. -->
@@ -339,14 +359,14 @@
 			readonly={!searchable}
 			{disabled}
 			placeholder={placeholderText}
-			value={filterText ?? selectedLabel}
+			value={(open ? filterText : null) ?? selectedLabel}
 			role="combobox"
 			autocomplete="off"
 			aria-expanded={open}
-			aria-controls={open ? listboxId : undefined}
+			aria-controls={listboxId}
 			aria-haspopup="listbox"
 			aria-autocomplete={searchable ? 'list' : 'none'}
-			aria-activedescendant={visible[focusedIndex]
+			aria-activedescendant={open && visible[focusedIndex]
 				? optionId(focusedIndex)
 				: undefined}
 			aria-label={ariaLabel ?? (label ? undefined : placeholderText)}
@@ -359,17 +379,19 @@
 			oninput={handleInput}
 		/>
 
-		{#if loading}
-			<span class="ren-spinner ren-select__spinner" aria-hidden="true"></span>
-		{:else if showClear}
+		{#if showClear}
 			<button
 				type="button"
-				class="ren-field__button"
+				class="ren-field__button ren-field__clear"
 				aria-label={i18n.t.selectClear}
 				onclick={clearValue}
 			>
-				<Icon icon={X} size="sm" />
+				<Glyph d={CROSS} />
 			</button>
+		{/if}
+
+		{#if loading}
+			<span class="ren-spinner ren-select__spinner" aria-hidden="true"></span>
 		{:else}
 			<button
 				type="button"
@@ -379,63 +401,61 @@
 				aria-label={open ? i18n.t.selectClose : i18n.t.selectOpen}
 				onclick={handleTrigger}
 			>
-				<Icon icon={ChevronDown} size="sm" />
+				<Glyph d={CHEVRON_DOWN} />
 			</button>
 		{/if}
-	</div>
 
-	{#if open}
 		<div
 			bind:this={listbox}
-			use:portal
+			{...overlay.props}
 			id={listboxId}
-			class="ren-floating ren-select__listbox ren-select__listbox--{size} ren-scrollbar {tone}"
-			style={floating.styleString}
-			transition:scale={{ duration: motion(DURATION_FAST), start: 0.96 }}
+			class={[
+				'ren-floating ren-scrollbar ren-select__listbox',
+				searchable && 'ren-select__listbox--typed'
+			]}
+			data-title={label || ariaLabel}
 			role={loading || visible.length === 0 ? 'status' : 'listbox'}
 			aria-label={ariaLabel || label || placeholderText}
 			aria-busy={loading || undefined}
 			onmousedown={(event) => event.preventDefault()}
 		>
-			{#if loading}
+			{#if !overlay.mounted}
+				<!-- Closed: nothing to render -->
+			{:else if loading}
 				<div class="ren-select__empty">
 					<span class="ren-spinner ren-select__spinner" aria-hidden="true"
 					></span>
 					{i18n.t.selectLoading}
 				</div>
-			{:else if visible.length === 0}
-				<div class="ren-select__empty">{noDataText ?? i18n.t.selectEmpty}</div>
 			{:else}
 				{#each visible as option, index (option.key)}
 					{@const isSelected = option.key === selected?.key}
-					<!-- The listbox keeps focus on the combobox (mousedown is prevented). -->
+					<!-- The combobox keeps the focus (mousedown is prevented). -->
 					<!-- svelte-ignore a11y_click_events_have_key_events -->
 					<div
 						id={optionId(index)}
 						class={[
-							'ren-select__option',
-							isSelected && 'ren-select__option--selected',
-							focusedIndex === index && 'ren-select__option--focused',
-							option.disabled && 'ren-select__option--disabled'
+							'ren-option',
+							focusedIndex === index && 'ren-option--active'
 						]}
 						role="option"
 						tabindex="-1"
 						aria-selected={isSelected}
 						aria-disabled={option.disabled || undefined}
 						onclick={() => choose(option)}
-						onpointerenter={() => {
-							if (!option.disabled) focusedIndex = index;
-						}}
+						onpointermove={() => (focusedIndex = index)}
 					>
-						<span class="ren-select__label">{option.label}</span>
-						{#if isSelected}
-							<Icon icon={Check} size="sm" />
-						{/if}
+						<span class="ren-option__label">{option.label}</span>
+						{#if isSelected}<Glyph d={CHECK} />{/if}
+					</div>
+				{:else}
+					<div class="ren-select__empty">
+						{noDataText ?? i18n.t.selectEmpty}
 					</div>
 				{/each}
 			{/if}
 		</div>
-	{/if}
+	</div>
 
 	<FieldMessage id={messageId} error={errorText} {hint} />
 </div>
@@ -447,7 +467,8 @@
 
 	.ren-select .ren-field__input[readonly] {
 		cursor: pointer;
-		text-overflow: ellipsis;
+		caret-color: transparent;
+		user-select: none;
 	}
 
 	.ren-select__arrow :global(.ren-icon) {
@@ -459,70 +480,41 @@
 	}
 
 	.ren-select__spinner {
-		--ren-spinner-size: var(--ren-icon-sm);
-		margin-inline: var(--ren-field-pad-x);
-		color: var(--ren-control-accent);
+		--ren-spinner-size: var(--ren-icon-size);
+		margin-inline-end: var(--ren-field-pad-x);
 	}
 
-	/* Portaled listbox (opaque floating surface). */
 	.ren-select__listbox {
-		--ren-select-font: var(--ren-font-size-base);
-		--ren-select-pad: var(--ren-space-xs) var(--ren-space-sm);
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-2xs);
-		padding: var(--ren-space-xs);
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		font-family: var(--ren-font-family-sans);
-		font-size: var(--ren-select-font);
+		min-inline-size: anchor-size(inline, 0px);
 	}
 
-	.ren-select__listbox--xs,
-	.ren-select__listbox--sm {
-		--ren-select-font: var(--ren-font-size-sm);
-		--ren-select-pad: var(--ren-space-2xs) var(--ren-space-xs);
+	/* People read what they type, so on a phone this list stays by its field and
+	   ends where the keyboard starts. */
+	@media (pointer: coarse) and (max-width: 40rem) {
+		.ren-select--open {
+			pointer-events: auto;
+		}
+
+		.ren-select__listbox--typed {
+			inset: 0 0 var(--ren-keyboard, 0px);
+			max-block-size: 20rem;
+			margin: var(--ren-floating-gap) 0 var(--ren-floating-edge);
+			translate: none;
+			position-anchor: --ren-anchor;
+			position-area: block-end span-inline-end;
+			position-try-fallbacks: --ren-fit, --ren-select-above;
+		}
+
+		.ren-select__listbox--typed::before,
+		.ren-select__listbox--typed::backdrop {
+			display: none;
+		}
 	}
 
-	.ren-select__listbox--lg,
-	.ren-select__listbox--xl {
-		--ren-select-font: var(--ren-font-size-lg);
-		--ren-select-pad: var(--ren-space-sm) var(--ren-space-md);
-	}
-
-	.ren-select__option {
-		display: flex;
-		align-items: center;
-		gap: var(--ren-space-xs);
-		padding: var(--ren-select-pad);
-		color: var(--ren-color-text);
-		border-radius: var(--ren-radius-control);
-		cursor: pointer;
-		user-select: none;
-		transition: var(--ren-transition-control);
-	}
-
-	.ren-select__option--focused {
-		background: var(--ren-color-hover);
-	}
-
-	.ren-select__option--selected {
-		color: var(--ren-tone-ink);
-		font-weight: var(--ren-font-weight-semibold);
-		background: var(--ren-tone-soft);
-	}
-
-	.ren-select__option--disabled {
-		opacity: var(--ren-opacity-disabled);
-		pointer-events: none;
-	}
-
-	.ren-select__label {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+	@position-try --ren-select-above {
+		inset: 0;
+		max-block-size: calc(100% - 0.75rem);
+		position-area: block-start span-inline-end;
 	}
 
 	.ren-select__empty {
@@ -532,6 +524,7 @@
 		gap: var(--ren-space-sm);
 		padding: var(--ren-space-lg) var(--ren-space-md);
 		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
 		color: var(--ren-color-text-muted);
 	}
 </style>

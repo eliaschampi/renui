@@ -16,27 +16,27 @@ Documentation explains intent; exports, TypeScript contracts, component source, 
 
 1. Svelte 5 Runes only: `$state`, `$derived`, `$props`, `$effect`, `$bindable`.
 2. Domain-neutral components—never education, inventory, sales, student, product, enrollment, or cashbox concepts in core.
-3. `var(--ren-...)` tokens for color, spacing, radius, shadow, z-index, layout sizing, and motion.
+3. `var(--ren-...)` tokens for color, spacing, radius, shadow, layout sizing, and motion.
 4. No Tailwind, Bootstrap, inline colors, raw design palettes, or one-off CSS frameworks.
 5. Internal imports relative only—no `$lib` or `$app` inside the package.
 6. Semantic APIs: `tone`, `color`, `size`, `variant`, `orientation`, `clearable`, `selected`, `disabled`, `loading`, `aria-*`.
-7. Overlays portal out of clipped parents and preserve keyboard/focus behavior.
-8. Reusable non-primitives → future `src/lib/patterns/`; not `src/lib/components/` or `src/lib/styles/patterns.css`.
-9. Weight is a feature: fixed icons deep-import `@lucide/svelte/icons/<name>` (never string names inside the library); `pnpm run package && pnpm run size` before merging.
+7. What opens over the page lives in the top layer (`popover`, `<dialog>`) through `utils/overlay.svelte.ts` and `utils/modal.svelte.ts`, placed by anchor positioning, and keeps keyboard and focus behavior. No portals and no z-index scale.
+8. Reusable non-primitives → future `src/lib/patterns/`; not `src/lib/components/`. There is no stylesheet of patterns: what apps repeat becomes a component, the rest stays theirs.
+9. Weight is a feature: fixed icons deep-import `@lucide/svelte/icons/<name>` (never string names inside the library), and the marks of RenUI's own controls are paths in `Icon/Glyph.svelte`; `pnpm run package && pnpm run size` before merging.
 10. User-visible and `aria-*` defaults come from `src/lib/i18n` (`import * as en` + module `COPY`, `useRenLocale`); keep `en.ts`, `es.ts` and `types.ts` in parity.
-11. A component's CSS lives in its scoped `<style>`, in `base.css` recipes, or in a stylesheet the `.svelte` component imports itself (layer `ren.components`) — never from an `index.ts` barrel, which bundlers drop with its CSS; never depend on `utilities.css` or `patterns.css`.
+11. A component's CSS lives in its scoped `<style>`, in `base.css` recipes, or in a stylesheet the `.svelte` component imports itself (layer `ren.components`) — never from an `index.ts` barrel, which bundlers drop with its CSS; never depend on `utilities.css`.
+12. The platform before JavaScript: what CSS or HTML does within [Baseline 2026](./README.md#browser-support) gets no script, no polyfill and no fallback.
 
 ## Library Layers
 
-| Path                                                             | Role                                                                                                                                        |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/components`                                             | Public Svelte surface; new entries must be primitive and reusable                                                                           |
-| `src/lib/styles/tokens.base.css`                                 | Default token contract and product identity (azure primary, orchid secondary, brand-tinted canvas and opaque surfaces; curated OKLCH seeds) |
-| `src/lib/styles/base.css`                                        | Reset, focus and control contracts, recipes every page needs (spinner, icon, sr-only); `core.css` = base + layout + utilities               |
-| `src/lib/styles/{switcher,switcher-group,skeleton,floating}.css` | Recipes a few components share; imported by those components, layer `ren.components`                                                        |
-| `src/lib/i18n`                                                   | Built-in copy (English default, Spanish) and locale/currency/time-zone context                                                              |
-| `src/lib/styles/patterns.css`                                    | Domain-neutral reusable composition patterns                                                                                                |
-| `src/lib/actions`, `src/lib/utils`                               | Internal primitives shared by components                                                                                                    |
+| Path                                                                                                 | Role                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/components`                                                                                 | Public Svelte surface; new entries must be primitive and reusable                                                             |
+| `src/lib/styles/tokens.base.css`                                                                     | Default token contract and product identity (ember primary, graphite secondary, warm paper and ink; curated OKLCH seeds)      |
+| `src/lib/styles/base.css`                                                                            | Reset, focus and control contracts, recipes every page needs (spinner, icon, sr-only); `core.css` = base + layout + utilities |
+| `src/lib/styles/{charts,choice,disclosure,drawer,edge-fade,floating,identity,skeleton,switcher}.css` | Recipes a few components share; imported by those components, layer `ren.components`                                          |
+| `src/lib/i18n`                                                                                       | Built-in copy (English default, Spanish) and locale/currency/time-zone context                                                |
+| `src/lib/utils`                                                                                      | Internal primitives shared by components                                                                                      |
 
 Entry points, ownership, principles: [Guide §7](./docs/GUIDE.md#7-library-design).
 
@@ -51,6 +51,7 @@ pnpm install --ignore-scripts
 pnpm run lint
 pnpm run check
 pnpm run test
+pnpm run test:browser
 pnpm run package
 pnpm run size
 git diff --check

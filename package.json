@@ -1,7 +1,7 @@
 {
 	"name": "@renui/svelte",
-	"version": "2.3.1",
-	"description": "Lightweight Svelte 5 component library: Lumen surfaces, semantic tokens, English and Spanish built in, SSR-first and SEO-friendly.",
+	"version": "3.0.0",
+	"description": "Svelte 5 components with a design of their own: warm paper, one accent per surface, whole pixels. English and Spanish built in, the platform before JavaScript.",
 	"type": "module",
 	"packageManager": "pnpm@10.33.2",
 	"license": "MIT",
@@ -49,10 +49,11 @@
 		"lint": "oxlint src && prettier --check .",
 		"lint:fix": "oxlint --fix src",
 		"test": "vitest run",
+		"test:browser": "node tests/browser/run.mjs",
 		"size": "node scripts/size.mjs",
 		"format": "prettier --write .",
 		"prepack": "pnpm run package && pnpm run size",
-		"prepublishOnly": "pnpm run lint && pnpm run check && pnpm run test"
+		"prepublishOnly": "pnpm run lint && pnpm run check && pnpm run test && pnpm run test:browser"
 	},
 	"exports": {
 		".": {
@@ -76,17 +77,7 @@
 			"default": "./dist/color-scheme/index.js"
 		},
 		"./styles": "./dist/styles/index.css",
-		"./styles/base.css": "./dist/styles/base.css",
-		"./styles/charts.css": "./dist/styles/charts.css",
-		"./styles/floating.css": "./dist/styles/floating.css",
-		"./styles/core.css": "./dist/styles/core.css",
-		"./styles/layout.css": "./dist/styles/layout.css",
-		"./styles/utilities.css": "./dist/styles/utilities.css",
-		"./styles/patterns.css": "./dist/styles/patterns.css",
-		"./styles/skeleton.css": "./dist/styles/skeleton.css",
-		"./styles/switcher.css": "./dist/styles/switcher.css",
-		"./styles/switcher-group.css": "./dist/styles/switcher-group.css",
-		"./styles/tokens.base.css": "./dist/styles/tokens.base.css"
+		"./styles/*.css": "./dist/styles/*.css"
 	},
 	"peerDependencies": {
 		"svelte": "^5.56.4"

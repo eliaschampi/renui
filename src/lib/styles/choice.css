@@ -1,0 +1,80 @@
+/* The label and mark Checkbox, Radio and Switch share; imported by those
+   components. The mark is the native input itself, drawn here: the browser owns
+   its state, focus, keyboard and form behavior, and assistive tech finds it where
+   people see it. Each component adds only its shape and its check. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-choice {
+		position: relative;
+		display: inline-flex;
+		align-items: flex-start;
+		gap: var(--ren-space-xs);
+		max-inline-size: 100%;
+		color: var(--ren-color-text);
+		font-size: var(--ren-font-size-base);
+		line-height: var(--ren-line-height-snug);
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.ren-choice--sm {
+		font-size: var(--ren-font-size-sm);
+	}
+
+	.ren-choice--lg {
+		font-size: var(--ren-font-size-lg);
+	}
+
+	/* Fingers get 44px without moving anything. */
+	@media (pointer: coarse) {
+		.ren-choice::after {
+			content: '';
+			position: absolute;
+			inset: min(0px, calc((100% - 2.75rem) / 2)) 0;
+		}
+	}
+
+	.ren-choice:has(> :disabled) {
+		opacity: var(--ren-opacity-disabled);
+		cursor: default;
+	}
+
+	.ren-choice__label {
+		min-inline-size: 0;
+		overflow-wrap: break-word;
+	}
+
+	/* Centered on the first line of the label, however many there are. */
+	.ren-choice__mark {
+		appearance: none;
+		box-sizing: border-box;
+		flex-shrink: 0;
+		block-size: var(--ren-choice-size);
+		margin-block: calc((1lh - var(--ren-choice-size)) / 2);
+		background: var(--ren-color-surface);
+		border: var(--ren-border-width-thin) solid var(--ren-color-text-light);
+		cursor: inherit;
+		transition: var(--ren-transition-interactive);
+		print-color-adjust: exact;
+	}
+
+	.ren-choice:hover > .ren-choice__mark:enabled {
+		border-color: var(--ren-control-accent);
+	}
+
+	.ren-choice:active > .ren-choice__mark:enabled {
+		transform: scale(calc(1 - 0.06 * var(--ren-motion-scale)));
+	}
+
+	/* The system draws its own marks, in its own colors. */
+	@media (forced-colors: active) {
+		.ren-choice__mark {
+			appearance: auto;
+		}
+
+		.ren-choice__mark::before {
+			display: none;
+		}
+	}
+}

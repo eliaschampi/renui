@@ -12,8 +12,9 @@
 	};
 
 	const SKELETON_ROWS = 3;
+	/** Menus and dialogs opened from a row live inside it, over everything else. */
 	const INTERACTIVE =
-		'.ren-table__td--select, button, a, label, input, select, textarea, summary, [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"])';
+		'.ren-table__td--select, button, a, label, input, select, textarea, summary, dialog, [popover], [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"])';
 
 	/** Whether an event started inside a nested control that owns it. */
 	function fromControl(event: Event): boolean {
@@ -30,13 +31,13 @@
 </script>
 
 <script lang="ts" generics="TRow extends object">
-	import Inbox from '@lucide/svelte/icons/inbox';
 	import Search from '@lucide/svelte/icons/search';
 	import { untrack } from 'svelte';
+	import '../../styles/edge-fade.css';
 	import '../../styles/skeleton.css';
 	import { useRenLocale } from '../../i18n';
 	import Checkbox from '../Checkbox/Checkbox.svelte';
-	import Icon from '../Icon/Icon.svelte';
+	import EmptyState from '../EmptyState/EmptyState.svelte';
 	import Input from '../Input/Input.svelte';
 	import Pagination from '../Pagination/Pagination.svelte';
 	import type { TableProps } from './types';
@@ -71,7 +72,8 @@
 		children,
 		header,
 		thead,
-		row
+		row,
+		tfoot
 	}: TableProps<TRow> = $props();
 
 	const i18n = useRenLocale(COPY);
@@ -129,11 +131,7 @@
 
 	const primaryAction = $derived(onrowclick ?? onrowdblclick);
 	const keyboardRows = $derived(!!primaryAction || !!onrowcontextmenu);
-	const emptyText = $derived(
-		search && query.trim()
-			? (noResultsText ?? i18n.t.noResults)
-			: (noDataText ?? i18n.t.noData)
-	);
+	const searching = $derived(search && query.trim() !== '');
 
 	function goTo(next: number): void {
 		if (!server) localPage = next;
@@ -235,79 +233,90 @@
 		</div>
 	{/if}
 
-	<div class="ren-table__wrapper" aria-busy={loading || undefined}>
-		<table class="ren-table__content" aria-label={ariaLabel}>
-			{#if selectable || thead}
-				<thead class="ren-table__thead">
-					<tr>
-						{#if selectable}
-							<th class="ren-table__th ren-table__th--select" scope="col">
-								<Checkbox
-									aria-label={i18n.t.tableSelectAll}
-									checked={pageSelected > 0 && pageSelected === rows.length}
-									indeterminate={pageSelected > 0 && pageSelected < rows.length}
-									size="sm"
-									disabled={loading || rows.length === 0}
-									onchange={toggleAll}
-								/>
-							</th>
-						{/if}
-						{@render thead?.()}
-					</tr>
-				</thead>
-			{/if}
-			<tbody class="ren-table__tbody">
-				{#if loading}
-					<!-- Skeleton rows render below the table, keeping column widths. -->
-				{:else if data}
-					{#each rows as item, index (identity(item))}
-						{@const checked = isSelected(item)}
-						<tr
-							class={[
-								'ren-table__row',
-								checked && 'ren-table__row--selected',
-								primaryAction && 'ren-table__row--clickable'
-							]}
-							tabindex={keyboardRows ? 0 : undefined}
-							onclick={(event) => {
-								if (!event.defaultPrevented && !fromControl(event)) {
-									onrowclick?.(item, index);
-								}
-							}}
-							ondblclick={(event) => {
-								if (!event.defaultPrevented && !fromControl(event)) {
-									onrowdblclick?.(item, index);
-								}
-							}}
-							oncontextmenu={(event) => handleContextMenu(event, item, index)}
-							onkeydown={(event) => handleRowKeydown(event, item, index)}
-						>
+	<div class="ren-table__panel" aria-busy={loading || undefined}>
+		<div class="ren-table__wrapper ren-edge-fade">
+			<table class="ren-table__content" aria-label={ariaLabel}>
+				{#if selectable || thead}
+					<thead class="ren-table__thead">
+						<tr>
 							{#if selectable}
-								<td class="ren-table__td ren-table__td--select">
+								<th class="ren-table__th ren-table__th--select" scope="col">
 									<Checkbox
-										aria-label={i18n.t.tableSelectRow(index + 1)}
-										{checked}
+										aria-label={i18n.t.tableSelectAll}
+										checked={pageSelected > 0 && pageSelected === rows.length}
+										indeterminate={pageSelected > 0 &&
+											pageSelected < rows.length}
 										size="sm"
-										onchange={(next) => toggleRow(item, next)}
+										disabled={loading || rows.length === 0}
+										onchange={toggleAll}
 									/>
-								</td>
+								</th>
 							{/if}
-							{#if row}
-								{@render row({ row: item, index })}
-							{:else}
-								{#each Object.entries(item) as [field, cell] (field)}
-									{#if field !== 'id' && field !== 'key'}
-										<td class="ren-table__td">{cell}</td>
-									{/if}
-								{/each}
-							{/if}
+							{@render thead?.()}
 						</tr>
-					{/each}
-				{:else}
-					{@render children?.()}
+					</thead>
 				{/if}
-			</tbody>
-		</table>
+				<tbody class="ren-table__tbody">
+					{#if loading}
+						<!-- Skeleton rows render below the table, keeping column widths. -->
+					{:else if data}
+						{#each rows as item, index (identity(item))}
+							{@const checked = isSelected(item)}
+							<tr
+								class={[
+									'ren-table__row',
+									checked && 'ren-table__row--selected',
+									primaryAction && 'ren-table__row--clickable'
+								]}
+								tabindex={keyboardRows ? 0 : undefined}
+								onclick={(event) => {
+									if (!event.defaultPrevented && !fromControl(event)) {
+										onrowclick?.(item, index);
+									}
+								}}
+								ondblclick={(event) => {
+									if (!event.defaultPrevented && !fromControl(event)) {
+										onrowdblclick?.(item, index);
+									}
+								}}
+								oncontextmenu={(event) => handleContextMenu(event, item, index)}
+								onkeydown={(event) => handleRowKeydown(event, item, index)}
+							>
+								{#if selectable}
+									<td class="ren-table__td ren-table__td--select">
+										<Checkbox
+											aria-label={i18n.t.tableSelectRow(index + 1)}
+											{checked}
+											size="sm"
+											onchange={(next) => toggleRow(item, next)}
+										/>
+									</td>
+								{/if}
+								{#if row}
+									{@render row({ row: item, index })}
+								{:else}
+									{#each Object.entries(item) as [field, cell] (field)}
+										{#if field !== 'id' && field !== 'key'}
+											<td class="ren-table__td">{cell}</td>
+										{/if}
+									{/each}
+								{/if}
+							</tr>
+						{/each}
+					{:else}
+						{@render children?.()}
+					{/if}
+				</tbody>
+				{#if tfoot && !loading && !(data && total === 0)}
+					<tfoot class="ren-table__tfoot">
+						<tr>
+							{#if selectable}<td></td>{/if}
+							{@render tfoot()}
+						</tr>
+					</tfoot>
+				{/if}
+			</table>
+		</div>
 
 		{#if loading}
 			<div class="ren-table__loading" role="status">
@@ -318,75 +327,64 @@
 				{/each}
 			</div>
 		{:else if data && total === 0}
-			<div class="ren-table__empty" role="status">
-				<span class="ren-table__empty-icon" aria-hidden="true">
-					<Icon icon={Inbox} size="xl" />
+			<EmptyState
+				icon={searching ? Search : undefined}
+				title={searching
+					? (noResultsText ?? i18n.t.noResults)
+					: (noDataText ?? i18n.t.noData)}
+			/>
+		{/if}
+
+		{#if pagination && total > 0}
+			<div class="ren-table__footer">
+				<span class="ren-table__range">
+					{i18n.t.paginationRange(
+						(page - 1) * pageSize + 1,
+						Math.min(page * pageSize, total),
+						total
+					)}
 				</span>
-				{emptyText}
+				{#if pages > 1}
+					<Pagination
+						{page}
+						{pages}
+						disabled={loading}
+						class="ren-table__pagination"
+						onpagechange={goTo}
+					/>
+				{/if}
 			</div>
 		{/if}
 	</div>
-
-	{#if pagination && total > 0}
-		<div class="ren-table__footer">
-			<span class="ren-table__range">
-				{i18n.t.paginationRange(
-					(page - 1) * pageSize + 1,
-					Math.min(page * pageSize, total),
-					total
-				)}
-			</span>
-			{#if pages > 1}
-				<Pagination
-					{page}
-					{pages}
-					disabled={loading}
-					class="ren-table__pagination"
-					onpagechange={goTo}
-				/>
-			{/if}
-		</div>
-	{/if}
 </div>
 
 <style>
 	.ren-table {
 		--ren-table-column-main-width: 48%;
 		--ren-table-column-main-min-width: 10rem;
-		--ren-table-column-actions-width: calc(
-			var(--ren-space-6xl) + var(--ren-space-xl)
-		);
-		--ren-table-column-compact-width: calc(
-			var(--ren-space-6xl) + var(--ren-space-2xs)
-		);
-		--ren-table-cell-padding: var(--ren-space-md) var(--ren-space-lg);
-		--ren-table-cell-font: var(--ren-font-size-sm);
-		--ren-table-row-hover: color-mix(
-			in srgb,
-			var(--ren-color-text) var(--ren-state-hover-strength),
-			var(--ren-color-surface-card)
-		);
+		--ren-table-column-actions-width: 7.5rem;
+		--ren-table-column-compact-width: 6.25rem;
+		--ren-table-cell-padding: var(--ren-space-sm) var(--ren-space-md);
+		--ren-table-row-hover: var(--ren-color-hover);
 		--ren-table-row-selected: var(--ren-color-primary-bg);
 		display: flex;
 		flex-direction: column;
-		gap: var(--ren-space-md);
+		gap: var(--ren-space-sm);
 		inline-size: 100%;
 		min-inline-size: 0;
-		font-family: var(--ren-font-family-sans);
 	}
 
 	.ren-table--compact {
-		--ren-table-cell-padding: var(--ren-space-sm) var(--ren-space-md);
-		--ren-table-cell-font: var(--ren-font-size-xs);
+		--ren-table-cell-padding: var(--ren-space-xs) var(--ren-space-sm);
 	}
 
-	/* Header toolbar: wraps to a column on its own when space runs out. */
+	/* Toolbar: wraps to a column on its own when space runs out. */
 	.ren-table__header {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--ren-space-md);
+		gap: var(--ren-space-sm);
 	}
 
 	.ren-table__header :global(.ren-table__search) {
@@ -394,19 +392,35 @@
 		max-inline-size: var(--ren-centered-card-width-sm);
 	}
 
-	.ren-table__wrapper {
-		position: relative;
-		inline-size: 100%;
-		overflow-x: auto;
-		background: var(--ren-color-surface-card);
+	/* Names, rows and paging are one sheet of paper. */
+	.ren-table__panel {
+		overflow: hidden;
+		background: var(--ren-color-surface);
 		border: var(--ren-border-width-thin) solid var(--ren-color-border);
 		border-radius: var(--ren-surface-radius);
 		box-shadow: var(--ren-shadow-sm);
 	}
 
+	/* Inside a card it is already on paper: only the line stays. */
+	:global(.ren-card) .ren-table__panel {
+		border-radius: var(--ren-radius-panel);
+		box-shadow: none;
+	}
+
+	/* Positioned, so hidden text in a far column stays inside the scroller. */
+	.ren-table__wrapper {
+		position: relative;
+		overflow-x: auto;
+	}
+
 	.ren-table__content {
 		inline-size: 100%;
-		border-collapse: collapse;
+		/* Collapsed borders are shared, half a pixel to each row. */
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: var(--ren-font-size-sm);
+		font-variant-numeric: tabular-nums;
+		line-height: var(--ren-line-height-snug);
 	}
 
 	.ren-table--layout-fixed .ren-table__content {
@@ -430,65 +444,88 @@
 
 	.ren-table__thead {
 		background: var(--ren-color-surface-inset);
-		border-block-end: var(--ren-border-width-thin) solid var(--ren-color-border);
 	}
 
 	.ren-table__th,
 	.ren-table__thead :global(th) {
+		block-size: var(--ren-control-height-md);
 		padding: var(--ren-table-cell-padding);
-		font-size: var(--ren-font-size-xs);
-		font-weight: var(--ren-font-weight-semibold);
-		letter-spacing: var(--ren-letter-spacing-wide);
+		padding-block: 0;
 		color: var(--ren-color-text-muted);
+		font-weight: var(--ren-font-weight-medium);
 		text-align: start;
 		white-space: nowrap;
 	}
 
 	.ren-table__td,
-	.ren-table__tbody :global(td) {
+	.ren-table__tbody :global(td),
+	.ren-table__tfoot :global(td) {
 		padding: var(--ren-table-cell-padding);
-		font-size: var(--ren-table-cell-font);
-		color: var(--ren-color-text);
 		vertical-align: middle;
+	}
+
+	.ren-table__tfoot {
+		background: var(--ren-color-surface-inset);
+		font-weight: var(--ren-font-weight-semibold);
+	}
+
+	/* A name and its detail: <td>Name<small>detail</small></td>. */
+	.ren-table__tbody :global(td > small) {
+		display: block;
+	}
+
+	.ren-table__tbody :global(:is(td:has(> small), td > a:not([class]))) {
+		font-weight: var(--ren-font-weight-medium);
+	}
+
+	/* A column of names that lead somewhere reads as names. */
+	.ren-table__tbody :global(td > a:not([class])) {
+		color: inherit;
+	}
+
+	.ren-table__tbody :global(td > a:not([class]):not(:hover)) {
+		text-decoration-color: transparent;
 	}
 
 	.ren-table__th--select,
 	.ren-table__td--select {
-		inline-size: var(--ren-space-3xl);
-		padding-inline-end: var(--ren-space-xs);
-		text-align: center;
+		inline-size: var(--ren-space-2xl);
+		padding-inline-end: 0;
 	}
 
-	/* Rows: hairline separators; neutral wash on hover, soft tone when selected. */
-	.ren-table__row {
-		border-block-end: var(--ren-border-width-thin) solid
+	.ren-table__th--select > :global(*),
+	.ren-table__td--select > :global(*) {
+		display: flex;
+	}
+
+	/* A hairline above each row, so the last one never doubles the edge. */
+	.ren-table__tbody > :global(tr > *) {
+		border-block-start: var(--ren-border-width-thin) solid
 			var(--ren-color-border-light);
-		transition: var(--ren-transition-control);
 	}
 
-	.ren-table__row:last-child {
-		border-block-end: 0;
+	.ren-table__content
+		> .ren-table__tbody:first-child
+		> :global(:first-child > *) {
+		border-block-start: 0;
+	}
+
+	.ren-table__row {
+		transition: background-color var(--ren-duration-fast)
+			var(--ren-easing-default);
+	}
+
+	.ren-table--stripe .ren-table__row:nth-child(even) {
+		background: color-mix(in srgb, var(--ren-color-hover) 50%, transparent);
 	}
 
 	.ren-table__row--clickable {
 		cursor: pointer;
 	}
 
-	.ren-table__row:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: calc(var(--ren-border-width-thick) * -1);
-	}
-
+	.ren-table .ren-table__row--clickable:hover,
 	.ren-table--hover .ren-table__row:hover {
 		background: var(--ren-table-row-hover);
-	}
-
-	.ren-table--stripe .ren-table__row:nth-child(even) {
-		background: color-mix(
-			in srgb,
-			var(--ren-color-text) 4%,
-			var(--ren-color-surface-card)
-		);
 	}
 
 	.ren-table .ren-table__row.ren-table__row--selected {
@@ -496,45 +533,28 @@
 	}
 
 	.ren-table__loading {
-		display: flex;
-		flex-direction: column;
+		display: grid;
 		gap: var(--ren-space-md);
-		padding: var(--ren-table-cell-padding);
+		padding: var(--ren-space-md);
 	}
 
-	/* Empty state */
-	.ren-table__empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--ren-space-md);
-		padding: var(--ren-space-4xl) var(--ren-space-lg);
-		font-size: var(--ren-font-size-sm);
-		font-weight: var(--ren-font-weight-medium);
-		color: var(--ren-color-text-muted);
-	}
-
-	.ren-table__empty-icon {
-		display: inline-grid;
-		place-items: center;
-		padding: var(--ren-space-sm);
-		color: var(--ren-color-primary);
-		background: var(--ren-color-primary-bg);
-		border-radius: var(--ren-radius-full);
-	}
-
-	/* Footer: range on the start edge, pages on the end edge; wraps naturally. */
+	/* Range on the start edge, pages on the end edge; wraps naturally. */
 	.ren-table__footer {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--ren-space-sm) var(--ren-space-md);
+		gap: var(--ren-space-xs) var(--ren-space-md);
+		padding: var(--ren-space-xs) var(--ren-space-md);
+		border-block-start: var(--ren-border-width-thin) solid
+			var(--ren-color-border-light);
 	}
 
 	.ren-table__range {
-		font-size: var(--ren-font-size-xs);
 		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
+		font-variant-numeric: tabular-nums;
 	}
 
 	/* The pagination is an inline-size container, so it has no intrinsic width

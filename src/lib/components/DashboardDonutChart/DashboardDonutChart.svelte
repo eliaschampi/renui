@@ -13,11 +13,9 @@
 		formatChartPercent,
 		formatChartValue
 	} from '../../utils/chartFormat';
-	import {
-		chartTooltip,
-		useChartInteraction
-	} from '../../utils/chartLayout.svelte';
+	import { useChartInteraction } from '../../utils/chartLayout.svelte';
 	import '../../styles/charts.css';
+	import ChartTooltip from '../DashboardChart/ChartTooltip.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { DashboardDonutChartProps } from './types';
 
@@ -36,8 +34,8 @@
 
 	const VIEWBOX_SIZE = 100;
 	const CENTER = VIEWBOX_SIZE / 2;
-	const OUTER_RADIUS = 42;
-	const INNER_RADIUS = OUTER_RADIUS * 0.62;
+	const OUTER_RADIUS = 48;
+	const INNER_RADIUS = OUTER_RADIUS * 0.74;
 	const RING_RADIUS = (OUTER_RADIUS + INNER_RADIUS) / 2;
 	const RING_WIDTH = OUTER_RADIUS - INNER_RADIUS;
 	const CENTER_SIZE = (INNER_RADIUS * Math.SQRT2 * 100) / VIEWBOX_SIZE;
@@ -158,7 +156,7 @@
 					onpointercancel={hover.clear}
 				>
 					<g transform="rotate(-90 {CENTER} {CENTER})">
-						{#each arcs as arc, index}
+						{#each arcs as arc, index (arc.sourceIndex)}
 							<circle
 								cx={CENTER}
 								cy={CENTER}
@@ -169,9 +167,12 @@
 								stroke-width={RING_WIDTH}
 								stroke-dasharray="{arc.length} {1 - arc.length}"
 								stroke-dashoffset={arc.offset}
-								class="ren-donut-chart__slice"
-								class:ren-donut-chart__slice--muted={hovered !== null &&
-									hover.index !== index}
+								class={[
+									'ren-donut-chart__slice',
+									hovered &&
+										hover.index !== index &&
+										'ren-donut-chart__slice--muted'
+								]}
 								aria-hidden="true"
 								onpointerenter={(event) => hover.set(index, event)}
 								onpointermove={(event) => hover.set(index, event)}
@@ -205,11 +206,13 @@
 
 	{#if hasValues}
 		<ul class="ren-donut-chart__legend" role="list">
-			{#each legend as item}
+			{#each legend as item (item.sourceIndex)}
 				<li
-					class="ren-donut-chart__legend-item"
-					class:ren-donut-chart__legend-item--active={hovered?.sourceIndex ===
-						item.sourceIndex}
+					class={[
+						'ren-donut-chart__legend-item',
+						hovered?.sourceIndex === item.sourceIndex &&
+							'ren-donut-chart__legend-item--active'
+					]}
 				>
 					<span
 						class="ren-chart-swatch"
@@ -228,21 +231,17 @@
 </div>
 
 {#if hovered}
-	<div
-		class="ren-chart-tooltip"
-		role="tooltip"
+	<ChartTooltip
 		id={tooltipId}
-		use:chartTooltip={hover.anchor}
-	>
-		<span class="ren-chart-tooltip__title">{hovered.label}</span>
-		<div class="ren-chart-tooltip__row">
-			<span class="ren-chart-tooltip__dot" style:background={hovered.fill}
-			></span>
-			<span class="ren-chart-tooltip__value">
-				{hovered.formattedValue} · {hovered.share}
-			</span>
-		</div>
-	</div>
+		at={hover.anchor}
+		title={hovered.label}
+		rows={[
+			{
+				color: hovered.fill,
+				value: `${hovered.formattedValue} · ${hovered.share}`
+			}
+		]}
+	/>
 {/if}
 
 <style>
@@ -279,7 +278,7 @@
 	}
 
 	.ren-donut-chart__slice {
-		transition: var(--ren-transition-opacity);
+		transition: opacity var(--ren-duration-base) var(--ren-easing-default);
 	}
 
 	.ren-donut-chart__slice--muted {
@@ -301,21 +300,22 @@
 
 	.ren-donut-chart__center-label,
 	.ren-donut-chart__center-value {
-		white-space: nowrap;
-		overflow: hidden;
+		overflow-x: clip;
 		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.ren-donut-chart__center-label {
-		font-size: var(--ren-font-size-xs);
 		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
 	}
 
 	.ren-donut-chart__center-value {
-		font-size: var(--ren-font-size-xl);
-		font-weight: var(--ren-font-weight-semibold);
-		font-variant-numeric: tabular-nums;
 		color: var(--ren-color-text);
+		font-size: var(--ren-font-size-2xl);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-tight);
 	}
 
 	.ren-donut-chart__legend {
@@ -329,10 +329,11 @@
 	.ren-donut-chart__legend-item {
 		display: flex;
 		align-items: center;
-		gap: var(--ren-space-sm);
-		padding: var(--ren-space-xs) var(--ren-space-sm);
+		gap: var(--ren-space-xs);
+		padding: var(--ren-space-xs);
 		overflow-wrap: anywhere;
 		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-tight);
 	}
 
 	.ren-donut-chart__legend-item + .ren-donut-chart__legend-item {

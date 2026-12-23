@@ -49,7 +49,7 @@ export interface SelectProps {
 	noDataText?: string;
 	/** CSS width of the field @default '100%' */
 	width?: string;
-	/** Show a clear button while a value is selected @default true */
+	/** Show a clear button while a value is selected @default true, unless `required` */
 	clearable?: boolean;
 	/** Shows a spinner and blocks selection */
 	loading?: boolean;

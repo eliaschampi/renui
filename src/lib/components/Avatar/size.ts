@@ -1,6 +1,6 @@
 import type { AvatarSize } from './types';
 
-/** Diameter per size, shared by Avatar, AvatarGroup and UserInfo. */
+/** Diameter per size, shared by Avatar and AvatarGroup. */
 export const AVATAR_SIZES: Record<AvatarSize, string> = {
 	sm: 'var(--ren-space-xl)',
 	md: 'var(--ren-space-2xl)',

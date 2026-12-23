@@ -88,8 +88,8 @@ export const renEs: RenMessages = {
 
 	tabs: 'Pestañas',
 	contextMenu: 'Menú contextual',
-	sidebar: 'Barra lateral',
-	sidebarToggle: 'Mostrar u ocultar la barra lateral',
+	navigation: 'Navegación',
+	skipToContent: 'Saltar al contenido',
 	pageActions: 'Acciones de la página',
 	pageSidebarTitle: 'Filtros',
 	pageSidebarClose: 'Cerrar panel lateral',

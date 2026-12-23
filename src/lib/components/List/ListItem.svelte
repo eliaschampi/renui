@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Icon } from '../Icon';
+	import '../../styles/identity.css';
+	import Icon from '../Icon/Icon.svelte';
 	import type { ListItemProps, ListText } from './types';
 
 	const {
@@ -14,8 +15,6 @@
 		disabled = false,
 		class: className
 	}: ListItemProps = $props();
-
-	const interactive = $derived(!disabled && Boolean(href || onclick));
 </script>
 
 {#snippet text(value: ListText)}
@@ -24,25 +23,25 @@
 
 <li
 	class={[
-		'ren-list-item',
-		interactive && 'ren-list-item--interactive',
+		'ren-list-item ren-identity',
+		(href || onclick) && 'ren-list-item--target',
 		selected && 'ren-list-item--selected',
 		disabled && 'ren-list-item--disabled',
 		className
 	]}
 >
 	{#if leading}
-		<span class="ren-list-item__leading">{@render leading()}</span>
+		<span class="ren-list-item__above">{@render leading()}</span>
 	{:else if icon}
-		<Icon {icon} size="var(--ren-list-icon-size, var(--ren-icon-sm))" />
+		<Icon {icon} size="sm" class="ren-identity__glyph" />
 	{/if}
 
-	<span class="ren-list-item__content">
-		<!-- The title is the single target; ::after stretches it over the row. -->
+	<span class="ren-identity__text">
+		<!-- The title is the single target; it stretches over the row. -->
 		{#if href && !disabled}
 			<a
 				{href}
-				class="ren-list-item__title ren-list-item__target"
+				class="ren-identity__name ren-identity__link"
 				aria-current={selected || undefined}
 				{onclick}
 			>
@@ -51,7 +50,7 @@
 		{:else if onclick}
 			<button
 				type="button"
-				class="ren-list-item__title ren-list-item__target"
+				class="ren-identity__name ren-identity__link"
 				aria-current={selected || undefined}
 				{disabled}
 				{onclick}
@@ -59,136 +58,105 @@
 				{@render text(title ?? '')}
 			</button>
 		{:else if title}
-			<span class="ren-list-item__title">{@render text(title)}</span>
+			<span class="ren-identity__name">{@render text(title)}</span>
 		{/if}
 		{#if description}
-			<span class="ren-list-item__description">
-				{@render text(description)}
-			</span>
+			<span class="ren-identity__detail">{@render text(description)}</span>
 		{/if}
 	</span>
 
 	{#if trailing}
-		<span class="ren-list-item__trailing">{@render trailing()}</span>
+		<span class="ren-identity__end ren-list-item__above">
+			{@render trailing()}
+		</span>
 	{/if}
 </li>
 
 <style>
 	.ren-list-item {
-		--ren-list-item-accent: var(--ren-control-accent, var(--ren-color-primary));
+		--ren-identity-name: var(--ren-list-name, var(--ren-font-size-base));
+		--ren-identity-detail: var(--ren-list-detail, var(--ren-font-size-sm));
 		position: relative;
-		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--ren-space-md);
-		min-block-size: calc(var(--ren-space-xxl) + var(--ren-space-2xs));
-		padding: var(
-			--ren-list-item-padding,
-			var(--ren-space-sm) var(--ren-space-md)
-		);
+		gap: var(--ren-space-2xs) var(--ren-space-xs);
+		min-block-size: var(--ren-row-height);
+		padding-block: var(--ren-list-pad, var(--ren-space-xs));
+	}
+
+	/* What is only read is ruled like a table; what is pressed is a row of its
+	   own that lights up. */
+	:global(.ren-list-item:not(.ren-list-item--target))
+		+ .ren-list-item:not(.ren-list-item--target) {
+		border-block-start: var(--ren-border-width-thin) solid
+			var(--ren-color-border-light);
+	}
+
+	.ren-list-item--target {
+		padding-inline: var(--ren-space-xs);
 		border-radius: var(--ren-radius-control);
-		color: var(--ren-color-text);
-		line-height: var(--ren-line-height-normal);
-		transition: var(--ren-transition-interactive);
+		transition: background-color var(--ren-duration-fast)
+			var(--ren-easing-default);
 	}
 
-	.ren-list-item > :global(.ren-icon) {
-		color: var(--ren-color-text-muted);
+	:global(.ren-list-item--target) + .ren-list-item--target {
+		margin-block-start: var(--ren-space-3xs);
 	}
 
-	/* Above the stretched target so leading controls stay clickable. */
-	.ren-list-item__leading {
-		position: relative;
-		display: inline-flex;
-		flex-shrink: 0;
+	/* The trailing part drops under the text once there is no room for both. */
+	.ren-list-item > .ren-identity__text {
+		flex-basis: 8rem;
 	}
 
-	.ren-list-item__content {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: var(--ren-space-2xs);
-		min-inline-size: 0;
-	}
-
-	.ren-list-item__title {
-		overflow: hidden;
-		color: inherit;
-		font: inherit;
-		font-size: var(--ren-font-size-sm);
+	.ren-list-item .ren-identity__name {
+		font-size: var(--ren-identity-name);
 		font-weight: var(--ren-font-weight-medium);
-		line-height: var(--ren-line-height-tight);
-		text-align: start;
-		text-decoration: none;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
-	button.ren-list-item__title {
-		padding: 0;
-		background: none;
-		border: 0;
-		cursor: pointer;
-	}
-
-	.ren-list-item__target::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-	}
-
-	.ren-list-item__target:focus-visible {
-		outline: none;
-	}
-
-	.ren-list-item__target:focus-visible::after {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-focus-outline-offset);
-	}
-
-	.ren-list-item__description {
+	.ren-list-item > :global(.ren-identity__glyph) {
+		align-self: flex-start;
+		block-size: max(
+			calc(var(--ren-identity-name) + 0.25rem),
+			calc(var(--ren-row-height) - var(--ren-list-pad, var(--ren-space-xs)) * 2)
+		);
 		color: var(--ren-color-text-muted);
-		font-size: var(--ren-font-size-xs);
 	}
 
-	/* Above the stretched target so actions stay independently clickable. */
-	.ren-list-item__trailing {
-		position: relative;
-		display: flex;
-		flex-shrink: 0;
-		align-items: center;
-		gap: var(--ren-space-sm);
+	.ren-list-item:has(.ren-identity__detail) > :global(.ren-identity__glyph) {
+		block-size: calc(var(--ren-identity-name) + 0.25rem);
+	}
+
+	.ren-list-item > .ren-identity__end {
 		margin-inline-start: auto;
 	}
 
-	.ren-list-item--interactive:hover {
+	/* Above the stretched target, so what it holds stays pressable. */
+	.ren-list-item__above {
+		position: relative;
+		z-index: 1;
+	}
+
+	.ren-list-item--target:not(.ren-list-item--disabled):hover {
 		background: var(--ren-color-hover);
-		transform: translateY(var(--ren-interactive-lift));
-	}
-
-	.ren-list-item--interactive:hover > :global(.ren-icon) {
-		color: inherit;
-	}
-
-	.ren-list-item--interactive:active {
-		transform: none;
 	}
 
 	.ren-list-item--selected,
-	.ren-list-item--selected:hover {
-		background: var(--ren-tone-soft, var(--ren-color-primary-bg));
-		transform: none;
+	.ren-list-item--selected.ren-list-item--target:hover {
+		padding-inline: var(--ren-space-xs);
+		border-radius: var(--ren-radius-control);
+		background: var(--ren-tone-soft);
 	}
 
-	.ren-list-item--selected .ren-list-item__title {
-		font-weight: var(--ren-font-weight-semibold);
-	}
-
-	.ren-list-item--selected > :global(.ren-icon) {
-		color: var(--ren-list-item-accent);
+	.ren-list-item--selected .ren-identity__name,
+	.ren-list-item--selected > :global(.ren-identity__glyph) {
+		color: var(--ren-tone-ink);
 	}
 
 	.ren-list-item--disabled {
 		opacity: var(--ren-opacity-disabled);
+	}
+
+	.ren-list-item--disabled .ren-identity__link {
+		cursor: default;
 	}
 </style>

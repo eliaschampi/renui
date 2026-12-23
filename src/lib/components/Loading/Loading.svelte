@@ -45,20 +45,20 @@
 
 <style>
 	.ren-loading {
-		--loading-size: var(--ren-space-3xl);
+		--ren-loading-size: var(--ren-space-xl);
 		display: inline-flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: var(--ren-space-md);
+		gap: var(--ren-space-sm);
 		color: var(--ren-control-accent);
 	}
 
 	/* Geometry in viewBox units (circumference ≈ 126), so stroke and dashes
 	   scale with the size. */
 	.ren-loading__indicator {
-		inline-size: var(--loading-size);
-		block-size: var(--loading-size);
+		inline-size: var(--ren-loading-size);
+		block-size: var(--ren-loading-size);
 		fill: none;
 		stroke-width: 4;
 		stroke-linecap: round;
@@ -66,7 +66,7 @@
 	}
 
 	.ren-loading__track {
-		stroke: var(--ren-tone-soft);
+		stroke: var(--ren-color-border);
 	}
 
 	.ren-loading__arc {
@@ -85,13 +85,13 @@
 	}
 
 	.ren-loading--sm {
-		--loading-size: var(--ren-space-xxl);
-		gap: var(--ren-space-sm);
+		--ren-loading-size: var(--ren-space-lg);
+		gap: var(--ren-space-xs);
 	}
 
 	.ren-loading--lg {
-		--loading-size: var(--ren-space-4xl);
-		gap: var(--ren-space-lg);
+		--ren-loading-size: var(--ren-space-3xl);
+		gap: var(--ren-space-md);
 	}
 
 	@keyframes ren-loading-arc {

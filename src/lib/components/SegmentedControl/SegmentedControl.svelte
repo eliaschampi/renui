@@ -6,7 +6,6 @@
 
 <script lang="ts">
 	import '../../styles/switcher.css';
-	import '../../styles/switcher-group.css';
 	import { useRenLocale } from '../../i18n';
 	import Icon from '../Icon/Icon.svelte';
 	import type { SegmentedControlProps } from './types';
@@ -19,7 +18,6 @@
 		disabled = false,
 		fullWidth = false,
 		orientation = 'horizontal',
-		iconOnly = false,
 		clearable = false,
 		class: className = '',
 		'aria-label': ariaLabel,
@@ -63,13 +61,11 @@
 <div
 	bind:this={root}
 	class={[
-		'ren-switcher',
-		'ren-segmented-control',
+		'ren-switcher ren-switcher--slides ren-segmented-control',
 		size === 'sm' && 'ren-switcher--sm',
 		orientation === 'vertical' && 'ren-switcher--vertical',
 		disabled && 'ren-switcher--disabled',
 		fullWidth && 'ren-switcher--full',
-		iconOnly && 'ren-segmented-control--icon-only',
 		`ren-tone ren-tone--${color}`,
 		className
 	]}
@@ -81,8 +77,7 @@
 		<label
 			class={[
 				'ren-switcher__option',
-				value === option.value && 'ren-switcher__option--active',
-				option.disabled && 'ren-switcher__option--disabled'
+				value === option.value && 'ren-switcher__option--active'
 			]}
 		>
 			<input
@@ -98,7 +93,7 @@
 				onchange={() => select(option.value)}
 			/>
 			{#if option.icon}
-				<Icon icon={option.icon} size="sm" />
+				<Icon icon={option.icon} />
 			{/if}
 			{#if option.label}
 				<span class="ren-switcher__label">{option.label}</span>
@@ -106,19 +101,3 @@
 		</label>
 	{/each}
 </div>
-
-<style>
-	/* Shell, options and active pill come from the shared .ren-switcher recipe. */
-	.ren-segmented-control--icon-only > .ren-switcher__option {
-		padding: var(--ren-segmented-control-icon-only-padding);
-	}
-
-	@media (max-width: 48rem) {
-		.ren-segmented-control.ren-switcher--full:not(.ren-switcher--vertical)
-			> .ren-switcher__option {
-			flex: 1 0 max-content;
-			min-width: max-content;
-			padding: var(--ren-space-xs) var(--ren-space-sm);
-		}
-	}
-</style>

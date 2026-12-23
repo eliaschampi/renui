@@ -3,7 +3,7 @@
 
 	const {
 		size = 'md',
-		color,
+		color = 'primary',
 		disabled = false,
 		maxHeight,
 		class: className,
@@ -17,7 +17,7 @@
 		'ren-list',
 		size === 'sm' && 'ren-list--sm',
 		maxHeight && `ren-list--max-${maxHeight} ren-scroll-contain`,
-		color && `ren-tone ren-tone--${color}`,
+		`ren-tone ren-tone--${color}`,
 		className
 	]}
 	role="list"
@@ -27,23 +27,21 @@
 </ul>
 
 <style>
+	/* Rows on whatever surface holds them; the list draws no box of its own. */
 	.ren-list {
-		--ren-list-item-padding: var(--ren-space-sm) var(--ren-space-md);
-		--ren-list-icon-size: var(--ren-icon-sm);
+		--ren-list-name: var(--ren-font-size-base);
+		--ren-list-detail: var(--ren-font-size-sm);
+		--ren-list-pad: var(--ren-space-xs);
 		display: flex;
 		flex-direction: column;
-		gap: var(--ren-space-2xs);
 		inline-size: 100%;
-		padding: var(--ren-space-xs);
 		list-style: none;
-		background: var(--ren-color-surface-inset);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: var(--ren-surface-radius);
 	}
 
 	.ren-list--sm {
-		--ren-list-item-padding: var(--ren-space-xs) var(--ren-space-sm);
-		--ren-list-icon-size: var(--ren-icon-xs);
+		--ren-list-name: var(--ren-font-size-sm);
+		--ren-list-detail: var(--ren-font-size-xs);
+		--ren-list-pad: var(--ren-space-2xs);
 	}
 
 	/* Inner scroller only when capped; unbounded lists stay in the parent. */

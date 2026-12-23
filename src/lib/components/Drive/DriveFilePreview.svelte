@@ -4,9 +4,8 @@
 
 	const COPY = { ...renDriveEn, close: en.close };
 
-	// Moving a loaded iframe reloads it, and the dialog moves its content
-	// twice while opening (portal to the body, then raised above other
-	// layers). The source is set a frame later, once the frame is in place.
+	// A frame that is moved loads again, and the dialog moves to the body while it
+	// opens: the source is set a frame later, once the frame is in place.
 	const navigate = (src: string) => (frame: HTMLIFrameElement) => {
 		const id = requestAnimationFrame(() => (frame.src = src));
 		return () => cancelAnimationFrame(id);
@@ -22,15 +21,15 @@
 	import Music from '@lucide/svelte/icons/music';
 	import { Button } from '../Button';
 	import { Dialog } from '../Dialog';
+	import { EmptyState } from '../EmptyState';
+	import { Fact, Facts } from '../Facts';
 	import { Icon } from '../Icon';
 	import { useRenLocale } from '../../i18n';
 	import {
 		formatDriveDateTime,
 		formatFileSize,
 		getDriveServeUrl,
-		getDriveTypeLabel,
-		getFileColor,
-		getFileIcon
+		getDriveTypeLabel
 	} from '../../utils/drive';
 	import type { DriveFilePreviewItem, DriveFilePreviewProps } from './types';
 
@@ -64,7 +63,7 @@
 	);
 	// Without a built-in viewer (most phones) a PDF frame stays blank.
 	const pdfViewer =
-		typeof navigator === 'undefined' || navigator.pdfViewerEnabled !== false;
+		typeof navigator === 'undefined' || navigator.pdfViewerEnabled;
 	// Code of the file whose image, video or audio failed to load.
 	let failedCode: string | null = $state(null);
 	const fail = () => (failedCode = file?.code ?? null);
@@ -89,88 +88,70 @@
 	size={isPdf && pdfViewer ? 'xl' : 'lg'}
 	onopen={() => (failedCode = null)}
 >
-	<div class="ren-drive-preview">
+	<div class={['ren-drive-preview', `ren-drive-preview--${kind || 'empty'}`]}>
 		{#if kind === 'img'}
-			<div class="ren-drive-preview__media-wrap">
-				<img
-					src={previewUrl}
-					alt={file?.name}
-					class="ren-drive-preview__image"
-					decoding="async"
-					onerror={fail}
-				/>
-			</div>
+			<img
+				src={previewUrl}
+				alt={file?.name}
+				class="ren-drive-preview__media"
+				decoding="async"
+				onerror={fail}
+			/>
 		{:else if kind === 'vid'}
-			<div class="ren-drive-preview__media-wrap">
-				<!-- svelte-ignore a11y_media_has_caption -->
-				<video
-					src={previewUrl}
-					controls
-					class="ren-drive-preview__video"
-					onerror={fail}
-				></video>
-			</div>
+			<!-- svelte-ignore a11y_media_has_caption -->
+			<video
+				src={previewUrl}
+				controls
+				class="ren-drive-preview__media"
+				onerror={fail}
+			></video>
 		{:else if kind === 'aud'}
-			<div class="ren-drive-preview__audio-wrap">
-				<Icon icon={Music} size="var(--ren-space-4xl)" color="warning" />
-				<audio
-					src={previewUrl}
-					controls
-					class="ren-drive-preview__audio"
-					onerror={fail}
-				></audio>
-			</div>
+			<Icon icon={Music} size="2xl" color="muted" />
+			<audio
+				src={previewUrl}
+				controls
+				class="ren-drive-preview__audio"
+				onerror={fail}
+			></audio>
 		{:else if kind === 'pdf'}
-			<div class="ren-drive-preview__pdf-wrap">
-				<iframe
-					{@attach navigate(previewUrl)}
-					title={file?.name}
-					class="ren-drive-preview__pdf"
-				></iframe>
-			</div>
+			<iframe
+				{@attach navigate(previewUrl)}
+				title={file?.name}
+				class="ren-drive-preview__pdf"
+			></iframe>
 		{:else}
-			<div class="ren-drive-preview__empty" role="status">
-				<Icon icon={FileIcon} size="2xl" color="muted" />
-				<p>
-					{!file
+			<div role="status">
+				<EmptyState
+					icon={FileIcon}
+					title={!file
 						? i18n.t.driveNoSelection
 						: failed
 							? i18n.t.drivePreviewFailed
 							: i18n.t.drivePreviewUnavailable}
-				</p>
+				/>
 			</div>
 		{/if}
 	</div>
 
 	{#if file}
-		<div class="ren-drive-preview__details">
-			<div class="ren-drive-preview__details-main">
-				<Icon
-					icon={getFileIcon(file.type)}
-					size="md"
-					color={getFileColor(file.type)}
+		<Facts class="ren-drive-preview__facts" min="8rem">
+			<Fact
+				label={i18n.t.driveColumnType}
+				value={getDriveTypeLabel(file.type, i18n.t)}
+			/>
+			{#if file.type !== 'dir'}
+				<Fact
+					label={i18n.t.driveColumnSize}
+					value={formatFileSize(file.size)}
 				/>
-				<div class="ren-drive-preview__details-text">
-					<span class="ren-drive-preview__name">{file.name}</span>
-					<span class="ren-drive-preview__meta">
-						{getDriveTypeLabel(file.type, i18n.t)}
-						{#if file.type !== 'dir'}
-							• {formatFileSize(file.size)}
-						{/if}
-					</span>
-				</div>
-			</div>
-			<div class="ren-drive-preview__details-meta">
-				<span class="ren-drive-preview__meta"
-					>{i18n.t.driveColumnModified}: {formatDate
-						? formatDate(file.updated_at)
-						: formatDriveDateTime(file.updated_at, i18n)}</span
-				>
-				{#if file.mime_type}
-					<span class="ren-drive-preview__meta">{file.mime_type}</span>
-				{/if}
-			</div>
-		</div>
+			{/if}
+			<Fact
+				label={i18n.t.driveColumnModified}
+				value={formatDate
+					? formatDate(file.updated_at)
+					: formatDriveDateTime(file.updated_at, i18n)}
+			/>
+		</Facts>
 	{/if}
 
 	{#snippet footer()}
@@ -193,130 +174,41 @@
 </Dialog>
 
 <style>
-	.ren-drive-preview__name {
-		font-weight: var(--ren-font-weight-medium);
-	}
-
-	.ren-drive-preview__meta {
-		color: var(--ren-color-text-muted);
-		font-size: var(--ren-font-size-xs);
-	}
-
+	/* The file fills the well; everything else about it is below. */
 	.ren-drive-preview {
-		min-height: var(--ren-drive-preview-min-height);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: var(--ren-space-sm);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
+		display: grid;
+		place-items: center;
+		min-block-size: 15rem;
+		overflow: hidden;
 		border-radius: var(--ren-radius-panel);
 		background: var(--ren-color-surface-inset);
 	}
 
-	.ren-drive-preview__media-wrap {
-		width: 100%;
-		display: flex;
-		justify-content: center;
-	}
-
-	.ren-drive-preview__image {
-		max-width: 100%;
-		max-height: 70dvh;
+	/* As tall as the dialog allows with its title, facts and actions in view. */
+	.ren-drive-preview__media {
+		display: block;
+		max-inline-size: 100%;
+		max-block-size: max(15rem, 100dvh - 18rem);
 		object-fit: contain;
-		border-radius: var(--ren-radius-tile);
-		box-shadow: var(--ren-shadow-md);
 	}
 
-	.ren-drive-preview__video {
-		width: 100%;
-		max-height: 70dvh;
-		border-radius: var(--ren-radius-tile);
-		box-shadow: var(--ren-shadow-md);
-	}
-
-	.ren-drive-preview__audio-wrap {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
+	.ren-drive-preview--aud {
+		align-content: center;
 		gap: var(--ren-space-lg);
-		padding: var(--ren-space-xl);
-		width: 100%;
+		padding: var(--ren-space-lg);
 	}
 
 	.ren-drive-preview__audio {
-		width: 100%;
-		max-width: var(--ren-drive-preview-audio-max-width);
-	}
-
-	.ren-drive-preview__pdf-wrap {
-		width: 100%;
-		height: 70dvh;
+		inline-size: min(24rem, 100%);
 	}
 
 	.ren-drive-preview__pdf {
-		width: 100%;
-		height: 100%;
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
-		border-radius: var(--ren-radius-tile);
-		background: var(--ren-color-surface);
+		inline-size: 100%;
+		block-size: max(15rem, 100dvh - 18rem);
+		border: 0;
 	}
 
-	.ren-drive-preview__empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--ren-space-sm);
-		color: var(--ren-color-text-muted);
-		text-align: center;
-	}
-
-	.ren-drive-preview__details {
-		margin-top: var(--ren-space-sm);
-		padding: var(--ren-space-sm) var(--ren-space-md);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
-		border-radius: var(--ren-radius-tile);
-		background: var(--ren-color-surface);
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--ren-space-md);
-		flex-wrap: wrap;
-	}
-
-	.ren-drive-preview__details-main {
-		display: flex;
-		align-items: center;
-		gap: var(--ren-space-sm);
-		min-width: 0;
-	}
-
-	.ren-drive-preview__details-text {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-
-	.ren-drive-preview__details-text span:first-child {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		max-width: var(--ren-drive-preview-title-max-width);
-	}
-
-	.ren-drive-preview__details-meta {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-2xs);
-		text-align: right;
-	}
-
-	@media (max-width: 48rem) {
-		.ren-drive-preview {
-			min-height: var(--ren-drive-preview-min-height-mobile);
-		}
-
-		.ren-drive-preview__details-meta {
-			text-align: left;
-		}
+	.ren-drive-preview + :global(.ren-drive-preview__facts) {
+		margin-block-start: var(--ren-space-md);
 	}
 </style>

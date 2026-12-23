@@ -8,7 +8,7 @@ export interface TooltipProps {
 	/** Plain tooltip text */
 	text?: string;
 
-	/** @default "primary" */
+	/** Tints the bubble; neutral without one */
 	color?: TooltipColor;
 
 	/** Preferred side; flips when space runs out @default "top" */

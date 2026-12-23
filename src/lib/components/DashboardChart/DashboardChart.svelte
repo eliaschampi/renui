@@ -21,12 +21,12 @@
 	import { chartAxis } from '../../utils/chartAxis';
 	import { formatChartValue } from '../../utils/chartFormat';
 	import {
-		chartTooltip,
 		useChartGutter,
 		useChartInteraction,
 		useChartWidth
 	} from '../../utils/chartLayout.svelte';
 	import '../../styles/charts.css';
+	import ChartTooltip from './ChartTooltip.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { DashboardChartProps } from './types';
 
@@ -236,8 +236,10 @@
 			{#each normalizedSeries as s (s.key)}
 				<button
 					type="button"
-					class="ren-line-chart__legend-item"
-					class:ren-line-chart__legend-item--hidden={hiddenSeries.has(s.key)}
+					class={[
+						'ren-line-chart__legend-item',
+						hiddenSeries.has(s.key) && 'ren-line-chart__legend-item--hidden'
+					]}
 					aria-pressed={!hiddenSeries.has(s.key)}
 					aria-label={s.label}
 					onclick={() => toggleSeries(s.key)}
@@ -399,32 +401,17 @@
 </div>
 
 {#if hoveredEntries.length > 0}
-	<div
-		role="tooltip"
-		id={`${instanceId}-tooltip`}
-		class="ren-chart-tooltip"
-		use:chartTooltip={hover.anchor}
-	>
-		<span class="ren-chart-tooltip__title">{hoveredEntries[0].point.label}</span
-		>
-		{#each hoveredEntries as entry (entry.key)}
-			<div class="ren-chart-tooltip__row">
-				<span
-					class="ren-chart-tooltip__dot"
-					style:background={CHART_COLOR_VARS[entry.color]}
-				></span>
-				<span class="ren-chart-tooltip__label">{entry.label}</span>
-				<span class="ren-chart-tooltip__value"
-					>{formatChartValue(
-						entry.point.value,
-						valueFormat,
-						'tooltip',
-						i18n
-					)}</span
-				>
-			</div>
-		{/each}
-	</div>
+	<ChartTooltip
+		id="{instanceId}-tooltip"
+		at={hover.anchor}
+		title={hoveredEntries[0].point.label}
+		rows={hoveredEntries.map(({ key, color, label, point }) => ({
+			key,
+			color: CHART_COLOR_VARS[color],
+			label,
+			value: formatChartValue(point.value, valueFormat, 'tooltip', i18n)
+		}))}
+	/>
 {/if}
 
 <style>
@@ -437,11 +424,13 @@
 		gap: var(--ren-space-sm);
 	}
 
+	/* The first swatch lines up with the plot, not with its own padding. */
 	.ren-line-chart__legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--ren-space-2xs) var(--ren-space-xs);
+		gap: var(--ren-space-2xs);
 		min-width: 0;
+		margin-inline-start: calc(var(--ren-space-xs) * -1);
 	}
 
 	.ren-line-chart__legend-item {
@@ -451,8 +440,8 @@
 		gap: var(--ren-space-2xs);
 		padding: var(--ren-space-2xs) var(--ren-space-xs);
 		background: transparent;
-		border: var(--ren-border-width-thin) solid transparent;
-		border-radius: var(--ren-radius-full);
+		border: 0;
+		border-radius: var(--ren-radius-control);
 		cursor: pointer;
 		transition: var(--ren-transition-control);
 		user-select: none;
@@ -460,11 +449,6 @@
 
 	.ren-line-chart__legend-item:hover {
 		background: var(--ren-color-hover);
-	}
-
-	.ren-line-chart__legend-item:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-focus-outline-offset);
 	}
 
 	.ren-line-chart__legend-item--hidden {
@@ -479,11 +463,12 @@
 	}
 
 	.ren-line-chart__legend-label {
-		font-size: var(--ren-font-size-xs);
+		overflow-x: clip;
 		color: var(--ren-color-text-muted);
-		white-space: nowrap;
-		overflow: hidden;
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-tight);
 		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.ren-line-chart__plot {

@@ -2,7 +2,7 @@
 /* RenUI Core — base + layout + utilities in one import.                    */
 /* Lean pages can import only what they use:                                  */
 /*   @renui/svelte/styles/base.css       reset + component recipes (needed) */
-/*   @renui/svelte/styles/layout.css     app shells and page layouts        */
+/*   @renui/svelte/styles/layout.css     page width, centered page, fields  */
 /*   @renui/svelte/styles/utilities.css  flex, grid, text, spacing helpers  */
 /* All files share one cascade-layer order, so consumer CSS wins without       */
 /* specificity hacks regardless of import order.                              */

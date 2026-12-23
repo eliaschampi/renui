@@ -8,91 +8,130 @@
 </script>
 
 <script lang="ts">
-	import { MediaQuery } from 'svelte/reactivity';
-	import { portal } from '../../actions/portal';
-	import { registerModal } from '../../utils/modal';
-	import { Card } from '../Card';
-	import { CloseButton } from '../CloseButton';
+	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
+	import '../../styles/drawer.css';
 	import { useRenLocale } from '../../i18n';
+	import { createOverlay } from '../../utils/overlay.svelte';
+	import Button from '../Button/Button.svelte';
+	import { CloseButton } from '../CloseButton';
 	import type { PageSidebarProps } from './types';
 
 	let {
-		mobileOpen = $bindable(false),
-		mobileTitle,
-		mobileAriaLabel,
-		hideMobileHeader = false,
-		class: className,
-		variant,
+		title,
+		icon = SlidersHorizontal,
+		open = $bindable(false),
 		sidebar,
-		drawer,
-		onclose
+		children
 	}: PageSidebarProps = $props();
 
 	const i18n = useRenLocale(COPY);
-	// Below the layout breakpoint the sidebar becomes a portaled modal drawer.
-	const mobile = new MediaQuery('max-width: 64rem', false);
-	const title = $derived(mobileTitle ?? i18n.t.pageSidebarTitle);
-	const closeLabel = $derived(mobileAriaLabel ?? i18n.t.pageSidebarClose);
-	const cardClass = $derived(
-		className ? `ren-page-sidebar__card ${className}` : 'ren-page-sidebar__card'
-	);
-	let modalElement: HTMLDivElement | undefined = $state();
+	const uid = $props.id();
+	const id = `ren-page-sidebar-${uid}`;
+	const name = $derived(title ?? i18n.t.pageSidebarTitle);
 
-	$effect(() => {
-		if (mobileOpen && mobile.current && modalElement)
-			return registerModal(modalElement, closeMobileSidebar);
+	let side: HTMLElement | undefined = $state();
+
+	const drawer = createOverlay(() => side, {
+		popover: 'auto',
+		onopen: () => (open = true),
+		onshown: () => side?.focus(),
+		onclose: () => (open = false)
 	});
 
-	function closeMobileSidebar(): void {
-		mobileOpen = false;
-		onclose?.();
-	}
+	$effect(() => (open ? drawer.show() : drawer.hide()));
 </script>
 
-<aside
-	class="ren-layout--sidebar-left ren-page-sidebar__desktop"
-	data-variant={variant || undefined}
->
-	<Card spaced class={cardClass}>
-		<div class="ren-page-sidebar__content">{@render sidebar?.()}</div>
-	</Card>
-</aside>
-
-{#if mobileOpen && mobile.current}
-	<div
-		use:portal={'body'}
-		bind:this={modalElement}
-		class="ren-page-sidebar__modal"
-		role="dialog"
-		aria-modal="true"
-		aria-label={title || closeLabel}
+<div class="ren-page-sidebar">
+	<!-- One element for the column and for the drawer (styles/drawer.css). -->
+	<aside
+		bind:this={side}
+		{id}
+		{...drawer.props}
+		class="ren-page-sidebar__side ren-drawer ren-surface ren-scrollbar ren-scroll-contain"
+		aria-label={name}
 		tabindex="-1"
 	>
-		<button
-			type="button"
-			class="ren-page-sidebar__backdrop"
-			onclick={closeMobileSidebar}
-			aria-label={closeLabel}
-			tabindex="-1"
-		></button>
-		<aside class="ren-page-sidebar__drawer" data-variant={variant || undefined}>
-			<Card spaced class={cardClass}>
-				{#if !hideMobileHeader}
-					<div class="ren-page-sidebar__drawer-header">
-						<p class="ren-page-sidebar__drawer-title">{title}</p>
-						<CloseButton label={closeLabel} onclick={closeMobileSidebar} />
-					</div>
-				{/if}
-				<div class="ren-page-sidebar__content">
-					{@render (drawer ?? sidebar)?.()}
-				</div>
-			</Card>
-		</aside>
+		<div class="ren-page-sidebar__head">
+			<p class="ren-page-sidebar__title">{name}</p>
+			<CloseButton label={i18n.t.pageSidebarClose} onclick={drawer.hide} />
+		</div>
+		{@render sidebar()}
+	</aside>
+
+	<div class="ren-page-sidebar__main">
+		<Button
+			variant="border"
+			{icon}
+			class="ren-page-sidebar__open"
+			popovertarget={id}
+		>
+			{name}
+		</Button>
+		{@render children()}
 	</div>
-{/if}
+</div>
 
 <style>
-	.ren-page-sidebar__drawer-title {
+	.ren-page-sidebar {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ren-space-md);
+	}
+
+	.ren-page-sidebar__side {
+		padding: var(--ren-space-md);
+	}
+
+	.ren-page-sidebar__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ren-space-xs);
+		margin-block-end: var(--ren-space-md);
+	}
+
+	.ren-page-sidebar__title {
+		font-size: var(--ren-font-size-lg);
 		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-tight);
+	}
+
+	.ren-page-sidebar__main {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--ren-space-md);
+		min-inline-size: 0;
+	}
+
+	.ren-page-sidebar__main > :global(.ren-page-sidebar__open) {
+		align-self: flex-start;
+	}
+
+	/* As wide as in the drawer, so what it holds is laid out once. It follows the
+	   page, under the bar of the shell, and scrolls when it is taller. */
+	@media screen and (width > 64rem) {
+		.ren-page-sidebar {
+			grid-template-columns: var(--ren-sidebar-width-mobile) minmax(0, 1fr);
+		}
+
+		.ren-page-sidebar__side:not(:popover-open) {
+			--ren-page-sidebar-top: calc(
+				var(--ren-sticky-top, 0px) + var(--ren-space-xs)
+			);
+			align-self: start;
+			inset-block-start: var(--ren-page-sidebar-top);
+			max-block-size: calc(
+				100dvh - var(--ren-page-sidebar-top) - var(--ren-space-xs)
+			);
+
+			.ren-page-sidebar__head {
+				display: none;
+			}
+		}
+
+		.ren-page-sidebar__main > :global(.ren-page-sidebar__open) {
+			display: none;
+		}
 	}
 </style>

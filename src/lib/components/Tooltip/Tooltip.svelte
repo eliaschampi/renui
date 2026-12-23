@@ -1,13 +1,9 @@
 <script lang="ts">
-	import { fade } from 'svelte/transition';
-	import { portal } from '../../actions/portal';
-	import { createFloating } from '../../utils/floating.svelte';
-	import { DURATION_FAST, motion } from '../config';
-	import type { TooltipPlacement, TooltipProps } from './types';
+	import type { TooltipProps } from './types';
 
 	const {
 		text = '',
-		color = 'primary',
+		color,
 		placement = 'top',
 		delay = 0,
 		class: className,
@@ -15,72 +11,37 @@
 		content
 	}: TooltipProps = $props();
 
-	const instanceId = $props.id();
-	const tooltipId = `ren-tooltip-${instanceId}`;
+	const uid = $props.id();
+	const tooltipId = `ren-tooltip-${uid}`;
 	const FOCUSABLE =
 		'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	let triggerRef: HTMLSpanElement | undefined = $state();
-	let bubbleRef: HTMLDivElement | undefined = $state();
-	let arrowRef: HTMLSpanElement | undefined = $state();
+	let root: HTMLSpanElement | undefined = $state();
+	let bubble: HTMLSpanElement | undefined = $state();
+	let open = $state(false);
 
-	// The wrapper stretches in a grid or flex column while its child stays at the
-	// start, so a lone child is the anchor: the tooltip belongs to what is visible.
-	function anchor(): Element | undefined {
-		const child = triggerRef?.firstElementChild;
-		return child &&
-			triggerRef?.childElementCount === 2 &&
-			child.getClientRects().length
-			? child
-			: triggerRef;
-	}
-
-	const floating = createFloating(
-		anchor,
-		() => bubbleRef,
-		() => ({
-			placement,
-			offset: 10,
-			maxHeight: 300,
-			viewportPadding: 8,
-			zIndex: 'var(--ren-z-tooltip)',
-			arrow: arrowRef ? { element: arrowRef, padding: 12 } : undefined
-		})
-	);
-
-	const side = $derived(
-		floating.resolvedPlacement.split('-')[0] as TooltipPlacement
-	);
-
-	// The description lives in the DOM from SSR on. It is attached to the
-	// first focusable element inside, else to a focusable ancestor, else the
-	// wrapper becomes focusable. Re-attached when the child rewrites its ids.
+	// The bubble describes the first focusable element inside, else a focusable
+	// ancestor, else the wrapper, which becomes focusable. Re-attached when the
+	// child rewrites its ids.
 	function attach(): void {
-		if (!triggerRef) return;
+		if (!root) return;
 		const target =
-			triggerRef.querySelector<HTMLElement>(FOCUSABLE) ??
-			triggerRef.parentElement?.closest<HTMLElement>(FOCUSABLE);
-		if (!target) {
-			// Writing an unchanged value would still notify the observer.
-			if (triggerRef.getAttribute('aria-describedby') === tooltipId) return;
-			triggerRef.tabIndex = 0;
-			triggerRef.setAttribute('aria-describedby', tooltipId);
-			return;
-		}
-		const ids = target.getAttribute('aria-describedby');
-		if (!ids?.split(' ').includes(tooltipId))
-			target.setAttribute(
-				'aria-describedby',
-				ids ? `${ids} ${tooltipId}` : tooltipId
-			);
+			root.querySelector<HTMLElement>(FOCUSABLE) ??
+			root.parentElement?.closest<HTMLElement>(FOCUSABLE);
+		if (!target) root.tabIndex = 0;
+		const node = target ?? root;
+		const ids = node.getAttribute('aria-describedby')?.split(' ') ?? [];
+		// Writing an unchanged value would still notify the observer.
+		if (!ids.includes(tooltipId))
+			node.setAttribute('aria-describedby', [...ids, tooltipId].join(' '));
 	}
 
 	$effect(() => {
-		if (!triggerRef) return;
+		if (!root) return;
 		attach();
 		const observer = new MutationObserver(attach);
-		observer.observe(triggerRef, {
+		observer.observe(root, {
 			subtree: true,
 			childList: true,
 			attributeFilter: ['aria-describedby']
@@ -91,146 +52,147 @@
 		};
 	});
 
-	function show(): void {
+	function toggle(next: boolean, wait = 0): void {
 		clearTimeout(timer);
-		if (floating.isOpen || !(content || text)) return;
-		timer = setTimeout(floating.open, delay);
+		timer = setTimeout(() => {
+			if (next !== open && (content || text)) bubble?.togglePopover(next);
+		}, wait);
 	}
 
-	// A short grace period lets the pointer travel onto the bubble (WCAG 1.4.13).
-	function hide(now = false): void {
-		clearTimeout(timer);
-		if (now) floating.close();
-		else timer = setTimeout(floating.close, 100);
+	// A finger covers what it touches, and focus by press says nothing new: a
+	// tooltip answers a pointer that rests and focus that a person has to see.
+	function handleFocus({ target }: FocusEvent): void {
+		if (target === root || (target as Element).matches(':focus-visible'))
+			toggle(true);
 	}
 
 	$effect(() => {
-		if (!floating.isOpen) return;
-		// Capture phase runs before an enclosing dialog's Escape handler.
-		// An open menu or listbox owns its Escape; the tooltip yields to it.
-		const onkeydown = (event: KeyboardEvent) => {
+		if (!open) return;
+		// Capture runs before an enclosing dialog hears Escape. An open menu or
+		// listbox owns its Escape; the tooltip yields to it.
+		const onkeydown = (event: KeyboardEvent): void => {
 			const target = event.target as Element;
 			if (
 				event.key !== 'Escape' ||
-				target.closest?.('[role="menu"], [role="listbox"]') ||
-				target.getAttribute?.('aria-expanded') === 'true'
+				target.closest('[role="menu"], [role="listbox"]') ||
+				target.getAttribute('aria-expanded') === 'true'
 			)
 				return;
 			event.preventDefault();
 			event.stopPropagation();
-			hide(true);
+			toggle(false);
 		};
 		document.addEventListener('keydown', onkeydown, true);
 		return () => document.removeEventListener('keydown', onkeydown, true);
 	});
 </script>
 
-{#snippet body()}
-	{#if content}{@render content()}{:else}{text}{/if}
-{/snippet}
-
-<!-- svelte-ignore a11y_no_static_element_interactions (Hover only mirrors focus; the description is exposed through aria-describedby.) -->
+<!-- svelte-ignore a11y_no_static_element_interactions (Hover mirrors focus; the description reaches assistive tech through aria-describedby.) -->
 <span
-	bind:this={triggerRef}
+	bind:this={root}
 	class="ren-tooltip"
-	onpointerenter={show}
-	onpointerleave={() => hide()}
-	onfocusin={show}
-	onfocusout={() => hide(true)}
+	onpointerenter={(event) => {
+		if (event.pointerType !== 'touch') toggle(true, delay);
+	}}
+	onpointerleave={() => toggle(false, 100)}
+	onfocusin={handleFocus}
+	onfocusout={() => toggle(false)}
 >
 	{@render children?.()}
-	<span id={tooltipId} class="ren-sr-only">{@render body()}</span>
-</span>
-
-{#if floating.isOpen && (content || text)}
-	{@const arrowAt = floating.position.arrowX ?? floating.position.arrowY}
-	<!-- Visual copy; assistive tech reads the description above. -->
-	<div
-		bind:this={bubbleRef}
-		use:portal
+	<!-- Inside the wrapper, so a pointer can travel onto it (WCAG 1.4.13). -->
+	<span
+		bind:this={bubble}
+		id={tooltipId}
 		class={[
-			'ren-tooltip__content',
-			`ren-tooltip--${side}`,
-			`ren-tone ren-tone--${color}`,
+			'ren-tooltip__bubble',
+			color && `ren-tone ren-tone--${color}`,
 			className
 		]}
-		style={floating.styleString}
-		style:--ren-tooltip-at={arrowAt != null ? `${arrowAt}px` : undefined}
-		aria-hidden="true"
-		onpointerenter={show}
-		onpointerleave={() => hide()}
-		transition:fade={{ duration: motion(DURATION_FAST) }}
+		data-placement={placement}
+		data-theme="dark"
+		role="tooltip"
+		popover="manual"
+		onbeforetoggle={(event) => (open = event.newState === 'open')}
 	>
-		{@render body()}
-		<span bind:this={arrowRef} class="ren-tooltip__arrow"></span>
-	</div>
-{/if}
+		{#if content}{@render content()}{:else}{text}{/if}
+	</span>
+</span>
 
 <style>
 	.ren-tooltip {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
-		position: relative;
+		anchor-name: --ren-tooltip;
+		anchor-scope: --ren-tooltip;
 	}
 
-	.ren-tooltip__content {
-		--ren-tooltip-bg: var(--ren-color-surface-raised);
-		--ren-tooltip-border: color-mix(
-			in oklch,
-			var(--ren-control-accent, var(--ren-color-border-strong)) 32%,
-			var(--ren-color-border-strong)
-		);
-		--ren-tooltip-arrow: var(--ren-space-xs);
-		--ren-tooltip-mid: calc(50% - var(--ren-tooltip-arrow) / 2);
-		--ren-tooltip-edge: calc(
-			100% - (var(--ren-tooltip-arrow) / 2) - var(--ren-border-width-thin)
-		);
-		padding: var(--ren-space-xs) var(--ren-space-sm);
-		max-width: calc(var(--ren-space-5xl) * 3);
-		border: var(--ren-border-width-thin) solid var(--ren-tooltip-border);
+	/* A stretched wrapper is wider than the one control it describes. */
+	.ren-tooltip > :global(:first-child:nth-last-child(2)) {
+		anchor-name: --ren-tooltip, --ren-anchor;
+	}
+
+	.ren-tooltip__bubble {
+		position: fixed;
+		inset: auto;
+		position-anchor: --ren-tooltip;
+		position-area: block-start;
+		position-visibility: anchors-visible;
+		position-try-fallbacks: flip-block;
+		max-inline-size: 15rem;
+		margin: var(--ren-space-xs);
+		padding: var(--ren-space-2xs) var(--ren-space-xs);
+		border: 0;
 		border-radius: var(--ren-radius-tooltip);
-		background: var(--ren-tooltip-bg);
+		background: var(--ren-color-surface-elevated);
 		color: var(--ren-color-text);
 		box-shadow: var(--ren-shadow-md);
+		font-family: var(--ren-font-family-sans);
 		font-size: var(--ren-font-size-xs);
 		font-weight: var(--ren-font-weight-medium);
-		line-height: var(--ren-line-height-snug);
+		line-height: var(--ren-line-height-tight);
+		letter-spacing: normal;
 		text-align: center;
+		text-transform: none;
+		text-wrap: balance;
+		white-space: normal;
+		pointer-events: auto;
+		transition:
+			opacity var(--ren-duration-fast) var(--ren-easing-default),
+			display var(--ren-duration-fast) allow-discrete,
+			overlay var(--ren-duration-fast) allow-discrete;
 	}
 
-	/* Tip edges only; square tucks under the bubble so it is one shape. */
-	.ren-tooltip__arrow {
-		position: absolute;
-		width: var(--ren-tooltip-arrow);
-		height: var(--ren-tooltip-arrow);
-		box-sizing: border-box;
-		background: var(--ren-tooltip-bg);
-		border: var(--ren-border-width-thin) solid var(--ren-tooltip-border);
-		border-top-color: transparent;
-		border-left-color: transparent;
+	.ren-tooltip__bubble:global(.ren-tone) {
+		background: var(--ren-tone-strong);
+		color: var(--ren-tone-ink);
 	}
 
-	.ren-tooltip--top .ren-tooltip__arrow {
-		top: var(--ren-tooltip-edge);
-		left: var(--ren-tooltip-at, var(--ren-tooltip-mid));
-		transform: rotate(45deg);
+	.ren-tooltip__bubble:not(:popover-open) {
+		opacity: 0;
 	}
 
-	.ren-tooltip--bottom .ren-tooltip__arrow {
-		bottom: var(--ren-tooltip-edge);
-		left: var(--ren-tooltip-at, var(--ren-tooltip-mid));
-		transform: rotate(225deg);
+	@starting-style {
+		.ren-tooltip__bubble:popover-open {
+			opacity: 0;
+		}
 	}
 
-	.ren-tooltip--left .ren-tooltip__arrow {
-		left: var(--ren-tooltip-edge);
-		top: var(--ren-tooltip-at, var(--ren-tooltip-mid));
-		transform: rotate(-45deg);
+	.ren-tooltip__bubble[data-placement='bottom'] {
+		position-area: block-end;
 	}
 
-	.ren-tooltip--right .ren-tooltip__arrow {
-		right: var(--ren-tooltip-edge);
-		top: var(--ren-tooltip-at, var(--ren-tooltip-mid));
-		transform: rotate(135deg);
+	.ren-tooltip__bubble[data-placement='left'] {
+		position-area: inline-start;
+		position-try-fallbacks: flip-inline, --ren-tooltip-above;
+	}
+
+	.ren-tooltip__bubble[data-placement='right'] {
+		position-area: inline-end;
+		position-try-fallbacks: flip-inline, --ren-tooltip-above;
+	}
+
+	@position-try --ren-tooltip-above {
+		position-area: block-start;
 	}
 </style>

@@ -29,9 +29,6 @@
 </script>
 
 <script lang="ts">
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { tick } from 'svelte';
 	import { useRenLocale } from '../../i18n';
 	import {
@@ -46,7 +43,11 @@
 		weekStartOf
 	} from '../../utils/date';
 	import { dateFormat } from '../../utils/format';
-	import Icon from '../Icon/Icon.svelte';
+	import Glyph, {
+		CHEVRON_DOWN,
+		CHEVRON_LEFT,
+		CHEVRON_RIGHT
+	} from '../Icon/Glyph.svelte';
 	import type { CalendarProps } from './types';
 
 	let {
@@ -272,7 +273,7 @@
 						class="ren-calendar__face ren-calendar__face--month"
 						aria-hidden="true"
 					>
-						{months[viewMonth]}<Icon icon={ChevronDown} size="xs" />
+						{months[viewMonth]}<Glyph d={CHEVRON_DOWN} />
 					</span>
 				</span>
 			{/if}
@@ -294,7 +295,7 @@
 					{/each}
 				</select>
 				<span class="ren-calendar__face" aria-hidden="true">
-					{viewYear}<Icon icon={ChevronDown} size="xs" />
+					{viewYear}<Glyph d={CHEVRON_DOWN} />
 				</span>
 			</span>
 		</div>
@@ -307,7 +308,7 @@
 			disabled={disabled || (!!minScope && scope <= minScope)}
 			onclick={() => show(addMonths(view, isMonth ? -12 : -1))}
 		>
-			<Icon icon={ChevronLeft} size="sm" />
+			<Glyph d={CHEVRON_LEFT} />
 		</button>
 		<button
 			type="button"
@@ -316,7 +317,7 @@
 			disabled={disabled || (!!maxScope && scope >= maxScope)}
 			onclick={() => show(addMonths(view, isMonth ? 12 : 1))}
 		>
-			<Icon icon={ChevronRight} size="sm" />
+			<Glyph d={CHEVRON_RIGHT} />
 		</button>
 	</div>
 
@@ -388,10 +389,10 @@
 <style>
 	.ren-calendar {
 		--ren-calendar-cell: var(--ren-control-height-sm);
+		--ren-icon-size: var(--ren-icon-sm);
 		display: inline-flex;
 		flex-direction: column;
 		gap: var(--ren-space-xs);
-		font-family: var(--ren-font-family-sans);
 		font-size: var(--ren-font-size-sm);
 		color: var(--ren-color-text);
 	}
@@ -426,7 +427,6 @@
 		inline-size: 100%;
 		block-size: 100%;
 		opacity: 0;
-		font: inherit;
 		cursor: pointer;
 	}
 
@@ -446,6 +446,7 @@
 	}
 
 	.ren-calendar__face :global(.ren-icon) {
+		--ren-icon-size: var(--ren-icon-xs);
 		color: var(--ren-color-text-muted);
 	}
 
@@ -455,7 +456,7 @@
 
 	.ren-calendar__menu select:focus-visible + .ren-calendar__face {
 		outline: var(--ren-focus-outline);
-		outline-offset: calc(var(--ren-border-width-thick) * -1);
+		outline-offset: var(--ren-focus-outline-offset);
 	}
 
 	.ren-calendar__step,
@@ -463,7 +464,6 @@
 		display: inline-grid;
 		place-items: center;
 		padding: 0;
-		font: inherit;
 		color: inherit;
 		background: transparent;
 		border: 0;
@@ -481,7 +481,7 @@
 	.ren-calendar__step:hover,
 	.ren-calendar__day:hover {
 		color: var(--ren-color-text);
-		background: var(--ren-color-hover);
+		background-color: var(--ren-color-hover);
 	}
 
 	.ren-calendar__step:disabled,
@@ -490,14 +490,9 @@
 		pointer-events: none;
 	}
 
-	.ren-calendar__step:focus-visible,
-	.ren-calendar__day:focus-visible {
-		outline: var(--ren-focus-outline);
-		outline-offset: var(--ren-focus-outline-offset);
-	}
-
 	/* Rows keep a hairline apart; columns touch so a range reads as one band. */
 	.ren-calendar__grid {
+		inline-size: 100%;
 		border-collapse: separate;
 		border-spacing: 0 calc(var(--ren-space-2xs) / 2);
 	}
@@ -539,13 +534,14 @@
 	}
 
 	.ren-calendar__day {
-		inline-size: var(--ren-calendar-cell);
+		inline-size: 100%;
+		min-inline-size: var(--ren-calendar-cell);
 		block-size: var(--ren-calendar-cell);
 		font-variant-numeric: tabular-nums;
 	}
 
 	.ren-calendar__grid--months .ren-calendar__day {
-		inline-size: calc(var(--ren-calendar-cell) * 2.35);
+		min-inline-size: calc(var(--ren-calendar-cell) * 2.35);
 		block-size: var(--ren-control-height-md);
 		font-weight: var(--ren-font-weight-medium);
 		text-transform: capitalize;
@@ -559,17 +555,24 @@
 		color: var(--ren-color-text-muted);
 	}
 
+	/* Today is marked under its number, so it can also be the chosen day. */
 	.ren-calendar__day--today {
+		background-image: radial-gradient(
+			circle closest-side,
+			currentColor 80%,
+			transparent
+		);
+		background-position: center calc(100% - var(--ren-space-2xs) / 2);
+		background-size: var(--ren-space-2xs) var(--ren-space-2xs);
+		background-repeat: no-repeat;
 		font-weight: var(--ren-font-weight-semibold);
 		color: var(--ren-tone-ink);
-		box-shadow: inset 0 0 0 var(--ren-border-width-thin) currentColor;
 	}
 
 	.ren-calendar__day--selected,
 	.ren-calendar__day--selected:hover {
 		font-weight: var(--ren-font-weight-semibold);
 		color: var(--ren-control-foreground);
-		background: var(--ren-control-solid);
-		box-shadow: none;
+		background-color: var(--ren-control-solid);
 	}
 </style>

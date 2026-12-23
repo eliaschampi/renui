@@ -14,7 +14,6 @@
 		color = 'primary',
 		size = 'md',
 		indeterminate = false,
-		striped = false,
 		animated = false,
 		showLabel = false,
 		label,
@@ -63,11 +62,7 @@
 			style:--ren-progress-value={indeterminate
 				? undefined
 				: clampedValue / 100}
-		>
-			{#if striped || animated}
-				<div class="ren-progress__stripes"></div>
-			{/if}
-		</div>
+		></div>
 	</div>
 
 	{#if showLabel}
@@ -88,7 +83,6 @@
 	   its own soft tone, bright at the leading end. */
 	.ren-progress {
 		--_track: var(--ren-space-xs);
-		--_stripe: calc(var(--_track) * 1.5);
 		display: flex;
 		align-items: center;
 		gap: var(--ren-space-sm);
@@ -137,26 +131,27 @@
 			var(--ren-easing-default) infinite;
 	}
 
-	/* One stripe period wider than the bar, so the loop never shows a seam. */
-	.ren-progress__stripes {
+	/* Work in progress: a glint runs along the beam. */
+	.ren-progress--animated .ren-progress__bar::after {
+		content: '';
 		position: absolute;
-		inset: 0 calc(var(--_stripe) * -2.83) 0 0;
-		background: repeating-linear-gradient(
-			-45deg,
-			transparent 0 var(--_stripe),
-			color-mix(in srgb, var(--ren-color-white) 24%, transparent) 0
-				calc(var(--_stripe) * 2)
+		inset: 0;
+		background: linear-gradient(
+			90deg,
+			transparent,
+			color-mix(in srgb, var(--ren-color-white) 45%, transparent),
+			transparent
 		);
-	}
-
-	.ren-progress--animated .ren-progress__stripes {
-		animation: ren-progress-stripes var(--ren-duration-spin) linear infinite;
+		transform: translateX(-100%);
+		animation: ren-progress-glint var(--ren-duration-pulse)
+			var(--ren-easing-in-out) infinite;
 	}
 
 	.ren-progress__label {
 		min-width: calc(var(--ren-space-md) * 3);
 		color: var(--ren-color-text);
 		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
 		font-weight: var(--ren-font-weight-semibold);
 		font-variant-numeric: tabular-nums;
 		text-align: end;
@@ -188,9 +183,9 @@
 		}
 	}
 
-	@keyframes ren-progress-stripes {
+	@keyframes ren-progress-glint {
 		to {
-			transform: translateX(calc(var(--_stripe) * -2.83));
+			transform: translateX(100%);
 		}
 	}
 

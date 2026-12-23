@@ -1,6 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { IconSource } from '../../utils/icons';
-import type { FloatingPlacement } from '../../utils/floating.svelte';
+import type { FloatingPlacement } from '../../types/placement';
 import type { RenColor, RenControlSize } from '../config';
 
 export type DropdownPlacement = FloatingPlacement;
@@ -11,9 +11,10 @@ export interface DropdownTriggerProps {
 	id: string;
 	'aria-haspopup': 'menu';
 	'aria-expanded': boolean;
-	'aria-controls': string | undefined;
+	'aria-controls': string;
+	/** Must reach a native `<button>`: the browser opens the menu through it */
+	popovertarget: string;
 	disabled: boolean;
-	onclick: (event: MouseEvent) => void;
 	onkeydown: (event: KeyboardEvent) => void;
 }
 
@@ -39,8 +40,8 @@ export interface DropdownProps {
 	onclose?: () => void;
 
 	/**
-	 * Custom interactive trigger; spread the props on it (it must forward
-	 * `id`, which focus restore and `aria-labelledby` rely on):
+	 * Custom trigger; spread the props on a native button (`Button` forwards
+	 * them):
 	 * `{#snippet trigger(props)}<Button {...props}>Menu</Button>{/snippet}`
 	 */
 	trigger?: Snippet<[DropdownTriggerProps]>;
@@ -74,6 +75,7 @@ export interface DropdownItemProps {
 
 	class?: string;
 
+	/** The name; a `<small>` after it goes under it */
 	children?: Snippet;
 
 	onclick?: (event: MouseEvent) => void;

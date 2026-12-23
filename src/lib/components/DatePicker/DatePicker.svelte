@@ -17,21 +17,15 @@
 </script>
 
 <script lang="ts">
-	import CalendarDays from '@lucide/svelte/icons/calendar-days';
-	import X from '@lucide/svelte/icons/x';
 	import { tick } from 'svelte';
-	import { scale } from 'svelte/transition';
 	import '../../styles/floating.css';
-	import { portal } from '../../actions/portal';
 	import { useRenLocale } from '../../i18n';
 	import { parseDate, parseMonth } from '../../utils/date';
-	import { createFloating } from '../../utils/floating.svelte';
 	import { dateFormat } from '../../utils/format';
-	import { focusable } from '../../utils/modal';
+	import { createOverlay } from '../../utils/overlay.svelte';
 	import Calendar from '../Calendar/Calendar.svelte';
-	import { DURATION_FAST, motion } from '../config';
 	import { FieldLabel, FieldMessage } from '../Field';
-	import Icon from '../Icon/Icon.svelte';
+	import Glyph, { CALENDAR, CROSS } from '../Icon/Glyph.svelte';
 	import type { DatePickerProps } from './types';
 
 	let {
@@ -56,36 +50,24 @@
 		required = false,
 		error = false,
 		hint = '',
-		clearable = true,
+		clearable = !required,
 		class: className = '',
 		onchange
 	}: DatePickerProps = $props();
 
 	let root: HTMLDivElement | undefined = $state();
-	let control: HTMLDivElement | undefined = $state();
 	let input: HTMLInputElement | undefined = $state();
 	let surface: HTMLDivElement | undefined = $state();
-	// Hidden surfaces refuse focus: the active cell is focused once placed.
-	let pendingFocus = $state(false);
 
 	const i18n = useRenLocale(COPY);
-	const floating = createFloating(
-		() => control,
-		() => surface,
-		{
-			offset: 4,
-			maxHeight: Number.POSITIVE_INFINITY,
-			inside: () => root,
-			onoutside: () => close()
-		}
-	);
+	const overlay = createOverlay(() => surface, { inside: () => root });
 
 	const uid = $props.id();
 	const inputId = $derived(idProp ?? `ren-date-picker-${uid}`);
 	const surfaceId = `ren-date-picker-${uid}-calendar`;
 	const messageId = `ren-date-picker-${uid}-message`;
 
-	const open = $derived(floating.isOpen);
+	const open = $derived(overlay.open);
 	const resolved = $derived.by(() => {
 		const isMonth = type === 'month';
 		const shown = dateFormat(i18n.locale, {
@@ -107,8 +89,6 @@
 	});
 	const invalid = $derived(Boolean(error));
 	const errorText = $derived(typeof error === 'string' ? error : '');
-	// Repeated on the portaled surface, which does not inherit from the root.
-	const tone = $derived(`ren-tone ren-tone--${invalid ? 'danger' : color}`);
 	const placeholderText = $derived(
 		placeholder ??
 			(type === 'month'
@@ -121,35 +101,29 @@
 	);
 	const showClear = $derived(clearable && !!resolved.text && !disabled);
 
-	function show(): void {
-		if (disabled || open) return;
-		floating.open();
-		pendingFocus = true;
+	/** Opens the calendar, or enters it when it is open already. */
+	async function enter(): Promise<void> {
+		if (disabled) return;
+		overlay.show();
+		await tick();
+		surface
+			?.querySelector<HTMLElement>('[role="grid"] [tabindex="0"]')
+			?.focus();
 	}
 
-	function close(restoreFocus = false): void {
-		if (!open) return;
-		pendingFocus = false;
-		floating.close();
-		if (restoreFocus) input?.focus();
+	function close(): void {
+		overlay.hide();
+		input?.focus();
 	}
 
-	$effect(() => {
-		if (!floating.hasPosition || !pendingFocus) return;
-		pendingFocus = false;
-		void tick().then(() =>
-			surface
-				?.querySelector<HTMLElement>('[role="grid"] [tabindex="0"]')
-				?.focus()
-		);
-	});
+	const toggle = () => (open ? close() : enter());
 
 	$effect(() => {
-		if (disabled) close();
+		if (disabled) overlay.hide();
 	});
 
 	function handleChange(...args: [string, string?]): void {
-		close(true);
+		close();
 		onchange?.(...args);
 	}
 
@@ -164,27 +138,13 @@
 		input?.focus();
 	}
 
-	function handleInputKeydown(event: KeyboardEvent): void {
-		if (['Enter', ' ', 'ArrowDown'].includes(event.key)) {
-			event.preventDefault();
-			show();
-		}
-	}
-
-	// A dialog keeps Tab inside and closes on Escape, back to the field.
-	function handleSurfaceKeydown(event: KeyboardEvent): void {
-		if (event.key === 'Escape') {
-			event.preventDefault();
-			close(true);
-			return;
-		}
-		if (event.key !== 'Tab' || !surface) return;
-		const elements = focusable(surface);
-		const inside = elements.indexOf(document.activeElement as HTMLElement);
-		const edge = event.shiftKey ? 0 : elements.length - 1;
-		if (inside !== -1 && inside !== edge) return;
+	function handleKeydown(event: KeyboardEvent): void {
+		const { key, target } = event;
+		if (open && key === 'Escape') close();
+		else if (target === input && ['Enter', ' ', 'ArrowDown'].includes(key))
+			void enter();
+		else return;
 		event.preventDefault();
-		(event.shiftKey ? elements.at(-1) : elements[0])?.focus();
 	}
 </script>
 
@@ -196,7 +156,7 @@
 		`ren-field--${size}`,
 		invalid && 'ren-field--invalid',
 		disabled && 'ren-field--disabled',
-		tone,
+		`ren-tone ren-tone--${invalid ? 'danger' : color}`,
 		className
 	]}
 >
@@ -204,7 +164,8 @@
 		<FieldLabel for={inputId} {label} {required} />
 	{/if}
 
-	<div bind:this={control} class="ren-field__control">
+	<!-- svelte-ignore a11y_no_static_element_interactions (Keys of the field and its calendar) -->
+	<div class="ren-field__control ren-anchor" onkeydown={handleKeydown}>
 		{#if name || required}
 			<!-- Form proxy, as in Select: `required` needs a validatable input. -->
 			<input
@@ -232,80 +193,77 @@
 			autocomplete="off"
 			aria-haspopup="dialog"
 			aria-expanded={open}
-			aria-controls={open ? surfaceId : undefined}
+			aria-controls={surfaceId}
 			aria-label={ariaLabel ?? (label ? undefined : placeholderText)}
 			aria-required={required || undefined}
 			aria-invalid={invalid || undefined}
 			aria-describedby={errorText || hint ? messageId : undefined}
-			onclick={() => (open ? close() : show())}
-			onkeydown={handleInputKeydown}
+			onclick={toggle}
 		/>
 
 		{#if showClear}
 			<button
 				type="button"
-				class="ren-field__button"
+				class="ren-field__button ren-field__clear"
 				aria-label={i18n.t.clear}
 				onclick={clear}
 			>
-				<Icon icon={X} size="sm" />
-			</button>
-		{:else}
-			<button
-				type="button"
-				class="ren-field__button"
-				tabindex="-1"
-				aria-label={placeholderText}
-				{disabled}
-				onclick={() => (open ? close() : show())}
-			>
-				<Icon icon={CalendarDays} size="sm" />
+				<Glyph d={CROSS} />
 			</button>
 		{/if}
-	</div>
 
-	{#if open}
+		<button
+			type="button"
+			class="ren-field__button"
+			tabindex="-1"
+			aria-label={placeholderText}
+			{disabled}
+			onclick={toggle}
+		>
+			<Glyph d={CALENDAR} />
+		</button>
+
 		<div
 			bind:this={surface}
-			use:portal
+			{...overlay.props}
 			id={surfaceId}
-			class="ren-floating ren-date-picker__surface ren-scrollbar {tone}"
-			style={floating.styleString}
-			transition:scale={{ duration: motion(DURATION_FAST), start: 0.96 }}
+			class="ren-floating ren-date-picker__surface ren-scrollbar"
+			data-title={label || ariaLabel}
 			role="dialog"
 			aria-label={label || ariaLabel || placeholderText}
 			tabindex="-1"
-			onkeydown={handleSurfaceKeydown}
 		>
-			<Calendar
-				{type}
-				bind:value
-				bind:start
-				bind:end
-				{range}
-				{min}
-				{max}
-				{isDateDisabled}
-				{weekStart}
-				{color}
-				onchange={handleChange}
-			/>
+			{#if overlay.mounted}
+				<Calendar
+					{type}
+					bind:value
+					bind:start
+					bind:end
+					{range}
+					{min}
+					{max}
+					{isDateDisabled}
+					{weekStart}
+					{color}
+					onchange={handleChange}
+				/>
+			{/if}
 		</div>
-	{/if}
+	</div>
 
 	<FieldMessage id={messageId} error={errorText} {hint} />
 </div>
 
 <style>
-	.ren-date-picker .ren-field__control,
 	.ren-date-picker .ren-field__input {
 		cursor: pointer;
-		text-overflow: ellipsis;
+		caret-color: transparent;
+		user-select: none;
 	}
 
+	/* A month is one piece: it flips rather than scrolls. */
 	.ren-date-picker__surface {
+		max-block-size: none;
 		padding: var(--ren-space-sm);
-		overflow-y: auto;
-		overscroll-behavior: contain;
 	}
 </style>

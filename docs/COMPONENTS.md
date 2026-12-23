@@ -20,7 +20,8 @@ import type { ButtonProps } from '@renui/svelte';
 | Date, month, range, or time of day                      | `DatePicker` (`type="month"`, `range`), inline `Calendar`, `TimePicker` |
 | Submitted boolean vs immediate setting                  | `Checkbox` vs `Switch`                                                  |
 | Persistent vs transient feedback                        | `Alert` vs `Notification` (queued through `Toaster`)                    |
-| Generic vs titled dashboard surface                     | `Card` vs `DashboardSection`                                            |
+| Page or section name vs a titled surface                | `Heading` vs `Card title`; `Card lit` for what the page is about        |
+| A name and its value vs a person                        | `Fact` inside `Facts` vs `Person`                                       |
 | Structured records vs short content rows                | `Table` vs `List` / `ListItem`                                          |
 | Anchored / pointer / interruptive / explanatory overlay | `Dropdown`, `Context`, `Dialog`, or `Tooltip`                           |
 | No data / failure / pending                             | `EmptyState`, `ErrorState`, `Skeleton` (known layout) or `Loading`      |
@@ -30,17 +31,17 @@ import type { ButtonProps } from '@renui/svelte';
 
 ## Identity and Foundations
 
-| Export            | Use                                         | Contract                                                                     |
-| ----------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
-| `Icon`            | Lucide registry or compatible direct icon   | [`Icon/types.ts`](../src/lib/components/Icon/types.ts)                       |
-| `Avatar`          | Image, initials, or icon identity           | [`Avatar/types.ts`](../src/lib/components/Avatar/types.ts)                   |
-| `AvatarGroup`     | Bounded overlapping identities              | [`AvatarGroup/types.ts`](../src/lib/components/AvatarGroup/types.ts)         |
-| `AvatarPicker`    | Choose one avatar option                    | [`AvatarPicker/types.ts`](../src/lib/components/AvatarPicker/types.ts)       |
-| `Image`           | Responsive image with loading/error states  | [`Image/types.ts`](../src/lib/components/Image/types.ts)                     |
-| `IconBadge`       | Semantic icon badge                         | [`IconBadge/types.ts`](../src/lib/components/IconBadge/types.ts)             |
-| `StatusIndicator` | Status dot, pulse, optional tooltip         | [`StatusIndicator/types.ts`](../src/lib/components/StatusIndicator/types.ts) |
-| `Title`           | Semantic heading, subtitle, icon            | [`Title/types.ts`](../src/lib/components/Title/types.ts)                     |
-| `UserInfo`        | Person row: avatar, name, description, link | [`UserInfo/types.ts`](../src/lib/components/UserInfo/types.ts)               |
+| Export            | Use                                                                | Contract                                                                     |
+| ----------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `Icon`            | Lucide registry or compatible direct icon                          | [`Icon/types.ts`](../src/lib/components/Icon/types.ts)                       |
+| `Avatar`          | Image, initials, or icon identity                                  | [`Avatar/types.ts`](../src/lib/components/Avatar/types.ts)                   |
+| `AvatarGroup`     | Bounded overlapping identities                                     | [`AvatarGroup/types.ts`](../src/lib/components/AvatarGroup/types.ts)         |
+| `AvatarPicker`    | Choose one avatar option                                           | [`AvatarPicker/types.ts`](../src/lib/components/AvatarPicker/types.ts)       |
+| `Image`           | Responsive image with loading/error states                         | [`Image/types.ts`](../src/lib/components/Image/types.ts)                     |
+| `IconTile`        | An icon on a tile of its tone                                      | [`IconTile/types.ts`](../src/lib/components/IconTile/types.ts)               |
+| `StatusIndicator` | Status dot, pulse, optional tooltip                                | [`StatusIndicator/types.ts`](../src/lib/components/StatusIndicator/types.ts) |
+| `Heading`         | Name of a page (`level={1}`) or a section, with detail and actions | [`Heading/types.ts`](../src/lib/components/Heading/types.ts)                 |
+| `Person`          | Someone: avatar, name, detail, link                                | [`Person/types.ts`](../src/lib/components/Person/types.ts)                   |
 
 ## Actions and Forms
 
@@ -67,47 +68,44 @@ import type { ButtonProps } from '@renui/svelte';
 
 ## Surfaces and Feedback
 
-| Export         | Use                                             | Contract                                                                                                                               |
-| -------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `Card`         | Generic surface with optional media slot        | [`types`](../src/lib/components/Card/types.ts), [`.svelte`](../src/lib/components/Card/Card.svelte)                                    |
-| `Alert`        | Persistent inline semantic message              | [`Alert/types.ts`](../src/lib/components/Alert/types.ts)                                                                               |
-| `Chip`         | Compact label, status, or removable token       | [`Chip/types.ts`](../src/lib/components/Chip/types.ts)                                                                                 |
-| `Collapse`     | Expandable disclosure                           | [`Collapse/types.ts`](../src/lib/components/Collapse/types.ts)                                                                         |
-| `Divider`      | Visual or labeled separator                     | [`Divider/types.ts`](../src/lib/components/Divider/types.ts)                                                                           |
-| `EmptyState`   | No-content guidance                             | [`EmptyState/types.ts`](../src/lib/components/EmptyState/types.ts)                                                                     |
-| `ErrorState`   | Recovery surface for error statuses             | [`ErrorState/types.ts`](../src/lib/components/ErrorState/types.ts)                                                                     |
-| `Loading`      | Local pending indicator                         | [`Loading/types.ts`](../src/lib/components/Loading/types.ts)                                                                           |
-| `Skeleton`     | Placeholder for content whose layout is known   | [`Skeleton/types.ts`](../src/lib/components/Skeleton/types.ts)                                                                         |
-| `Notification` | Transient feedback where the consumer places it | [`types`](../src/lib/components/Notification/types.ts), [`.svelte`](../src/lib/components/Notification/Notification.svelte)            |
-| `Toaster`      | Portaled toast stack fed by `createToaster()`   | [`Toaster/types.ts`](../src/lib/components/Toaster/types.ts), [`createToaster`](../src/lib/components/Toaster/createToaster.svelte.ts) |
-| `Progress`     | Determinate or indeterminate progress           | [`Progress/types.ts`](../src/lib/components/Progress/types.ts)                                                                         |
-| `Tooltip`      | Portaled supplemental description               | [`types`](../src/lib/components/Tooltip/types.ts), [`.svelte`](../src/lib/components/Tooltip/Tooltip.svelte)                           |
+| Export         | Use                                                     | Contract                                                                                                                               |
+| -------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Card`         | Surface: title, actions, media, link; `lit` by its tone | [`types`](../src/lib/components/Card/types.ts), [`.svelte`](../src/lib/components/Card/Card.svelte)                                    |
+| `Alert`        | Persistent inline semantic message                      | [`Alert/types.ts`](../src/lib/components/Alert/types.ts)                                                                               |
+| `Chip`         | Compact label, status, or removable token               | [`Chip/types.ts`](../src/lib/components/Chip/types.ts)                                                                                 |
+| `Collapse`     | Expandable disclosure                                   | [`Collapse/types.ts`](../src/lib/components/Collapse/types.ts)                                                                         |
+| `Divider`      | Visual or labeled separator                             | [`Divider/types.ts`](../src/lib/components/Divider/types.ts)                                                                           |
+| `EmptyState`   | No-content guidance                                     | [`EmptyState/types.ts`](../src/lib/components/EmptyState/types.ts)                                                                     |
+| `ErrorState`   | Recovery surface for error statuses                     | [`ErrorState/types.ts`](../src/lib/components/ErrorState/types.ts)                                                                     |
+| `Loading`      | Local pending indicator                                 | [`Loading/types.ts`](../src/lib/components/Loading/types.ts)                                                                           |
+| `Skeleton`     | Placeholder for content whose layout is known           | [`Skeleton/types.ts`](../src/lib/components/Skeleton/types.ts)                                                                         |
+| `Notification` | Transient feedback where the consumer places it         | [`types`](../src/lib/components/Notification/types.ts), [`.svelte`](../src/lib/components/Notification/Notification.svelte)            |
+| `Toaster`      | Toast stack in the top layer, fed by `createToaster()`  | [`Toaster/types.ts`](../src/lib/components/Toaster/types.ts), [`createToaster`](../src/lib/components/Toaster/createToaster.svelte.ts) |
+| `Progress`     | Determinate or indeterminate progress                   | [`Progress/types.ts`](../src/lib/components/Progress/types.ts)                                                                         |
+| `Tooltip`      | Supplemental description beside what it explains        | [`types`](../src/lib/components/Tooltip/types.ts), [`.svelte`](../src/lib/components/Tooltip/Tooltip.svelte)                           |
 
 ## Data and Dashboard Content
 
-| Export                           | Use                                                        | Contract                                                                                                                                |
-| -------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `Table`                          | Typed records, search, selection, pagination, row snippets | [`types`](../src/lib/components/Table/types.ts), [`.svelte`](../src/lib/components/Table/Table.svelte)                                  |
-| `List`, `ListHeader`, `ListItem` | Short collection; section/actions; interactive rows        | [`List/types.ts`](../src/lib/components/List/types.ts)                                                                                  |
-| `Pagination`                     | Page navigation: buttons or crawlable links                | [`Pagination/types.ts`](../src/lib/components/Pagination/types.ts)                                                                      |
-| `Message`, `MessageList`         | Chat rows with bubbles; live transcript scroller           | [`Message/types.ts`](../src/lib/components/Message/types.ts)                                                                            |
-| `InfoItem`                       | Label/value metadata                                       | [`InfoItem/types.ts`](../src/lib/components/InfoItem/types.ts)                                                                          |
-| `DashboardChart`                 | One or multiple typed chart series                         | [`DashboardChart/types.ts`](../src/lib/components/DashboardChart/types.ts)                                                              |
-| `DashboardBarChart`              | Focused single-series bar chart                            | [`DashboardBarChart/types.ts`](../src/lib/components/DashboardBarChart/types.ts)                                                        |
-| `DashboardDonutChart`            | Ring chart with responsive legend and center caption       | [`DashboardDonutChart/types.ts`](../src/lib/components/DashboardDonutChart/types.ts)                                                    |
-| `DashboardSection`               | Card with an h3 heading, actions and footer                | [`types`](../src/lib/components/DashboardSection/types.ts), [`.svelte`](../src/lib/components/DashboardSection/DashboardSection.svelte) |
-| `StatCard`                       | Linked or static metric                                    | [`StatCard/types.ts`](../src/lib/components/StatCard/types.ts)                                                                          |
-| `QuickAccessCard`                | Navigational task card                                     | [`QuickAccessCard/types.ts`](../src/lib/components/QuickAccessCard/types.ts)                                                            |
+| Export                           | Use                                                        | Contract                                                                                               |
+| -------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `Table`                          | Typed records, search, selection, pagination, row snippets | [`types`](../src/lib/components/Table/types.ts), [`.svelte`](../src/lib/components/Table/Table.svelte) |
+| `List`, `ListHeader`, `ListItem` | Short collection; section/actions; interactive rows        | [`List/types.ts`](../src/lib/components/List/types.ts)                                                 |
+| `Pagination`                     | Page navigation: buttons or crawlable links                | [`Pagination/types.ts`](../src/lib/components/Pagination/types.ts)                                     |
+| `Message`, `MessageList`         | Chat rows with bubbles; live transcript scroller           | [`Message/types.ts`](../src/lib/components/Message/types.ts)                                           |
+| `Facts`, `Fact`                  | Names and their values, as a `<dl>`                        | [`Facts/types.ts`](../src/lib/components/Facts/types.ts)                                               |
+| `DashboardChart`                 | One or multiple typed chart series                         | [`DashboardChart/types.ts`](../src/lib/components/DashboardChart/types.ts)                             |
+| `DashboardBarChart`              | Focused single-series bar chart                            | [`DashboardBarChart/types.ts`](../src/lib/components/DashboardBarChart/types.ts)                       |
+| `DashboardDonutChart`            | Ring chart with responsive legend and center caption       | [`DashboardDonutChart/types.ts`](../src/lib/components/DashboardDonutChart/types.ts)                   |
+| `StatCard`                       | Linked or static metric                                    | [`StatCard/types.ts`](../src/lib/components/StatCard/types.ts)                                         |
 
 ## Navigation and Layout
 
-| Export                                    | Use                                     | Contract                                                                                                                 |
-| ----------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `Navbar`                                  | Dashboard top navigation slots          | [`types`](../src/lib/components/Navbar/types.ts), [`.svelte`](../src/lib/components/Navbar/Navbar.svelte)                |
-| `Sidebar`, `SidebarHeader`, `SidebarItem` | Responsive primary nav + optional cover | [`Sidebar/types.ts`](../src/lib/components/Sidebar/types.ts)                                                             |
-| `PageHeader`                              | Page identity and actions               | [`types`](../src/lib/components/PageHeader/types.ts), [`.svelte`](../src/lib/components/PageHeader/PageHeader.svelte)    |
-| `PageSidebar`                             | Desktop side surface + mobile drawer    | [`types`](../src/lib/components/PageSidebar/types.ts), [`.svelte`](../src/lib/components/PageSidebar/PageSidebar.svelte) |
-| `Tabs`                                    | Tablist for related panels              | [`types`](../src/lib/components/Tabs/types.ts), [`.svelte`](../src/lib/components/Tabs/Tabs.svelte)                      |
+| Export          | Use                                                       | Contract                                                                                            |
+| --------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `AppShell`      | Navigation, rail, drawer, bar and `<main>` from your data | [`AppShell/types.ts`](../src/lib/components/AppShell/types.ts)                                      |
+| `SidebarHeader` | Who the app is open as; the button of a switcher          | [`AppShell/types.ts`](../src/lib/components/AppShell/types.ts)                                      |
+| `PageSidebar`   | A page with a side column; a drawer on a phone            | [`PageSidebar/types.ts`](../src/lib/components/PageSidebar/types.ts)                                |
+| `Tabs`          | Tablist for related panels                                | [`types`](../src/lib/components/Tabs/types.ts), [`.svelte`](../src/lib/components/Tabs/Tabs.svelte) |
 
 Shell recipes: [Guide §4](./GUIDE.md#4-layouts-and-composition). CSS families: [Guide §5](./GUIDE.md#5-core-css-reference).
 
@@ -133,37 +131,42 @@ These six are root exports. Pure helpers/types: `@renui/svelte/drive` — [Guide
 
 Non-component root exports from `@renui/svelte`. Use these to compose custom UI and keep product code type-safe against the same semantic scales components use.
 
-| Export                                                                             | Kind          | Use                                                                                                |
-| ---------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------- |
-| `registerIcons(map)`, `getIcon(name)`, `hasIcon(name)`                             | functions     | Opt-in string icon registry (empty by default); curated map: `renIcons` from `@renui/svelte/icons` |
-| `setRenLocale(options)`, `renEn`, `renEs`                                          | i18n          | Built-in copy and `Intl` locale/currency/time zone through context (English default)               |
-| `formatNumber`, `formatDate`, `getInitials`                                        | functions     | Cached, pure formatters and initials helper used by components                                     |
-| `createToaster(options)`                                                           | factory       | Explicit toast queue for `Toaster`                                                                 |
-| `portal`                                                                           | Svelte action | `use:portal={'css-selector'}` or `use:portal={element}`; default target is `document.body`         |
-| `RenColor`, `RenChoiceOption`                                                      | type          | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger' \| 'info'`                         |
-| `RenSize`, `RenCompactSize`, `RenControlSize`, `RenDisplaySize`, `RenExtendedSize` | types         | Semantic size unions consumed by component `size` props                                            |
-| `ChartColor`, `ChartSeriesPoint`, `ChartValueFormat`                               | types         | Chart data contracts shared with `DashboardChart`                                                  |
-| `FieldError`                                                                       | type          | `error` prop of `Input`, `Textarea`, `Select`, `NumberInput`: `true` or a message                  |
+| Export                                                                             | Kind      | Use                                                                                                |
+| ---------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------- |
+| `registerIcons(map)`, `getIcon(name)`, `hasIcon(name)`                             | functions | Opt-in string icon registry (empty by default); curated map: `renIcons` from `@renui/svelte/icons` |
+| `setRenLocale(options)`, `renEn`, `renEs`                                          | i18n      | Built-in copy and `Intl` locale/currency/time zone through context (English default)               |
+| `formatNumber`, `formatDate`, `getInitials`                                        | functions | Cached, pure formatters and initials helper used by components                                     |
+| `createToaster(options)`                                                           | factory   | Explicit toast queue for `Toaster`                                                                 |
+| `RenColor`, `RenChoiceOption`                                                      | type      | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger' \| 'info'`                         |
+| `RenSize`, `RenCompactSize`, `RenControlSize`, `RenDisplaySize`, `RenExtendedSize` | types     | Semantic size unions consumed by component `size` props                                            |
+| `ChartColor`, `ChartSeriesPoint`, `ChartValueFormat`                               | types     | Chart data contracts shared with `DashboardChart`                                                  |
+| `FieldError`                                                                       | type      | `error` prop of `Input`, `Textarea`, `Select`, `NumberInput`: `true` or a message                  |
 
-Contracts: [`config.ts`](../src/lib/components/config.ts), [`portal.ts`](../src/lib/actions/portal.ts), [`icons.ts`](../src/lib/utils/icons.ts), [`i18n`](../src/lib/i18n/index.ts), [`format.ts`](../src/lib/utils/format.ts), [`charts.ts`](../src/lib/types/charts.ts).
+Contracts: [`config.ts`](../src/lib/components/config.ts), [`icons.ts`](../src/lib/utils/icons.ts), [`i18n`](../src/lib/i18n/index.ts), [`format.ts`](../src/lib/utils/format.ts), [`charts.ts`](../src/lib/types/charts.ts).
 
 Icons cost only what a page renders: pass deep-imported Lucide components (`@lucide/svelte/icons/search`). String names resolve through a registry that is empty until `registerIcons()` runs — register `renIcons` only in layouts that render icon names from data, never on SEO-sensitive pages.
 
 ## Behavioral Checks
 
 - Read `.svelte` when snippets/callbacks matter; several are local, not in exported `*Props`.
-- `Button.variant` sets the visual treatment and `Button.type` the native semantics. `href` renders an `<a>` with the same styles (disabled/loading links drop `href` and expose `aria-disabled`); `pressed` adds `aria-pressed` for a standalone toggle. `summary` renders the `<summary>` of a native `<details>` — a disclosure toggle that works without JavaScript (storefront menus, filter panels) and reads as pressed while open. `filled` and `gradient` consume `solid + foreground`. The label span shrinks (`min-inline-size: 0`) so ellipsis content inside a button fits narrow layouts.
-- `Card` derives its depth from the neutral surface ladder. A clickable card renders as a button and must not contain nested interactive controls.
+- `Button.variant` sets the visual treatment and `Button.type` the native semantics. `href` renders an `<a>` with the same styles (disabled/loading links drop `href` and expose `aria-disabled`); `pressed` adds `aria-pressed` for a standalone toggle. `summary` renders the `<summary>` of a native `<details>` — a disclosure toggle that works without JavaScript (storefront menus, filter panels) and reads as pressed while open. `filled` consumes `solid + foreground`. The label span shrinks (`min-inline-size: 0`) so ellipsis content inside a button fits narrow layouts.
+- A `Card` with `href` or `onclick` is pressed anywhere: its title is the link, stretched over the surface, and its `actions` stay outside of it.
+- `AppShell` takes `items` (links, or groups of links) and lets the document scroll. `--ren-sticky-top` is the height of its bar, for what sticks below. `SidebarHeader` becomes a button with `onclick`, or as the trigger of a `Dropdown`.
+- `Dialog persistent` keeps a draft: only its buttons close it. `busy` lets nothing close it until the work is done.
+- A custom `Dropdown` trigger has to put its props on a native `<button>`: `popovertarget` opens the menu.
 - Form peers share one field shell (`Field/field.css`, layer `ren.components`): `Input`, `NumberInput`, `Select`, `DatePicker` and `Textarea` render `.ren-field` with the same heights, fill/border, invalid state, autofill and focus. `error` (`true` or a message) and `hint` work the same on all five.
 - Dates (`YYYY-MM-DD`), months (`YYYY-MM`), and times (`HH:MM`) are zone-free strings, matching native inputs so SSR and every browser render the same civil date or month (`formatDate` also handles `YYYY-MM` zone-free). `Calendar`/`DatePicker` default to `type="date"` and accept `type="month"` for a compact 4×3 month grid with year navigation; both support `min`, `max`, `isDateDisabled`, and `range` (`start`/`end` written together once both ends are picked; `name` submits `start/end`). Month and year menus are native selects, so long year lists use the platform picker.
 - `TimePicker` uses the native time editor and binds a zone-free time string, such as `09:07`. The browser checks `min`, `max`, `required` and `step` on form submission. Use `Select` for a predefined list of times.
 - `DriveFilePreview` frames a PDF when the stored `mime_type` is `application/pdf` (the `.pdf` name counts only without one) and the browser has a PDF viewer; otherwise, or when an image, video or audio file fails to load, it says so and keeps Download (shown when `ondownload` is passed). PDFs also get "Open in new tab", the recovery when framing is blocked. The serve endpoint must answer with that `Content-Type`, `Content-Disposition: inline`, and no `X-Frame-Options: DENY` or `frame-ancestors 'none'`. Its `file` prop only needs a `DriveFilePreviewItem` (`code`, `name`, `type`, `size`, `mime_type`, `updated_at`); `DriveFileItem` still satisfies it, and the component is generic over the item type so `ondownload` receives it unchanged.
+- `Fact` displays a label, value and optional icon. Pass `onclick` to make the whole tile open details. Give repeated actions distinct `aria-label` values containing their visible labels. Keep interactive controls outside clickable facts.
+- Horizontal `Tabs` share the available width and scroll when labels need more space. With no panel snippets or children the component renders only the tab list.
 - `Tabs`, `SegmentedControl` and `ToggleGroup` share the `.ren-switcher` recipe (recessed track + raised active pill with tone ink, `styles/switcher.css`, imported by those components), not the field well. SegmentedControl is one exclusive choice (radio semantics); ToggleGroup is any number of pressed options (`aria-pressed`, roving tabindex, `value` is an array).
 - `Tab.content` enables managed panels: every panel stays mounted while inactive panels are hidden, preserving local state and successful form controls.
 - Radios bound to the same `group` must also share a non-empty `name`. `busy` temporarily disables interaction.
-- `List` renders `<ul>`/`<li>`. A `ListItem` with `href` or `onclick` is interactive through a stretched target, so `trailing` actions stay siblings, never nested controls. `selected` marks selection; `SidebarItem.current` marks navigation.
+- `List` renders `<ul>`/`<li>`. A `ListItem` with `href` or `onclick` is interactive through a stretched target, so `trailing` actions stay siblings, never nested controls. `selected` marks selection; `current` in the `items` of `AppShell` marks navigation.
 - `Divider` renders `<hr>` when plain and a labeled `role="separator"` otherwise.
-- `UserInfo` is the person row (avatar, name, description, optional `href`, `trailing`) for tables and lists; it renders no heading.
+- `Person` renders no heading; `size="sm"` in a table. At the top of a `Dropdown` it says whose menu it is.
+- In a cell of `Table`, `<small>` after the text is its detail, on a line of its own; so it is in a `DropdownItem`.
 - `Image` is never hidden while loading, so server-rendered pixels paint before hydration; set `width`/`height` or `ratio` to avoid layout shift and `fetchpriority="high"` on the LCP image. `fit` chooses `cover` or `contain`.
 - `Skeleton` is decorative (`aria-hidden`); put `aria-busy="true"` on the region being loaded. `Table` loading renders skeleton rows under its header.
 - `Pagination` with `href` renders crawlable `<a rel="prev|next">` links (modified clicks open new tabs normally); without it, buttons call `onpagechange`.
