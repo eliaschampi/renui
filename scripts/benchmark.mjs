@@ -64,7 +64,8 @@ async function serve(source, index) {
 async function open({ resolvedUrls }) {
 	const page = await visit(browser, resolvedUrls.local[0], {
 		width: 1440,
-		height: 1000
+		height: 1000,
+		motion: true
 	});
 	await page.send('Performance.enable', { timeDomain: 'threadTicks' });
 	return page;
