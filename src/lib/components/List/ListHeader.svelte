@@ -22,11 +22,6 @@
 		color: var(--ren-color-text-muted);
 	}
 
-	/* On the same line as the names of the rows it heads. */
-	.ren-list-header:has(+ :global(.ren-list-item--target)) {
-		padding-inline: var(--ren-space-xs);
-	}
-
 	.ren-list-header__title {
 		flex: 1;
 		min-inline-size: 0;

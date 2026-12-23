@@ -44,6 +44,12 @@
 		--ren-list-pad: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 	}
 
+	/* A row that is pressed is wider than what it says: the header and the rows
+	   beside it, pressed or not, start on the same line. */
+	.ren-list:has(> :global(.ren-list-item--target)) > :global(li) {
+		padding-inline: var(--ren-space-xs);
+	}
+
 	/* Inner scroller only when capped; unbounded lists stay in the parent. */
 	.ren-list--max-sm,
 	.ren-list--max-md,

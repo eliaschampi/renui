@@ -174,7 +174,10 @@
 		}}
 	>
 		{#snippet header()}
-			<SidebarHeader name="Alex Rivera" description="Admin">
+			<SidebarHeader
+				name="Rivera and Daughters Trading Company"
+				description="Admin"
+			>
 				{#snippet cover()}Workspace{/snippet}
 			</SidebarHeader>
 		{/snippet}
@@ -283,6 +286,7 @@
 				onclick={() => {}}
 			/>
 			<ListItem title="Two" onclick={() => {}} />
+			<ListItem title="Three" />
 		</List>
 		<Facts
 			><Fact label="Due" value="S/ 250" /><Fact

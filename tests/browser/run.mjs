@@ -695,6 +695,29 @@ check(
 	}
 );
 
+check('layout starts the rows of a list on one line', 'grid', async (page) => {
+	const pressed = await page.box('li:nth-child(2) .ren-identity__name');
+	const read = await page.box('li:nth-child(3) .ren-identity__name');
+	near(pressed.x, read.x, 'a row to press and one to read');
+});
+
+check(
+	'layout reads the name of the app whole',
+	'shell',
+	{ width: 1280 },
+	async (page) => {
+		const [said, room] = await page.run(() => {
+			const name = document.querySelector(
+				'.ren-sidebar-header .ren-identity__name'
+			);
+			const text = document.createRange();
+			text.selectNodeContents(name);
+			return [text, name].map((box) => box.getBoundingClientRect().right);
+		});
+		assert.ok(room > 0 && said <= room, `it ends at ${said} of ${room}`);
+	}
+);
+
 check('layout shares the width a choice is given', 'grid', async (page) => {
 	const track = await page.box('.ren-switcher');
 	const option = await page.box('.ren-switcher__option:last-child');

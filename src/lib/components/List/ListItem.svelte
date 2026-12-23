@@ -93,7 +93,6 @@
 	}
 
 	.ren-list-item--target {
-		padding-inline: var(--ren-space-xs);
 		border-radius: var(--ren-radius-control);
 		transition: background-color var(--ren-duration-fast)
 			var(--ren-easing-default);
