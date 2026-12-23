@@ -431,17 +431,17 @@ Always combine a modifier with `.ren-grid`; alone it does not set `display: grid
 
 ### Utility families
 
-| Concern         | Classes                                                                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Flex            | `.ren-flex`; `--{column,mobile-column,wrap,nowrap,center}`; `--gap-{2xs,xs,sm,md,lg}`; `.ren-flex-item--{auto,grow,shrink,no-shrink}`                                                                        |
-| Align           | `.ren-align-items--{start,center,end,stretch}`; `.ren-justify--{start,center,between,end}`                                                                                                                   |
-| Vertical rhythm | `.ren-stack` with `--{2xs,xs,sm,md,lg,xl}`                                                                                                                                                                   |
-| Spacing         | `--ren-space-3xs` … `--ren-space-6xl` (2, 4, 8, 12, 16, 24, 32… px)                                                                                                                                          | Compose from tokens; no other numbers unless a `calc()` of tokens |
-| Size            | `.ren-width--{full,tablet-full}`; `.ren-min-width--0`; `.ren-min-w--{sm,lg,xl}`; `.ren-max-w--{sm,4xl,prose,full}`; `.ren-h--full`; `.ren-min-h--screen`                                                     |
-| Text            | `.ren-text--{xs,sm,lg,xl,2xl,4xl}`; `--{center,right}`; `--{muted,primary,secondary,success,warning,danger}`; `.ren-font--{medium,semibold,bold}`; `.ren-line-height--relaxed`; `.ren-text-decoration--none` |
-| Overflow        | `.ren-text-ellipsis`, `.ren-text-break`, `.ren-text-pre-line`, `.ren-text-clamp--2`; `.ren-overflow-hidden`; `.ren-sr-only`                                                                                  |
-| Presentation    | `.ren-border`, `--{light,none}`; `.ren-rounded--{md,lg,xl,full}`; `.ren-shadow--sm`; `.ren-bg--{surface,primary}`                                                                                            |
-| Display         | `.ren-block`, `.ren-hidden`; `.ren-position--{relative,absolute}`                                                                                                                                            |
+| Concern         | Classes                                                                                                                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flex            | `.ren-flex`; `--{column,mobile-column,wrap,nowrap,center}`; `--gap-{2xs,xs,sm,md,lg}`; `.ren-flex-item--{auto,grow,shrink,no-shrink}`                                                              |
+| Align           | `.ren-align-items--{start,center,end,stretch}`; `.ren-justify--{start,center,between,end}`                                                                                                         |
+| Vertical rhythm | `.ren-stack` with `--{2xs,xs,sm,md,lg,xl}`                                                                                                                                                         |
+| Spacing         | `--ren-space-3xs` … `--ren-space-6xl` (2, 4, 8, 12, 16, 24, 32… px)                                                                                                                                | Compose from tokens; no other numbers unless a `calc()` of tokens |
+| Size            | `.ren-width--{full,tablet-full}`; `.ren-min-width--0`; `.ren-min-w--{sm,lg,xl}`; `.ren-max-w--{sm,4xl,prose,full}`; `.ren-h--full`; `.ren-min-h--screen`                                           |
+| Text            | `.ren-text--{xs,sm,lg,xl,2xl,4xl}`; `--{center,right}`; `--{muted,primary,success,warning,danger}`; `.ren-font--{medium,semibold,bold}`; `.ren-line-height--relaxed`; `.ren-text-decoration--none` |
+| Overflow        | `.ren-text-ellipsis`, `.ren-text-break`, `.ren-text-pre-line`, `.ren-text-clamp--2`; `.ren-overflow-hidden`; `.ren-sr-only`                                                                        |
+| Presentation    | `.ren-border`, `--none`; `.ren-rounded--{md,lg,xl,full}`; `.ren-shadow--sm`; `.ren-bg--{surface,primary}`                                                                                          |
+| Display         | `.ren-block`, `.ren-hidden`; `.ren-position--{relative,absolute}`                                                                                                                                  |
 
 The set is small on purpose: it covers what every product repeats. The rest belongs in scoped CSS with `--ren-*` tokens.
 

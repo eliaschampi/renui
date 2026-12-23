@@ -11,6 +11,7 @@
 		position: relative;
 		isolation: isolate;
 		display: inline-flex;
+		gap: var(--ren-space-3xs);
 		max-inline-size: 100%;
 		padding: var(--ren-switcher-pad);
 		overflow: auto hidden;
@@ -35,11 +36,6 @@
 	.ren-switcher--full {
 		display: flex;
 		inline-size: 100%;
-	}
-
-	.ren-switcher--disabled {
-		opacity: var(--ren-opacity-disabled);
-		pointer-events: none;
 	}
 
 	.ren-switcher__option {
@@ -100,7 +96,7 @@
 
 	.ren-switcher:not(.ren-switcher--slides) > .ren-switcher__option--active,
 	.ren-switcher--slides::before {
-		background: var(--ren-color-surface-elevated);
+		background: var(--ren-color-lit);
 		box-shadow: var(--ren-shadow-sm);
 	}
 
@@ -109,13 +105,10 @@
 		outline-offset: var(--ren-focus-outline-offset);
 	}
 
+	.ren-switcher--disabled > .ren-switcher__option,
 	.ren-switcher__option:is(:disabled, :has(> :disabled)) {
 		opacity: var(--ren-opacity-disabled);
 		pointer-events: none;
-	}
-
-	.ren-switcher--disabled > .ren-switcher__option {
-		opacity: 1;
 	}
 
 	/* One choice: a single pill, anchored to it, slides when it changes. */

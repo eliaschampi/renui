@@ -27,7 +27,7 @@ export interface SelectProps {
 	placeholder?: string;
 	/** Submits the value (objects as JSON) through a hidden input */
 	name?: string;
-	/** Visible label above the field */
+	/** Name of the field, written inside it above the value */
 	label?: string;
 	/** Accessible name when no visible label is present */
 	'aria-label'?: string;

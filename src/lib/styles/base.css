@@ -173,11 +173,11 @@
 	/* ========================================================================== */
 	/* TONE ENGINE                                                                */
 	/* ========================================================================== */
-	/* One accent in, four roles out. .ren-tone anchors the accent trio (primary
+	/* One accent in, five roles out. .ren-tone anchors the accent trio (primary
 	   unless a color class or an app rule says otherwise) and derives the rest for
 	   itself and its descendants: soft, strong and ink keep only the accent hue, on
-	   the planes of the theme. An accent change without .ren-tone keeps the roles
-	   it inherited. */
+	   the planes of the theme, and the halo is the light around what is in use. An
+	   accent change without .ren-tone keeps the roles it inherited. */
 	:where(.ren-tone) {
 		--ren-control-accent: var(--ren-color-primary);
 		--ren-control-solid: var(--ren-color-primary-solid);
@@ -190,6 +190,11 @@
 		);
 		--ren-tone-ink: oklch(
 			from var(--ren-control-accent) var(--ren-tone-ink-lc) h
+		);
+		--ren-tone-halo: color-mix(
+			in srgb,
+			var(--ren-control-accent) var(--ren-control-focus-ring-strength),
+			transparent
 		);
 	}
 
@@ -269,6 +274,11 @@
 	}
 
 	/* Paper does not lie on paper: what is inside sinks into a well. */
+	:where(.ren-surface, .ren-card, .ren-dialog, .ren-floating) {
+		--ren-key-bg: var(--ren-color-surface-inset);
+		--ren-key-shadow: none;
+	}
+
 	:where(.ren-surface, .ren-card, .ren-dialog) :where(.ren-surface, .ren-card) {
 		--ren-surface-bg: var(--ren-color-surface-inset);
 		--ren-surface-shadow: none;

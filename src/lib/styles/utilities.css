@@ -272,10 +272,6 @@
 		color: var(--ren-color-primary);
 	}
 
-	.ren-text--secondary {
-		color: var(--ren-color-secondary);
-	}
-
 	.ren-text--success {
 		color: var(--ren-color-success);
 	}
@@ -320,10 +316,6 @@
 	/* ========================================================================== */
 	.ren-border {
 		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-	}
-
-	.ren-border--light {
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
 	}
 
 	.ren-border--none {

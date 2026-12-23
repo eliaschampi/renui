@@ -79,8 +79,7 @@
 </div>
 
 <style>
-	/* A meter is a beam: the fill is the tone beam travelling along a track of
-	   its own soft tone, bright at the leading end. */
+	/* A track is the strong tone of what fills it. */
 	.ren-progress {
 		--_track: var(--ren-space-xs);
 		display: flex;
@@ -94,44 +93,29 @@
 		flex: 1;
 		height: var(--_track);
 		overflow: hidden;
-		background: var(--ren-tone-soft);
+		background: var(--ren-tone-strong);
 		border-radius: var(--ren-radius-full);
 	}
 
-	/* Never resized. The bar is as wide as the track and slides in, so its cap
-	   stays round; the beam inside scales to the visible part, so the whole
-	   beam always shows, bright end in front. Both are transforms, and both
-	   follow the same easing: the value moves on the compositor. */
+	/* Never resized: it is as wide as the track and slides in, so its cap stays
+	   round and the value moves on the compositor. */
 	.ren-progress__bar {
 		position: relative;
 		height: 100%;
 		overflow: hidden;
+		background: var(--ren-control-solid);
 		border-radius: inherit;
 		transform: translateX(calc((var(--ren-progress-value, 0) - 1) * 100%));
-	}
-
-	.ren-progress__bar::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: var(--ren-tone-beam);
-		transform: scaleX(var(--ren-progress-value, 0));
-		transform-origin: right;
-	}
-
-	.ren-progress__bar,
-	.ren-progress__bar::before {
 		transition: transform var(--ren-duration-slow) var(--ren-easing-default);
 	}
 
 	.ren-progress__bar--indeterminate {
-		--ren-progress-value: 1;
-		transform-origin: left center;
+		inline-size: 35%;
 		animation: ren-progress-indeterminate var(--ren-duration-shimmer)
-			var(--ren-easing-default) infinite;
+			var(--ren-easing-in-out) infinite;
 	}
 
-	/* Work in progress: a glint runs along the beam. */
+	/* Work in progress: a glint runs along the fill. */
 	.ren-progress--animated .ren-progress__bar::after {
 		content: '';
 		position: absolute;
@@ -173,13 +157,12 @@
 		--_track: var(--ren-space-md);
 	}
 
-	/* scaleX carves the travelling sliver out of the full-width bar. */
 	@keyframes ren-progress-indeterminate {
 		from {
-			transform: translateX(-100%) scaleX(0.35);
+			transform: translateX(-100%);
 		}
 		to {
-			transform: translateX(100%) scaleX(0.35);
+			transform: translateX(286%);
 		}
 	}
 
@@ -193,6 +176,7 @@
 	   needs a resting shape, since a frozen sliver reads as a stuck progress. */
 	@media (prefers-reduced-motion: reduce) {
 		.ren-progress__bar--indeterminate {
+			inline-size: 100%;
 			transform: none;
 			opacity: 0.45;
 		}

@@ -34,7 +34,7 @@ export interface InputProps extends Omit<
 	type?: InputType;
 	/** Bindable value */
 	value?: string | number | null;
-	/** Visible label above the field */
+	/** Name of the field, written inside it above the value */
 	label?: string;
 	/** Decorative leading icon */
 	icon?: IconSource;

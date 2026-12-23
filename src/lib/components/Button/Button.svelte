@@ -91,7 +91,7 @@
 
 <style>
 	/* Disabled and loading buttons drop pointer events, so the hover and press
-	   rules need no guards. */
+	   rules need no guards. What is off is a well with a faded word. */
 	.ren-button {
 		--ren-icon-size: var(--ren-icon-sm);
 		position: relative;
@@ -117,10 +117,6 @@
 
 	.ren-button:is(:disabled, [aria-disabled='true']) {
 		pointer-events: none;
-	}
-
-	.ren-button:is(:disabled, [aria-disabled='true']):not(.ren-button--loading) {
-		opacity: var(--ren-opacity-disabled);
 	}
 
 	.ren-button:active {
@@ -182,9 +178,9 @@
 	   hover and press step soft → strong. */
 	.ren-button--border {
 		color: var(--ren-tone-ink);
-		background: var(--ren-color-surface-raised);
+		background: var(--ren-key-bg);
 		border-color: var(--ren-color-edge);
-		box-shadow: var(--ren-shadow-sm);
+		box-shadow: var(--ren-key-shadow);
 	}
 
 	.ren-button--flat {
@@ -226,6 +222,17 @@
 	:global(details[open])
 		> .ren-button.ren-button:not(.ren-button--filled):hover {
 		background: var(--ren-tone-strong);
+	}
+
+	.ren-button.ren-button:is(:disabled, [aria-disabled='true']):not(
+			.ren-button--loading
+		) {
+		color: var(--ren-color-text-light);
+		box-shadow: none;
+
+		&:not(.ren-button--ghost) {
+			background: var(--ren-color-surface-inset);
+		}
 	}
 
 	/* A disclosure toggle drops the native marker; the label carries the state. */

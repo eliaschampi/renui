@@ -88,11 +88,12 @@
 </div>
 
 <style>
-	/* A slider is a beam: a thin line, lit up to a bead with a white rim. */
+	/* The track of a meter, and the mark of a radio to move along it. */
 	.ren-slider {
-		--ren-slider-track: var(--ren-space-2xs);
-		--ren-slider-thumb: var(--ren-icon-md);
-		/* Where the center of the bead is: it never leaves the track. */
+		--ren-slider-track: var(--ren-space-xs);
+		--ren-slider-thumb: calc(var(--ren-icon-sm) + var(--ren-space-2xs));
+		--ren-slider-fill: var(--ren-control-solid);
+		/* Where the center of the mark is: it never leaves the track. */
 		--ren-slider-x: calc(
 			var(--ren-slider-thumb) / 2 + (100% - var(--ren-slider-thumb)) *
 				var(--ren-slider-at)
@@ -103,14 +104,12 @@
 	}
 
 	.ren-slider--sm {
-		--ren-slider-track: calc(
-			var(--ren-space-3xs) + var(--ren-border-width-thin)
-		);
+		--ren-slider-track: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 		--ren-slider-thumb: var(--ren-icon-sm);
 	}
 
 	.ren-slider--lg {
-		--ren-slider-track: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
+		--ren-slider-track: calc(var(--ren-space-xs) + var(--ren-space-3xs));
 		--ren-slider-thumb: var(--ren-icon-lg);
 	}
 
@@ -142,9 +141,6 @@
 	}
 
 	.ren-slider__input {
-		--ren-slider-line:
-			var(--ren-tone-beam) 0 / var(--ren-slider-x) 100% no-repeat,
-			var(--ren-color-border-strong);
 		--ren-slider-halo: 0;
 		appearance: none;
 		inline-size: 100%;
@@ -160,19 +156,25 @@
 	}
 
 	.ren-slider__input:active {
-		--ren-slider-halo: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
+		--ren-slider-halo: var(--ren-space-xs);
 	}
 
 	/* The same rules twice: one unknown pseudo-element voids a selector list. */
 	.ren-slider__input::-webkit-slider-runnable-track {
 		block-size: var(--ren-slider-track);
-		background: var(--ren-slider-line);
+		background:
+			linear-gradient(var(--ren-slider-fill) 0 0) 0 / var(--ren-slider-x) 100%
+				no-repeat,
+			var(--ren-tone-strong);
 		border-radius: var(--ren-radius-full);
 	}
 
 	.ren-slider__input::-moz-range-track {
 		block-size: var(--ren-slider-track);
-		background: var(--ren-slider-line);
+		background:
+			linear-gradient(var(--ren-slider-fill) 0 0) 0 / var(--ren-slider-x) 100%
+				no-repeat,
+			var(--ren-tone-strong);
 		border-radius: var(--ren-radius-full);
 	}
 
@@ -184,14 +186,10 @@
 		margin-block-start: calc(
 			(var(--ren-slider-track) - var(--ren-slider-thumb)) / 2
 		);
-		background: var(--ren-control-solid);
-		border: calc(var(--ren-slider-thumb) / 5) solid var(--ren-color-white);
+		background: var(--ren-control-foreground);
+		border: calc(var(--ren-slider-thumb) * 0.3) solid var(--ren-slider-fill);
 		border-radius: var(--ren-radius-full);
-		box-shadow:
-			0 0 0 var(--ren-border-width-thin) var(--ren-color-border-strong),
-			var(--ren-shadow-sm),
-			0 0 0 var(--ren-slider-halo)
-				color-mix(in srgb, var(--ren-control-accent) 26%, transparent);
+		box-shadow: 0 0 0 var(--ren-slider-halo) var(--ren-tone-halo);
 		transition: box-shadow var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
@@ -199,18 +197,14 @@
 		box-sizing: border-box;
 		inline-size: var(--ren-slider-thumb);
 		block-size: var(--ren-slider-thumb);
-		background: var(--ren-control-solid);
-		border: calc(var(--ren-slider-thumb) / 5) solid var(--ren-color-white);
+		background: var(--ren-control-foreground);
+		border: calc(var(--ren-slider-thumb) * 0.3) solid var(--ren-slider-fill);
 		border-radius: var(--ren-radius-full);
-		box-shadow:
-			0 0 0 var(--ren-border-width-thin) var(--ren-color-border-strong),
-			var(--ren-shadow-sm),
-			0 0 0 var(--ren-slider-halo)
-				color-mix(in srgb, var(--ren-control-accent) 26%, transparent);
+		box-shadow: 0 0 0 var(--ren-slider-halo) var(--ren-tone-halo);
 		transition: box-shadow var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	/* The value, over the bead while it is held. */
+	/* The value, over the mark while it is held. */
 	.ren-slider__tooltip {
 		position: absolute;
 		inset: auto auto 100% var(--ren-slider-x);
@@ -246,9 +240,19 @@
 		line-height: var(--ren-line-height-tight);
 	}
 
+	/* The track stays; its fill and its words fade. */
 	.ren-slider--disabled {
-		opacity: var(--ren-opacity-disabled);
+		--ren-slider-fill: color-mix(
+			in srgb,
+			var(--ren-control-solid) calc(var(--ren-opacity-disabled) * 100%),
+			var(--ren-color-surface)
+		);
 		pointer-events: none;
+
+		:is(.ren-slider__header, .ren-slider__range-labels),
+		> .ren-slider__value {
+			opacity: var(--ren-opacity-disabled);
+		}
 	}
 
 	@media (forced-colors: active) {

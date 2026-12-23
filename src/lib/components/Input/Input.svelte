@@ -122,15 +122,13 @@
 </Field>
 
 <style>
-	/* A native picker (time, date, month…) opens from the end of the shell, where
+	/* A native picker (time, date, month…) opens from the end of the well, where
 	   Select and DatePicker have their glyph, and clearing sits before it. */
 	@supports selector(::-webkit-calendar-picker-indicator) {
 		.ren-field__control:has(
 			> :is([type='time'], [type='month'], [type='week'], [type^='date'])
 		) {
-			padding-inline-end: calc(
-				var(--ren-field-height) - var(--ren-space-3xs) - var(--ren-space-xs)
-			);
+			padding-inline-end: calc(var(--ren-icon-size) + var(--ren-space-xs));
 
 			&:not(:hover, :focus-within) > :global(.ren-field__clear) {
 				display: none;
@@ -141,11 +139,13 @@
 			position: absolute;
 			inset: 0 0 0 auto;
 			box-sizing: border-box;
-			inline-size: calc(var(--ren-field-height) - var(--ren-space-3xs));
+			inline-size: calc(
+				var(--ren-icon-size) + var(--ren-field-pad-x) + var(--ren-space-xs)
+			);
 			block-size: auto;
 			margin: 0;
 			padding: 0;
-			background-position: center;
+			background-position: right var(--ren-field-pad-x) center;
 			background-size: var(--ren-icon-size);
 			background-repeat: no-repeat;
 			opacity: 0.6;

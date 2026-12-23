@@ -342,7 +342,7 @@
 		position: absolute;
 		inset: auto 0 0;
 		block-size: var(--ren-border-width-thick);
-		background: var(--ren-tone-beam);
+		background: var(--ren-control-solid);
 		transform: scaleX(var(--ren-file-progress, 0));
 		transform-origin: left;
 		transition: transform var(--ren-duration-slow) var(--ren-easing-default);

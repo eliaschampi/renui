@@ -126,16 +126,15 @@
 
 	.ren-status--floating {
 		--ren-status-seal: var(--ren-icon-2xl);
-		--ren-beam-angle: 145deg;
 		inline-size: min(100%, var(--ren-max-width-md));
 		color: var(--ren-color-text);
 		background: var(--ren-color-surface-raised);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-floating);
 		box-shadow: var(--ren-shadow-lg);
 	}
 
-	/* The seal: a solid disc in flow, a beam-lit tile on a toast. */
+	/* The seal: a disc in flow, a tile on a toast. */
 	.ren-status__seal {
 		flex-shrink: 0;
 		inline-size: var(--ren-status-seal);
@@ -154,7 +153,6 @@
 	}
 
 	.ren-status--floating .ren-status__seal {
-		background: var(--ren-tone-beam);
 		border-radius: var(--ren-radius-control);
 	}
 
@@ -185,13 +183,13 @@
 		);
 	}
 
-	/* Countdown beam mirrors the paused timer. */
+	/* The countdown mirrors the paused timer. */
 	.ren-status--timed::after {
 		content: '';
 		position: absolute;
 		inset: auto 0 0;
 		block-size: var(--ren-space-3xs);
-		background: var(--ren-tone-beam);
+		background: var(--ren-control-solid);
 		transform-origin: left;
 		animation: ren-status-countdown var(--ren-status-duration) linear forwards;
 	}
@@ -206,7 +204,7 @@
 		}
 	}
 
-	/* The timer still dismisses; the beam cannot animate truthfully in 1ms. */
+	/* The timer still dismisses; the line cannot animate truthfully in 1ms. */
 	@media (prefers-reduced-motion: reduce) {
 		.ren-status--timed::after {
 			display: none;

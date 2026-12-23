@@ -36,8 +36,11 @@
 	}
 
 	.ren-choice:has(> :disabled) {
-		opacity: var(--ren-opacity-disabled);
 		cursor: default;
+
+		> * {
+			opacity: var(--ren-opacity-disabled);
+		}
 	}
 
 	.ren-choice__label {
@@ -62,13 +65,7 @@
 	/* The light it will turn on gathers around it. */
 	.ren-choice:hover > .ren-choice__mark:enabled {
 		border-color: var(--ren-control-accent);
-		box-shadow: 0 0 0 var(--ren-space-2xs)
-			color-mix(
-				in srgb,
-				var(--ren-control-accent)
-					calc(var(--ren-control-focus-ring-strength) * 0.7),
-				transparent
-			);
+		box-shadow: 0 0 0 var(--ren-space-2xs) var(--ren-tone-halo);
 	}
 
 	.ren-choice:active > .ren-choice__mark:enabled {

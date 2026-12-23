@@ -172,8 +172,9 @@
 		align-self: center;
 		inline-size: var(--ren-key);
 		block-size: var(--ren-key);
-		margin-inline: 0 var(--ren-space-2xs);
-		background: var(--ren-color-surface-raised);
+		padding: 0;
+		margin-inline-end: var(--ren-space-3xs);
+		background: var(--ren-color-lit);
 		border-radius: var(--ren-radius-sm);
 		box-shadow: var(--ren-shadow-sm);
 		color: var(--ren-color-text);

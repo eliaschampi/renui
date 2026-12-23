@@ -16,7 +16,7 @@ export interface TextareaProps extends Omit<
 > {
 	/** Bindable value */
 	value?: string | null;
-	/** Visible label above the field */
+	/** Name of the field, written inside it above the value */
 	label?: string;
 	/** Invalid state; a string is also shown as the message */
 	error?: FieldError;

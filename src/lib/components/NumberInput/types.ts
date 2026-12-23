@@ -31,7 +31,7 @@ export interface NumberInputProps extends Omit<
 	max?: number;
 	/** Step increment @default 1 */
 	step?: number;
-	/** Visible label above the field */
+	/** Name of the field, written inside it above the value */
 	label?: string;
 	/** Accent while focused @default 'primary' */
 	color?: NumberInputColor;

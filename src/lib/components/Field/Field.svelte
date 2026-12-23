@@ -80,9 +80,6 @@
 	}
 
 	.ren-field-message__text {
-		display: flex;
-		gap: var(--ren-space-2xs);
-		min-block-size: 0;
 		overflow: hidden;
 		padding: var(--ren-space-2xs) var(--ren-field-pad-x) 0;
 		color: var(--ren-color-text-muted);
@@ -92,18 +89,6 @@
 
 	.ren-field-message--error {
 		color: var(--ren-color-danger);
-	}
-
-	/* The alert sign, with the line of the icons, centered on the first line. */
-	.ren-field-message--error::before {
-		content: '';
-		flex-shrink: 0;
-		inline-size: var(--ren-icon-xs);
-		block-size: var(--ren-icon-xs);
-		margin-block-start: var(--ren-space-3xs);
-		border: var(--ren-icon-stroke) solid;
-		border-radius: var(--ren-radius-full);
-		background: linear-gradient(currentColor 55%, #0000 0 75%, currentColor 0)
-			center / var(--ren-icon-stroke) calc(var(--ren-icon-xs) / 2) no-repeat;
+		font-weight: var(--ren-font-weight-medium);
 	}
 </style>

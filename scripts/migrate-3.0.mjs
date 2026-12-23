@@ -156,6 +156,7 @@ const TOKENS = {
 const CLASSES = {
 	'ren-auth-card': null,
 	'ren-bg--control': 'ren-bg--surface',
+	'ren-border--light': null,
 	'ren-centered-card--md': null,
 	'ren-dashboard-analytics-grid': 'ren-grid ren-grid--aside',
 	'ren-dashboard-overview-grid': 'ren-grid ren-grid--aside',
@@ -164,7 +165,8 @@ const CLASSES = {
 	'ren-grid--identity-split': 'ren-grid--columns-2-lg',
 	'ren-inline-filters': 'ren-field-row',
 	'ren-inline-filters--compact': null,
-	'ren-margin--none': null
+	'ren-margin--none': null,
+	'ren-text--secondary': 'ren-text--muted'
 };
 
 const OWN = 'write it in your own CSS, with the token it used';

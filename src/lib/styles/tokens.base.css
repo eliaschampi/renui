@@ -86,6 +86,8 @@
 		--ren-color-surface: var(--ren-color-white);
 		--ren-color-surface-raised: var(--ren-color-white);
 		--ren-color-surface-elevated: var(--ren-color-white);
+		/* What is chosen, and a key inside a well: lighter than whatever holds it. */
+		--ren-color-lit: var(--ren-color-white);
 
 		/* Dials: how much ink a well, a rule, a hover wash and a shadow carry. */
 		--ren-well-lc: 45% min(c, 0.08);
@@ -162,6 +164,11 @@
 			var(--ren-color-canvas) 89%,
 			var(--ren-color-white)
 		);
+		--ren-color-lit: color-mix(
+			in srgb,
+			var(--ren-color-white) 16%,
+			transparent
+		);
 
 		--ren-well-lc: 92% min(c, 0.02);
 		--ren-well-strength: 7%;
@@ -202,13 +209,19 @@
 		);
 
 		/* Solid fills, and the ink on them: white below the luminance where both
-		   read alike; above it, the fill itself dimmed to a hundredth of its light,
-		   so a green carries a deep green. Neither drops under 4.5:1. */
+		   read alike; above it, the fill itself dimmed until it reads 5.5:1, so a
+		   green carries a deep green. Neither drops under 4.5:1. */
 		--ren-solid-recipe: max(l, var(--ren-solid-lightness)) c h;
 		--ren-foreground-recipe: xyz-d65
-			calc(x / 100 + 0.9505 * clamp(0, (0.1833 - y) * 1e4, 1))
-			calc(y / 100 + clamp(0, (0.1833 - y) * 1e4, 1))
-			calc(z / 100 + 1.089 * clamp(0, (0.1833 - y) * 1e4, 1));
+			calc(
+				x * max(0.01, 0.18 - 0.041 / y) + 0.9505 *
+					clamp(0, (0.1833 - y) * 1e4, 1)
+			)
+			calc(y * max(0.01, 0.18 - 0.041 / y) + clamp(0, (0.1833 - y) * 1e4, 1))
+			calc(
+				z * max(0.01, 0.18 - 0.041 / y) + 1.089 *
+					clamp(0, (0.1833 - y) * 1e4, 1)
+			);
 		--ren-color-primary-solid: oklch(
 			from var(--ren-brand-primary) var(--ren-solid-recipe)
 		);
@@ -257,6 +270,11 @@
 			from var(--ren-brand-primary) var(--ren-well-lc) h /
 				calc(var(--ren-well-strength) * 1.6)
 		);
+
+		/* A neutral control stands out from its ground: paper on the canvas, a well
+		   on paper (base.css). */
+		--ren-key-bg: var(--ren-color-surface-raised);
+		--ren-key-shadow: var(--ren-shadow-sm);
 
 		/* Neutral wash under the pointer: translucent, so it reads on any surface.
 		   Color is kept for selection. */
