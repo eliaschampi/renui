@@ -171,8 +171,9 @@
 							/>
 						{/if}
 					</span>
-					{#if uploading}
-						{@const progress = Math.min(100, Math.max(0, item.progress || 0))}
+					<!-- Without a number the spinner alone says that it goes on. -->
+					{#if uploading && item.progress > 0}
+						{@const progress = Math.min(100, item.progress)}
 						<span
 							class="ren-file-upload__progress"
 							style:--ren-file-progress={progress / 100}

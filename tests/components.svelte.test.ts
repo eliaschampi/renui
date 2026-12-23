@@ -245,6 +245,18 @@ describe('FileUpload', () => {
 		expect(names(several)).toEqual(['a.txt', 'b.txt']);
 	});
 
+	it('draws a bar only for a progress it was given', () => {
+		const uploading = (progress: number) =>
+			render(FileUpload, {
+				files: [{ id: 'a', file: file('a.txt'), status: 'uploading', progress }]
+			});
+		expect(uploading(0).querySelector('.ren-spinner')).not.toBeNull();
+		expect(uploading(0).querySelector('[role="progressbar"]')).toBeNull();
+		expect(
+			uploading(40).querySelector('[role="progressbar"]')?.ariaValueNow
+		).toBe('40');
+	});
+
 	it('hands what it refuses to oninvalid, a dropped type included', () => {
 		const oninvalid = vi.fn();
 		const target = render(FileUpload, {

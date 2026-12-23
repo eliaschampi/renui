@@ -26,7 +26,8 @@
 
 	interface Props {
 		open: boolean;
-		onupload?: (file: File) => Promise<void>;
+		/** Uploads one file; `report` takes the share sent so far, from 0 to 100 */
+		onupload?: (file: File, report: (percent: number) => void) => Promise<void>;
 		oncomplete?: (summary: {
 			uploaded: number;
 			failed: number;
@@ -97,11 +98,11 @@
 			}
 
 			item.status = 'uploading';
-			item.progress = 30;
+			item.progress = 0;
 			item.error = undefined;
 
 			try {
-				await onupload(item.file);
+				await onupload(item.file, (percent) => (item.progress = percent));
 				uploadedCount += 1;
 
 				item.status = 'success';

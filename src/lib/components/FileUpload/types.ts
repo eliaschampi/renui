@@ -6,6 +6,7 @@ export interface FileUploadFile {
 	id: string;
 	file: File;
 	status: FileUploadStatus;
+	/** From 0 to 100; 0 while the share sent is not known */
 	progress: number;
 	error?: string;
 }
