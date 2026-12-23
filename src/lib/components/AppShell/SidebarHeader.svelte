@@ -64,6 +64,11 @@
 		display: flex;
 	}
 
+	/* Whose the app is reads whole, on two lines when it takes them. */
+	.ren-sidebar-header :global(.ren-identity__text > span) {
+		white-space: normal;
+	}
+
 	.ren-sidebar-header__cover {
 		block-size: var(--ren-space-5xl);
 		border-radius: var(--ren-radius-panel);

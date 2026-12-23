@@ -213,24 +213,30 @@
 	.ren-shell__nav {
 		z-index: 2;
 		flex-direction: column;
-		overflow: hidden;
+		overflow: visible; /* its list is what scrolls */
 	}
 
 	.ren-shell__nav:popover-open {
 		display: flex;
 	}
 
-	/* What it holds fits the width it finds (SidebarHeader does). */
+	/* Its tone covers the edge of the paper: no thread of white shows around it.
+	   What it holds fits the width it finds (SidebarHeader does). */
 	.ren-shell__head {
 		container-type: inline-size;
 		flex-shrink: 0;
+		margin: calc(-1 * var(--ren-border-width-thin));
 		padding: var(--ren-space-sm);
 		background: var(--ren-tone-soft);
+		border-radius: inherit;
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
 	}
 
 	.ren-shell__list {
 		flex: 1;
 		padding: var(--ren-space-sm);
+		border-radius: inherit;
 		overflow: hidden auto;
 	}
 

@@ -10,7 +10,7 @@ A breaking release. The gap was neither components nor weight: the design langua
 - **The platform before JavaScript.** Popovers, dialogs and anchor positioning replace the portal and the placement code. `AppShell` owns the frame, and the document scrolls.
 - **Any brand.** Accents, solids and the ink on them are computed from the seeds. The default identity and the two of the [guide](./GUIDE.md#3-theming-and-color-scheme) are tested for contrast and for readers who confuse red and green.
 
-**Verification.** Lint, type check, 167 unit tests, 40 checks in Chromium and 21 weight budgets pass. The codemod ran on clean copies of the four apps and changed 67 files in Faztore, 47 in Coedula, 75 in FactSur Web and 77 in Aeduca; the type check then leaves 8, 12, 4 and 13 errors, each with its recipe in the guide. The copy of FactSur Web was finished by hand: its checks, its tests and its build pass, and its pages were read beside 2.3.1 at 1280 and 390 px, by day and by night. Safari, Firefox and the other three apps in use are still to be checked.
+**Verification.** Lint, type check, 167 unit tests, 42 checks in Chromium and 21 weight budgets pass. The codemod ran on clean copies of the four apps and changed 67 files in Faztore, 47 in Coedula, 75 in FactSur Web and 77 in Aeduca; the type check then leaves 8, 12, 4 and 13 errors, each with its recipe in the guide. The copy of FactSur Web was finished by hand: its checks, its tests and its build pass, and its pages were read beside 2.3.1 at 1280 and 390 px, by day and by night. Safari, Firefox and the other three apps in use are still to be checked.
 
 ## 2.3.1 review — 2026-12-18
 
