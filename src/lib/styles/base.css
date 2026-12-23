@@ -269,12 +269,14 @@
 	}
 
 	/* Paper does not lie on paper: a key inside sinks, one step deeper than the
-	   well of a field, so that one never passes for the other. */
+	   well of a field, so that one never passes for the other. So does the track
+	   of a switcher, which on the canvas has a darker ground to begin with. */
 	.ren-surface,
 	.ren-card,
 	.ren-dialog,
 	.ren-floating {
 		--ren-key-bg: var(--ren-color-background-secondary);
+		--ren-track-bg: var(--ren-color-background-secondary);
 		--ren-key-shadow: none;
 	}
 

@@ -17,7 +17,7 @@
 		overflow: auto hidden;
 		overscroll-behavior-inline: contain;
 		scrollbar-width: none;
-		background: var(--ren-color-background-secondary);
+		background: var(--ren-track-bg, var(--ren-color-surface-inset));
 		border-radius: calc(var(--ren-radius-control) + var(--ren-switcher-pad));
 		user-select: none;
 	}

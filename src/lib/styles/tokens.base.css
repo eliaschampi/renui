@@ -262,7 +262,7 @@
 		/* Wells: the canvas, deeper and translucent, so they read on paper, on it
 		   and on each other, and are as warm or as cold as it is. (By its axes: a
 		   gray this faint has no hue left once a browser converts it.) The second
-		   one is the hover of the first, and the track of a switcher. */
+		   one is the hover of the first, and what sinks into paper (base.css). */
 		--ren-color-surface-inset: oklab(
 			from var(--ren-color-canvas) var(--ren-well-lab) /
 				var(--ren-well-strength)
@@ -425,7 +425,6 @@
 		/* ======================================================================== */
 		/* CORNERS — 4, 6, 8, 10, 12, 14, 16, 24                                    */
 		/* ======================================================================== */
-		--ren-radius-2xs: 0.25rem;
 		--ren-radius-xs: 0.375rem;
 		--ren-radius-sm: 0.5rem;
 		--ren-radius-base: 0.625rem;
