@@ -94,6 +94,8 @@ export function chartScale(
 	};
 }
 
+export type ChartScale = ReturnType<typeof chartScale>;
+
 /** Code-point-safe prefix plus ellipsis; an empty prefix hides the label. */
 export function ellipsize(
 	characters: readonly string[],

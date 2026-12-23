@@ -12,21 +12,12 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import {
 		CHART_COLOR_VARS,
-		CHART_LABEL_GAP,
-		CHART_PADDING,
 		chartScale,
-		computeSparseXLabels,
-		truncateAxisLabel
+		computeSparseXLabels
 	} from '../../utils/chartCoordinates';
-	import { chartAxis } from '../../utils/chartAxis';
 	import { formatChartValue } from '../../utils/chartFormat';
-	import {
-		useChartGutter,
-		useChartInteraction,
-		useChartWidth
-	} from '../../utils/chartLayout.svelte';
-	import '../../styles/charts.css';
-	import ChartTooltip from './ChartTooltip.svelte';
+	import { useChartPlot } from '../../utils/chartLayout.svelte';
+	import ChartPlot from './ChartPlot.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { DashboardChartProps } from './types';
 
@@ -44,11 +35,7 @@
 
 	const i18n = useRenLocale(COPY);
 
-	const layout = useChartWidth();
-	const gutter = useChartGutter(() => layout.chartW);
-	const instanceId = $props.id();
-
-	const hover = useChartInteraction();
+	const uid = $props.id();
 	const hiddenSeries = new SvelteSet<string>();
 
 	const normalizedSeries = $derived(
@@ -69,29 +56,21 @@
 			? normalizedSeries
 			: normalizedSeries.filter((s) => !hiddenSeries.has(s.key))
 	);
-	const chartW = $derived(layout.chartW);
-	const chartH = $derived(height);
-	const plotW = $derived(
-		Math.max(1, chartW - gutter.left - CHART_PADDING.right)
-	);
-	const plotH = $derived(
-		Math.max(1, chartH - CHART_PADDING.top - CHART_PADDING.bottom)
-	);
-
 	const scale = $derived(
 		chartScale(visibleSeries, valueFormat, xAxisData.length)
 	);
-
-	const yTicks = $derived(
-		scale.ticks.map((tick) => ({
-			y: CHART_PADDING.top + tick.ratio * plotH,
-			label: formatChartValue(tick.value, valueFormat, 'axis', i18n)
-		}))
-	);
-	const zeroY = $derived(scaleY(0));
+	const plot = useChartPlot({
+		height: () => height,
+		scale: () => scale,
+		count: () => xAxisData.length,
+		axisLabel: (value) => formatChartValue(value, valueFormat, 'axis', i18n)
+	});
+	const zeroY = $derived(plot.y(0));
 	const activeIndex = $derived(
-		hover.index !== null && hover.index < xAxisData.length && scale.hasValues
-			? hover.index
+		plot.hover.index !== null &&
+			plot.hover.index < xAxisData.length &&
+			scale.hasValues
+			? plot.hover.index
 			: null
 	);
 
@@ -112,7 +91,7 @@
 			for (let index = 0; index < xAxisData.length; index++) {
 				const point = s.data[index];
 				if (point && Number.isFinite(point.value)) {
-					segment.push({ x: scaleX(index), y: scaleY(point.value) });
+					segment.push({ x: scaleX(index), y: plot.y(point.value) });
 				} else {
 					flushSegment();
 				}
@@ -121,7 +100,7 @@
 			return {
 				key: s.key,
 				strokeColor: CHART_COLOR_VARS[s.color],
-				gradientId: `line-${instanceId}-${seriesIndex}`,
+				gradientId: `line-${uid}-${seriesIndex}`,
 				linePath,
 				areaPath,
 				lonePoints
@@ -129,9 +108,7 @@
 		})
 	);
 
-	const xLabels = $derived(
-		computeSparseXLabels(xAxisData, (index) => scaleX(index))
-	);
+	const xLabels = $derived(computeSparseXLabels(xAxisData, scaleX));
 
 	const hoveredEntries = $derived.by(() => {
 		if (activeIndex === null) return [];
@@ -151,13 +128,9 @@
 
 	function scaleX(i: number): number {
 		return (
-			gutter.left +
-			(xAxisData.length > 1 ? (i / (xAxisData.length - 1)) * plotW : plotW / 2)
+			plot.gutter.left +
+			plot.width * (xAxisData.length > 1 ? i / (xAxisData.length - 1) : 0.5)
 		);
-	}
-
-	function scaleY(v: number): number {
-		return CHART_PADDING.top + scale.ratio(v) * plotH;
 	}
 
 	function monotonePath(pts: { x: number; y: number }[]): string {
@@ -198,24 +171,6 @@
 		return `${Math.round(x * 1000) / 1000},${Math.round(y * 1000) / 1000}`;
 	}
 
-	function setHover(event: PointerEvent): void {
-		const bounds = (
-			event.currentTarget as SVGRectElement
-		).getBoundingClientRect();
-		const ratio =
-			bounds.width > 0 ? (event.clientX - bounds.left) / bounds.width : 0;
-		hover.set(
-			Math.max(
-				0,
-				Math.min(
-					xAxisData.length - 1,
-					Math.round(ratio * (xAxisData.length - 1))
-				)
-			),
-			event
-		);
-	}
-
 	function toggleSeries(key: string): void {
 		if (hiddenSeries.has(key)) {
 			hiddenSeries.delete(key);
@@ -226,7 +181,11 @@
 	}
 </script>
 
-<div bind:this={layout.root} class={['ren-line-chart', className]}>
+{#snippet dot(cx: number, cy: number, fill: string)}
+	<circle {cx} {cy} r="4" {fill} class="ren-line-chart__dot" />
+{/snippet}
+
+<div bind:this={plot.layout.root} class={['ren-line-chart', className]}>
 	{#if normalizedSeries.length > 1}
 		<div
 			class="ren-line-chart__legend"
@@ -255,164 +214,68 @@
 	{/if}
 
 	<div class="ren-line-chart__plot" style:height="{height}px">
-		{#if !scale.hasValues}
-			<div class="ren-chart-empty">
-				<p class="ren-chart-empty__text">
-					{emptyMessage ?? i18n.t.chartEmpty}
-				</p>
-			</div>
-		{:else}
-			<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard exploration keeps the chart image semantics.) -->
-			<svg
-				viewBox="0 0 {chartW} {chartH}"
-				preserveAspectRatio="xMidYMid meet"
-				class="ren-chart-svg"
-				role="img"
-				aria-label={ariaLabel ?? i18n.t.chart}
-				aria-describedby={hoveredEntries.length > 0
-					? `${instanceId}-tooltip`
-					: undefined}
-				tabindex="0"
-				use:hover.keyboard={xAxisData.length}
-				onpointerleave={hover.clear}
-				onpointercancel={hover.clear}
-			>
-				<defs>
-					{#each seriesPaths as sp (sp.key)}
-						<linearGradient id={sp.gradientId} x1="0" x2="0" y1="0" y2="1">
-							<stop
-								offset="0%"
-								stop-color={sp.strokeColor}
-								stop-opacity="0.15"
-							/>
-							<stop
-								offset="100%"
-								stop-color={sp.strokeColor}
-								stop-opacity="0"
-							/>
-						</linearGradient>
-					{/each}
-				</defs>
-
-				{#each yTicks as tick}
-					<line
-						x1={gutter.left}
-						y1={tick.y}
-						x2={chartW - CHART_PADDING.right}
-						y2={tick.y}
-						class="ren-chart-grid"
-					/>
-				{/each}
-				<g use:gutter.measure>
-					{#each yTicks as tick}
-						<text
-							x={gutter.left - CHART_LABEL_GAP}
-							y={tick.y + 3}
-							text-anchor="end"
-							class="ren-chart-label"
-						>
-							{tick.label}
-						</text>
-					{/each}
-				</g>
-
-				<g
-					use:chartAxis={{
-						labels: xLabels,
-						left: gutter.left,
-						width: chartW,
-						maxLength: xLabelMaxLength
-					}}
-				>
-					{#each xLabels as xl}
-						<text
-							x={xl.x}
-							y={chartH - 8}
-							text-anchor="middle"
-							visibility="hidden"
-							class="ren-chart-label"
-						>
-							{truncateAxisLabel(xl.label, xLabelMaxLength)}
-						</text>
-					{/each}
-				</g>
-
+		<ChartPlot
+			{plot}
+			label={ariaLabel ?? i18n.t.chart}
+			empty={emptyMessage ?? i18n.t.chartEmpty}
+			{xLabels}
+			{xLabelMaxLength}
+			pointAt={(ratio) => Math.round(ratio * (xAxisData.length - 1))}
+			readout={activeIndex !== null && hoveredEntries.length
+				? {
+						x: scaleX(activeIndex),
+						title: hoveredEntries[0].point.label,
+						rows: hoveredEntries.map(({ key, color, label, point }) => ({
+							key,
+							color: CHART_COLOR_VARS[color],
+							label,
+							value: formatChartValue(point.value, valueFormat, 'tooltip', i18n)
+						}))
+					}
+				: undefined}
+		>
+			<defs>
 				{#each seriesPaths as sp (sp.key)}
-					{#if sp.areaPath}
-						<path
-							d={sp.areaPath}
-							fill="url(#{sp.gradientId})"
-							pointer-events="none"
-						/>
-					{/if}
-					<path
-						d={sp.linePath}
-						fill="none"
-						stroke={sp.strokeColor}
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						class="ren-line-chart__line"
-					/>
-					{#each sp.lonePoints as point, index (`${sp.key}-${index}`)}
-						<circle
-							cx={point.x}
-							cy={point.y}
-							r="4"
-							fill={sp.strokeColor}
-							class="ren-line-chart__dot"
-						/>
-					{/each}
+					<linearGradient id={sp.gradientId} x1="0" x2="0" y1="0" y2="1">
+						<stop offset="0%" stop-color={sp.strokeColor} stop-opacity="0.15" />
+						<stop offset="100%" stop-color={sp.strokeColor} stop-opacity="0" />
+					</linearGradient>
 				{/each}
+			</defs>
 
-				{#if activeIndex !== null}
-					<line
-						x1={scaleX(activeIndex)}
-						y1={CHART_PADDING.top}
-						x2={scaleX(activeIndex)}
-						y2={CHART_PADDING.top + plotH}
-						class="ren-chart-crosshair"
+			{#each seriesPaths as sp (sp.key)}
+				{#if sp.areaPath}
+					<path
+						d={sp.areaPath}
+						fill="url(#{sp.gradientId})"
+						pointer-events="none"
 					/>
-					{#each hoveredEntries as entry (entry.key)}
-						<circle
-							cx={scaleX(activeIndex)}
-							cy={scaleY(entry.point.value)}
-							r="4"
-							fill={CHART_COLOR_VARS[entry.color]}
-							class="ren-line-chart__dot"
-						/>
-					{/each}
 				{/if}
-
-				<rect
-					x={gutter.left}
-					y={CHART_PADDING.top}
-					width={plotW}
-					height={plotH}
-					fill="transparent"
-					class="ren-chart-hit"
-					aria-hidden="true"
-					onpointerenter={setHover}
-					onpointermove={setHover}
-					onpointerleave={hover.clear}
+				<path
+					d={sp.linePath}
+					fill="none"
+					stroke={sp.strokeColor}
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="ren-line-chart__line"
 				/>
-			</svg>
-		{/if}
+				{#each sp.lonePoints as point, index (`${sp.key}-${index}`)}
+					{@render dot(point.x, point.y, sp.strokeColor)}
+				{/each}
+			{/each}
+
+			{#snippet marks()}
+				{#each hoveredEntries as entry (entry.key)}
+					{@render dot(
+						scaleX(activeIndex ?? 0),
+						plot.y(entry.point.value),
+						CHART_COLOR_VARS[entry.color]
+					)}
+				{/each}
+			{/snippet}
+		</ChartPlot>
 	</div>
 </div>
-
-{#if hoveredEntries.length > 0}
-	<ChartTooltip
-		id="{instanceId}-tooltip"
-		at={hover.anchor}
-		title={hoveredEntries[0].point.label}
-		rows={hoveredEntries.map(({ key, color, label, point }) => ({
-			key,
-			color: CHART_COLOR_VARS[color],
-			label,
-			value: formatChartValue(point.value, valueFormat, 'tooltip', i18n)
-		}))}
-	/>
-{/if}
 
 <style>
 	.ren-line-chart {

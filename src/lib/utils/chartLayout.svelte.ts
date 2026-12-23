@@ -1,5 +1,9 @@
 import { untrack } from 'svelte';
-import { CHART_LABEL_GAP, CHART_PADDING } from './chartCoordinates';
+import {
+	CHART_LABEL_GAP,
+	CHART_PADDING,
+	type ChartScale
+} from './chartCoordinates';
 
 const INITIAL_CHART_WIDTH = 320;
 const MAX_GUTTER_RATIO = 1 / 3;
@@ -89,7 +93,7 @@ export function useChartInteraction() {
  * Widens the value-axis gutter to its widest rendered label so none clips,
  * capped so pathological magnitudes cannot collapse the plot.
  */
-export function useChartGutter(chartWidth: () => number) {
+function useChartGutter(chartWidth: () => number) {
 	let labelWidth = $state(0);
 	const left = $derived(
 		Math.max(
@@ -119,7 +123,7 @@ export function useChartGutter(chartWidth: () => number) {
 }
 
 /** Observes a chart container and keeps SVG viewBox width in sync with layout. */
-export function useChartWidth() {
+function useChartWidth() {
 	let root = $state<HTMLDivElement | undefined>();
 	let chartW = $state(INITIAL_CHART_WIDTH);
 
@@ -147,3 +151,62 @@ export function useChartWidth() {
 		}
 	};
 }
+
+interface ChartPlotOptions {
+	height: () => number;
+	scale: () => ChartScale;
+	/** Points along the category axis */
+	count: () => number;
+	/** Text of a value on the axis */
+	axisLabel: (value: number) => string;
+}
+
+/** Geometry and interaction of a cartesian chart; ChartPlot.svelte draws it. */
+export function useChartPlot(options: ChartPlotOptions) {
+	const layout = useChartWidth();
+	const gutter = useChartGutter(() => layout.chartW);
+	const hover = useChartInteraction();
+	const width = $derived(
+		Math.max(1, layout.chartW - gutter.left - CHART_PADDING.right)
+	);
+	const height = $derived(
+		Math.max(1, options.height() - CHART_PADDING.top - CHART_PADDING.bottom)
+	);
+	const y = (value: number) =>
+		CHART_PADDING.top + options.scale().ratio(value) * height;
+	const ticks = $derived(
+		options.scale().ticks.map((tick) => ({
+			y: CHART_PADDING.top + tick.ratio * height,
+			label: options.axisLabel(tick.value)
+		}))
+	);
+
+	return {
+		layout,
+		gutter,
+		hover,
+		y,
+		get count() {
+			return options.count();
+		},
+		get hasValues() {
+			return options.scale().hasValues;
+		},
+		get ticks() {
+			return ticks;
+		},
+		/** The whole drawing */
+		get chartHeight() {
+			return options.height();
+		},
+		/** What is inside the axes */
+		get width() {
+			return width;
+		},
+		get height() {
+			return height;
+		}
+	};
+}
+
+export type ChartPlotLayout = ReturnType<typeof useChartPlot>;

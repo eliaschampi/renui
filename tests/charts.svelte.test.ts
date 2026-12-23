@@ -1,6 +1,11 @@
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DashboardDonutChart, type DashboardDonutSlice } from '../src/lib';
+import {
+	DashboardBarChart,
+	DashboardChart,
+	DashboardDonutChart,
+	type DashboardDonutSlice
+} from '../src/lib';
 import { cleanupRendered, press, render } from './helpers';
 
 afterEach(cleanupRendered);
@@ -9,6 +14,53 @@ const ORDERS: DashboardDonutSlice[] = [
 	{ key: 'paid', label: 'Paid', value: 72, color: 'success' },
 	{ key: 'pending', label: 'Pending', value: 28, color: 'warning' }
 ];
+
+const WEEK = [
+	{ key: 'mon', label: 'Mon', value: 10 },
+	{ key: 'tue', label: 'Tue', value: -5 },
+	{ key: 'wed', label: 'Wed', value: 20 }
+];
+const SVG = 'http://www.w3.org/2000/svg';
+
+describe.each([
+	['DashboardChart', DashboardChart, '.ren-line-chart__line'],
+	['DashboardBarChart', DashboardBarChart, '.ren-bar-chart__bar']
+] as const)('%s', (_, chart, mark) => {
+	it('draws its series and its axes as SVG', () => {
+		const target = render(chart as typeof DashboardChart, { data: WEEK });
+		const drawn = [...target.querySelectorAll('svg *')];
+		expect(target.querySelector(mark)).not.toBeNull();
+		expect(drawn.every((node) => node.namespaceURI === SVG)).toBe(true);
+		const labels = [...target.querySelectorAll('.ren-chart-label')].map(
+			(node) => node.textContent?.trim()
+		);
+		expect(labels).toEqual(expect.arrayContaining(['-10', '20', 'Mon', 'Wed']));
+	});
+
+	it('reads one point at a time from the keyboard', () => {
+		const target = render(chart as typeof DashboardChart, { data: WEEK });
+		const plot = target.querySelector('svg')!;
+		plot.focus();
+		press(plot, 'End');
+		flushSync();
+		const tooltip = document.querySelector('[role="tooltip"]')!;
+		expect(tooltip.textContent).toMatch(/Wed.*20/);
+		expect(plot.getAttribute('aria-describedby')).toBe(tooltip.id);
+		expect(target.querySelector('.ren-chart-crosshair')).not.toBeNull();
+		press(plot, 'Escape');
+		flushSync();
+		expect(document.querySelector('[role="tooltip"]')).toBeNull();
+	});
+
+	it('says so when there is nothing to draw', () => {
+		const target = render(chart as typeof DashboardChart, {
+			data: [],
+			emptyMessage: 'No sales yet'
+		});
+		expect(target.textContent).toContain('No sales yet');
+		expect(target.querySelector('svg')).toBeNull();
+	});
+});
 
 describe('DashboardDonutChart', () => {
 	it('distinguishes nearly full and tiny slices from exact totals and zeroes', () => {
