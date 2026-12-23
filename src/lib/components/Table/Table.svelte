@@ -535,7 +535,8 @@
 	}
 
 	/* What can be done with a row stays in view when the rest has to scroll. */
-	table:has(:global(td:last-child button)) :global(:is(th, td):last-child) {
+	table:has(:global(td:last-child .ren-button))
+		:global(:is(th, td):last-child) {
 		position: sticky;
 		inset-inline-end: 0;
 		background:

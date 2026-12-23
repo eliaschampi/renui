@@ -258,7 +258,7 @@
 		min-block-size: var(--ren-control-height-md);
 		padding: var(--ren-space-2xs) var(--ren-space-sm);
 		background: none;
-		border: var(--ren-border-width-thin) solid transparent;
+		border: 0;
 		border-radius: var(--ren-radius-control);
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-base);
