@@ -17,6 +17,7 @@ import {
 	Collapse,
 	createToaster,
 	DropdownItem,
+	ErrorState,
 	Fact,
 	FileUpload,
 	Heading,
@@ -159,6 +160,19 @@ describe('identity', () => {
 		const list = target.querySelector('dl')!;
 		expect(list.querySelector('dt')?.textContent.trim()).toBe('Due');
 		expect(list.querySelector('dd')?.textContent.trim()).toBe('250');
+	});
+});
+
+describe('ErrorState', () => {
+	it.each([
+		[400, 'warning'],
+		[404, 'info'],
+		[503, 'danger']
+	])('shows %i in the color of its meaning', (status, color) => {
+		const mark = render(ErrorState, { status }).querySelector(
+			'.ren-empty-state__icon'
+		);
+		expect(mark?.className).toContain(`ren-tone--${color}`);
 	});
 });
 

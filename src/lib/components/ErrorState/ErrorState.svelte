@@ -46,23 +46,26 @@
 		if (code === 400)
 			return {
 				icon: TriangleAlert,
+				color: 'warning',
 				kicker: t.errorBadRequestKicker,
 				title: t.errorBadRequestTitle,
 				description: t.errorBadRequestDescription
-			};
+			} as const;
 		if (code === 404)
 			return {
 				icon: SearchX,
+				color: 'info',
 				kicker: t.errorNotFoundKicker,
 				title: t.errorNotFoundTitle,
 				description: t.errorNotFoundDescription
-			};
+			} as const;
 		return {
 			icon: ServerCrash,
+			color: 'danger',
 			kicker: t.errorServerKicker,
 			title: t.errorServerTitle,
 			description: t.errorServerDescription
-		};
+		} as const;
 	});
 
 	function goBack(): void {
@@ -77,7 +80,7 @@
 >
 	<EmptyState
 		icon={content.icon}
-		color="primary"
+		color={content.color}
 		title={`${code} · ${content.title}`}
 		description={message.trim() || content.description}
 	>
