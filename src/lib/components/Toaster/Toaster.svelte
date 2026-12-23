@@ -132,6 +132,12 @@
 	}
 
 	.ren-toaster__room > :global(*) {
-		margin-block-end: var(--ren-space-xs);
+		margin-block-end: var(--ren-space-sm);
+	}
+
+	/* Sheets side by side: the long shadow is of the first, or each one would
+	   shade the sheet above it. */
+	.ren-toaster__item + .ren-toaster__item {
+		--ren-shadow-lg: var(--ren-shadow-md);
 	}
 </style>

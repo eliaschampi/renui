@@ -183,12 +183,13 @@
 		);
 	}
 
-	/* The countdown mirrors the paused timer. */
+	/* The countdown mirrors the paused timer, clear of the round corners. */
 	.ren-status--timed::after {
 		content: '';
 		position: absolute;
-		inset: auto 0 0;
+		inset: auto var(--ren-space-sm) var(--ren-space-2xs);
 		block-size: var(--ren-space-3xs);
+		border-radius: var(--ren-radius-full);
 		background: var(--ren-control-solid);
 		transform-origin: left;
 		animation: ren-status-countdown var(--ren-status-duration) linear forwards;

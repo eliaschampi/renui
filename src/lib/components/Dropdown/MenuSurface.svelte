@@ -149,11 +149,9 @@
 		}
 	}
 
-	/* Whose menu it is: a Person at the top, over a line. */
+	/* Whose menu it is: a Person at the top, in line with the icons and with room
+	   under it. */
 	.ren-menu > :global(.ren-person) {
-		margin-block-end: var(--ren-space-2xs);
-		padding: var(--ren-space-xs) var(--ren-space-xs) var(--ren-space-sm);
-		border-block-end: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: 0;
+		padding: var(--ren-space-sm) var(--ren-space-sm) var(--ren-space-md);
 	}
 </style>

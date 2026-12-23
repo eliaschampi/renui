@@ -102,8 +102,6 @@
 
 <style>
 	.ren-error-state {
-		display: grid;
-		place-items: center;
-		min-block-size: calc(100dvh - var(--ren-navbar-height) * 2);
+		padding-block: var(--ren-space-4xl);
 	}
 </style>

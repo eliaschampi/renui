@@ -14,16 +14,15 @@
 </fieldset>
 
 <style>
-	/* A group is a name and a line, not a box: it lives inside a surface. */
+	/* A group is a name and the space around it, not a box: it lives inside a
+	   surface. */
 	.ren-fieldset {
 		min-inline-size: 0;
 		border: 0;
 	}
 
 	:global(.ren-fieldset) + .ren-fieldset {
-		padding-block-start: var(--ren-space-md);
-		border-block-start: var(--ren-border-width-thin) solid
-			var(--ren-color-border);
+		padding-block-start: var(--ren-space-lg);
 	}
 
 	/* Floated: the browser stops drawing it over the border. */
