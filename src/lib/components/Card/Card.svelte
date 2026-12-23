@@ -84,7 +84,7 @@
 		<div class="ren-card__header">{@render header()}</div>
 	{:else if title}
 		<div
-			class="ren-card__header ren-identity ren-identity--lg ren-tone ren-tone--{color}"
+			class="ren-card__header ren-identity ren-identity--xl ren-tone ren-tone--{color}"
 		>
 			{#if icon && interactive}
 				<IconTile {icon} {color} />
@@ -122,7 +122,7 @@
 
 <style>
 	.ren-card {
-		--ren-card-pad: calc(var(--ren-space-md) + var(--ren-space-2xs));
+		--ren-card-pad: var(--ren-space-lg);
 		--ren-surface-bg: var(--ren-color-surface);
 		position: relative;
 		isolation: isolate;
@@ -136,7 +136,7 @@
 
 	@media (max-width: 48rem) {
 		.ren-card {
-			--ren-card-pad: var(--ren-space-md);
+			--ren-card-pad: calc(var(--ren-space-md) + var(--ren-space-2xs));
 		}
 	}
 
@@ -172,7 +172,7 @@
 	.ren-card__footer {
 		padding-block: var(--ren-space-sm);
 		border-block-start: var(--ren-border-width-thin) solid
-			var(--ren-color-border);
+			var(--ren-color-border-light);
 	}
 
 	.ren-card__media {
@@ -217,7 +217,6 @@
 		.ren-card--interactive:hover {
 			--ren-surface-hover: 1;
 			--ren-surface-shadow: var(--ren-shadow-lg);
-			border-color: var(--ren-color-border-strong);
 			transform: translateY(calc(var(--ren-interactive-lift) * 2));
 		}
 
@@ -231,9 +230,10 @@
 		transform: none;
 	}
 
+	/* The one that matters takes the light of its tone instead of a shadow. */
 	.ren-card--lit {
-		background: linear-gradient(120deg, var(--ren-tone-soft), transparent 60%)
-			var(--ren-surface-bg);
+		--ren-surface-bg: var(--ren-tone-soft);
+		--ren-surface-shadow: none;
 	}
 
 	/* The selection ring spans the image without changing layout. */

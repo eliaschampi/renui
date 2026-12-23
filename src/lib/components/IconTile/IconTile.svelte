@@ -29,7 +29,7 @@
 		place-items: center;
 		inline-size: var(--ren-space-2xl);
 		aspect-ratio: 1;
-		border-radius: var(--ren-radius-tile);
+		border-radius: 30%;
 		background: var(--ren-tone-soft);
 		color: var(--ren-tone-ink);
 	}
@@ -50,11 +50,9 @@
 
 	.ren-icon-tile--lg {
 		inline-size: var(--ren-space-3xl);
-		border-radius: var(--ren-radius-md);
 	}
 
 	.ren-icon-tile--xl {
 		inline-size: var(--ren-space-4xl);
-		border-radius: var(--ren-radius-xl);
 	}
 </style>

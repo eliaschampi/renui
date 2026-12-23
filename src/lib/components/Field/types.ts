@@ -28,5 +28,6 @@ export interface FieldProps {
 	color: RenColor;
 	width?: string;
 	class?: ClassValue;
-	children: Snippet<[FieldControlProps]>;
+	/** The control, given its props and the name it writes before the native element */
+	children: Snippet<[FieldControlProps, Snippet]>;
 }

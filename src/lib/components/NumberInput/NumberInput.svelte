@@ -106,8 +106,10 @@
 	{describedBy}
 	class={className}
 >
-	{#snippet children(field)}
+	{#snippet children(field, name)}
 		<div class="ren-field__control">
+			{@render name()}
+
 			<button
 				type="button"
 				class="ren-field__button"
@@ -153,7 +155,6 @@
 
 <style>
 	.ren-field__input {
-		text-align: center;
 		font-variant-numeric: tabular-nums;
 		appearance: textfield;
 	}
@@ -164,27 +165,45 @@
 		margin: 0;
 	}
 
-	/* Steppers set off by hairlines. */
+	/* Two keys of paper at the end of the well. On its own, without a name, the
+	   number sits between them. */
 	.ren-field__button {
-		margin: 0;
-		border-inline: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: 0;
-	}
-
-	.ren-field__button:first-child {
-		border-inline-start: 0;
+		--ren-key: calc(var(--ren-field-height) - var(--ren-space-sm));
+		align-self: center;
+		inline-size: var(--ren-key);
+		block-size: var(--ren-key);
+		margin-inline: 0 var(--ren-space-2xs);
+		background: var(--ren-color-surface-raised);
+		border-radius: var(--ren-radius-sm);
+		box-shadow: var(--ren-shadow-sm);
+		color: var(--ren-color-text);
+		transition: var(--ren-transition-interactive);
 	}
 
 	.ren-field__button:last-child {
-		border-inline-end: 0;
+		grid-column-start: 4;
+		margin-inline-end: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 	}
 
-	.ren-field__button:hover {
-		background: var(--ren-color-hover);
+	.ren-field__control:not(:has(> .ren-field__label)) {
+		> .ren-field__input {
+			text-align: center;
+		}
+
+		> .ren-field__button:first-child {
+			grid-column-start: 1;
+			margin-inline: calc(var(--ren-space-2xs) + var(--ren-space-3xs)) 0;
+		}
+	}
+
+	.ren-field__button:active {
+		transform: scale(calc(1 - 0.06 * var(--ren-motion-scale)));
 	}
 
 	.ren-field__button:disabled {
-		opacity: var(--ren-opacity-disabled);
-		pointer-events: none;
+		background: transparent;
+		box-shadow: none;
+		color: var(--ren-color-text-light);
+		cursor: default;
 	}
 </style>

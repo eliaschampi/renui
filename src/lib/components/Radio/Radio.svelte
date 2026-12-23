@@ -74,7 +74,7 @@
 
 <style>
 	.ren-radio {
-		--ren-choice-size: var(--ren-icon-md);
+		--ren-choice-size: calc(var(--ren-icon-sm) + var(--ren-space-2xs));
 	}
 
 	.ren-radio:global(.ren-choice--sm) {
@@ -88,33 +88,39 @@
 		border-radius: var(--ren-radius-full);
 	}
 
+	/* The light narrows to a point as the mark fills. */
 	input::before {
 		content: '';
-		inline-size: calc(var(--ren-choice-size) / 2);
+		inline-size: calc(var(--ren-choice-size) * 0.4);
 		aspect-ratio: 1;
 		border-radius: var(--ren-radius-full);
-		background: var(--ren-control-accent);
-		scale: 0;
-		transition: scale var(--ren-duration-base) var(--ren-easing-spring);
+		background: var(--ren-control-foreground);
+		opacity: 0;
+		scale: 2;
+		transition:
+			scale var(--ren-duration-base) var(--ren-easing-default),
+			opacity var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
 	input:checked {
-		border-color: var(--ren-control-accent);
+		background: var(--ren-control-solid);
+		border-color: var(--ren-control-solid);
 	}
 
 	input:checked::before {
+		opacity: 1;
 		scale: 1;
 	}
 
-	/* A card per option: names line up on the left, marks on the right, and the
-	   chosen one is lit from its start. */
+	/* A well per option: names line up on the left, marks on the right, and the
+	   chosen one is lit. */
 	.ren-radio-option {
 		justify-content: space-between;
 		gap: var(--ren-space-md);
 		inline-size: 100%;
-		padding: var(--ren-space-sm) var(--ren-space-md);
-		background: var(--ren-color-surface);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-strong);
+		padding: var(--ren-space-md);
+		background: var(--ren-color-surface-inset);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-option);
 		transition: var(--ren-transition-control);
 	}
@@ -124,13 +130,11 @@
 	}
 
 	.ren-radio-option:hover:not(:has(> :disabled)) {
-		border-color: var(--ren-color-text-light);
+		background: var(--ren-color-background-secondary);
 	}
 
 	.ren-radio-option:has(> :checked):has(> :checked) {
-		border-color: var(--ren-control-accent);
-		background: linear-gradient(100deg, var(--ren-tone-soft), transparent 80%)
-			var(--ren-color-surface);
+		background: var(--ren-tone-soft);
 	}
 
 	.ren-radio-option .ren-choice__label {

@@ -74,11 +74,12 @@
 	{describedBy}
 	class={className}
 >
-	{#snippet children(field)}
+	{#snippet children(field, name)}
 		<div class="ren-field__control">
 			{#if icon}
 				<Icon {icon} />
 			{/if}
+			{@render name()}
 
 			<input
 				{...rest}
@@ -128,9 +129,12 @@
 			> :is([type='time'], [type='month'], [type='week'], [type^='date'])
 		) {
 			padding-inline-end: calc(
-				var(--ren-field-height) - var(--ren-space-3xs) -
-					var(--ren-field-pad-x) * 0.5
+				var(--ren-field-height) - var(--ren-space-3xs) - var(--ren-space-xs)
 			);
+
+			&:not(:hover, :focus-within) > :global(.ren-field__clear) {
+				display: none;
+			}
 		}
 
 		.ren-field__input::-webkit-calendar-picker-indicator {

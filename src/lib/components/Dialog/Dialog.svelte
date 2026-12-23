@@ -72,7 +72,7 @@
 			</header>
 		{/if}
 
-		<div class="ren-dialog__content ren-scrollbar">
+		<div class="ren-dialog__content ren-flow ren-scrollbar">
 			{@render children?.()}
 		</div>
 
@@ -94,10 +94,10 @@
 <style>
 	.ren-dialog {
 		--ren-surface-bg: var(--ren-color-surface-raised);
-		--ren-surface-radius-local: var(--ren-radius-xl);
+		--ren-surface-radius-local: var(--ren-radius-2xl);
 		--ren-surface-shadow: var(--ren-shadow-xl);
 		--ren-dialog-edge: var(--ren-space-lg);
-		--ren-dialog-pad: var(--ren-space-lg);
+		--ren-dialog-pad: calc(var(--ren-space-lg) + var(--ren-space-2xs));
 		--ren-dialog-width: var(--ren-max-width-lg);
 		--ren-dialog-translate: 0 0;
 		--ren-dialog-scale: 0.97;
@@ -156,7 +156,7 @@
 	}
 
 	.ren-dialog__title {
-		font-size: var(--ren-font-size-lg);
+		font-size: var(--ren-font-size-xl);
 		font-weight: var(--ren-font-weight-semibold);
 		/* Long unbroken names (files, emails) wrap instead of overflowing. */
 		overflow-wrap: anywhere;
@@ -177,8 +177,8 @@
 			var(--ren-surface-bg)
 		);
 		--ren-dialog-line: linear-gradient(
-			var(--ren-color-border-strong),
-			var(--ren-color-border-strong)
+			var(--ren-color-border),
+			var(--ren-color-border)
 		);
 		flex: 1;
 		min-block-size: 0;
@@ -202,15 +202,15 @@
 		flex-shrink: 0;
 		align-items: center;
 		justify-content: flex-end;
-		gap: var(--ren-space-xs);
-		padding: var(--ren-space-md) var(--ren-dialog-pad);
+		gap: var(--ren-space-sm);
+		padding: var(--ren-space-md) var(--ren-dialog-pad) var(--ren-dialog-pad);
 	}
 
 	/* A sheet where a thumb reaches; its actions share the width. */
 	@media (pointer: coarse) and (max-width: 40rem) {
 		.ren-dialog {
 			--ren-dialog-edge: var(--ren-space-xs);
-			--ren-dialog-pad: var(--ren-space-md);
+			--ren-dialog-pad: calc(var(--ren-space-md) + var(--ren-space-2xs));
 			--ren-dialog-translate: 0 var(--ren-space-xl);
 			--ren-dialog-scale: 1;
 			max-inline-size: none;

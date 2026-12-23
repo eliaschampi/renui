@@ -9,7 +9,7 @@
 		position: relative;
 		display: inline-flex;
 		align-items: flex-start;
-		gap: var(--ren-space-xs);
+		gap: calc(var(--ren-space-xs) + var(--ren-space-3xs));
 		max-inline-size: 100%;
 		color: var(--ren-color-text);
 		font-size: var(--ren-font-size-base);
@@ -53,18 +53,26 @@
 		block-size: var(--ren-choice-size);
 		margin-block: calc((1lh - var(--ren-choice-size)) / 2);
 		background: var(--ren-color-surface);
-		border: var(--ren-border-width-thin) solid var(--ren-color-text-light);
+		border: var(--ren-icon-stroke) solid var(--ren-color-text-light);
 		cursor: inherit;
 		transition: var(--ren-transition-interactive);
 		print-color-adjust: exact;
 	}
 
+	/* The light it will turn on gathers around it. */
 	.ren-choice:hover > .ren-choice__mark:enabled {
 		border-color: var(--ren-control-accent);
+		box-shadow: 0 0 0 var(--ren-space-2xs)
+			color-mix(
+				in srgb,
+				var(--ren-control-accent)
+					calc(var(--ren-control-focus-ring-strength) * 0.7),
+				transparent
+			);
 	}
 
 	.ren-choice:active > .ren-choice__mark:enabled {
-		transform: scale(calc(1 - 0.06 * var(--ren-motion-scale)));
+		transform: scale(calc(1 - 0.08 * var(--ren-motion-scale)));
 	}
 
 	/* The system draws its own marks, in its own colors. */

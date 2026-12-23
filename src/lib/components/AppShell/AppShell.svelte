@@ -83,7 +83,7 @@
 		bind:this={nav}
 		id={navId}
 		{...drawer.props}
-		class="ren-shell__nav ren-drawer ren-surface ren-tone"
+		class="ren-shell__nav ren-drawer ren-tone"
 		aria-label={label}
 		tabindex="-1"
 		onclick={leave}
@@ -139,7 +139,7 @@
 		</ul>
 	</nav>
 
-	<header class="ren-shell__bar ren-surface">
+	<header class="ren-shell__bar">
 		<Button
 			variant="ghost"
 			icon={Menu}
@@ -160,7 +160,7 @@
 		<div class="ren-shell__end">{@render actions?.()}</div>
 	</header>
 
-	<main id={mainId} class="ren-shell__main" tabindex="-1">
+	<main id={mainId} class="ren-shell__main ren-flow" tabindex="-1">
 		{@render children?.()}
 	</main>
 </div>
@@ -169,10 +169,7 @@
 	/* Document scrolling lets routers restore position and mobile bars retract. */
 	.ren-shell {
 		--ren-shell-edge: var(--ren-layout-shell-padding);
-		--ren-sticky-top: calc(
-			max(var(--ren-shell-edge), var(--ren-safe-area-top)) +
-				var(--ren-navbar-height)
-		);
+		--ren-sticky-top: calc(var(--ren-safe-area-top) + var(--ren-navbar-height));
 		display: grid;
 		grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
 		isolation: isolate;
@@ -209,29 +206,31 @@
 	}
 
 	/* ---------------------------------------------------------------- Navigation */
+	/* The frame is the canvas itself: only what the page is about is paper. */
 	.ren-shell__nav {
-		--ren-surface-bg: var(--ren-color-surface);
 		z-index: 2;
 		flex-direction: column;
 		overflow: hidden;
+		background: var(--ren-color-canvas);
+		border: 0;
 	}
 
 	.ren-shell__nav:popover-open {
 		display: flex;
+		border-radius: var(--ren-surface-radius);
+		box-shadow: var(--ren-shadow-xl);
 	}
 
 	/* What it holds fits the width it finds (SidebarHeader does). */
 	.ren-shell__head {
 		container-type: inline-size;
 		flex-shrink: 0;
-		padding: var(--ren-space-md);
-		background: var(--ren-tone-soft);
-		border-block-end: var(--ren-border-width-thin) solid var(--ren-color-border);
+		padding: var(--ren-space-sm);
 	}
 
 	.ren-shell__list {
 		flex: 1;
-		padding: var(--ren-space-md);
+		padding: var(--ren-space-sm);
 		overflow: hidden auto;
 	}
 
@@ -239,19 +238,15 @@
 	.ren-shell__sub {
 		display: grid;
 		align-content: start;
-		gap: var(--ren-space-xs);
+		gap: var(--ren-space-2xs);
 		list-style: none;
 	}
 
-	/* Its pages hang from a line under the icon of the group. */
+	/* Its pages start under the name of the group. */
 	.ren-shell__sub {
 		--ren-icon-size: var(--ren-icon-sm);
-		gap: var(--ren-space-2xs);
-		margin: var(--ren-space-2xs) 0 0
-			calc(var(--ren-space-sm) + var(--ren-icon-md) / 2);
-		padding-inline-start: var(--ren-space-xs);
-		border-inline-start: var(--ren-border-width-thin) solid
-			var(--ren-color-border);
+		margin: var(--ren-space-2xs) 0 0;
+		padding-inline-start: calc(var(--ren-icon-md) + var(--ren-space-xs));
 	}
 
 	.ren-shell__item {
@@ -263,32 +258,35 @@
 		min-block-size: var(--ren-control-height-md);
 		padding: var(--ren-space-2xs) var(--ren-space-sm);
 		background: none;
-		border: 0;
+		border: var(--ren-border-width-thin) solid transparent;
 		border-radius: var(--ren-radius-control);
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-base);
+		font-weight: var(--ren-font-weight-medium);
 		line-height: var(--ren-line-height-tight);
 		text-align: start;
 		text-decoration: none;
 		cursor: pointer;
-		transition: background-color var(--ren-duration-fast)
-			var(--ren-easing-default);
+		transition: var(--ren-transition-control);
 	}
 
-	/* Neutral under the pointer; color is for the page you are on. */
 	.ren-shell__item:hover {
 		color: var(--ren-color-text);
 		background: var(--ren-color-hover);
 	}
 
 	.ren-shell__item[aria-current] {
-		color: var(--ren-tone-ink);
+		color: var(--ren-color-text);
 		font-weight: var(--ren-font-weight-semibold);
+		--ren-icon-color: var(--ren-control-accent);
 	}
 
-	/* An open group shows its current page inside: only that one is filled. */
+	/* The page you are on is lit, as a chosen tab is. An open group shows its
+	   current page inside: only that one is. */
 	.ren-shell__item[aria-current]:not([open] > *) {
-		background: var(--ren-tone-soft);
+		background: var(--ren-color-surface-raised);
+		border-color: var(--ren-color-edge);
+		box-shadow: var(--ren-shadow-sm);
 	}
 
 	summary > :global(.ren-icon:last-child) {
@@ -333,6 +331,7 @@
 	}
 
 	/* ------------------------------------------------------------ Bar and content */
+	/* The page fades into the canvas as it goes under the bar. */
 	.ren-shell__bar {
 		position: sticky;
 		inset-block-start: 0;
@@ -342,8 +341,18 @@
 		gap: var(--ren-space-2xs);
 		min-inline-size: 0;
 		min-block-size: var(--ren-navbar-height);
-		margin-block-start: max(var(--ren-shell-edge), var(--ren-safe-area-top));
+		padding-block-start: var(--ren-safe-area-top);
 		padding-inline: var(--ren-layout-content-padding);
+		background: var(--ren-color-canvas);
+	}
+
+	.ren-shell__bar::after {
+		content: '';
+		position: absolute;
+		inset: 100% 0 auto;
+		block-size: var(--ren-space-md);
+		background: linear-gradient(var(--ren-color-canvas), transparent);
+		pointer-events: none;
 	}
 
 	/* The first glyph lines up with the content below. */
@@ -374,13 +383,14 @@
 	}
 
 	.ren-shell__main {
+		--ren-flow-gap: var(--ren-layout-gap);
 		isolation: isolate;
 		inline-size: 100%;
 		max-inline-size: var(--ren-container-width-2xl);
 		min-inline-size: 0;
 		margin-inline: auto;
 		padding: var(--ren-space-md) var(--ren-layout-content-padding)
-			var(--ren-space-xl);
+			var(--ren-space-3xl);
 		outline: none;
 	}
 
@@ -398,10 +408,6 @@
 			grid-column: 2;
 		}
 
-		.ren-shell__main {
-			padding-block-start: var(--ren-space-xl);
-		}
-
 		.ren-shell__bar > :global(.ren-shell__open) {
 			display: none;
 		}
@@ -412,10 +418,9 @@
 
 		.ren-shell__nav:not(:popover-open) {
 			grid-area: 1 / 1 / span 2;
-			inset-block-start: var(--ren-shell-edge);
+			inset-block-start: 0;
 			display: flex;
-			block-size: calc(100dvh - 2 * var(--ren-shell-edge));
-			margin-block: var(--ren-shell-edge);
+			block-size: 100dvh;
 		}
 
 		/* The rail: an icon each, its name beside it under the pointer or the focus,
@@ -430,7 +435,7 @@
 			}
 
 			.ren-shell__list {
-				padding-inline: var(--ren-space-xs);
+				padding-inline: var(--ren-space-2xs);
 			}
 
 			details {

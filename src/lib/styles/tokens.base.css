@@ -1,11 +1,14 @@
 /* RenUI design tokens
-   Lumen: one light, one line, one grid.
+   Lumen: light instead of lines.
 
-   Light  A product sets seeds; every other color is computed from them here and
-          in the tone engine (.ren-tone, base.css). Text, icons and lines dim or
-          lift a seed until it reads 4.5:1, and the text on a solid fill is black
-          or white by measured luminance, so any brand passes AA in both themes.
-   Line   Edges are 1px and icon strokes 1.5px, at every size.
+   Light  Nothing is outlined. Paper rises from the canvas by its own brightness
+          and one wide, faint shadow; what takes a value is a well, a trace of ink
+          on whatever holds it; what is chosen is lit. A reader who asks for more
+          contrast gets a firm edge around all of it (--ren-color-edge).
+   Color  A product sets seeds; every other color is computed from them here and
+          in the tone engine (.ren-tone, base.css). Text and icons dim or lift a
+          seed until it reads 4.5:1, and the ink on a solid fill is chosen by
+          measured luminance, so any brand passes AA in both themes.
    Grid   Lengths are rem on a 16px root and land on whole pixels; line heights
           add a constant to the text size, so lines of text do too.
 
@@ -18,30 +21,26 @@
 	/* SEEDS — the identity of a product                                          */
 	/* ========================================================================== */
 	:root {
-		--ren-brand-primary: oklch(52% 0.25 265); /* cobalt */
-		--ren-brand-secondary: oklch(38% 0.03 265); /* slate */
+		--ren-brand-primary: oklch(54% 0.19 292); /* lavender */
+		--ren-brand-secondary: oklch(38% 0.03 292); /* graphite */
 		/* Each state keeps its distance from the brand and from the others, also for
 		   readers who confuse red and green. */
 		--ren-status-success: oklch(64% 0.136 162); /* emerald */
-		--ren-status-warning: oklch(80% 0.162 82); /* amber */
+		--ren-status-warning: oklch(82% 0.165 82); /* amber */
 		--ren-status-danger: oklch(54% 0.21 24); /* vermilion */
-		--ren-status-info: oklch(54% 0.104 230); /* cerulean */
-		/* The light pair: a beam leans toward the sun at its head and toward dusk
-		   at its tail, on the shorter hue arc. */
-		--ren-sun: oklch(88% 0.17 95);
-		--ren-dusk: oklch(38% 0.16 285);
+		--ren-status-info: oklch(53% 0.09 208); /* teal */
 		--ren-color-white: rgb(255, 255, 255);
 		--ren-color-black: rgb(0, 0, 0);
 	}
 
 	/* ========================================================================== */
-	/* DAY — a canvas and an ink of the brand, white surfaces, depth from shadow   */
+	/* DAY — white paper on a canvas and an ink of the brand                       */
 	/* ========================================================================== */
 	:root,
 	[data-theme='light'] {
 		color-scheme: light;
 		--ren-color-canvas: oklch(
-			from var(--ren-brand-primary) 96.5% min(c, 0.008) h
+			from var(--ren-brand-primary) 95% min(c, 0.008) h
 		);
 		--ren-color-neutral: oklch(
 			from var(--ren-brand-primary) 21% min(c, 0.03) h
@@ -80,30 +79,35 @@
 		   accent. soft = tinted container, strong = its hover, pressed or selected
 		   step, ink = content on either. Below 0.02 chroma a browser may drop the
 		   hue, which would read as pink: there the tone goes fully neutral. */
-		--ren-tone-soft-lc: 93.5% min(c, 0.042, max(0, (c - 0.02) * 100));
-		--ren-tone-strong-lc: 88.5% min(c, 0.068, max(0, (c - 0.02) * 100));
-		--ren-tone-ink-lc: 37% min(c, 0.12, max(0, (c - 0.02) * 100));
+		--ren-tone-soft-lc: 92.5% min(c * 0.45, 0.045, max(0, (c - 0.02) * 100));
+		--ren-tone-strong-lc: 87.5% min(c * 0.65, 0.07, max(0, (c - 0.02) * 100));
+		--ren-tone-ink-lc: 35% min(c, 0.13, max(0, (c - 0.02) * 100));
 
 		--ren-color-surface: var(--ren-color-white);
 		--ren-color-surface-raised: var(--ren-color-white);
 		--ren-color-surface-elevated: var(--ren-color-white);
 
-		/* Dials: how much ink a line, a hover wash and a shadow carry. */
-		--ren-line-strength: 9%;
+		/* Dials: how much ink a well, a rule, a hover wash and a shadow carry. */
+		--ren-well-lc: 45% min(c, 0.08);
+		--ren-well-strength: 9%;
+		--ren-line-strength: 8%;
 		--ren-state-hover-strength: 5%;
-		--ren-color-shadow-key: var(--ren-color-neutral);
-		--ren-shadow-strength: 14%;
-		--ren-elevation-rim-strength: 0%;
-		--ren-control-focus-ring-strength: 22%;
+		--ren-shadow-strength: 9%;
+		--ren-color-shadow-key: oklch(
+			from var(--ren-brand-primary) 38% min(c, 0.09) h
+		);
+		--ren-control-focus-ring-strength: 16%;
+		/* The outline of a surface, a well or a mark: by day there is none. */
+		--ren-color-edge: transparent;
 		--ren-color-overlay: color-mix(
 			in oklch,
-			var(--ren-color-neutral) 38%,
+			var(--ren-color-neutral) 34%,
 			transparent
 		);
 	}
 
 	/* ========================================================================== */
-	/* NIGHT — near black, surfaces rise by lift, the brand glows under them      */
+	/* NIGHT — near black, surfaces rise by lift                                  */
 	/* ========================================================================== */
 	[data-theme='dark'] {
 		color-scheme: dark;
@@ -139,8 +143,8 @@
 		/* A near-black brand rises just enough to be seen. */
 		--ren-solid-lightness: 0.46;
 
-		--ren-tone-soft-lc: 28% min(c, 0.06, max(0, (c - 0.02) * 100));
-		--ren-tone-strong-lc: 34% min(c, 0.085, max(0, (c - 0.02) * 100));
+		--ren-tone-soft-lc: 28% min(c * 0.6, 0.06, max(0, (c - 0.02) * 100));
+		--ren-tone-strong-lc: 34% min(c * 0.8, 0.085, max(0, (c - 0.02) * 100));
 		--ren-tone-ink-lc: 87% min(c, 0.085, max(0, (c - 0.02) * 100));
 
 		--ren-color-surface: color-mix(
@@ -159,12 +163,19 @@
 			var(--ren-color-white)
 		);
 
-		--ren-line-strength: 11%;
+		--ren-well-lc: 92% min(c, 0.02);
+		--ren-well-strength: 7%;
+		--ren-line-strength: 9%;
 		--ren-state-hover-strength: 7%;
+		--ren-shadow-strength: 24%;
 		--ren-color-shadow-key: var(--ren-color-black);
-		--ren-shadow-strength: 44%;
-		--ren-elevation-rim-strength: 5%;
-		--ren-control-focus-ring-strength: 28%;
+		--ren-control-focus-ring-strength: 26%;
+		/* Between two near blacks a shadow says nothing: a thread of light does. */
+		--ren-color-edge: color-mix(
+			in srgb,
+			var(--ren-color-white) 5%,
+			transparent
+		);
 		--ren-color-overlay: color-mix(
 			in oklch,
 			var(--ren-color-black) 62%,
@@ -186,17 +197,18 @@
 		);
 		--ren-color-text-light: color-mix(
 			in srgb,
-			var(--ren-color-text) 54%,
+			var(--ren-color-text) 47%,
 			var(--ren-color-surface)
 		);
 
-		/* Solid fills, and the text on them: white below the luminance where both
-		   read alike, black above it, so the pair never drops under 4.58:1. */
+		/* Solid fills, and the ink on them: white below the luminance where both
+		   read alike; above it, the fill itself dimmed to a hundredth of its light,
+		   so a green carries a deep green. Neither drops under 4.5:1. */
 		--ren-solid-recipe: max(l, var(--ren-solid-lightness)) c h;
 		--ren-foreground-recipe: xyz-d65
-			calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
-			clamp(0, (0.1791 - y) * 1e4, 1)
-			calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1));
+			calc(x / 100 + 0.9505 * clamp(0, (0.1833 - y) * 1e4, 1))
+			calc(y / 100 + clamp(0, (0.1833 - y) * 1e4, 1))
+			calc(z / 100 + 1.089 * clamp(0, (0.1833 - y) * 1e4, 1));
 		--ren-color-primary-solid: oklch(
 			from var(--ren-brand-primary) var(--ren-solid-recipe)
 		);
@@ -234,16 +246,16 @@
 			from var(--ren-color-info-solid) var(--ren-foreground-recipe)
 		);
 
-		/* Surfaces. A recess is the canvas with a little ink. */
-		--ren-color-background-secondary: color-mix(
-			in srgb,
-			var(--ren-color-canvas) 95%,
-			var(--ren-color-text)
+		/* Wells: a trace of the brand, translucent, so they read on paper, on the
+		   canvas and on each other. The second one is the hover of the first, and
+		   the track of a switcher. */
+		--ren-color-surface-inset: oklch(
+			from var(--ren-brand-primary) var(--ren-well-lc) h /
+				var(--ren-well-strength)
 		);
-		--ren-color-surface-inset: color-mix(
-			in srgb,
-			var(--ren-color-canvas) 97.5%,
-			var(--ren-color-text)
+		--ren-color-background-secondary: oklch(
+			from var(--ren-brand-primary) var(--ren-well-lc) h /
+				calc(var(--ren-well-strength) * 1.6)
 		);
 
 		/* Neutral wash under the pointer: translucent, so it reads on any surface.
@@ -254,10 +266,10 @@
 			transparent
 		);
 
-		/* Lines. */
+		/* Rules between rows; nothing is boxed with them. */
 		--ren-color-border-light: color-mix(
 			in srgb,
-			var(--ren-color-text) calc(var(--ren-line-strength) * 0.7),
+			var(--ren-color-text) calc(var(--ren-line-strength) * 0.75),
 			transparent
 		);
 		--ren-color-border: color-mix(
@@ -291,41 +303,45 @@
 			from var(--ren-color-info) var(--ren-tone-soft-lc) h
 		);
 
-		/* Contact at the edge, then a softer shadow on the canvas. */
-		--ren-elevation-rim: inset 0 var(--ren-border-width-thin) 0
+		/* One light from above: a breath where paper touches, and a wide, faint
+		   shadow that grows with the height. */
+		--ren-shadow-contact: 0 1px 2px
 			color-mix(
 				in srgb,
-				var(--ren-color-white) var(--ren-elevation-rim-strength),
+				var(--ren-color-shadow-key) calc(var(--ren-shadow-strength) * 0.7),
 				transparent
 			);
-		--ren-shadow-sm: 0 2px 6px -2px
-			color-mix(
-				in srgb,
-				var(--ren-color-shadow-key) var(--ren-shadow-strength),
-				transparent
-			);
-		--ren-shadow-md:
-			var(--ren-shadow-sm),
-			0 10px 24px -12px
+		--ren-shadow-sm:
+			var(--ren-shadow-contact),
+			0 3px 10px -2px
 				color-mix(
 					in srgb,
 					var(--ren-color-shadow-key) var(--ren-shadow-strength),
 					transparent
 				);
-		--ren-shadow-lg:
-			var(--ren-elevation-rim),
-			0 16px 32px -12px
+		--ren-shadow-md:
+			var(--ren-shadow-contact),
+			0 14px 40px -12px
 				color-mix(
 					in srgb,
 					var(--ren-color-shadow-key) calc(var(--ren-shadow-strength) * 1.6),
 					transparent
 				);
-		--ren-shadow-xl:
-			var(--ren-elevation-rim),
-			0 32px 64px -20px
+		--ren-shadow-lg:
+			var(--ren-shadow-contact),
+			0 20px 56px -12px
 				color-mix(
 					in srgb,
-					var(--ren-color-shadow-key) calc(var(--ren-shadow-strength) * 2.2),
+					var(--ren-color-shadow-key) calc(var(--ren-shadow-strength) * 3.2),
+					transparent
+				);
+		--ren-shadow-xl:
+			var(--ren-shadow-contact),
+			0 40px 104px -20px
+				color-mix(
+					in srgb,
+					var(--ren-color-shadow-key)
+						min(calc(var(--ren-shadow-strength) * 5), 80%),
 					transparent
 				);
 
@@ -399,16 +415,16 @@
 		--ren-radius-xl: 1rem;
 		--ren-radius-2xl: 1.5rem;
 		--ren-radius-full: 9999px;
-		/* Pick a corner by what the element is. Corners are concentric: a menu or a
-		   switcher rounds by its control plus the 4px around it. */
-		--ren-radius-control: var(--ren-radius-base); /* buttons, fields, rows */
+		/* Pick a corner by what the element is. Corners are concentric: a menu rounds
+		   by the row it holds plus the 6px around it. */
+		--ren-radius-control: var(--ren-radius-md); /* buttons, fields, rows */
 		--ren-radius-tile: var(--ren-radius-md); /* icon tiles, thumbnails */
-		--ren-radius-tooltip: var(--ren-radius-sm);
-		--ren-radius-option: var(--ren-radius-base); /* bordered option cards */
+		--ren-radius-tooltip: var(--ren-radius-base);
+		--ren-radius-option: var(--ren-radius-lg); /* option cards */
 		--ren-radius-panel: var(--ren-radius-xl); /* blocks inside a surface */
 		--ren-radius-floating: calc(
-			var(--ren-radius-control) + var(--ren-space-2xs)
-		); /* menus, listboxes, switcher tracks */
+			var(--ren-radius-control) + var(--ren-space-2xs) + var(--ren-space-3xs)
+		); /* menus and listboxes */
 		--ren-surface-radius: var(--ren-radius-2xl);
 
 		/* ======================================================================== */
@@ -462,28 +478,29 @@
 			transform var(--ren-duration-fast) var(--ren-easing-default);
 
 		/* ======================================================================== */
-		/* CONTROLS — 24, 32, 40, 44, 52                                            */
+		/* CONTROLS — 28, 36, 44, 52, 60                                            */
 		/* ======================================================================== */
-		--ren-control-height-xs: 1.5rem;
-		--ren-control-height-sm: 2rem;
-		--ren-control-height-md: 2.5rem;
-		--ren-control-height-lg: 2.75rem;
-		--ren-control-height-xl: 3.25rem;
-		--ren-row-height: 2rem; /* menu items, options, list and tree rows */
+		--ren-control-height-xs: 1.75rem;
+		--ren-control-height-sm: 2.25rem;
+		--ren-control-height-md: 2.75rem;
+		--ren-control-height-lg: 3.25rem;
+		--ren-control-height-xl: 3.75rem;
+		--ren-row-height: 2.5rem; /* menu items, options, list and tree rows */
 
 		/* ======================================================================== */
 		/* LAYOUT                                                                   */
 		/* ======================================================================== */
-		--ren-sidebar-width: 14.5rem;
-		--ren-sidebar-width-collapsed: 3.75rem;
-		--ren-sidebar-width-mobile: 17.5rem;
-		--ren-navbar-height: 3.5rem;
+		--ren-sidebar-width: 15.5rem;
+		--ren-sidebar-width-collapsed: 4rem;
+		--ren-sidebar-width-mobile: 18.5rem;
+		--ren-navbar-height: 4rem;
 		--ren-safe-area-top: env(safe-area-inset-top, 0px);
 		--ren-safe-area-right: env(safe-area-inset-right, 0px);
 		--ren-safe-area-bottom: env(safe-area-inset-bottom, 0px);
 		--ren-safe-area-left: env(safe-area-inset-left, 0px);
 		--ren-layout-shell-padding: var(--ren-space-md);
-		--ren-layout-content-padding: var(--ren-space-sm);
+		--ren-layout-content-padding: var(--ren-space-md);
+		--ren-layout-gap: var(--ren-space-lg); /* between the blocks of a page */
 		--ren-grid-responsive-min: 15rem;
 		--ren-grid-mobile-min: 11rem;
 		--ren-dashboard-card-grid-min: 17.5rem;
@@ -511,23 +528,25 @@
 		--ren-drive-file-card-padding: var(--ren-space-xs);
 	}
 
-	/* Fingers need room: the same markup gives 44px controls on touch screens. */
+	/* Fingers need room: the same markup grows on touch screens. */
 	@media (pointer: coarse) {
 		:root {
-			--ren-control-height-xs: 2rem;
-			--ren-control-height-sm: 2.25rem;
-			--ren-control-height-md: 2.75rem;
-			--ren-control-height-lg: 3rem;
-			--ren-row-height: 2.75rem;
+			--ren-control-height-xs: 2.25rem;
+			--ren-control-height-sm: 2.5rem;
+			--ren-control-height-md: 3rem;
+			--ren-row-height: 3rem;
 		}
 	}
 
 	/* The shell tightens on a phone and opens up on a wide screen. */
 	@media (max-width: 48rem) {
 		:root {
-			--ren-surface-radius: var(--ren-radius-panel);
-			--ren-layout-shell-padding: var(--ren-space-xs);
-			--ren-layout-content-padding: var(--ren-space-xs);
+			--ren-surface-radius: calc(
+				var(--ren-radius-panel) + var(--ren-space-2xs)
+			);
+			--ren-layout-shell-padding: var(--ren-space-md);
+			--ren-layout-content-padding: 0px;
+			--ren-layout-gap: var(--ren-space-md);
 		}
 	}
 
@@ -537,11 +556,13 @@
 		}
 	}
 
-	/* More contrast on request: firmer lines and text, same hues. */
+	/* More contrast on request: an edge around everything and firmer text, same
+	   hues. */
 	@media (prefers-contrast: more) {
 		:root,
 		[data-theme] {
 			--ren-line-strength: 30%;
+			--ren-color-edge: var(--ren-color-text-light);
 			--ren-color-text-muted: color-mix(
 				in srgb,
 				var(--ren-color-text) 86%,

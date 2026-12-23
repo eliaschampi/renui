@@ -42,12 +42,21 @@
 		max-inline-size: var(--ren-centered-card-width-md);
 	}
 
-	/* Fields and what acts on them, on the baseline of the controls. */
+	/* Fields and what acts on them, in one line: a message under a field moves
+	   nothing. */
 	.ren-field-row {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-end;
+		align-items: flex-start;
 		gap: var(--ren-space-sm);
+	}
+
+	/* A button is as tall as the field with a name that it sits beside. */
+	:is(.ren-field-row, .ren-flex):has(> .ren-field .ren-field__label)
+		> .ren-button {
+		--ren-button-height: calc(
+			var(--ren-control-height-md) + var(--ren-space-sm)
+		);
 	}
 
 	.ren-field-row > .ren-field {

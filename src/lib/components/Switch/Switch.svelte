@@ -53,23 +53,24 @@
 </label>
 
 <style>
-	/* Off, an outline and a small dark bead; on, the accent fills it and the bead
-	   grows and lights up. The state reads without the color. */
+	/* A white bead on a track; the track lights up under it. */
 	.ren-switch {
-		--ren-choice-size: calc(var(--ren-icon-md) + var(--ren-space-3xs));
-	}
-
-	.ren-switch:global(.ren-choice--sm) {
-		--ren-choice-size: var(--ren-icon-sm);
-	}
-
-	.ren-switch:global(.ren-choice--lg) {
 		--ren-choice-size: var(--ren-icon-lg);
 	}
 
+	.ren-switch:global(.ren-choice--sm) {
+		--ren-choice-size: calc(var(--ren-icon-sm) + var(--ren-space-2xs));
+	}
+
+	.ren-switch:global(.ren-choice--lg) {
+		--ren-choice-size: calc(var(--ren-icon-lg) + var(--ren-space-2xs));
+	}
+
 	input {
-		inline-size: calc(var(--ren-choice-size) * 1.75);
+		inline-size: calc(var(--ren-choice-size) * 1.7);
 		padding: var(--ren-space-3xs);
+		background: var(--ren-color-text-light);
+		border: 0;
 		border-radius: var(--ren-radius-full);
 	}
 
@@ -79,23 +80,19 @@
 		block-size: 100%;
 		aspect-ratio: 1;
 		border-radius: var(--ren-radius-full);
-		background: var(--ren-color-text-muted);
-		scale: 0.8;
+		background: var(--ren-color-white);
+		box-shadow: var(--ren-shadow-sm);
 		transition:
 			translate var(--ren-duration-base) var(--ren-easing-spring),
-			scale var(--ren-duration-base) var(--ren-easing-default),
-			background-color var(--ren-duration-fast) var(--ren-easing-default);
+			scale var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
 	input:checked {
 		background: var(--ren-control-solid);
-		border-color: var(--ren-control-solid);
 	}
 
 	input:checked::before {
-		background: var(--ren-control-foreground);
-		translate: calc(var(--ren-choice-size) * 0.75);
-		scale: 1;
+		translate: calc(var(--ren-choice-size) * 0.7);
 	}
 
 	/* Pressing a switch presses its bead, not the track. */
@@ -104,6 +101,6 @@
 	}
 
 	.ren-switch:active > input:enabled::before {
-		scale: 0.9;
+		scale: 0.88;
 	}
 </style>

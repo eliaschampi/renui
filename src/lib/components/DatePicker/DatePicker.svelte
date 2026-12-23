@@ -157,10 +157,11 @@
 	{color}
 	class={className}
 >
-	{#snippet children(field)}
+	{#snippet children(field, title)}
 		<!-- svelte-ignore a11y_no_static_element_interactions (Keys of the field and its calendar) -->
 		<div class="ren-field__control ren-anchor" onkeydown={handleKeydown}>
 			{@render formProxy(name, resolved.form, required, disabled, input)}
+			{@render title()}
 
 			<input
 				{...field}

@@ -326,9 +326,10 @@
 	{width}
 	class={className}
 >
-	{#snippet children(field)}
+	{#snippet children(field, title)}
 		<div class="ren-field__control ren-anchor">
 			{@render formProxy(name, formValue, required, disabled, input)}
+			{@render title()}
 
 			<input
 				{...field}
@@ -451,6 +452,8 @@
 
 	.ren-select__spinner {
 		--ren-spinner-size: var(--ren-icon-size);
+		grid-area: 1 / 4 / 3;
+		align-self: center;
 		margin-inline-end: var(--ren-field-pad-x);
 	}
 

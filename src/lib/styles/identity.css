@@ -20,7 +20,7 @@
 
 	.ren-identity--sm {
 		--ren-identity-detail: var(--ren-font-size-xs);
-		gap: var(--ren-space-xs);
+		gap: calc(var(--ren-space-xs) + var(--ren-space-3xs));
 	}
 
 	.ren-identity--lg {
@@ -34,7 +34,11 @@
 	}
 
 	.ren-identity--2xl {
-		--ren-identity-name: var(--ren-font-size-2xl);
+		--ren-identity-name: clamp(
+			var(--ren-font-size-2xl),
+			round(5vw, 1px),
+			var(--ren-font-size-3xl)
+		);
 		--ren-identity-detail: var(--ren-font-size-base);
 		gap: var(--ren-space-md);
 	}

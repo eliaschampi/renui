@@ -63,8 +63,8 @@
 		block-size: var(--ren-avatar-size);
 		overflow: hidden;
 		border-radius: var(--ren-radius-full);
-		background: var(--ren-control-solid);
-		color: var(--ren-control-foreground);
+		background: var(--ren-tone-strong);
+		color: var(--ren-tone-ink);
 		/* Initials scale with the diameter, so every size keeps one proportion. */
 		font-size: round(var(--ren-avatar-size) * 0.375, 1px);
 		font-weight: var(--ren-font-weight-semibold);

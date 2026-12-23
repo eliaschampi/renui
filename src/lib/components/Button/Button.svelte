@@ -100,21 +100,19 @@
 		justify-content: center;
 		gap: var(--ren-space-xs);
 		max-inline-size: 100%;
-		block-size: var(--ren-control-height-md);
+		block-size: var(--ren-button-height, var(--ren-control-height-md));
 		padding: 0 calc(var(--ren-space-md) + var(--ren-space-2xs));
 		border: var(--ren-border-width-thin) solid transparent;
 		border-radius: var(--ren-radius-control);
 		outline-offset: var(--ren-border-width-thick);
-		font-size: var(--ren-font-size-sm);
+		font-size: var(--ren-font-size-base);
 		font-weight: var(--ren-font-weight-semibold);
 		line-height: var(--ren-line-height-tight);
 		text-decoration: none;
 		white-space: nowrap;
 		cursor: pointer;
 		user-select: none;
-		transition:
-			var(--ren-transition-interactive),
-			background-position var(--ren-duration-slow) var(--ren-easing-default);
+		transition: var(--ren-transition-interactive);
 	}
 
 	.ren-button:is(:disabled, [aria-disabled='true']) {
@@ -131,9 +129,10 @@
 
 	.ren-button--sm {
 		block-size: var(--ren-control-height-sm);
-		padding: 0 var(--ren-space-sm);
-		gap: var(--ren-space-2xs);
-		font-size: var(--ren-font-size-xs);
+		padding: 0 calc(var(--ren-space-sm) + var(--ren-space-3xs));
+		gap: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
+		border-radius: var(--ren-radius-base);
+		font-size: var(--ren-font-size-sm);
 	}
 
 	.ren-button--lg {
@@ -157,49 +156,35 @@
 		aspect-ratio: 1;
 	}
 
-	/* The one action of a view carries the beam. It is wider than the button, so
-	   under the pointer the light slides back and the color leans to dusk; the text
-	   stays over 4.5:1 all along. */
+	/* The one action of a view is the only thing that gives light of its own; under
+	   the pointer it gives more. The fill never changes, nor does its contrast. */
 	.ren-button--filled {
-		--ren-beam-angle: 105deg;
-		--ren-beam-sun: 0%;
 		color: var(--ren-control-foreground);
-		background: var(--ren-tone-beam) 72% 0 / 200% 100%;
-		background-origin: border-box;
-		box-shadow:
-			inset 0 var(--ren-border-width-thin) 0
-				color-mix(in srgb, var(--ren-color-white) 24%, transparent),
-			0 var(--ren-space-2xs) var(--ren-space-sm) calc(var(--ren-space-2xs) * -1)
-				color-mix(in oklch, var(--ren-control-solid) 45%, transparent);
+		background: var(--ren-control-solid);
+		box-shadow: 0 var(--ren-space-2xs) var(--ren-space-md)
+			calc(var(--ren-space-xs) * -1)
+			color-mix(in srgb, var(--ren-control-solid) 60%, transparent);
 	}
 
 	.ren-button--filled:hover {
-		background-position: 0 0;
 		transform: translateY(var(--ren-interactive-lift));
-		box-shadow:
-			inset 0 var(--ren-border-width-thin) 0
-				color-mix(in srgb, var(--ren-color-white) 24%, transparent),
-			0 var(--ren-space-xs) var(--ren-space-md) calc(var(--ren-space-2xs) * -1)
-				color-mix(in oklch, var(--ren-control-solid) 50%, transparent);
+		box-shadow: 0 var(--ren-space-xs) var(--ren-space-lg)
+			calc(var(--ren-space-xs) * -1)
+			color-mix(in srgb, var(--ren-control-solid) 90%, transparent);
 	}
 
-	.ren-button--border:active,
 	.ren-button--filled:active {
 		transform: scale(var(--ren-interactive-press-scale));
 		box-shadow: none;
 	}
 
-	/* The rest live on the tone roles: accent on a neutral surface, ink on a soft
-	   one; hover and press step soft → strong. */
+	/* The rest live on the tone roles: ink on paper, on a soft fill or on nothing;
+	   hover and press step soft → strong. */
 	.ren-button--border {
-		color: var(--ren-control-accent);
+		color: var(--ren-tone-ink);
 		background: var(--ren-color-surface-raised);
+		border-color: var(--ren-color-edge);
 		box-shadow: var(--ren-shadow-sm);
-		border-color: color-mix(
-			in srgb,
-			var(--ren-control-accent) 36%,
-			var(--ren-color-surface)
-		);
 	}
 
 	.ren-button--flat {
@@ -216,6 +201,10 @@
 	.ren-button--ghost:hover {
 		color: var(--ren-tone-ink);
 		background: var(--ren-tone-soft);
+	}
+
+	.ren-button--border:active {
+		box-shadow: none;
 	}
 
 	.ren-button--flat:hover,

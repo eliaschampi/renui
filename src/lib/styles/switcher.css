@@ -1,7 +1,7 @@
 /* Switcher shared by Tabs, SegmentedControl and ToggleGroup; imported by those
-   components, so only pages that render one ship it. A recessed track as tall as
-   the button of its size, and a raised pill under each chosen option. The root
-   carries .ren-tone; options are buttons, or labels wrapping a hidden input. */
+   components, so only pages that render one ship it. A well as tall as the button
+   of its size, and a sheet of paper under each chosen option. The root carries
+   .ren-tone; options are buttons, or labels wrapping a hidden input. */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
@@ -17,14 +17,14 @@
 		overscroll-behavior-inline: contain;
 		scrollbar-width: none;
 		background: var(--ren-color-background-secondary);
-		border-radius: var(--ren-radius-floating);
+		border-radius: calc(var(--ren-radius-control) + var(--ren-switcher-pad));
 		user-select: none;
 	}
 
 	.ren-switcher--sm {
 		--ren-switcher-height: var(--ren-control-height-sm);
 		--ren-switcher-pad: var(--ren-space-3xs);
-		border-radius: calc(var(--ren-radius-xs) + var(--ren-space-3xs));
+		border-radius: calc(var(--ren-radius-sm) + var(--ren-switcher-pad));
 	}
 
 	.ren-switcher--vertical {
@@ -56,12 +56,12 @@
 		min-block-size: calc(
 			var(--ren-switcher-height) - 2 * var(--ren-switcher-pad)
 		);
-		padding: 0 calc(var(--ren-space-xs) + var(--ren-space-3xs));
+		padding: 0 calc(var(--ren-space-sm) + var(--ren-space-3xs));
 		background: transparent;
 		border: 0;
 		border-radius: var(--ren-radius-control);
 		color: var(--ren-color-text-muted);
-		font-size: var(--ren-font-size-sm);
+		font-size: var(--ren-font-size-base);
 		font-weight: var(--ren-font-weight-semibold);
 		line-height: var(--ren-line-height-tight);
 		white-space: nowrap;
@@ -70,9 +70,9 @@
 	}
 
 	.ren-switcher--sm > .ren-switcher__option {
-		padding-inline: var(--ren-space-xs);
-		border-radius: var(--ren-radius-xs);
-		font-size: var(--ren-font-size-xs);
+		padding-inline: var(--ren-space-sm);
+		border-radius: var(--ren-radius-sm);
+		font-size: var(--ren-font-size-sm);
 	}
 
 	/* Without a name it is as wide as it is tall. */
@@ -138,6 +138,6 @@
 	}
 
 	.ren-switcher--sm:has(> .ren-switcher__option--active)::before {
-		border-radius: var(--ren-radius-xs);
+		border-radius: var(--ren-radius-sm);
 	}
 }

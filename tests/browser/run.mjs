@@ -752,20 +752,35 @@ check('reduced motion changes things at once', 'grid', async (page) => {
 
 for (const width of [390, 1280]) {
 	check(
-		`layout shows the bar and page name before scrolling at ${width}`,
+		`layout keeps the bar and page name over what scrolls at ${width}`,
 		'shell',
 		{ width },
 		async (page) => {
-			const visible = await page.run(() => {
-				const style = (selector) =>
-					getComputedStyle(document.querySelector(selector));
-				return (
-					style('header').backgroundColor !== style('body').backgroundColor &&
-					style('header').boxShadow !== 'none' &&
-					style('.ren-shell__title').opacity === '1'
-				);
-			});
-			assert.ok(visible);
+			for (const top of [0, 400]) {
+				const bar = await page.run((y) => {
+					scrollTo(0, y);
+					const style = (selector) =>
+						getComputedStyle(document.querySelector(selector));
+					const title = document.querySelector('.ren-shell__title');
+					const box = title.getBoundingClientRect();
+					return {
+						scrolled: scrollY,
+						// The bar is the canvas, opaque: nothing shows through its name.
+						fill:
+							style('header').backgroundColor === style('body').backgroundColor,
+						above: title.contains(
+							document.elementFromPoint(box.x + 8, box.y + box.height / 2)
+						),
+						opacity: style('.ren-shell__title').opacity
+					};
+				}, top);
+				assert.deepEqual(bar, {
+					scrolled: top,
+					fill: true,
+					above: true,
+					opacity: '1'
+				});
+			}
 		}
 	);
 }

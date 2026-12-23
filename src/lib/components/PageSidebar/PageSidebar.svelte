@@ -47,7 +47,7 @@
 		bind:this={side}
 		{id}
 		{...drawer.props}
-		class="ren-page-sidebar__side ren-drawer ren-surface ren-scrollbar ren-scroll-contain"
+		class="ren-page-sidebar__side ren-drawer ren-surface ren-flow ren-scrollbar ren-scroll-contain"
 		aria-label={name}
 		tabindex="-1"
 	>
@@ -75,11 +75,11 @@
 	.ren-page-sidebar {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: var(--ren-space-md);
+		gap: var(--ren-layout-gap);
 	}
 
 	.ren-page-sidebar__side {
-		padding: var(--ren-space-md);
+		padding: calc(var(--ren-space-md) + var(--ren-space-2xs));
 	}
 
 	.ren-page-sidebar__head {
@@ -87,7 +87,6 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--ren-space-xs);
-		margin-block-end: var(--ren-space-md);
 	}
 
 	.ren-page-sidebar__title {
@@ -100,7 +99,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-		gap: var(--ren-space-md);
+		gap: var(--ren-layout-gap);
 		min-inline-size: 0;
 	}
 
@@ -127,6 +126,10 @@
 
 			.ren-page-sidebar__head {
 				display: none;
+
+				+ :global(*) {
+					margin-block-start: 0;
+				}
 			}
 		}
 

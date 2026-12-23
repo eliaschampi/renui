@@ -173,12 +173,11 @@
 	/* ========================================================================== */
 	/* TONE ENGINE                                                                */
 	/* ========================================================================== */
-	/* One accent in, five roles out. .ren-tone anchors the accent trio (primary
+	/* One accent in, four roles out. .ren-tone anchors the accent trio (primary
 	   unless a color class or an app rule says otherwise) and derives the rest for
 	   itself and its descendants: soft, strong and ink keep only the accent hue, on
-	   the planes of the theme; the beam shades the solid toward dusk at its tail
-	   and toward the sun at its head. An accent change without .ren-tone keeps the
-	   roles it inherited. */
+	   the planes of the theme. An accent change without .ren-tone keeps the roles
+	   it inherited. */
 	:where(.ren-tone) {
 		--ren-control-accent: var(--ren-color-primary);
 		--ren-control-solid: var(--ren-color-primary-solid);
@@ -191,16 +190,6 @@
 		);
 		--ren-tone-ink: oklch(
 			from var(--ren-control-accent) var(--ren-tone-ink-lc) h
-		);
-		--ren-tone-beam: linear-gradient(
-			var(--ren-beam-angle, 90deg),
-			color-mix(in oklch, var(--ren-control-solid), var(--ren-dusk) 22%),
-			var(--ren-control-solid) 55%,
-			color-mix(
-				in oklch,
-				var(--ren-control-solid),
-				var(--ren-sun) var(--ren-beam-sun, 20%)
-			)
 		);
 	}
 
@@ -259,30 +248,37 @@
 	/* ========================================================================== */
 	/* CONTROLS AND SURFACES                                                      */
 	/* ========================================================================== */
-	/* The browser's autofill yellow only yields to a large inset shadow. */
+	/* The fill a browser gives what it completed is cut to the letters, and the
+	   letters are painted over it. */
 	:where(.ren-autofill):autofill {
 		-webkit-text-fill-color: var(--ren-color-text);
 		caret-color: var(--ren-color-text);
-		box-shadow: inset 0 0 0 100vmax var(--ren-color-surface);
-		transition: background-color calc(var(--ren-duration-slower) * 20)
-			var(--ren-easing-default);
+		background-clip: text;
 	}
 
-	/* One opaque shell for every raised surface: depth is elevation, not blur. */
+	/* One opaque shell for every raised surface: depth is light, not a line. The
+	   edge shows at night, on request and in forced colors. */
 	:where(.ren-surface, .ren-card, .ren-dialog) {
 		background: var(--ren-surface-bg, var(--ren-color-surface-raised));
 		border: var(
 			--ren-surface-border,
-			var(--ren-border-width-thin) solid var(--ren-color-border)
+			var(--ren-border-width-thin) solid var(--ren-color-edge)
 		);
 		border-radius: var(--ren-surface-radius-local, var(--ren-surface-radius));
 		box-shadow: var(--ren-surface-shadow, var(--ren-shadow-md));
 	}
 
-	/* Paper on paper: a line and a tighter corner, no shadow. */
+	/* Paper does not lie on paper: what is inside sinks into a well. */
 	:where(.ren-surface, .ren-card, .ren-dialog) :where(.ren-surface, .ren-card) {
+		--ren-surface-bg: var(--ren-color-surface-inset);
 		--ren-surface-shadow: none;
 		--ren-surface-radius-local: var(--ren-radius-panel);
+	}
+
+	/* Blocks keep their distance wherever a page, a dialog or a side holds them
+	   loose. Any margin of their own wins. */
+	:where(.ren-flow) > :where(* + *) {
+		margin-block-start: var(--ren-flow-gap, var(--ren-space-md));
 	}
 
 	/* ========================================================================== */

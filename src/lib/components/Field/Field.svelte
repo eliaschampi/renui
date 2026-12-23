@@ -25,7 +25,12 @@
 	);
 </script>
 
-<!-- Internal: what every text field has around its control. -->
+{#snippet name()}
+	{#if label}<label for={id} class="ren-field__label">{label}</label>{/if}
+{/snippet}
+
+<!-- Internal: what every text field has around its control, and the name the
+     control writes inside its well. -->
 <div
 	class={[
 		'ren-field',
@@ -37,15 +42,14 @@
 	]}
 	style:width
 >
-	{#if label}
-		<label for={id} class="ren-field-label">{label}</label>
-	{/if}
-
-	{@render children({
-		id,
-		'aria-invalid': invalid || undefined,
-		'aria-describedby': description
-	})}
+	{@render children(
+		{
+			id,
+			'aria-invalid': invalid || undefined,
+			'aria-describedby': description
+		},
+		name
+	)}
 
 	<!-- Always mounted so the live region announces messages as they appear. -->
 	<div class="ren-field-message" aria-live="polite">
@@ -64,22 +68,6 @@
 </div>
 
 <style>
-	.ren-field-label {
-		inline-size: fit-content;
-		margin-block-end: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
-		color: var(--ren-color-text);
-		font-size: var(--ren-font-size-sm);
-		font-weight: var(--ren-font-weight-semibold);
-		line-height: var(--ren-line-height-tight);
-	}
-
-	/* Seen, not read: the control already says that it is required. */
-	.ren-field:has(:required, [aria-required]) > .ren-field-label::after {
-		content: '*' / '';
-		margin-inline-start: var(--ren-space-2xs);
-		color: var(--ren-color-danger);
-	}
-
 	.ren-field-message {
 		display: grid;
 		grid-template-rows: 0fr;
@@ -96,7 +84,7 @@
 		gap: var(--ren-space-2xs);
 		min-block-size: 0;
 		overflow: hidden;
-		padding-block-start: var(--ren-space-2xs);
+		padding: var(--ren-space-2xs) var(--ren-field-pad-x) 0;
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-xs);
 		line-height: var(--ren-line-height-tight);

@@ -56,7 +56,7 @@
 
 <style>
 	.ren-checkbox {
-		--ren-choice-size: var(--ren-icon-md);
+		--ren-choice-size: calc(var(--ren-icon-sm) + var(--ren-space-2xs));
 	}
 
 	.ren-checkbox:global(.ren-choice--sm) {
@@ -65,7 +65,7 @@
 
 	input {
 		inline-size: var(--ren-choice-size);
-		border-radius: calc(var(--ren-radius-2xs) + var(--ren-border-width-thin));
+		border-radius: var(--ren-radius-xs);
 	}
 
 	input:is(:checked, :indeterminate) {

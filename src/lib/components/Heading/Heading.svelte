@@ -11,6 +11,7 @@
 	import '../../styles/identity.css';
 	import { useRenLocale } from '../../i18n';
 	import Icon from '../Icon/Icon.svelte';
+	import IconTile from '../IconTile/IconTile.svelte';
 	import type { HeadingProps } from './types';
 
 	const {
@@ -32,13 +33,15 @@
 <div
 	class={[
 		`ren-identity ren-identity--${STEPS[size]} ren-heading`,
-		level === 1 && 'ren-surface ren-heading--page',
+		level === 1 && 'ren-heading--page',
 		size === 'sm' && 'ren-heading--sm',
 		`ren-tone ren-tone--${color}`,
 		className
 	]}
 >
-	{#if icon}
+	{#if icon && level === 1}
+		<IconTile {icon} {color} size="lg" />
+	{:else if icon}
 		<Icon {icon} class="ren-identity__glyph" />
 	{/if}
 
@@ -66,28 +69,22 @@
 		gap: var(--ren-space-xs);
 	}
 
+	/* The name of a page stands on the canvas, with air instead of a box. */
 	.ren-heading--page {
-		--ren-surface-shadow: var(--ren-shadow-sm);
-		--ren-surface-bg: var(--ren-color-surface);
 		align-items: center;
-		gap: var(--ren-space-sm);
-		padding: var(--ren-space-md);
+		gap: var(--ren-space-md);
+		padding-block: var(--ren-space-xs);
 	}
 
-	.ren-heading--page > :global(.ren-icon) {
-		--ren-icon-size: var(--ren-icon-lg);
+	.ren-heading--page > :global(.ren-icon-tile) {
+		background: var(--ren-color-surface-raised);
+		box-shadow: var(--ren-shadow-sm);
+		color: var(--ren-control-accent);
 	}
 
 	@media (width <= 48rem) {
 		.ren-heading--page > .ren-identity__end {
 			flex-basis: 100%;
-			justify-content: flex-end;
-		}
-	}
-
-	@media (width > 48rem) {
-		.ren-heading--page {
-			padding: calc(var(--ren-space-md) + var(--ren-space-2xs));
 		}
 	}
 

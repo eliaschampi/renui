@@ -1,14 +1,18 @@
 /* Shared text-field shell for Input, NumberInput, Select, DatePicker and
    Textarea. Imported by those components, so only pages with a field ship it.
+
+   A field is a well that says its own name: the name on the first line, the
+   value under it, and a mark or its buttons beside both.
+
    Root: .ren-field (+ --{size}, --invalid, --disabled) with .ren-tone;
-   shell: .ren-field__control; native element: .ren-field__input. */
+   well: .ren-field__control > icon, __label, __input, __button. */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
 	.ren-field {
 		--ren-field-height: var(--ren-control-height-md);
 		--ren-field-font: var(--ren-font-size-base);
-		--ren-field-pad-x: var(--ren-space-sm);
+		--ren-field-pad-x: var(--ren-space-md);
 		--ren-icon-size: var(--ren-icon-sm);
 		display: flex;
 		flex-direction: column;
@@ -26,7 +30,7 @@
 	.ren-field--sm {
 		--ren-field-height: var(--ren-control-height-sm);
 		--ren-field-font: var(--ren-font-size-sm);
-		--ren-field-pad-x: var(--ren-space-xs);
+		--ren-field-pad-x: var(--ren-space-sm);
 	}
 
 	.ren-field--lg {
@@ -38,7 +42,6 @@
 	.ren-field--xl {
 		--ren-field-height: var(--ren-control-height-xl);
 		--ren-field-font: var(--ren-font-size-lg);
-		--ren-field-pad-x: var(--ren-space-md);
 		--ren-icon-size: var(--ren-icon-md);
 	}
 
@@ -56,31 +59,30 @@
 
 	.ren-field__control {
 		position: relative;
-		display: flex;
-		align-items: center;
+		display: grid;
+		grid-template: auto 1fr / auto minmax(0, 1fr);
 		min-block-size: var(--ren-field-height);
 		overflow: hidden;
 		background: var(--ren-color-surface-inset);
-		/* One line all around, 3:1 on any surface, as on a checkbox. */
-		border: var(--ren-border-width-thin) solid var(--ren-color-text-light);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-control);
 		color: var(--ren-color-text-muted);
 		transition: var(--ren-transition-control);
 	}
 
 	.ren-field__control:hover {
-		border-color: var(--ren-color-text-muted);
+		background: var(--ren-color-background-secondary);
 	}
 
 	.ren-field--invalid .ren-field__control {
-		border-color: var(--ren-control-accent);
+		background: var(--ren-tone-soft);
 	}
 
+	/* The well fills with light while it is written in. */
 	.ren-field__control:focus-within {
 		background: var(--ren-color-surface);
 		border-color: var(--ren-control-accent);
-		box-shadow: 0 0 0
-			calc(var(--ren-border-width-thick) + var(--ren-border-width-thin))
+		box-shadow: 0 0 0 var(--ren-space-2xs)
 			color-mix(
 				in srgb,
 				var(--ren-control-accent) var(--ren-control-focus-ring-strength),
@@ -88,10 +90,42 @@
 			);
 	}
 
-	/* As tall as the shell, so a press anywhere lands on it. */
+	/* One line of text more than the control of its size. */
+	.ren-field__control:has(> .ren-field__label) {
+		--ren-field-pad-y: calc(
+			(var(--ren-field-height) - var(--ren-space-lg)) / 2 -
+				var(--ren-border-width-thin)
+		);
+		min-block-size: calc(var(--ren-field-height) + var(--ren-space-sm));
+	}
+
+	.ren-field__label {
+		grid-area: 1 / 2;
+		padding: var(--ren-field-pad-y) var(--ren-field-pad-x) 0;
+		color: var(--ren-color-text-muted);
+		cursor: inherit;
+		font-size: var(--ren-font-size-xs);
+		font-weight: var(--ren-font-weight-medium);
+		line-height: var(--ren-line-height-tight);
+		overflow-wrap: anywhere;
+		transition: color var(--ren-duration-fast) var(--ren-easing-default);
+	}
+
+	.ren-field__control:focus-within > .ren-field__label,
+	.ren-field--invalid .ren-field__label {
+		color: var(--ren-control-accent);
+	}
+
+	/* Seen, not read: the control already says that it is required. */
+	.ren-field__label:has(~ :required, ~ [aria-required])::after {
+		content: '*' / '';
+		margin-inline-start: var(--ren-space-2xs);
+		color: var(--ren-color-danger);
+	}
+
+	/* As tall as the well, so a press anywhere lands on it. */
 	.ren-field__input {
-		flex: 1;
-		align-self: stretch;
+		grid-area: 2 / 2;
 		inline-size: 100%;
 		min-inline-size: 0;
 		padding: 0 var(--ren-field-pad-x);
@@ -104,6 +138,11 @@
 		text-overflow: ellipsis;
 	}
 
+	.ren-field__label ~ .ren-field__input {
+		padding-block-end: calc(var(--ren-field-pad-y) - var(--ren-space-3xs));
+		font-weight: var(--ren-font-weight-medium);
+	}
+
 	/* Its value is picked, not typed. */
 	.ren-field__input[role][readonly] {
 		cursor: pointer;
@@ -113,23 +152,25 @@
 
 	/* A leading icon shares the start padding with the text. */
 	.ren-field__control > .ren-icon:first-child {
+		grid-area: 1 / 1 / 3;
+		align-self: center;
 		margin-inline-start: var(--ren-field-pad-x);
-	}
 
-	.ren-field__control > .ren-icon + .ren-field__input {
-		padding-inline-start: var(--ren-space-xs);
+		~ :is(.ren-field__label, .ren-field__input) {
+			padding-inline-start: var(--ren-space-sm);
+		}
 	}
 
 	.ren-field__input::placeholder {
 		color: var(--ren-color-text-muted);
+		font-weight: var(--ren-font-weight-normal);
 		opacity: 1;
 	}
 
-	/* A square at either end of the shell: clear, action, stepper, trigger. */
+	/* A square at the end of the well: clear, action, trigger. */
 	.ren-field__button {
+		grid-area: 1 / 3 / 3;
 		display: inline-grid;
-		flex-shrink: 0;
-		align-self: stretch;
 		place-items: center;
 		inline-size: calc(var(--ren-field-height) - var(--ren-space-3xs));
 		padding: 0;
@@ -141,18 +182,28 @@
 		transition: color var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	/* The text already ends with its own padding, and two buttons share one. */
-	.ren-field__input + .ren-field__button,
-	.ren-field__clear + .ren-field__button {
-		margin-inline-start: calc(var(--ren-field-pad-x) * -0.5);
+	/* A button brings its own air, and two of them share it. */
+	.ren-field__input:not(:last-child) {
+		padding-inline-end: 0;
 	}
 
-	/* Beside the glyph that names the field, clearing waits until it is needed. */
-	@media (hover: hover) {
-		.ren-field__control:not(:hover, :focus-within)
-			> .ren-field__clear:not(:last-of-type) {
-			opacity: 0;
-		}
+	.ren-field__input + .ren-field__button,
+	.ren-field__clear + .ren-field__button {
+		margin-inline-start: calc(var(--ren-space-xs) * -1);
+	}
+
+	.ren-field__clear + .ren-field__button:not([tabindex]) {
+		grid-column-start: 4;
+	}
+
+	/* Clearing waits until the field is pointed at or written in. Beside a glyph
+	   that only repeats what a press on the field does, it takes its place. */
+	.ren-field__control:not(:hover, :focus-within)
+		> .ren-field__clear:not(:last-of-type),
+	.ren-field__control:is(:hover, :focus-within)
+		> .ren-field__clear
+		+ [tabindex] {
+		visibility: hidden;
 	}
 
 	.ren-field__button:hover {

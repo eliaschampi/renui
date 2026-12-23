@@ -32,11 +32,11 @@
 		block-size: auto;
 		max-block-size: 72dvh;
 		margin: 0 auto;
-		padding: var(--ren-space-2xs);
+		padding: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 		overflow: hidden auto;
 		overscroll-behavior: contain;
 		background: var(--ren-color-surface-raised);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-floating);
 		box-shadow: var(--ren-shadow-lg);
 		outline: none;
@@ -79,9 +79,9 @@
 	.ren-floating[data-title]::before {
 		content: attr(data-title) / '';
 		position: sticky;
-		inset-block-start: calc(var(--ren-space-2xs) * -1);
+		inset-block-start: calc((var(--ren-space-2xs) + var(--ren-space-3xs)) * -1);
 		display: block;
-		padding: var(--ren-space-xs);
+		padding: var(--ren-space-xs) var(--ren-space-sm);
 		background: var(--ren-color-surface-raised);
 		font-size: var(--ren-font-size-base);
 		font-weight: var(--ren-font-weight-semibold);
