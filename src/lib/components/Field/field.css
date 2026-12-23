@@ -45,7 +45,7 @@
 	/* Under 16px, a phone zooms the page on focus and never zooms back. */
 	@media (pointer: coarse) {
 		.ren-field {
-			--ren-field-font: 1rem;
+			--ren-field-font: var(--ren-font-size-lg);
 		}
 	}
 

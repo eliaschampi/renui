@@ -56,15 +56,15 @@
 	/* Off, an outline and a small dark bead; on, the accent fills it and the bead
 	   grows and lights up. The state reads without the color. */
 	.ren-switch {
-		--ren-choice-size: 1.25rem;
+		--ren-choice-size: calc(var(--ren-icon-md) + var(--ren-space-3xs));
 	}
 
 	.ren-switch:global(.ren-choice--sm) {
-		--ren-choice-size: 1rem;
+		--ren-choice-size: var(--ren-icon-sm);
 	}
 
 	.ren-switch:global(.ren-choice--lg) {
-		--ren-choice-size: 1.5rem;
+		--ren-choice-size: var(--ren-icon-lg);
 	}
 
 	input {

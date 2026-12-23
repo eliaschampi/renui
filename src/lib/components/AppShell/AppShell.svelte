@@ -305,7 +305,8 @@
 	}
 
 	.ren-shell__badge {
-		min-inline-size: 1.25rem;
+		/* As wide as tall at least: one figure sits in a circle. */
+		min-inline-size: calc(1lh + 2 * var(--ren-space-3xs));
 		padding: var(--ren-space-3xs) var(--ren-space-2xs);
 		background: var(--ren-tone-strong);
 		border-radius: var(--ren-radius-full);

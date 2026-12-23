@@ -67,7 +67,7 @@
 
 	/* A table squeezes what can be cut: leave a name to read and let it scroll. */
 	:global(td) > .ren-person {
-		min-inline-size: 11rem;
+		min-inline-size: var(--ren-min-width-md);
 	}
 
 	.ren-person:has(> .ren-identity__text > a:hover) .ren-identity__name {

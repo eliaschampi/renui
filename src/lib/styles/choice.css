@@ -31,7 +31,7 @@
 		.ren-choice::after {
 			content: '';
 			position: absolute;
-			inset: min(0px, calc((100% - 2.75rem) / 2)) 0;
+			inset: min(0px, calc((100% - var(--ren-control-height-md)) / 2)) 0;
 		}
 	}
 

@@ -58,6 +58,6 @@
 		border: var(--ren-icon-stroke) solid;
 		border-radius: var(--ren-radius-full);
 		background: linear-gradient(currentColor 55%, #0000 0 75%, currentColor 0)
-			center / var(--ren-icon-stroke) 6px no-repeat;
+			center / var(--ren-icon-stroke) calc(var(--ren-icon-xs) / 2) no-repeat;
 	}
 </style>

@@ -79,7 +79,7 @@
 		inset: max(var(--ren-space-md), var(--ren-safe-area-top))
 			max(var(--ren-space-md), var(--ren-safe-area-right)) auto auto;
 		flex-direction: column;
-		inline-size: min(100vw - var(--ren-space-md) * 2, 24rem);
+		inline-size: min(100vw - var(--ren-space-md) * 2, var(--ren-max-width-md));
 		block-size: auto;
 		overflow: visible;
 		background: none;

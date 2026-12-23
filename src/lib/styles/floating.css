@@ -29,7 +29,7 @@
 			max(var(--ren-floating-edge), var(--ren-safe-area-bottom));
 		box-sizing: border-box;
 		inline-size: auto;
-		max-inline-size: 30rem;
+		max-inline-size: var(--ren-max-width-lg);
 		block-size: auto;
 		max-block-size: 72dvh;
 		margin: 0 auto;
@@ -162,8 +162,8 @@
 			--ren-floating-scale: 0.97;
 			inset: auto;
 			inline-size: max-content;
-			max-inline-size: 20rem;
-			max-block-size: 20rem;
+			max-inline-size: var(--ren-max-width-sm);
+			max-block-size: var(--ren-max-width-sm);
 			font-size: var(--ren-font-size-sm);
 			margin: var(--ren-floating-gap) var(--ren-floating-edge)
 				var(--ren-floating-edge) 0;

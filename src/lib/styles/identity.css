@@ -10,6 +10,8 @@
 	.ren-identity {
 		--ren-identity-name: var(--ren-font-size-base);
 		--ren-identity-detail: var(--ren-font-size-sm);
+		/* One line of the name, as --ren-line-height-tight sets it. */
+		--ren-identity-line: calc(var(--ren-identity-name) + var(--ren-space-2xs));
 		display: flex;
 		align-items: flex-start;
 		gap: var(--ren-space-sm);
@@ -59,7 +61,7 @@
 
 	/* A bare glyph is as tall as the first line of the name and centers in it. */
 	.ren-identity__glyph {
-		block-size: calc(var(--ren-identity-name) + 0.25rem);
+		block-size: var(--ren-identity-line);
 		color: var(--ren-control-accent, var(--ren-color-text-muted));
 	}
 

@@ -132,15 +132,15 @@
 
 <style>
 	.ren-menu {
-		--ren-menu-width: 10rem;
+		--ren-menu-width: var(--ren-min-width-md);
 	}
 
 	.ren-menu--sm {
-		--ren-menu-width: 7rem;
+		--ren-menu-width: var(--ren-min-width-sm);
 	}
 
 	.ren-menu--lg {
-		--ren-menu-width: 14rem;
+		--ren-menu-width: var(--ren-min-width-lg);
 	}
 
 	@media (min-width: 40rem) {

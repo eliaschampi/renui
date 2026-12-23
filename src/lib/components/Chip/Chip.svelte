@@ -65,7 +65,7 @@
 
 <style>
 	.ren-chip {
-		--ren-chip-height: 1.5rem;
+		--ren-chip-height: var(--ren-space-lg);
 		--ren-chip-pad: var(--ren-space-xs);
 		--ren-icon-size: var(--ren-icon-xs);
 		display: inline-flex;
@@ -88,7 +88,7 @@
 	}
 
 	.ren-chip--md {
-		--ren-chip-height: 1.75rem;
+		--ren-chip-height: calc(var(--ren-space-lg) + var(--ren-space-2xs));
 		--ren-chip-pad: var(--ren-space-sm);
 		--ren-icon-size: var(--ren-icon-sm);
 		font-size: var(--ren-font-size-sm);

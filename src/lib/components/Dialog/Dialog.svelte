@@ -98,7 +98,7 @@
 		--ren-surface-shadow: var(--ren-shadow-xl);
 		--ren-dialog-edge: var(--ren-space-lg);
 		--ren-dialog-pad: var(--ren-space-lg);
-		--ren-dialog-width: 27.5rem;
+		--ren-dialog-width: var(--ren-max-width-lg);
 		--ren-dialog-translate: 0 0;
 		--ren-dialog-scale: 0.97;
 
@@ -123,15 +123,15 @@
 	}
 
 	.ren-dialog--sm {
-		--ren-dialog-width: 22rem;
+		--ren-dialog-width: var(--ren-max-width-sm);
 	}
 
 	.ren-dialog--lg {
-		--ren-dialog-width: 38rem;
+		--ren-dialog-width: var(--ren-max-width-2xl);
 	}
 
 	.ren-dialog--xl {
-		--ren-dialog-width: 50rem;
+		--ren-dialog-width: var(--ren-max-width-4xl);
 	}
 
 	.ren-dialog:not([open]) {

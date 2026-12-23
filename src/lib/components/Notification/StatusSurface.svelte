@@ -127,7 +127,7 @@
 	.ren-status--floating {
 		--ren-status-seal: var(--ren-icon-2xl);
 		--ren-beam-angle: 145deg;
-		inline-size: min(100%, 24rem);
+		inline-size: min(100%, var(--ren-max-width-md));
 		color: var(--ren-color-text);
 		background: var(--ren-color-surface-raised);
 		border: var(--ren-border-width-thin) solid var(--ren-color-border);

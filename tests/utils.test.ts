@@ -196,6 +196,36 @@ describe('packaging', () => {
 		expect(offenders).toEqual([]);
 	});
 
+	it('takes its lengths from tokens', () => {
+		const offenders = Object.entries(sourcesOf(/\.(css|svelte)$/))
+			.filter(([path]) => !path.endsWith('tokens.base.css'))
+			.flatMap(([path, text]) =>
+				text
+					.replace(/<script[\s\S]*?<\/script>|\/\*[\s\S]*?\*\//g, '')
+					// Queries cannot read a token.
+					.replace(/@(?:media|container)[^{]*/g, '')
+					.split('\n')
+					.filter((line) => /(?<![\w.])\d*\.?\d+rem\b/.test(line))
+					.map((line) => `${path.replace('../src/lib/', '')} ${line.trim()}`)
+			);
+		expect(offenders.sort()).toEqual([
+			// The height of a dialog around its preview.
+			'components/Drive/DriveFilePreview.svelte --ren-drive-preview-height: max(var(--ren-max-width-xs), 100dvh - 18rem);',
+			'components/Drive/DriveFilePreview.svelte <Facts class="ren-drive-preview__facts" min="8rem">',
+			// Whether a position-try block reads a token is up to the browser.
+			'components/Select/Select.svelte max-block-size: calc(100% - 0.75rem);',
+			// Columns an app may set.
+			'components/Table/Table.svelte --ren-table-column-actions-width: 7.5rem;',
+			'components/Table/Table.svelte --ren-table-column-compact-width: 6.25rem;',
+			'components/Table/Table.svelte --ren-table-column-main-min-width: 10rem;',
+			// The container query of Pagination.
+			'components/Table/Table.svelte flex: 1 1 19rem;',
+			'styles/floating.css margin: 0.25rem 0.5rem 0.5rem 0;',
+			'styles/floating.css max-block-size: calc(100% - 0.75rem);',
+			'styles/floating.css min-block-size: 9rem;'
+		]);
+	});
+
 	it('gives the table pagination a flex basis, because a container has no intrinsic width', () => {
 		const table = import.meta.glob<string>(
 			'../src/lib/components/Table/Table.svelte',

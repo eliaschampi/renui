@@ -44,7 +44,10 @@
 	/* The cells carry their own padding, so the grid needs little gap. */
 	.ren-drive-file-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+		grid-template-columns: repeat(
+			auto-fill,
+			minmax(min(100%, var(--ren-min-width-sm)), 1fr)
+		);
 		align-items: start;
 		gap: var(--ren-space-2xs);
 		min-inline-size: 0;

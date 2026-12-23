@@ -176,19 +176,20 @@
 <style>
 	/* The file fills the well; everything else about it is below. */
 	.ren-drive-preview {
+		/* As tall as the dialog allows with its title, facts and actions in view. */
+		--ren-drive-preview-height: max(var(--ren-max-width-xs), 100dvh - 18rem);
 		display: grid;
 		place-items: center;
-		min-block-size: 15rem;
+		min-block-size: var(--ren-max-width-xs);
 		overflow: hidden;
 		border-radius: var(--ren-radius-panel);
 		background: var(--ren-color-surface-inset);
 	}
 
-	/* As tall as the dialog allows with its title, facts and actions in view. */
 	.ren-drive-preview__media {
 		display: block;
 		max-inline-size: 100%;
-		max-block-size: max(15rem, 100dvh - 18rem);
+		max-block-size: var(--ren-drive-preview-height);
 		object-fit: contain;
 	}
 
@@ -199,12 +200,12 @@
 	}
 
 	.ren-drive-preview__audio {
-		inline-size: min(24rem, 100%);
+		inline-size: min(var(--ren-max-width-md), 100%);
 	}
 
 	.ren-drive-preview__pdf {
 		inline-size: 100%;
-		block-size: max(15rem, 100dvh - 18rem);
+		block-size: var(--ren-drive-preview-height);
 		border: 0;
 	}
 

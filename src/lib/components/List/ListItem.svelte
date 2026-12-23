@@ -105,7 +105,7 @@
 
 	/* The trailing part drops under the text once there is no room for both. */
 	.ren-list-item > .ren-identity__text {
-		flex-basis: 8rem;
+		flex-basis: var(--ren-min-width-sm);
 	}
 
 	.ren-list-item .ren-identity__name {
@@ -116,14 +116,14 @@
 	.ren-list-item > :global(.ren-identity__glyph) {
 		align-self: flex-start;
 		block-size: max(
-			calc(var(--ren-identity-name) + 0.25rem),
+			var(--ren-identity-line),
 			calc(var(--ren-row-height) - var(--ren-list-pad, var(--ren-space-xs)) * 2)
 		);
 		color: var(--ren-color-text-muted);
 	}
 
 	.ren-list-item:has(.ren-identity__detail) > :global(.ren-identity__glyph) {
-		block-size: calc(var(--ren-identity-name) + 0.25rem);
+		block-size: var(--ren-identity-line);
 	}
 
 	.ren-list-item > .ren-identity__end {

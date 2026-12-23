@@ -491,7 +491,9 @@
 		--ren-min-width-md: 11rem;
 		--ren-min-width-lg: 13.5rem;
 		--ren-min-width-xl: 16rem;
+		--ren-max-width-xs: 16rem;
 		--ren-max-width-sm: 21rem;
+		--ren-max-width-md: 24rem;
 		--ren-max-width-lg: 28rem;
 		--ren-max-width-2xl: 37rem;
 		--ren-max-width-3xl: 42rem;

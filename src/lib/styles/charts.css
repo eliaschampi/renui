@@ -19,7 +19,7 @@
 		position-anchor: --ren-chart-pointer;
 		position-area: inline-end;
 		position-try-fallbacks: flip-inline;
-		max-inline-size: 15rem;
+		max-inline-size: var(--ren-max-width-xs);
 		margin: var(--ren-space-xs) var(--ren-space-sm);
 		padding: var(--ren-space-xs) var(--ren-space-sm);
 		background: var(--ren-color-surface-raised);

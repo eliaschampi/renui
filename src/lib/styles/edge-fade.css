@@ -34,17 +34,17 @@
 	@keyframes ren-edge-fade {
 		from {
 			--ren-fade-start: 0px;
-			--ren-fade-end: 2.5rem;
+			--ren-fade-end: var(--ren-space-2xl);
 		}
 
 		10%,
 		90% {
-			--ren-fade-start: 2.5rem;
-			--ren-fade-end: 2.5rem;
+			--ren-fade-start: var(--ren-space-2xl);
+			--ren-fade-end: var(--ren-space-2xl);
 		}
 
 		to {
-			--ren-fade-start: 2.5rem;
+			--ren-fade-start: var(--ren-space-2xl);
 			--ren-fade-end: 0px;
 		}
 	}

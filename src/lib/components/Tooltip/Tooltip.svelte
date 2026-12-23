@@ -139,7 +139,7 @@
 		position-area: block-start;
 		position-visibility: anchors-visible;
 		position-try-fallbacks: flip-block;
-		max-inline-size: 15rem;
+		max-inline-size: var(--ren-max-width-xs);
 		margin: var(--ren-space-xs);
 		padding: var(--ren-space-2xs) var(--ren-space-xs);
 		border: 0;

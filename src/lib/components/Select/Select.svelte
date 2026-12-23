@@ -497,7 +497,7 @@
 
 		.ren-select__listbox--typed {
 			inset: 0 0 var(--ren-keyboard, 0px);
-			max-block-size: 20rem;
+			max-block-size: var(--ren-max-width-sm);
 			margin: var(--ren-floating-gap) 0 var(--ren-floating-edge);
 			translate: none;
 			position-anchor: --ren-anchor;
