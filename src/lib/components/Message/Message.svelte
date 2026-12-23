@@ -70,12 +70,8 @@
 
 	.ren-message--neutral {
 		--ren-control-accent: var(--ren-color-border-strong);
-		--ren-tone-soft: color-mix(
-			in srgb,
-			var(--ren-color-text) calc(var(--ren-state-hover-strength) * 1.5),
-			transparent
-		);
-		--ren-control-solid: var(--ren-color-surface-elevated);
+		--ren-tone-soft: var(--ren-color-surface-inset);
+		--ren-control-solid: var(--ren-key-bg);
 		--ren-control-foreground: var(--ren-color-text);
 	}
 

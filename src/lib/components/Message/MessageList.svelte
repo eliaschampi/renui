@@ -205,8 +205,15 @@
 		pointer-events: none;
 	}
 
-	.ren-message-list__pill {
+	/* Both float over the messages: opaque, also inside a card. */
+	.ren-message-list__pill,
+	.ren-message-list__latest {
+		--ren-surface-bg: var(--ren-color-surface-elevated);
+		--ren-surface-shadow: var(--ren-shadow-md);
 		--ren-surface-radius-local: var(--ren-radius-full);
+	}
+
+	.ren-message-list__pill {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--ren-space-xs);
@@ -216,8 +223,6 @@
 	}
 
 	.ren-message-list__latest {
-		--ren-surface-radius-local: var(--ren-radius-full);
-		--ren-surface-shadow: var(--ren-shadow-md);
 		--ren-icon-size: var(--ren-icon-sm);
 		position: absolute;
 		inset-block-end: var(--ren-space-md);
