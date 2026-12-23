@@ -24,7 +24,7 @@
 	import { dateFormat } from '../../utils/format';
 	import { createOverlay } from '../../utils/overlay.svelte';
 	import Calendar from '../Calendar/Calendar.svelte';
-	import { FieldLabel, FieldMessage } from '../Field';
+	import { Field, FormProxy } from '../Field';
 	import Glyph, { CALENDAR, CROSS } from '../Icon/Glyph.svelte';
 	import type { DatePickerProps } from './types';
 
@@ -51,7 +51,7 @@
 		error = false,
 		hint = '',
 		clearable = !required,
-		class: className = '',
+		class: className,
 		onchange
 	}: DatePickerProps = $props();
 
@@ -65,7 +65,6 @@
 	const uid = $props.id();
 	const inputId = $derived(idProp ?? `ren-date-picker-${uid}`);
 	const surfaceId = `ren-date-picker-${uid}-calendar`;
-	const messageId = `ren-date-picker-${uid}-message`;
 
 	const open = $derived(overlay.open);
 	const resolved = $derived.by(() => {
@@ -87,8 +86,6 @@
 			? { text: shown.formatRange(from, to), form: `${start}/${end}` }
 			: { text: '', form: '' };
 	});
-	const invalid = $derived(Boolean(error));
-	const errorText = $derived(typeof error === 'string' ? error : '');
 	const placeholderText = $derived(
 		placeholder ??
 			(type === 'month'
@@ -148,114 +145,102 @@
 	}
 </script>
 
-<div
-	bind:this={root}
-	class={[
-		'ren-field',
-		'ren-date-picker',
-		`ren-field--${size}`,
-		invalid && 'ren-field--invalid',
-		disabled && 'ren-field--disabled',
-		`ren-tone ren-tone--${invalid ? 'danger' : color}`,
-		className
-	]}
+<Field
+	for={inputId}
+	{label}
+	{required}
+	{disabled}
+	{error}
+	{hint}
+	{size}
+	{color}
+	bind:root
+	class={className}
 >
-	{#if label}
-		<FieldLabel for={inputId} {label} {required} />
-	{/if}
-
-	<!-- svelte-ignore a11y_no_static_element_interactions (Keys of the field and its calendar) -->
-	<div class="ren-field__control ren-anchor" onkeydown={handleKeydown}>
-		{#if name || required}
-			<!-- Form proxy, as in Select: `required` needs a validatable input. -->
-			<input
-				class="ren-sr-only"
-				tabindex="-1"
-				aria-hidden="true"
+	{#snippet children(field)}
+		<!-- svelte-ignore a11y_no_static_element_interactions (Keys of the field and its calendar) -->
+		<div class="ren-field__control ren-anchor" onkeydown={handleKeydown}>
+			<FormProxy
 				{name}
 				value={resolved.form}
 				{required}
 				{disabled}
-				oninvalid={() => input?.focus()}
+				onfocus={() => input?.focus()}
 			/>
-		{/if}
 
-		<input
-			bind:this={input}
-			id={inputId}
-			type="text"
-			class="ren-field__input"
-			readonly
-			{disabled}
-			placeholder={placeholderText}
-			value={resolved.text}
-			role="combobox"
-			autocomplete="off"
-			aria-haspopup="dialog"
-			aria-expanded={open}
-			aria-controls={surfaceId}
-			aria-label={ariaLabel ?? (label ? undefined : placeholderText)}
-			aria-required={required || undefined}
-			aria-invalid={invalid || undefined}
-			aria-describedby={errorText || hint ? messageId : undefined}
-			onclick={toggle}
-		/>
+			<input
+				{...field}
+				bind:this={input}
+				type="text"
+				class="ren-field__input"
+				readonly
+				{disabled}
+				placeholder={placeholderText}
+				value={resolved.text}
+				role="combobox"
+				autocomplete="off"
+				aria-haspopup="dialog"
+				aria-expanded={open}
+				aria-controls={surfaceId}
+				aria-label={ariaLabel ?? (label ? undefined : placeholderText)}
+				aria-required={required || undefined}
+				onclick={toggle}
+			/>
 
-		{#if showClear}
+			{#if showClear}
+				<button
+					type="button"
+					class="ren-field__button ren-field__clear"
+					aria-label={i18n.t.clear}
+					onclick={clear}
+				>
+					<Glyph d={CROSS} />
+				</button>
+			{/if}
+
 			<button
 				type="button"
-				class="ren-field__button ren-field__clear"
-				aria-label={i18n.t.clear}
-				onclick={clear}
+				class="ren-field__button"
+				tabindex="-1"
+				aria-label={placeholderText}
+				{disabled}
+				onclick={toggle}
 			>
-				<Glyph d={CROSS} />
+				<Glyph d={CALENDAR} />
 			</button>
-		{/if}
 
-		<button
-			type="button"
-			class="ren-field__button"
-			tabindex="-1"
-			aria-label={placeholderText}
-			{disabled}
-			onclick={toggle}
-		>
-			<Glyph d={CALENDAR} />
-		</button>
-
-		<div
-			bind:this={surface}
-			{...overlay.props}
-			id={surfaceId}
-			class="ren-floating ren-date-picker__surface ren-scrollbar"
-			data-title={label || ariaLabel}
-			role="dialog"
-			aria-label={label || ariaLabel || placeholderText}
-			tabindex="-1"
-		>
-			{#if overlay.mounted}
-				<Calendar
-					{type}
-					bind:value
-					bind:start
-					bind:end
-					{range}
-					{min}
-					{max}
-					{isDateDisabled}
-					{weekStart}
-					{color}
-					onchange={handleChange}
-				/>
-			{/if}
+			<div
+				bind:this={surface}
+				{...overlay.props}
+				id={surfaceId}
+				class="ren-floating ren-date-picker__surface ren-scrollbar"
+				data-title={label || ariaLabel}
+				role="dialog"
+				aria-label={label || ariaLabel || placeholderText}
+				tabindex="-1"
+			>
+				{#if overlay.mounted}
+					<Calendar
+						{type}
+						bind:value
+						bind:start
+						bind:end
+						{range}
+						{min}
+						{max}
+						{isDateDisabled}
+						{weekStart}
+						{color}
+						onchange={handleChange}
+					/>
+				{/if}
+			</div>
 		</div>
-	</div>
-
-	<FieldMessage id={messageId} error={errorText} {hint} />
-</div>
+	{/snippet}
+</Field>
 
 <style>
-	.ren-date-picker .ren-field__input {
+	.ren-field__input {
 		cursor: pointer;
 		caret-color: transparent;
 		user-select: none;

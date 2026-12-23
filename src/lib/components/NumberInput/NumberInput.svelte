@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import { useRenLocale } from '../../i18n';
-	import { FieldLabel, FieldMessage } from '../Field';
+	import { Field } from '../Field';
 	import Glyph, { MINUS, PLUS } from '../Icon/Glyph.svelte';
 	import type { NumberInputProps } from './types';
 
@@ -37,7 +37,8 @@
 		required = false,
 		id: idProp,
 		'aria-label': ariaLabel,
-		class: className = '',
+		'aria-describedby': describedBy,
+		class: className,
 		onchange,
 		onkeydown,
 		...rest
@@ -46,9 +47,6 @@
 	const i18n = useRenLocale(COPY);
 	const uid = $props.id();
 	const id = $derived(idProp ?? `ren-number-${uid}`);
-	const messageId = $derived(`${id}-message`);
-	const invalid = $derived(Boolean(error));
-	const errorText = $derived(typeof error === 'string' ? error : '');
 	const stride = $derived(Number.isFinite(step) && step > 0 ? step : 1);
 	const origin = $derived(min ?? 0);
 	// toFixed accepts at most 100 digits, including scientific steps.
@@ -97,101 +95,96 @@
 	}
 </script>
 
-<div
-	class={[
-		'ren-field',
-		'ren-number-input',
-		`ren-field--${size}`,
-		invalid && 'ren-field--invalid',
-		disabled && 'ren-field--disabled',
-		`ren-tone ren-tone--${invalid ? 'danger' : color}`,
-		className
-	]}
+<Field
+	for={id}
+	{label}
+	{required}
+	{disabled}
+	{error}
+	{hint}
+	{size}
+	{color}
+	{describedBy}
+	class={className}
 >
-	{#if label}
-		<FieldLabel for={id} {label} {required} />
-	{/if}
+	{#snippet children(field)}
+		<div class="ren-field__control">
+			<button
+				type="button"
+				class="ren-field__button"
+				tabindex="-1"
+				aria-label={i18n.t.numberDecrease}
+				disabled={disabled || readonly || !canDecrease}
+				onclick={() => stepBy(-1)}
+			>
+				<Glyph d={MINUS} />
+			</button>
 
-	<div class="ren-field__control">
-		<button
-			type="button"
-			class="ren-field__button"
-			tabindex="-1"
-			aria-label={i18n.t.numberDecrease}
-			disabled={disabled || readonly || !canDecrease}
-			onclick={() => stepBy(-1)}
-		>
-			<Glyph d={MINUS} />
-		</button>
+			<input
+				{...rest}
+				{...field}
+				bind:value
+				type="number"
+				{min}
+				{max}
+				step={stride}
+				{placeholder}
+				{disabled}
+				{readonly}
+				{required}
+				class="ren-field__input ren-autofill"
+				aria-label={ariaLabel ?? (label ? undefined : placeholder || undefined)}
+				onchange={handleChange}
+				onkeydown={handleKeydown}
+			/>
 
-		<input
-			{...rest}
-			bind:value
-			{id}
-			type="number"
-			{min}
-			{max}
-			step={stride}
-			{placeholder}
-			{disabled}
-			{readonly}
-			{required}
-			class="ren-field__input ren-autofill"
-			aria-label={ariaLabel ?? (label ? undefined : placeholder || undefined)}
-			aria-invalid={invalid || undefined}
-			aria-describedby={errorText || hint ? messageId : undefined}
-			onchange={handleChange}
-			onkeydown={handleKeydown}
-		/>
-
-		<button
-			type="button"
-			class="ren-field__button"
-			tabindex="-1"
-			aria-label={i18n.t.numberIncrease}
-			disabled={disabled || readonly || !canIncrease}
-			onclick={() => stepBy(1)}
-		>
-			<Glyph d={PLUS} />
-		</button>
-	</div>
-
-	<FieldMessage id={messageId} error={errorText} {hint} />
-</div>
+			<button
+				type="button"
+				class="ren-field__button"
+				tabindex="-1"
+				aria-label={i18n.t.numberIncrease}
+				disabled={disabled || readonly || !canIncrease}
+				onclick={() => stepBy(1)}
+			>
+				<Glyph d={PLUS} />
+			</button>
+		</div>
+	{/snippet}
+</Field>
 
 <style>
-	.ren-number-input .ren-field__input {
+	.ren-field__input {
 		text-align: center;
 		font-variant-numeric: tabular-nums;
 		appearance: textfield;
 	}
 
-	.ren-number-input .ren-field__input::-webkit-inner-spin-button,
-	.ren-number-input .ren-field__input::-webkit-outer-spin-button {
+	.ren-field__input::-webkit-inner-spin-button,
+	.ren-field__input::-webkit-outer-spin-button {
 		appearance: none;
 		margin: 0;
 	}
 
 	/* Steppers set off by hairlines. */
-	.ren-number-input .ren-field__button {
+	.ren-field__button {
 		margin: 0;
 		border-inline: var(--ren-border-width-thin) solid var(--ren-color-border);
 		border-radius: 0;
 	}
 
-	.ren-number-input .ren-field__button:first-child {
+	.ren-field__button:first-child {
 		border-inline-start: 0;
 	}
 
-	.ren-number-input .ren-field__button:last-child {
+	.ren-field__button:last-child {
 		border-inline-end: 0;
 	}
 
-	.ren-number-input .ren-field__button:hover {
+	.ren-field__button:hover {
 		background: var(--ren-color-hover);
 	}
 
-	.ren-number-input .ren-field__button:disabled {
+	.ren-field__button:disabled {
 		opacity: var(--ren-opacity-disabled);
 		pointer-events: none;
 	}

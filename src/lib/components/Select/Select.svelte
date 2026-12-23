@@ -68,7 +68,7 @@
 	import { useRenLocale } from '../../i18n';
 	import { createOverlay } from '../../utils/overlay.svelte';
 	import { rovingIndex } from '../../utils/roving';
-	import { FieldLabel, FieldMessage } from '../Field';
+	import { Field, FormProxy } from '../Field';
 	import Glyph, { CHECK, CHEVRON_DOWN, CROSS } from '../Icon/Glyph.svelte';
 	import type { SelectProps } from './types';
 
@@ -89,10 +89,10 @@
 		error = false,
 		hint = '',
 		noDataText,
-		width = '100%',
+		width,
 		clearable = !required,
 		loading = false,
-		class: className = '',
+		class: className,
 		onchange,
 		onopen,
 		onclose,
@@ -115,7 +115,6 @@
 	const uid = $props.id();
 	const inputId = $derived(idProp ?? `ren-select-${uid}`);
 	const listboxId = `ren-select-${uid}-listbox`;
-	const messageId = `ren-select-${uid}-message`;
 	const optionId = (index: number) => `${listboxId}-${index}`;
 
 	const normalized = $derived(
@@ -157,8 +156,6 @@
 			return '';
 		}
 	});
-	const invalid = $derived(Boolean(error));
-	const errorText = $derived(typeof error === 'string' ? error : '');
 	const placeholderText = $derived(placeholder ?? i18n.t.selectPlaceholder);
 
 	// What was typed stays until the next opening: the list fades out as it was.
@@ -318,155 +315,141 @@
 	});
 </script>
 
-<div
-	bind:this={root}
-	class={[
-		'ren-field',
-		'ren-select',
-		`ren-field--${size}`,
-		open && 'ren-select--open',
-		invalid && 'ren-field--invalid',
-		disabled && 'ren-field--disabled',
-		`ren-tone ren-tone--${invalid ? 'danger' : color}`,
-		className
-	]}
-	style:width
+<Field
+	for={inputId}
+	{label}
+	{required}
+	{disabled}
+	{error}
+	{hint}
+	{size}
+	{color}
+	{width}
+	bind:root
+	class={className}
 >
-	{#if label}
-		<FieldLabel for={inputId} {label} {required} />
-	{/if}
-
-	<div class="ren-field__control ren-anchor">
-		{#if name || required}
-			<!-- Form proxy: a hidden input cannot be validated, so `required`
-			     uses a visually hidden one that sends focus to the combobox. -->
-			<input
-				class="ren-sr-only"
-				tabindex="-1"
-				aria-hidden="true"
+	{#snippet children(field)}
+		<div class="ren-field__control ren-anchor">
+			<FormProxy
 				{name}
 				value={formValue}
 				{required}
 				{disabled}
-				oninvalid={() => input?.focus()}
+				onfocus={() => input?.focus()}
 			/>
-		{/if}
 
-		<input
-			bind:this={input}
-			id={inputId}
-			type="text"
-			class="ren-field__input ren-autofill"
-			readonly={!searchable}
-			{disabled}
-			placeholder={placeholderText}
-			value={(open ? filterText : null) ?? selectedLabel}
-			role="combobox"
-			autocomplete="off"
-			aria-expanded={open}
-			aria-controls={listboxId}
-			aria-haspopup="listbox"
-			aria-autocomplete={searchable ? 'list' : 'none'}
-			aria-activedescendant={open && visible[focusedIndex]
-				? optionId(focusedIndex)
-				: undefined}
-			aria-label={ariaLabel ?? (label ? undefined : placeholderText)}
-			aria-required={required || undefined}
-			aria-invalid={invalid || undefined}
-			aria-describedby={errorText || hint ? messageId : undefined}
-			aria-busy={loading || undefined}
-			onclick={handleInputClick}
-			onkeydown={handleKeydown}
-			oninput={handleInput}
-		/>
-
-		{#if showClear}
-			<button
-				type="button"
-				class="ren-field__button ren-field__clear"
-				aria-label={i18n.t.selectClear}
-				onclick={clearValue}
-			>
-				<Glyph d={CROSS} />
-			</button>
-		{/if}
-
-		{#if loading}
-			<span class="ren-spinner ren-select__spinner" aria-hidden="true"></span>
-		{:else}
-			<button
-				type="button"
-				class="ren-field__button ren-select__arrow"
-				tabindex="-1"
+			<input
+				{...field}
+				bind:this={input}
+				type="text"
+				class="ren-field__input ren-autofill"
+				readonly={!searchable}
 				{disabled}
-				aria-label={open ? i18n.t.selectClose : i18n.t.selectOpen}
-				onclick={handleTrigger}
-			>
-				<Glyph d={CHEVRON_DOWN} />
-			</button>
-		{/if}
+				placeholder={placeholderText}
+				value={(open ? filterText : null) ?? selectedLabel}
+				role="combobox"
+				autocomplete="off"
+				aria-expanded={open}
+				aria-controls={listboxId}
+				aria-haspopup="listbox"
+				aria-autocomplete={searchable ? 'list' : 'none'}
+				aria-activedescendant={open && visible[focusedIndex]
+					? optionId(focusedIndex)
+					: undefined}
+				aria-label={ariaLabel ?? (label ? undefined : placeholderText)}
+				aria-required={required || undefined}
+				aria-busy={loading || undefined}
+				onclick={handleInputClick}
+				onkeydown={handleKeydown}
+				oninput={handleInput}
+			/>
 
-		<div
-			bind:this={listbox}
-			{...overlay.props}
-			id={listboxId}
-			class={[
-				'ren-floating ren-scrollbar ren-select__listbox',
-				searchable && 'ren-select__listbox--typed'
-			]}
-			data-title={label || ariaLabel}
-			role={loading || visible.length === 0 ? 'status' : 'listbox'}
-			aria-label={ariaLabel || label || placeholderText}
-			aria-busy={loading || undefined}
-			onmousedown={(event) => event.preventDefault()}
-		>
-			{#if !overlay.mounted}
-				<!-- Closed: nothing to render -->
-			{:else if loading}
-				<div class="ren-select__empty">
-					<span class="ren-spinner ren-select__spinner" aria-hidden="true"
-					></span>
-					{i18n.t.selectLoading}
-				</div>
+			{#if showClear}
+				<button
+					type="button"
+					class="ren-field__button ren-field__clear"
+					aria-label={i18n.t.selectClear}
+					onclick={clearValue}
+				>
+					<Glyph d={CROSS} />
+				</button>
+			{/if}
+
+			{#if loading}
+				<span class="ren-spinner ren-select__spinner" aria-hidden="true"></span>
 			{:else}
-				{#each visible as option, index (option.key)}
-					{@const isSelected = option.key === selected?.key}
-					<!-- The combobox keeps the focus (mousedown is prevented). -->
-					<!-- svelte-ignore a11y_click_events_have_key_events -->
-					<div
-						id={optionId(index)}
-						class={[
-							'ren-option',
-							focusedIndex === index && 'ren-option--active'
-						]}
-						role="option"
-						tabindex="-1"
-						aria-selected={isSelected}
-						aria-disabled={option.disabled || undefined}
-						onclick={() => choose(option)}
-						onpointermove={() => (focusedIndex = index)}
-					>
-						<span class="ren-option__label">{option.label}</span>
-						{#if isSelected}<Glyph d={CHECK} />{/if}
+				<button
+					type="button"
+					class="ren-field__button ren-select__arrow"
+					tabindex="-1"
+					{disabled}
+					aria-label={open ? i18n.t.selectClose : i18n.t.selectOpen}
+					onclick={handleTrigger}
+				>
+					<Glyph d={CHEVRON_DOWN} />
+				</button>
+			{/if}
+
+			<div
+				bind:this={listbox}
+				{...overlay.props}
+				id={listboxId}
+				class={[
+					'ren-floating ren-scrollbar ren-select__listbox',
+					searchable && 'ren-select__listbox--typed'
+				]}
+				data-title={label || ariaLabel}
+				role={loading || visible.length === 0 ? 'status' : 'listbox'}
+				aria-label={ariaLabel || label || placeholderText}
+				aria-busy={loading || undefined}
+				onmousedown={(event) => event.preventDefault()}
+			>
+				{#if !overlay.mounted}
+					<!-- Closed: nothing to render -->
+				{:else if loading}
+					<div class="ren-select__empty">
+						<span class="ren-spinner ren-select__spinner" aria-hidden="true"
+						></span>
+						{i18n.t.selectLoading}
 					</div>
 				{:else}
-					<div class="ren-select__empty">
-						{noDataText ?? i18n.t.selectEmpty}
-					</div>
-				{/each}
-			{/if}
+					{#each visible as option, index (option.key)}
+						{@const isSelected = option.key === selected?.key}
+						<!-- The combobox keeps the focus (mousedown is prevented). -->
+						<!-- svelte-ignore a11y_click_events_have_key_events -->
+						<div
+							id={optionId(index)}
+							class={[
+								'ren-option',
+								focusedIndex === index && 'ren-option--active'
+							]}
+							role="option"
+							tabindex="-1"
+							aria-selected={isSelected}
+							aria-disabled={option.disabled || undefined}
+							onclick={() => choose(option)}
+							onpointermove={() => (focusedIndex = index)}
+						>
+							<span class="ren-option__label">{option.label}</span>
+							{#if isSelected}<Glyph d={CHECK} />{/if}
+						</div>
+					{:else}
+						<div class="ren-select__empty">
+							{noDataText ?? i18n.t.selectEmpty}
+						</div>
+					{/each}
+				{/if}
+			</div>
 		</div>
-	</div>
-
-	<FieldMessage id={messageId} error={errorText} {hint} />
-</div>
+	{/snippet}
+</Field>
 
 <style>
-	.ren-select .ren-field__control {
+	.ren-field__control {
 		cursor: pointer;
 	}
 
-	.ren-select .ren-field__input[readonly] {
+	.ren-field__input[readonly] {
 		cursor: pointer;
 		caret-color: transparent;
 		user-select: none;
@@ -476,7 +459,7 @@
 		transition: transform var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	.ren-select--open .ren-select__arrow :global(.ren-icon) {
+	[aria-expanded='true'] ~ .ren-select__arrow :global(.ren-icon) {
 		transform: rotate(180deg);
 	}
 
@@ -492,7 +475,7 @@
 	/* People read what they type, so on a phone this list stays by its field and
 	   ends where the keyboard starts. */
 	@media (pointer: coarse) and (max-width: 40rem) {
-		.ren-select--open {
+		.ren-field__control:has([aria-expanded='true']) {
 			pointer-events: auto;
 		}
 

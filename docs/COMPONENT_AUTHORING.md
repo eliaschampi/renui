@@ -298,17 +298,17 @@ Check that a surface works inside a `Dialog`, closes with Escape one level at a 
 
 Forms and interactive peers should feel like one system:
 
-| Concern       | Approach                                                                                              |
-| ------------- | ----------------------------------------------------------------------------------------------------- |
-| Heights       | `--ren-control-height-xs` … `--ren-control-height-xl`                                                 |
-| Radius        | `--ren-radius-control`                                                                                |
-| Fill / border | `--ren-color-control-*`                                                                               |
-| Accent        | `.ren-tone` with `--ren-control-accent` on the control root: soft, strong and ink roles               |
-| Focus         | A field takes its accent on the border; the keyboard outline comes from `base.css`                    |
-| Disabled      | `opacity: var(--ren-opacity-disabled)` + `pointer-events: none`, so hover rules need no guard         |
-| Motion        | `--ren-transition-control` (+ `transform` only when lift/press is used)                               |
-| Labels        | `FieldLabel` (accent on `:focus-within`, decorative `*` for `required`) above the shell               |
-| Validation    | `error?: FieldError` (`true` or a message) plus `hint`; render internal `FieldLabel` / `FieldMessage` |
+| Concern       | Approach                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| Heights       | `--ren-control-height-xs` … `--ren-control-height-xl`                                            |
+| Radius        | `--ren-radius-control`                                                                           |
+| Fill / border | `--ren-color-control-*`                                                                          |
+| Accent        | `.ren-tone` with `--ren-control-accent` on the control root: soft, strong and ink roles          |
+| Focus         | A field takes its accent on the border; the keyboard outline comes from `base.css`               |
+| Disabled      | `opacity: var(--ren-opacity-disabled)` + `pointer-events: none`, so hover rules need no guard    |
+| Motion        | `--ren-transition-control` (+ `transform` only when lift/press is used)                          |
+| Labels        | `FieldLabel` (accent on `:focus-within`, decorative `*` for `required`) above the shell          |
+| Validation    | `error?: FieldError` (`true` or a message) plus `hint`; wrap the control in the internal `Field` |
 
 Put a new control **side by side with `Input`** at the sizes it supports and match its height, padding and type.
 
@@ -319,7 +319,7 @@ One role → one CSS recipe. Match the nearest peer; do not invent a second shel
 | Role                          | Peers                                         | Owner                                                                  |
 | ----------------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
 | Name, detail and actions      | Heading, Card, Person, ListItem, FileUpload   | `styles/identity.css`: `.ren-identity` and its sizes                   |
-| Field shell                   | Input, NumberInput, Select, Textarea, pickers | `Field/field.css` with `FieldLabel` and `FieldMessage`                 |
+| Field shell                   | Input, NumberInput, Select, Textarea, pickers | `Field/Field.svelte`; `FormProxy` where the control shows another text |
 | Choice                        | Checkbox, Radio, Switch                       | `styles/choice.css`                                                    |
 | Switcher                      | Tabs, SegmentedControl, ToggleGroup           | `styles/switcher.css`: a recessed track, a raised pill that slides     |
 | What opens beside something   | Dropdown, Context, Select, pickers            | `styles/floating.css`: `.ren-floating`                                 |

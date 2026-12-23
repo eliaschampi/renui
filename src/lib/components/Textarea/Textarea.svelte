@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FieldLabel, FieldMessage } from '../Field';
+	import { Field } from '../Field';
 	import type { TextareaProps } from './types';
 
 	let {
@@ -17,7 +17,8 @@
 		showCount = false,
 		id: idProp,
 		'aria-label': ariaLabel,
-		class: className = '',
+		'aria-describedby': describedBy,
+		class: className,
 		...rest
 	}: TextareaProps = $props();
 
@@ -25,66 +26,58 @@
 
 	const uid = $props.id();
 	const id = $derived(idProp ?? `ren-textarea-${uid}`);
-	const messageId = $derived(`${id}-message`);
-	const invalid = $derived(Boolean(error));
-	const errorText = $derived(typeof error === 'string' ? error : '');
+	const counted = $derived(Boolean(showCount && maxlength));
 
 	export function focus(): void {
 		textarea?.focus();
 	}
 </script>
 
-<div
-	class={[
-		'ren-field',
-		'ren-textarea',
-		`ren-field--${size}`,
-		invalid && 'ren-field--invalid',
-		disabled && 'ren-field--disabled',
-		showCount && maxlength && 'ren-textarea--count',
-		`ren-tone ren-tone--${invalid ? 'danger' : color}`,
-		className
-	]}
-	style:--ren-textarea-rows={rows}
+<Field
+	for={id}
+	{label}
+	{required}
+	{disabled}
+	{error}
+	{hint}
+	{size}
+	{color}
+	{describedBy}
+	class={className}
 >
-	{#if label}
-		<FieldLabel for={id} {label} {required} />
-	{/if}
+	{#snippet children(field)}
+		<div class="ren-field__control">
+			<textarea
+				{...rest}
+				{...field}
+				bind:this={textarea}
+				bind:value
+				{rows}
+				{maxlength}
+				{placeholder}
+				{disabled}
+				{required}
+				class={[
+					'ren-field__input ren-autofill',
+					counted && 'ren-textarea--count'
+				]}
+				style:--ren-textarea-rows={rows}
+				aria-label={ariaLabel ?? (label ? undefined : placeholder || undefined)}
+			></textarea>
 
-	<div class="ren-field__control">
-		<textarea
-			{...rest}
-			bind:this={textarea}
-			bind:value
-			{id}
-			{rows}
-			{maxlength}
-			{placeholder}
-			{disabled}
-			{required}
-			class="ren-field__input ren-autofill"
-			aria-label={ariaLabel ?? (label ? undefined : placeholder || undefined)}
-			aria-invalid={invalid || undefined}
-			aria-describedby={errorText || hint ? messageId : undefined}
-		></textarea>
-
-		{#if showCount && maxlength}
-			<span class="ren-textarea__count" aria-hidden="true">
-				{value?.length ?? 0}/{maxlength}
-			</span>
-		{/if}
-	</div>
-
-	<FieldMessage id={messageId} error={errorText} {hint} />
-</div>
+			{#if counted}
+				<span class="ren-textarea__count" aria-hidden="true">
+					{value?.length ?? 0}/{maxlength}
+				</span>
+			{/if}
+		</div>
+	{/snippet}
+</Field>
 
 <style>
-	.ren-textarea {
-		--ren-field-pad-y: var(--ren-space-xs);
-	}
-
 	/* `rows` is the minimum height; the field grows with its content. */
 	textarea {
+		--ren-field-pad-y: var(--ren-space-xs);
 		field-sizing: content;
 		padding-block: var(--ren-field-pad-y);
 		min-block-size: calc(
@@ -93,7 +86,7 @@
 		resize: none;
 	}
 
-	.ren-textarea--count textarea {
+	.ren-textarea--count {
 		padding-block-end: calc(var(--ren-field-pad-y) + var(--ren-space-md));
 	}
 

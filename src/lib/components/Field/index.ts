@@ -1,4 +1,4 @@
-// Internal field primitives shared by Input, NumberInput, Select, DatePicker and Textarea.
-export { default as FieldLabel } from './FieldLabel.svelte';
-export { default as FieldMessage } from './FieldMessage.svelte';
+// Internal: the field Input, NumberInput, Select, DatePicker and Textarea share.
+export { default as Field } from './Field.svelte';
+export { default as FormProxy } from './FormProxy.svelte';
 export type { FieldError } from './types';

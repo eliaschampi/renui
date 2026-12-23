@@ -16,11 +16,13 @@ import {
 	Checkbox,
 	Collapse,
 	createToaster,
+	DatePicker,
 	DropdownItem,
 	ErrorState,
 	Fact,
 	FileUpload,
 	Heading,
+	Input,
 	Notification,
 	NumberInput,
 	Pagination,
@@ -34,6 +36,7 @@ import {
 	Table,
 	Tabs,
 	TagOption,
+	Textarea,
 	ToggleGroup,
 	Tooltip
 } from '../src/lib';
@@ -765,6 +768,51 @@ describe('control contract', () => {
 			expect(input.name).toBe('n');
 			expect(input.value).toBe('v');
 			expect(input.required).toBe(true);
+			target.remove();
+		}
+	});
+
+	it('gives every field the same label, message and state', () => {
+		for (const component of [
+			Input,
+			NumberInput,
+			Select,
+			DatePicker,
+			Textarea
+		] as Component<any>[]) {
+			const target = render(component, {
+				id: 'x',
+				label: 'Due',
+				error: 'Needed',
+				required: true
+			});
+			const control = target.querySelector('#x')!;
+			const message = target.querySelector('.ren-field-message__text')!;
+			expect(target.querySelector('label')?.htmlFor).toBe('x');
+			expect(control.getAttribute('aria-invalid')).toBe('true');
+			expect(control.getAttribute('aria-describedby')).toBe(message.id);
+			expect(message.textContent?.trim()).toBe('Needed');
+			expect(target.querySelector('.ren-field')?.className).toContain(
+				'ren-field--invalid ren-tone ren-tone--danger'
+			);
+			target.remove();
+		}
+	});
+
+	it('keeps the description of the app beside its own message', () => {
+		for (const component of [
+			Input,
+			NumberInput,
+			Textarea
+		] as Component<any>[]) {
+			const target = render(component, {
+				id: 'x',
+				hint: 'In soles',
+				'aria-describedby': 'terms'
+			});
+			expect(target.querySelector('#x')?.getAttribute('aria-describedby')).toBe(
+				'terms x-message'
+			);
 			target.remove();
 		}
 	});
