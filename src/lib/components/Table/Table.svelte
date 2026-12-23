@@ -33,7 +33,6 @@
 <script lang="ts" generics="TRow extends object">
 	import Search from '@lucide/svelte/icons/search';
 	import { untrack } from 'svelte';
-	import '../../styles/edge-fade.css';
 	import '../../styles/skeleton.css';
 	import { useRenLocale } from '../../i18n';
 	import Checkbox from '../Checkbox/Checkbox.svelte';
@@ -234,7 +233,7 @@
 		</div>
 	{/if}
 
-	<div class="ren-table__wrapper ren-edge-fade">
+	<div class="ren-table__wrapper">
 		<table aria-label={ariaLabel} aria-busy={loading || undefined}>
 			{#if selectable || thead}
 				<thead>
@@ -360,7 +359,8 @@
 		--ren-table-column-main-min-width: 10rem;
 		--ren-table-column-actions-width: 7.5rem;
 		--ren-table-column-compact-width: 6.25rem;
-		--ren-table-cell-padding: var(--ren-space-xs) var(--ren-space-sm);
+		--ren-table-gutter: var(--ren-space-sm);
+		--ren-table-cell-padding: var(--ren-space-sm) var(--ren-table-gutter);
 		--ren-table-row-height: calc(var(--ren-row-height) + var(--ren-space-md));
 		--ren-table-row-hover: var(--ren-color-hover);
 		--ren-table-row-selected: color-mix(
@@ -372,15 +372,17 @@
 		--ren-table-inset: calc(
 			var(--ren-surface-radius) - var(--ren-radius-control)
 		);
-		--ren-table-line: calc(var(--ren-table-inset) + var(--ren-space-sm));
+		--ren-table-line: calc(var(--ren-table-inset) + var(--ren-table-gutter));
 		--ren-surface-bg: var(--ren-color-surface);
 		inline-size: 100%;
 		min-inline-size: 0;
 	}
 
 	.ren-table--compact {
-		--ren-table-cell-padding: var(--ren-space-2xs) var(--ren-space-sm);
-		--ren-table-row-height: var(--ren-row-height);
+		--ren-table-gutter: calc(var(--ren-space-xs) + var(--ren-space-3xs));
+		--ren-table-cell-padding: var(--ren-space-xs) var(--ren-table-gutter);
+		--ren-table-row-height: calc(var(--ren-row-height) + var(--ren-space-2xs));
+		font-size: var(--ren-font-size-sm);
 	}
 
 	/* A card or a dialog is its paper: the names line up with the title. */
@@ -388,8 +390,8 @@
 		--ren-surface-bg: none;
 		--ren-surface-border: 0;
 		--ren-table-inset: 0px;
-		inline-size: calc(100% + 2 * var(--ren-space-sm));
-		margin-inline: calc(-1 * var(--ren-space-sm));
+		inline-size: calc(100% + 2 * var(--ren-table-gutter));
+		margin-inline: calc(-1 * var(--ren-table-gutter));
 	}
 
 	/* Toolbar: wraps on its own when space runs out. */
@@ -414,14 +416,13 @@
 	/* Positioned, so hidden text in a far column stays inside the scroller. */
 	.ren-table__wrapper {
 		position: relative;
+		margin: var(--ren-table-inset);
 		overflow-x: auto;
-		padding: var(--ren-table-inset);
 	}
 
-	/* As wide as what it says: a value never breaks, the table scrolls. */
+	/* What it says wraps before anything has to scroll out of sight. */
 	table {
-		inline-size: max-content;
-		min-inline-size: 100%;
+		inline-size: 100%;
 		border-spacing: 0;
 		font-variant-numeric: tabular-nums;
 		line-height: var(--ren-line-height-snug);
@@ -429,7 +430,6 @@
 
 	.ren-table--layout-fixed table {
 		table-layout: fixed;
-		inline-size: 100%;
 	}
 
 	.ren-table--layout-fixed :global(.ren-table-column--main) {
@@ -464,7 +464,8 @@
 		border-end-start-radius: var(--ren-radius-control);
 	}
 
-	table :global(td:last-child) {
+	table :global(td:last-child),
+	table :global(th:last-child) {
 		border-start-end-radius: var(--ren-radius-control);
 		border-end-end-radius: var(--ren-radius-control);
 	}
@@ -500,26 +501,21 @@
 		cursor: pointer;
 	}
 
-	/* A th inherits this one, and a text utility still wins over it. */
+	/* The names of the columns are a band over them. A th inherits the alignment,
+	   and a text utility still wins over it. */
 	thead {
+		--ren-table-light: var(--ren-color-surface-inset);
 		text-align: left;
 	}
 
 	thead :global(th) {
-		block-size: var(--ren-row-height);
+		block-size: var(--ren-space-2xl);
 		padding-block: 0;
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-xs);
-		font-weight: var(--ren-font-weight-medium);
-	}
-
-	/* Only prose wraps, before it takes over the table. */
-	tbody :global(td:not(:has(button, input))) {
-		max-inline-size: clamp(
-			var(--ren-min-width-lg),
-			20vw,
-			var(--ren-max-width-sm)
-		);
+		font-weight: var(--ren-font-weight-semibold);
+		letter-spacing: var(--ren-letter-spacing-wide);
+		white-space: nowrap;
 	}
 
 	/* A name and its detail: <td>Name<small>detail</small></td>. */
@@ -536,6 +532,17 @@
 
 	tbody :global(td > a:not([class]):not(:hover)) {
 		text-decoration-color: transparent;
+	}
+
+	/* What can be done with a row stays in view when the rest has to scroll. */
+	table:has(:global(td:last-child button)) :global(:is(th, td):last-child) {
+		position: sticky;
+		inset-inline-end: 0;
+		background:
+			linear-gradient(var(--ren-table-rule) 0 0) top / 100%
+				var(--ren-border-width-thin) no-repeat,
+			linear-gradient(var(--ren-table-light, transparent) 0 0),
+			var(--ren-color-surface);
 	}
 
 	.ren-table__select {

@@ -119,6 +119,19 @@ check('menu in a table row does not press the row', 'table', async (page) => {
 	await page.said('row Karina Cusi');
 });
 
+check('table keeps what a row can do in view', 'table', async (page) => {
+	await page.run(
+		() => (document.querySelector('.ren-table').style.width = '200px')
+	);
+	const frame = await page.box('.ren-table');
+	const names = await page.box('tbody td');
+	const action = await page.box('tbody [data-menu]');
+	assert.ok(names.width > frame.width / 2, 'the columns do not fit');
+	assert.ok(action.right <= frame.right, 'nothing to scroll to');
+	await page.click('tbody [data-menu]');
+	await page.opened(MENU);
+});
+
 check(
 	'menu is a sheet at the bottom of a phone',
 	'menu',
