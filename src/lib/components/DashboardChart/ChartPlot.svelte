@@ -100,7 +100,6 @@
 		<g
 			use:chartAxis={{
 				labels: xLabels,
-				left: plot.gutter.left,
 				width: plot.layout.chartW,
 				maxLength: xLabelMaxLength
 			}}

@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-	import { CHART_COLOR_VARS } from '../../utils/chartCoordinates';
+	import { chartColor } from '../../utils/chartCoordinates';
 	import {
 		formatChartPercent,
 		formatChartValue
@@ -74,7 +74,7 @@
 			return {
 				...slice,
 				sourceIndex,
-				fill: CHART_COLOR_VARS[slice.color],
+				fill: chartColor(slice.color),
 				formattedValue: formatChartValue(
 					slice.value,
 					valueFormat,
@@ -220,10 +220,10 @@
 						aria-hidden="true"
 					></span>
 					<span class="ren-donut-chart__legend-label">{item.label}</span>
-					<span class="ren-donut-chart__legend-value">
-						{item.formattedValue}
-						<span class="ren-donut-chart__legend-share">· {item.share}</span>
-					</span>
+					<span class="ren-donut-chart__legend-value"
+						>{item.formattedValue}</span
+					>
+					<span class="ren-donut-chart__legend-share">{item.share}</span>
 				</li>
 			{/each}
 		</ul>
@@ -246,10 +246,12 @@
 
 <style>
 	.ren-donut-chart {
+		flex: 1;
 		inline-size: 100%;
 		min-inline-size: 0;
 		display: flex;
 		flex-wrap: wrap;
+		align-content: center;
 		align-items: center;
 		justify-content: center;
 		gap: var(--ren-space-sm) var(--ren-space-lg);
@@ -318,8 +320,12 @@
 		line-height: var(--ren-line-height-tight);
 	}
 
+	/* Names, values and shares each in their column: they compare without rules. */
 	.ren-donut-chart__legend {
 		flex: 1 1 var(--ren-dashboard-card-grid-min);
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
+		column-gap: var(--ren-space-xs);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -327,34 +333,29 @@
 	}
 
 	.ren-donut-chart__legend-item {
-		display: flex;
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
 		align-items: center;
-		gap: var(--ren-space-xs);
 		padding: var(--ren-space-xs);
+		border-radius: var(--ren-radius-sm);
 		overflow-wrap: anywhere;
 		font-size: var(--ren-font-size-sm);
 		line-height: var(--ren-line-height-tight);
-	}
-
-	.ren-donut-chart__legend-item + .ren-donut-chart__legend-item {
-		border-block-start: var(--ren-border-width-thin) solid
-			var(--ren-color-border-light);
 	}
 
 	.ren-donut-chart__legend-item--active {
 		background: var(--ren-color-hover);
 	}
 
-	.ren-donut-chart__legend-label {
-		flex: 1;
-		min-inline-size: 0;
+	.ren-donut-chart__legend-value,
+	.ren-donut-chart__legend-share {
+		text-align: end;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.ren-donut-chart__legend-value {
-		max-inline-size: 55%;
-		text-align: end;
 		font-weight: var(--ren-font-weight-medium);
-		font-variant-numeric: tabular-nums;
 	}
 
 	.ren-donut-chart__legend-share {

@@ -122,18 +122,20 @@ function useChartGutter(chartWidth: () => number) {
 	};
 }
 
-/** Observes a chart container and keeps SVG viewBox width in sync with layout. */
-function useChartWidth() {
+/** Observes the box of a chart: the drawing is as large as the layout makes it. */
+function useChartSize() {
 	let root = $state<HTMLDivElement | undefined>();
 	let chartW = $state(INITIAL_CHART_WIDTH);
+	let chartH = $state(0);
 
 	$effect(() => {
 		const el = root;
 		if (!el) return;
 
-		const observer = new ResizeObserver(([entry]) => {
-			if (entry.contentRect.width > 0)
-				chartW = Math.max(1, Math.floor(entry.contentRect.width));
+		const observer = new ResizeObserver(([{ contentRect }]) => {
+			if (!contentRect.width) return;
+			chartW = Math.max(1, Math.floor(contentRect.width));
+			chartH = Math.floor(contentRect.height);
 		});
 		observer.observe(el);
 		return () => observer.disconnect();
@@ -148,11 +150,15 @@ function useChartWidth() {
 		},
 		get chartW() {
 			return chartW;
+		},
+		get chartH() {
+			return chartH;
 		}
 	};
 }
 
 interface ChartPlotOptions {
+	/** The least it takes; the layout may give more */
 	height: () => number;
 	scale: () => ChartScale;
 	/** Points along the category axis */
@@ -163,14 +169,15 @@ interface ChartPlotOptions {
 
 /** Geometry and interaction of a cartesian chart; ChartPlot.svelte draws it. */
 export function useChartPlot(options: ChartPlotOptions) {
-	const layout = useChartWidth();
+	const layout = useChartSize();
 	const gutter = useChartGutter(() => layout.chartW);
 	const hover = useChartInteraction();
 	const width = $derived(
 		Math.max(1, layout.chartW - gutter.left - CHART_PADDING.right)
 	);
+	const chartHeight = $derived(Math.max(options.height(), layout.chartH));
 	const height = $derived(
-		Math.max(1, options.height() - CHART_PADDING.top - CHART_PADDING.bottom)
+		Math.max(1, chartHeight - CHART_PADDING.top - CHART_PADDING.bottom)
 	);
 	const y = (value: number) =>
 		CHART_PADDING.top + options.scale().ratio(value) * height;
@@ -197,7 +204,7 @@ export function useChartPlot(options: ChartPlotOptions) {
 		},
 		/** The whole drawing */
 		get chartHeight() {
-			return options.height();
+			return chartHeight;
 		},
 		/** What is inside the axes */
 		get width() {

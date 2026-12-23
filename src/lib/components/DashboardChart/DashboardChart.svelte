@@ -11,7 +11,7 @@
 <script lang="ts">
 	import { SvelteSet } from 'svelte/reactivity';
 	import {
-		CHART_COLOR_VARS,
+		chartColor,
 		chartScale,
 		computeSparseXLabels
 	} from '../../utils/chartCoordinates';
@@ -99,7 +99,7 @@
 			flushSegment();
 			return {
 				key: s.key,
-				strokeColor: CHART_COLOR_VARS[s.color],
+				strokeColor: chartColor(s.color),
 				gradientId: `line-${uid}-${seriesIndex}`,
 				linePath,
 				areaPath,
@@ -185,7 +185,7 @@
 	<circle {cx} {cy} r="4" {fill} class="ren-line-chart__dot" />
 {/snippet}
 
-<div bind:this={plot.layout.root} class={['ren-line-chart', className]}>
+<div class={['ren-line-chart', className]}>
 	{#if normalizedSeries.length > 1}
 		<div
 			class="ren-line-chart__legend"
@@ -205,7 +205,7 @@
 				>
 					<span
 						class="ren-line-chart__legend-dot"
-						style:background={CHART_COLOR_VARS[s.color]}
+						style:background={chartColor(s.color)}
 					></span>
 					<span class="ren-line-chart__legend-label">{s.label}</span>
 				</button>
@@ -213,7 +213,11 @@
 		</div>
 	{/if}
 
-	<div class="ren-line-chart__plot" style:height="{height}px">
+	<div
+		bind:this={plot.layout.root}
+		class="ren-chart-box"
+		style:min-height="{height}px"
+	>
 		<ChartPlot
 			{plot}
 			label={ariaLabel ?? i18n.t.chart}
@@ -227,7 +231,7 @@
 						title: hoveredEntries[0].point.label,
 						rows: hoveredEntries.map(({ key, color, label, point }) => ({
 							key,
-							color: CHART_COLOR_VARS[color],
+							color: chartColor(color),
 							label,
 							value: formatChartValue(point.value, valueFormat, 'tooltip', i18n)
 						}))
@@ -269,7 +273,7 @@
 					{@render dot(
 						scaleX(activeIndex ?? 0),
 						plot.y(entry.point.value),
-						CHART_COLOR_VARS[entry.color]
+						chartColor(entry.color)
 					)}
 				{/each}
 			{/snippet}
@@ -279,9 +283,9 @@
 
 <style>
 	.ren-line-chart {
+		flex: 1;
 		width: 100%;
 		min-width: 0;
-		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--ren-space-sm);
@@ -332,12 +336,6 @@
 		line-height: var(--ren-line-height-tight);
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-
-	.ren-line-chart__plot {
-		width: 100%;
-		min-width: 0;
-		position: relative;
 	}
 
 	.ren-line-chart__line {

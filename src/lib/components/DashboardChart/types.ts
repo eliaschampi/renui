@@ -17,6 +17,7 @@ export interface DashboardChartProps {
 	series?: DashboardChartSeries[];
 	data?: ChartSeriesPoint[];
 	color?: ChartColor;
+	/** Least height in pixels; it grows with the card or column that holds it */
 	height?: number;
 	valueFormat?: DashboardChartValueFormat;
 	/**

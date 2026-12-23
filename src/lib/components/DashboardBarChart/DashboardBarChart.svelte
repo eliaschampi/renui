@@ -12,7 +12,7 @@
 
 <script lang="ts">
 	import {
-		CHART_COLOR_VARS,
+		chartColor,
 		chartScale,
 		computeSparseXLabels
 	} from '../../utils/chartCoordinates';
@@ -35,7 +35,7 @@
 
 	const i18n = useRenLocale(COPY);
 
-	const fillColor = $derived(CHART_COLOR_VARS[color]);
+	const fillColor = $derived(chartColor(color));
 	const scale = $derived(chartScale([{ data }], valueFormat));
 	const plot = useChartPlot({
 		height: () => height,
@@ -60,8 +60,8 @@
 
 <div
 	bind:this={plot.layout.root}
-	class={['ren-bar-chart', className]}
-	style:height="{height}px"
+	class={['ren-chart-box', className]}
+	style:min-height="{height}px"
 >
 	<ChartPlot
 		{plot}
@@ -105,12 +105,6 @@
 </div>
 
 <style>
-	.ren-bar-chart {
-		position: relative;
-		width: 100%;
-		min-width: 0;
-	}
-
 	/* Round where the value is, square where every bar starts. */
 	.ren-bar-chart__bar {
 		clip-path: inset(0 round var(--ren-radius-xs) var(--ren-radius-xs) 0 0);

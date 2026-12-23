@@ -7,7 +7,7 @@ import { CHART_AXIS_STEP } from './chartFormat';
 
 /** Most value-axis intervals; nice steps may need fewer. */
 const CHART_Y_TICKS = 4;
-const CHART_MAX_X_LABELS = 7;
+const CHART_MAX_X_LABELS = 12;
 export const CHART_PADDING = {
 	top: 20,
 	right: 12,
@@ -18,14 +18,12 @@ export const CHART_PADDING = {
 export const CHART_LABEL_GAP = 8;
 const ELLIPSIS = '\u2026';
 
-export const CHART_COLOR_VARS: Record<ChartColor, string> = {
-	primary: 'var(--ren-color-primary)',
-	secondary: 'var(--ren-color-secondary)',
-	success: 'var(--ren-color-success)',
-	warning: 'var(--ren-color-warning)',
-	danger: 'var(--ren-color-danger)',
-	info: 'var(--ren-color-info)'
-};
+/**
+ * A series wears the solid of its tone, so any two keep the distance of their
+ * seeds; a very bright one is dimmed to show on paper, and night lifts them all.
+ */
+export const chartColor = (color: ChartColor): string =>
+	`oklch(from var(--ren-color-${color}-solid) calc(min(l, 0.73) + var(--ren-solid-lightness) * 0.15) calc(c * min(1, 0.73 / l)) h)`;
 
 /** Smallest 1-2-5 step at or above `value`, never finer than `minimum`. */
 function niceStep(value: number, minimum: number): number {
@@ -114,28 +112,27 @@ export function truncateAxisLabel(label: string, maxLength = Infinity): string {
 	return characters.length <= limit ? label : ellipsize(characters, limit - 1);
 }
 
+/**
+ * Every how many of `count` labels one is written: `least`, or up to twice that
+ * when it also reaches the last one.
+ */
+export function evenStep(count: number, least: number): number {
+	for (let step = least; step < least * 2; step++) {
+		if ((count - 1) % step === 0) return step;
+	}
+	return least;
+}
+
+/** Evenly spaced candidates for the axis, which writes those that fit. */
 export function computeSparseXLabels(
 	data: readonly { label: string }[],
-	xAtIndex: (index: number) => number,
-	maxLabels = CHART_MAX_X_LABELS
+	xAtIndex: (index: number) => number
 ): { x: number; label: string }[] {
-	if (data.length === 0) return [];
-
-	const limit = Number.isFinite(maxLabels)
-		? Math.max(2, Math.floor(maxLabels))
-		: CHART_MAX_X_LABELS;
-	const count = Math.min(data.length, limit);
+	const { length } = data;
+	const step = evenStep(length, Math.ceil(length / CHART_MAX_X_LABELS));
 	const labels: { x: number; label: string }[] = [];
-	for (let slot = 0; slot < count; slot++) {
-		const index =
-			count === 1 ? 0 : Math.round((slot * (data.length - 1)) / (count - 1));
-		const point = data[index];
-		if (point) {
-			labels.push({
-				x: xAtIndex(index),
-				label: point.label
-			});
-		}
+	for (let index = 0; index < length; index += step) {
+		labels.push({ x: xAtIndex(index), label: data[index].label });
 	}
 	return labels;
 }
