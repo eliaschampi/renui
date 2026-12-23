@@ -49,11 +49,7 @@
 		gap: var(--ren-space-2xs);
 		min-inline-size: 0;
 		padding: var(--ren-space-sm) var(--ren-space-md);
-		background: color-mix(
-			in srgb,
-			var(--ren-color-canvas) 65%,
-			var(--ren-color-surface)
-		);
+		background: var(--ren-color-surface-inset);
 		border: var(--ren-border-width-thin) solid var(--ren-color-border);
 		border-radius: var(--ren-radius-panel);
 		overflow-wrap: anywhere;
@@ -73,10 +69,8 @@
 	.ren-fact__label {
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-xs);
-		font-weight: var(--ren-font-weight-semibold);
+		font-weight: var(--ren-font-weight-medium);
 		line-height: var(--ren-line-height-tight);
-		letter-spacing: var(--ren-letter-spacing-wider);
-		text-transform: uppercase;
 	}
 
 	.ren-fact:has(> dt > button) {
@@ -89,14 +83,12 @@
 
 	.ren-fact__label button {
 		cursor: inherit;
-		text-transform: inherit;
-		letter-spacing: inherit;
 		border-radius: var(--ren-radius-panel);
 	}
 
 	.ren-fact__value {
 		min-inline-size: 0;
-		font-weight: var(--ren-font-weight-bold);
+		font-weight: var(--ren-font-weight-semibold);
 		font-variant-numeric: tabular-nums;
 		line-height: var(--ren-line-height-snug);
 	}

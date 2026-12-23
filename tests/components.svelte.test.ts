@@ -146,6 +146,9 @@ describe('identity', () => {
 		const section = render(Heading, { title: 'Payments', level: 2 });
 		expect(section.querySelector('h2')).not.toBeNull();
 		expect(section.querySelector('[role="group"]')).toBeNull();
+		// Both take their type from the scale every identity shares.
+		expect(page.querySelector('.ren-identity--2xl')).not.toBeNull();
+		expect(section.querySelector('.ren-identity--xl')).not.toBeNull();
 	});
 
 	it('names a Person once, and says so when there is no name', () => {

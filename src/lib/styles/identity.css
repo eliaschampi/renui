@@ -33,6 +33,12 @@
 		gap: var(--ren-space-md);
 	}
 
+	.ren-identity--2xl {
+		--ren-identity-name: var(--ren-font-size-2xl);
+		--ren-identity-detail: var(--ren-font-size-base);
+		gap: var(--ren-space-md);
+	}
+
 	/* Beside a taller mark the text centers; past it, the mark stays on top. */
 	.ren-identity__text {
 		flex: 1;

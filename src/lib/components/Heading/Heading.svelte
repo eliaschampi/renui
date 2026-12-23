@@ -3,6 +3,8 @@
 
 	const COPY = { pageActions: en.pageActions };
 	const SIZES = ['xl', 'lg', 'md', 'sm', 'sm', 'sm'] as const;
+	/** The step of the shared scale: a heading is one above what it heads. */
+	const STEPS = { sm: 'md', md: 'lg', lg: 'xl', xl: '2xl' } as const;
 </script>
 
 <script lang="ts">
@@ -29,9 +31,9 @@
 
 <div
 	class={[
-		'ren-identity ren-heading',
+		`ren-identity ren-identity--${STEPS[size]} ren-heading`,
 		level === 1 && 'ren-surface ren-heading--page',
-		`ren-heading--${size}`,
+		size === 'sm' && 'ren-heading--sm',
 		`ren-tone ren-tone--${color}`,
 		className
 	]}
@@ -59,10 +61,16 @@
 </div>
 
 <style>
+	/* Its glyph is bare, so it sits close to the name. */
+	.ren-heading {
+		gap: var(--ren-space-xs);
+	}
+
 	.ren-heading--page {
 		--ren-surface-shadow: var(--ren-shadow-sm);
 		--ren-surface-bg: var(--ren-color-surface);
 		align-items: center;
+		gap: var(--ren-space-sm);
 		padding: var(--ren-space-md);
 	}
 
@@ -83,26 +91,7 @@
 		}
 	}
 
-	.ren-heading--sm {
-		gap: var(--ren-space-xs);
-	}
-
 	.ren-heading--sm > :global(.ren-icon) {
 		--ren-icon-size: var(--ren-icon-sm);
-	}
-
-	.ren-heading--md {
-		--ren-identity-name: var(--ren-font-size-lg);
-		gap: var(--ren-space-xs);
-	}
-
-	.ren-heading--lg {
-		--ren-identity-name: var(--ren-font-size-xl);
-		gap: var(--ren-space-xs);
-	}
-
-	.ren-heading--xl {
-		--ren-identity-name: var(--ren-font-size-2xl);
-		--ren-identity-detail: var(--ren-font-size-sm);
 	}
 </style>
