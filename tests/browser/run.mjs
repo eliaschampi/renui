@@ -692,6 +692,13 @@ check(
 	}
 );
 
+check('layout shares the width a choice is given', 'grid', async (page) => {
+	const track = await page.box('.ren-switcher');
+	const option = await page.box('.ren-switcher__option:last-child');
+	near(track.right - option.right, 4, 'the last one reaches the end');
+	near(option.width, track.width / 2 - 5, 'half of it');
+});
+
 check(
 	'layout shares tab space and omits an unowned panel',
 	'layout',

@@ -24,7 +24,6 @@
 
 	.ren-switcher--sm {
 		--ren-switcher-height: var(--ren-control-height-sm);
-		--ren-switcher-pad: var(--ren-space-3xs);
 		border-radius: calc(var(--ren-radius-sm) + var(--ren-switcher-pad));
 	}
 
@@ -46,9 +45,6 @@
 		align-items: center;
 		justify-content: center;
 		gap: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
-		min-inline-size: calc(
-			var(--ren-switcher-height) - 2 * var(--ren-switcher-pad)
-		);
 		min-block-size: calc(
 			var(--ren-switcher-height) - 2 * var(--ren-switcher-pad)
 		);
@@ -73,15 +69,19 @@
 
 	/* Without a name it is as wide as it is tall. */
 	.ren-switcher__option:not(:has(> .ren-switcher__label)) {
-		padding: 0;
+		padding-inline: calc(
+			var(--ren-switcher-height) / 2 - var(--ren-switcher-pad) -
+				var(--ren-icon-size) / 2
+		);
 	}
 
 	.ren-switcher--vertical > .ren-switcher__option {
 		justify-content: flex-start;
 	}
 
-	/* Equal shares; when they do not fit, the names win and the track scrolls. */
-	.ren-switcher--full:not(.ren-switcher--vertical) > .ren-switcher__option {
+	/* Equal shares of whatever width the track is given; when they do not fit, the
+	   names win and the track scrolls. */
+	.ren-switcher:not(.ren-switcher--vertical) > .ren-switcher__option {
 		flex: 1 0 0;
 		min-inline-size: fit-content;
 	}

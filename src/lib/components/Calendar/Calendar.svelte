@@ -390,7 +390,7 @@
 	.ren-calendar {
 		--ren-calendar-cell: var(--ren-control-height-sm);
 		--ren-icon-size: var(--ren-icon-sm);
-		display: inline-flex;
+		display: flex;
 		flex-direction: column;
 		gap: var(--ren-space-xs);
 		font-size: var(--ren-font-size-sm);
