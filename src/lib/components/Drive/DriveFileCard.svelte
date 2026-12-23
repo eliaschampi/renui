@@ -60,7 +60,7 @@
 	const typeLabel = $derived(getDriveTypeLabel(file.type, i18n.t));
 
 	const cardClasses = $derived([
-		'ren-drive-file-card',
+		'ren-drive-file-card ren-tone',
 		selected && 'ren-drive-file-card--selected',
 		isDragging && 'ren-drive-file-card--dragging',
 		dragDepth > 0 && acceptsDrop && 'ren-drive-file-card--drop-target'
@@ -198,8 +198,9 @@
 		</div>
 		<div class="ren-drive-file-card__meta">
 			<span
-				>{typeLabel}{#if file.type !== 'dir'}
-					· {formatFileSize(file.size)}{/if}</span
+				>{typeLabel}{#if file.type !== 'dir'}&nbsp;· {formatFileSize(
+						file.size
+					)}{/if}</span
 			>
 			{#if tagOption}
 				<Chip size="sm" color={tagOption.color}>{tagOption.name}</Chip>
@@ -226,7 +227,7 @@
 		transition: var(--ren-transition-interactive);
 	}
 
-	.ren-drive-file-card:hover {
+	.ren-drive-file-card:where(:hover) {
 		background: var(--ren-color-hover);
 	}
 
@@ -234,18 +235,26 @@
 		transform: scale(var(--ren-interactive-press-scale));
 	}
 
-	.ren-drive-file-card--selected,
-	.ren-drive-file-card--drop-target {
-		background: var(--ren-color-primary-bg);
+	/* Chosen: on its tone, with the picture lit. A soft tone on it steps to the
+	   strong one. */
+	.ren-drive-file-card--selected {
+		--ren-key-bg: var(--ren-color-lit);
+		--ren-key-shadow: var(--ren-shadow-sm);
+		background: var(--ren-tone-soft);
+		color: var(--ren-tone-ink);
+
+		.ren-drive-file-card__text {
+			--ren-tone-soft-lc: var(--ren-tone-strong-lc);
+		}
 	}
 
 	.ren-drive-file-card--dragging {
 		opacity: var(--ren-opacity-disabled);
 	}
 
+	/* The folder that would take what is dragged. */
 	.ren-drive-file-card--drop-target {
-		outline: var(--ren-border-width-thick) dashed var(--ren-color-primary);
-		outline-offset: var(--ren-focus-outline-offset);
+		background: var(--ren-tone-strong);
 	}
 
 	.ren-drive-file-card__preview {
@@ -254,9 +263,10 @@
 		inline-size: 100%;
 		aspect-ratio: var(--ren-drive-file-preview-ratio);
 		overflow: hidden;
-		border: var(--ren-border-width-thin) solid var(--ren-color-border-light);
+		background: var(--ren-key-bg);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-control);
-		background: var(--ren-color-surface);
+		box-shadow: var(--ren-key-shadow);
 	}
 
 	.ren-drive-file-card__preview :global(.ren-drive-file-card__image) {

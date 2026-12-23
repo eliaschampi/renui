@@ -183,8 +183,9 @@
 		place-items: center;
 		min-block-size: var(--ren-max-width-xs);
 		overflow: hidden;
-		border-radius: var(--ren-radius-panel);
 		background: var(--ren-color-surface-inset);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
+		border-radius: var(--ren-radius-panel);
 	}
 
 	.ren-drive-preview__media {

@@ -225,6 +225,20 @@ describe('Drive file views', () => {
 		expect(ondrop).toHaveBeenCalledTimes(1);
 	});
 
+	it('takes a drop on any cell of a folder in the list, and on no file', () => {
+		const onfiledrop = vi.fn();
+		const list = render(DriveFileList, {
+			files: [{ ...pdf, code: 'folder', type: 'dir' }, pdf],
+			selectedFiles: [],
+			onfiledrop
+		});
+		for (const cell of list.querySelectorAll('tbody td'))
+			cell.dispatchEvent(new Event('drop', { bubbles: true }));
+		expect(onfiledrop.mock.calls.map(([, { code }]) => code)).toEqual(
+			Array(4).fill('folder')
+		);
+	});
+
 	it('identifies the file tag by name in both card and list views', () => {
 		const file = { ...pdf, tag: 'fb7185' };
 		const card = render(DriveFileCard, { file });

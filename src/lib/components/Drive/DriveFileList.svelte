@@ -93,14 +93,15 @@
 	{#snippet row({ row })}
 		{@const file = row}
 		{@const tagOption = getDriveTagByHash(file.tag, i18n.t)}
-		<td
-			class="ren-table-column--main"
-			draggable={!isTrash}
-			ondragstart={(event) => handleDragStart(event, file)}
-			ondragend={() => onfiledragend?.()}
-			ondragover={(event) => handleDragOver(event, file)}
-			ondrop={(event) => handleDrop(event, file)}
-		>
+		<!-- The row belongs to Table: each of its cells carries the file. -->
+		{@const carries = {
+			draggable: !isTrash,
+			ondragstart: (event: DragEvent) => handleDragStart(event, file),
+			ondragend: () => onfiledragend?.(),
+			ondragover: (event: DragEvent) => handleDragOver(event, file),
+			ondrop: (event: DragEvent) => handleDrop(event, file)
+		}}
+		<td class="ren-table-column--main" {...carries}>
 			<div class="ren-drive-file-list__name-content">
 				<Icon
 					icon={getFileIcon(file.type)}
@@ -115,17 +116,17 @@
 				{/if}
 			</div>
 		</td>
-		<td>
+		<td {...carries}>
 			<span class="ren-drive-file-list__meta"
 				>{getDriveTypeLabel(file.type, i18n.t)}</span
 			>
 		</td>
-		<td>
+		<td {...carries}>
 			<span class="ren-drive-file-list__meta">
 				{file.type === 'dir' ? '—' : formatFileSize(file.size)}
 			</span>
 		</td>
-		<td>
+		<td {...carries}>
 			<span class="ren-drive-file-list__meta"
 				>{formatDate
 					? formatDate(file.updated_at)
