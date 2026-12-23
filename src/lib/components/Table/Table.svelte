@@ -14,7 +14,7 @@
 	const SKELETON_ROWS = 3;
 	/** Menus and dialogs opened from a row live inside it, over everything else. */
 	const INTERACTIVE =
-		'.ren-table__td--select, button, a, label, input, select, textarea, summary, dialog, [popover], [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"])';
+		'.ren-table__select, button, a, label, input, select, textarea, summary, dialog, [popover], [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"])';
 
 	/** Whether an event started inside a nested control that owns it. */
 	function fromControl(event: Event): boolean {
@@ -208,11 +208,12 @@
 
 <div
 	class={[
-		'ren-table',
+		'ren-table ren-surface',
 		layout === 'fixed' && 'ren-table--layout-fixed',
 		compact && 'ren-table--compact',
 		stripe && 'ren-table--stripe',
-		hover && 'ren-table--hover',
+		(hover || primaryAction) && 'ren-table--hover',
+		primaryAction && 'ren-table--clickable',
 		className
 	]}
 >
@@ -233,158 +234,176 @@
 		</div>
 	{/if}
 
-	<div class="ren-table__panel" aria-busy={loading || undefined}>
-		<div class="ren-table__wrapper ren-edge-fade">
-			<table class="ren-table__content" aria-label={ariaLabel}>
-				{#if selectable || thead}
-					<thead class="ren-table__thead">
-						<tr>
+	<div class="ren-table__wrapper ren-edge-fade">
+		<table aria-label={ariaLabel} aria-busy={loading || undefined}>
+			{#if selectable || thead}
+				<thead>
+					<tr>
+						{#if selectable}
+							<th class="ren-table__select" scope="col">
+								<Checkbox
+									aria-label={i18n.t.tableSelectAll}
+									checked={pageSelected > 0 && pageSelected === rows.length}
+									indeterminate={pageSelected > 0 && pageSelected < rows.length}
+									size="sm"
+									disabled={loading || rows.length === 0}
+									onchange={toggleAll}
+								/>
+							</th>
+						{/if}
+						{@render thead?.()}
+					</tr>
+				</thead>
+			{/if}
+			<tbody>
+				{#if loading}
+					<!-- Skeleton rows render below the table, keeping column widths. -->
+				{:else if data}
+					{#each rows as item, index (identity(item))}
+						{@const checked = isSelected(item)}
+						<tr
+							class={checked ? 'ren-table__row--selected' : undefined}
+							tabindex={keyboardRows ? 0 : undefined}
+							onclick={(event) => {
+								if (!event.defaultPrevented && !fromControl(event)) {
+									onrowclick?.(item, index);
+								}
+							}}
+							ondblclick={(event) => {
+								if (!event.defaultPrevented && !fromControl(event)) {
+									onrowdblclick?.(item, index);
+								}
+							}}
+							oncontextmenu={(event) => handleContextMenu(event, item, index)}
+							onkeydown={(event) => handleRowKeydown(event, item, index)}
+						>
 							{#if selectable}
-								<th class="ren-table__th ren-table__th--select" scope="col">
+								<td class="ren-table__select">
 									<Checkbox
-										aria-label={i18n.t.tableSelectAll}
-										checked={pageSelected > 0 && pageSelected === rows.length}
-										indeterminate={pageSelected > 0 &&
-											pageSelected < rows.length}
+										aria-label={i18n.t.tableSelectRow(index + 1)}
+										{checked}
 										size="sm"
-										disabled={loading || rows.length === 0}
-										onchange={toggleAll}
+										onchange={(next) => toggleRow(item, next)}
 									/>
-								</th>
+								</td>
 							{/if}
-							{@render thead?.()}
+							{#if row}
+								{@render row({ row: item, index })}
+							{:else}
+								{#each Object.entries(item) as [field, cell] (field)}
+									{#if field !== 'id' && field !== 'key'}
+										<td>{cell}</td>
+									{/if}
+								{/each}
+							{/if}
 						</tr>
-					</thead>
+					{/each}
+				{:else}
+					{@render children?.()}
 				{/if}
-				<tbody class="ren-table__tbody">
-					{#if loading}
-						<!-- Skeleton rows render below the table, keeping column widths. -->
-					{:else if data}
-						{#each rows as item, index (identity(item))}
-							{@const checked = isSelected(item)}
-							<tr
-								class={[
-									'ren-table__row',
-									checked && 'ren-table__row--selected',
-									primaryAction && 'ren-table__row--clickable'
-								]}
-								tabindex={keyboardRows ? 0 : undefined}
-								onclick={(event) => {
-									if (!event.defaultPrevented && !fromControl(event)) {
-										onrowclick?.(item, index);
-									}
-								}}
-								ondblclick={(event) => {
-									if (!event.defaultPrevented && !fromControl(event)) {
-										onrowdblclick?.(item, index);
-									}
-								}}
-								oncontextmenu={(event) => handleContextMenu(event, item, index)}
-								onkeydown={(event) => handleRowKeydown(event, item, index)}
-							>
-								{#if selectable}
-									<td class="ren-table__td ren-table__td--select">
-										<Checkbox
-											aria-label={i18n.t.tableSelectRow(index + 1)}
-											{checked}
-											size="sm"
-											onchange={(next) => toggleRow(item, next)}
-										/>
-									</td>
-								{/if}
-								{#if row}
-									{@render row({ row: item, index })}
-								{:else}
-									{#each Object.entries(item) as [field, cell] (field)}
-										{#if field !== 'id' && field !== 'key'}
-											<td class="ren-table__td">{cell}</td>
-										{/if}
-									{/each}
-								{/if}
-							</tr>
-						{/each}
-					{:else}
-						{@render children?.()}
-					{/if}
-				</tbody>
-				{#if tfoot && !loading && !(data && total === 0)}
-					<tfoot class="ren-table__tfoot">
-						<tr>
-							{#if selectable}<td></td>{/if}
-							{@render tfoot()}
-						</tr>
-					</tfoot>
-				{/if}
-			</table>
-		</div>
-
-		{#if loading}
-			<div class="ren-table__loading" role="status">
-				<span class="ren-sr-only">{i18n.t.loading}</span>
-				{#each { length: SKELETON_ROWS }, index (index)}
-					<span class="ren-skeleton ren-skeleton--text" aria-hidden="true"
-					></span>
-				{/each}
-			</div>
-		{:else if data && total === 0}
-			<EmptyState
-				icon={searching ? Search : undefined}
-				title={searching
-					? (noResultsText ?? i18n.t.noResults)
-					: (noDataText ?? i18n.t.noData)}
-			/>
-		{/if}
-
-		{#if pagination && total > 0}
-			<div class="ren-table__footer">
-				<span class="ren-table__range">
-					{i18n.t.paginationRange(
-						(page - 1) * pageSize + 1,
-						Math.min(page * pageSize, total),
-						total
-					)}
-				</span>
-				{#if pages > 1}
-					<Pagination
-						{page}
-						{pages}
-						disabled={loading}
-						class="ren-table__pagination"
-						onpagechange={goTo}
-					/>
-				{/if}
-			</div>
-		{/if}
+			</tbody>
+			{#if tfoot && !loading && !(data && total === 0)}
+				<tfoot>
+					<tr>
+						{#if selectable}<td></td>{/if}
+						{@render tfoot()}
+					</tr>
+				</tfoot>
+			{/if}
+		</table>
 	</div>
+
+	{#if loading}
+		<div class="ren-table__loading" role="status">
+			<span class="ren-sr-only">{i18n.t.loading}</span>
+			{#each { length: rows.length || SKELETON_ROWS }, index (index)}
+				<span class="ren-skeleton ren-skeleton--text" aria-hidden="true"></span>
+			{/each}
+		</div>
+	{:else if data && total === 0}
+		<EmptyState
+			icon={searching ? Search : undefined}
+			title={searching
+				? (noResultsText ?? i18n.t.noResults)
+				: (noDataText ?? i18n.t.noData)}
+		/>
+	{/if}
+
+	{#if pagination && total > 0}
+		<div class="ren-table__footer">
+			<span class="ren-table__range">
+				{i18n.t.paginationRange(
+					(page - 1) * pageSize + 1,
+					Math.min(page * pageSize, total),
+					total
+				)}
+			</span>
+			{#if pages > 1}
+				<Pagination
+					{page}
+					{pages}
+					disabled={loading}
+					class="ren-table__pagination"
+					onpagechange={goTo}
+				/>
+			{/if}
+		</div>
+	{/if}
 </div>
 
 <style>
+	/* Names, rows and paging are one sheet of paper. Its corners are concentric: a
+	   row lies as far in as the paper is rounder than the row, and what it says
+	   falls on the line of a card. */
 	.ren-table {
 		--ren-table-column-main-width: 48%;
 		--ren-table-column-main-min-width: 10rem;
 		--ren-table-column-actions-width: 7.5rem;
 		--ren-table-column-compact-width: 6.25rem;
-		--ren-table-cell-padding: var(--ren-space-sm) var(--ren-space-md);
+		--ren-table-cell-padding: var(--ren-space-xs) var(--ren-space-sm);
+		--ren-table-row-height: calc(var(--ren-row-height) + var(--ren-space-md));
 		--ren-table-row-hover: var(--ren-color-hover);
-		--ren-table-row-selected: var(--ren-color-primary-bg);
-		display: flex;
-		flex-direction: column;
-		gap: var(--ren-space-sm);
+		--ren-table-row-selected: color-mix(
+			in srgb,
+			var(--ren-color-primary-bg) 60%,
+			transparent
+		);
+		--ren-table-rule: var(--ren-color-border-light);
+		--ren-table-inset: calc(
+			var(--ren-surface-radius) - var(--ren-radius-control)
+		);
+		--ren-table-line: calc(var(--ren-table-inset) + var(--ren-space-sm));
+		--ren-surface-bg: var(--ren-color-surface);
 		inline-size: 100%;
 		min-inline-size: 0;
 	}
 
 	.ren-table--compact {
-		--ren-table-cell-padding: var(--ren-space-xs) var(--ren-space-sm);
+		--ren-table-cell-padding: var(--ren-space-2xs) var(--ren-space-sm);
+		--ren-table-row-height: var(--ren-row-height);
 	}
 
-	/* Toolbar: wraps to a column on its own when space runs out. */
+	/* A card or a dialog is its paper: the names line up with the title. */
+	:global(:is(.ren-card, .ren-dialog)) .ren-table {
+		--ren-surface-bg: none;
+		--ren-surface-border: 0;
+		--ren-table-inset: 0px;
+		inline-size: calc(100% + 2 * var(--ren-space-sm));
+		margin-inline: calc(-1 * var(--ren-space-sm));
+	}
+
+	/* Toolbar: wraps on its own when space runs out. */
 	.ren-table__header {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--ren-space-sm);
+		padding: var(--ren-table-line) var(--ren-table-line) 0;
+	}
+
+	.ren-table__header > :global(.ren-heading) {
+		flex: 1 1 auto;
 	}
 
 	.ren-table__header :global(.ren-table__search) {
@@ -392,41 +411,25 @@
 		max-inline-size: var(--ren-centered-card-width-sm);
 	}
 
-	/* Names, rows and paging are one sheet of paper. */
-	.ren-table__panel {
-		overflow: hidden;
-		background: var(--ren-color-surface);
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: var(--ren-surface-radius);
-		box-shadow: var(--ren-shadow-sm);
-	}
-
-	/* Inside a card it is already on paper: only the line stays. */
-	:global(.ren-card) .ren-table__panel {
-		border-radius: var(--ren-radius-panel);
-		box-shadow: none;
-	}
-
 	/* Positioned, so hidden text in a far column stays inside the scroller. */
 	.ren-table__wrapper {
 		position: relative;
 		overflow-x: auto;
+		padding: var(--ren-table-inset);
 	}
 
-	.ren-table__content {
-		inline-size: 100%;
-		/* Collapsed borders are shared, half a pixel to each row. */
-		border-collapse: separate;
+	/* As wide as what it says: a value never breaks, the table scrolls. */
+	table {
+		inline-size: max-content;
+		min-inline-size: 100%;
 		border-spacing: 0;
-		font-size: var(--ren-font-size-sm);
 		font-variant-numeric: tabular-nums;
 		line-height: var(--ren-line-height-snug);
 	}
 
-	.ren-table--layout-fixed .ren-table__content {
+	.ren-table--layout-fixed table {
 		table-layout: fixed;
-		/* Honor column minimums; the wrapper scrolls past 100%. */
-		min-inline-size: max(100%, min-content);
+		inline-size: 100%;
 	}
 
 	.ren-table--layout-fixed :global(.ren-table-column--main) {
@@ -442,100 +445,113 @@
 		inline-size: var(--ren-table-column-compact-width);
 	}
 
-	.ren-table__thead {
-		background: var(--ren-color-surface-inset);
-	}
-
-	.ren-table__th,
-	.ren-table__thead :global(th) {
-		block-size: var(--ren-control-height-md);
+	/* What is read is ruled, like a list; the light behind a row is rounded. */
+	table :global(td),
+	table :global(th) {
+		block-size: var(--ren-table-row-height);
 		padding: var(--ren-table-cell-padding);
-		padding-block: 0;
-		color: var(--ren-color-text-muted);
-		font-weight: var(--ren-font-weight-medium);
-		text-align: start;
-		white-space: nowrap;
+		background: linear-gradient(var(--ren-table-rule) 0 0) top / 100%
+			var(--ren-border-width-thin) no-repeat var(--ren-table-light, transparent);
 	}
 
-	.ren-table__td,
-	.ren-table__tbody :global(td),
-	.ren-table__tfoot :global(td) {
-		padding: var(--ren-table-cell-padding);
-		vertical-align: middle;
+	tbody > :global(tr) {
+		border-radius: var(--ren-radius-control);
 	}
 
-	.ren-table__tfoot {
-		background: var(--ren-color-surface-inset);
+	table :global(td:first-child),
+	table :global(th:first-child) {
+		border-start-start-radius: var(--ren-radius-control);
+		border-end-start-radius: var(--ren-radius-control);
+	}
+
+	table :global(td:last-child) {
+		border-start-end-radius: var(--ren-radius-control);
+		border-end-end-radius: var(--ren-radius-control);
+	}
+
+	thead,
+	tbody:first-child > :global(tr:first-child),
+	.ren-table--stripe {
+		--ren-table-rule: transparent;
+	}
+
+	tfoot {
+		--ren-table-rule: var(--ren-color-border-strong);
 		font-weight: var(--ren-font-weight-semibold);
 	}
 
-	/* A name and its detail: <td>Name<small>detail</small></td>. */
-	.ren-table__tbody :global(td > small) {
-		display: block;
+	.ren-table--stripe tbody > :global(tr:nth-child(even)) {
+		--ren-table-light: color-mix(
+			in srgb,
+			var(--ren-color-hover) 50%,
+			transparent
+		);
 	}
 
-	.ren-table__tbody :global(:is(td:has(> small), td > a:not([class]))) {
+	.ren-table--hover tbody > :global(tr:hover) {
+		--ren-table-light: var(--ren-table-row-hover);
+	}
+
+	.ren-table tbody > .ren-table__row--selected {
+		--ren-table-light: var(--ren-table-row-selected);
+	}
+
+	.ren-table--clickable tbody > :global(tr) {
+		cursor: pointer;
+	}
+
+	/* A th inherits this one, and a text utility still wins over it. */
+	thead {
+		text-align: left;
+	}
+
+	thead :global(th) {
+		block-size: var(--ren-row-height);
+		padding-block: 0;
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-xs);
 		font-weight: var(--ren-font-weight-medium);
 	}
 
-	/* A column of names that lead somewhere reads as names. */
-	.ren-table__tbody :global(td > a:not([class])) {
-		color: inherit;
+	/* Only prose wraps, before it takes over the table. */
+	tbody :global(td:not(:has(button, input))) {
+		max-inline-size: clamp(
+			var(--ren-min-width-lg),
+			20vw,
+			var(--ren-max-width-sm)
+		);
 	}
 
-	.ren-table__tbody :global(td > a:not([class]):not(:hover)) {
+	/* A name and its detail: <td>Name<small>detail</small></td>. */
+	tbody :global(td > small) {
+		display: block;
+	}
+
+	/* A column of names that lead somewhere reads as names. */
+	tbody :global(td:has(> small)),
+	tbody :global(td > a:not([class])) {
+		color: inherit;
+		font-weight: var(--ren-font-weight-medium);
+	}
+
+	tbody :global(td > a:not([class]):not(:hover)) {
 		text-decoration-color: transparent;
 	}
 
-	.ren-table__th--select,
-	.ren-table__td--select {
+	.ren-table__select {
 		inline-size: var(--ren-space-2xl);
 		padding-inline-end: 0;
 	}
 
-	.ren-table__th--select > :global(*),
-	.ren-table__td--select > :global(*) {
+	.ren-table__select > :global(label) {
 		display: flex;
-	}
-
-	/* A hairline above each row, so the last one never doubles the edge. */
-	.ren-table__tbody > :global(tr > *) {
-		border-block-start: var(--ren-border-width-thin) solid
-			var(--ren-color-border-light);
-	}
-
-	.ren-table__content
-		> .ren-table__tbody:first-child
-		> :global(:first-child > *) {
-		border-block-start: 0;
-	}
-
-	.ren-table__row {
-		transition: background-color var(--ren-duration-fast)
-			var(--ren-easing-default);
-	}
-
-	.ren-table--stripe .ren-table__row:nth-child(even) {
-		background: color-mix(in srgb, var(--ren-color-hover) 50%, transparent);
-	}
-
-	.ren-table__row--clickable {
-		cursor: pointer;
-	}
-
-	.ren-table .ren-table__row--clickable:hover,
-	.ren-table--hover .ren-table__row:hover {
-		background: var(--ren-table-row-hover);
-	}
-
-	.ren-table .ren-table__row.ren-table__row--selected {
-		background: var(--ren-table-row-selected);
 	}
 
 	.ren-table__loading {
 		display: grid;
-		gap: var(--ren-space-md);
-		padding: var(--ren-space-md);
+		grid-auto-rows: var(--ren-table-row-height);
+		align-items: center;
+		padding: 0 var(--ren-table-line) var(--ren-table-inset);
 	}
 
 	/* Range on the start edge, pages on the end edge; wraps naturally. */
@@ -545,9 +561,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--ren-space-xs) var(--ren-space-md);
-		padding: var(--ren-space-xs) var(--ren-space-md);
-		border-block-start: var(--ren-border-width-thin) solid
-			var(--ren-color-border-light);
+		padding: 0 var(--ren-table-line) var(--ren-table-line);
 	}
 
 	.ren-table__range {

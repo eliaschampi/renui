@@ -19,7 +19,7 @@
 			auto-fit,
 			minmax(min(100%, var(--ren-facts-min, var(--ren-min-width-sm))), 1fr)
 		);
-		gap: var(--ren-space-sm);
+		gap: var(--ren-space-lg);
 	}
 
 	/* Leave room for the tile alongside the value. An explicit min still wins. */

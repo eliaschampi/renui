@@ -51,28 +51,21 @@
 
 <style>
 	.ren-avatar-group {
-		--ren-avatar-group-overlap: calc(var(--ren-avatar-size) * -0.25);
+		--ren-avatar-group-overlap: calc(var(--ren-avatar-size) / 8);
 		display: inline-flex;
 		align-items: center;
 	}
 
-	/* Spread slightly on hover so faces read individually. */
-	@media (hover: hover) {
-		.ren-avatar-group:hover {
-			--ren-avatar-group-overlap: calc(var(--ren-avatar-size) * -0.1);
-		}
-	}
-
-	.ren-avatar-group > :global(*) {
-		/* The ring matches the surface behind the stack; override per context. */
-		box-shadow: 0 0 0 var(--ren-border-width-thick)
-			var(--ren-avatar-group-ring, var(--ren-color-surface));
-		transition: margin-inline-start var(--ren-duration-base)
-			var(--ren-easing-default);
-	}
-
-	.ren-avatar-group > :global(:not(:first-child)) {
-		margin-inline-start: var(--ren-avatar-group-overlap);
+	/* Each one is cut where the next begins, so the ring between them is the
+	   ground itself: paper, a tinted row or a photo. */
+	.ren-avatar-group > :global(span:not(:last-child)) {
+		margin-inline-end: calc(-1 * var(--ren-avatar-group-overlap));
+		mask: radial-gradient(
+			circle calc(var(--ren-avatar-size) / 2 + var(--ren-border-width-thick)) at
+				calc(150% - var(--ren-avatar-group-overlap)),
+			transparent 98%,
+			#000
+		);
 	}
 
 	.ren-avatar-group__more {

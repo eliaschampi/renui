@@ -82,6 +82,7 @@
 	{@const outside = target < 1 || target > total}
 	<Button
 		variant="ghost"
+		color="secondary"
 		{size}
 		icon={rel === 'prev' ? ChevronLeft : ChevronRight}
 		iconAfter={rel === 'next'}
@@ -113,6 +114,7 @@
 				{#if item}
 					<Button
 						variant={item === current ? 'flat' : 'ghost'}
+						color={item === current ? 'primary' : 'secondary'}
 						{size}
 						{disabled}
 						href={href?.(item)}
