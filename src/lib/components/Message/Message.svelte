@@ -144,7 +144,9 @@
 		border-start-end-radius: var(--ren-radius-xs);
 	}
 
+	/* A solid ground of its own: a button in it is paper again. */
 	.ren-message--filled .ren-message__bubble {
+		--ren-key-bg: var(--ren-color-surface-elevated);
 		color: var(--ren-control-foreground);
 		background: var(--ren-control-solid);
 	}

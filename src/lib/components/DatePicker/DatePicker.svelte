@@ -240,4 +240,8 @@
 		max-block-size: none;
 		padding: var(--ren-space-sm);
 	}
+
+	.ren-date-picker__surface > :global(.ren-calendar) {
+		inline-size: 100%;
+	}
 </style>

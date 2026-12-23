@@ -77,17 +77,16 @@
 	data={files}
 	rowKey={getRowKey}
 	selected={selectedRows}
-	layout="fixed"
 	hover
 	onrowclick={onfileclick}
 	onrowdblclick={onfiledblclick}
 	onrowcontextmenu={onfilecontextmenu}
 >
 	{#snippet thead()}
-		<th class="ren-table-column--main">{i18n.t.driveColumnName}</th>
-		<th class="ren-table-column--compact">{i18n.t.driveColumnType}</th>
-		<th class="ren-table-column--compact">{i18n.t.driveColumnSize}</th>
-		<th class="ren-table-column--compact">{i18n.t.driveColumnModified}</th>
+		<th>{i18n.t.driveColumnName}</th>
+		<th>{i18n.t.driveColumnType}</th>
+		<th>{i18n.t.driveColumnSize}</th>
+		<th>{i18n.t.driveColumnModified}</th>
 	{/snippet}
 
 	{#snippet row({ row })}
@@ -101,7 +100,7 @@
 			ondragover: (event: DragEvent) => handleDragOver(event, file),
 			ondrop: (event: DragEvent) => handleDrop(event, file)
 		}}
-		<td class="ren-table-column--main" {...carries}>
+		<td {...carries}>
 			<div class="ren-drive-file-list__name-content">
 				<Icon
 					icon={getFileIcon(file.type)}
