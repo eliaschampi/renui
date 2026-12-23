@@ -56,16 +56,24 @@ const GONE = {
 	SidebarProps: SHELL,
 	SidebarItemProps: SHELL,
 	NavbarProps: SHELL,
+	// Gone since 2.2, which an app on an older lock has not seen yet.
+	DateRangeFilter: 'use <DatePicker range bind:start bind:end>',
+	DateRangeFilterProps: 'use DatePickerProps',
 	portal: 'a popover or a <dialog> lies above the page without moving in it',
 	InfoItemLayout: 'a Fact has one layout'
 };
 
 const TITLE = { subtitle: 'description', iconColor: 'color', color: null };
 
+/** What hides the button of a dialog is its work, when `persistent` is not. */
+const worksApart = (written) =>
+	written('hideClose') && written('hideClose') !== written('persistent');
+
 /**
  * Props by component, as 2.x names both. `to` renames a prop, or drops one that
  * does nothing now; `was` writes out a default that changed; `now` lists values
- * that became the default; `also` is what is left to do by hand.
+ * that became the default; `also` is what is left to do by hand, and `ask` what
+ * a prop leaves to do.
  */
 const PROPS = {
 	PageHeader: {
@@ -98,13 +106,20 @@ const PROPS = {
 	Chip: { was: { size: '"md"' }, now: { size: ['sm'] } },
 	EmptyState: { to: { iconColor: 'color' }, now: { iconColor: ['muted'] } },
 	Button: { now: { variant: ['gradient'] } },
-	SegmentedControl: { to: { iconOnly: null } },
+	SegmentedControl: {
+		to: { iconOnly: null },
+		ask: {
+			iconOnly:
+				'leave out the `label` of its options and give each an `ariaLabel`'
+		}
+	},
 	Dialog: {
 		to: {
 			scrollable: null,
 			// What held a dialog while it worked took three props; `busy` is one.
-			persistent: (literal) => (literal === undefined ? 'busy' : 'persistent'),
-			hideClose: null,
+			persistent: (literal, written) =>
+				literal === undefined && !worksApart(written) ? 'busy' : 'persistent',
+			hideClose: (literal, written) => (worksApart(written) ? 'busy' : null),
 			closeOnEscape: null,
 			closeLabel: null
 		}
@@ -119,7 +134,14 @@ const PROPS = {
 			class: null,
 			onclose: null
 		},
-		also: 'it lays out both columns and draws its own button: the filters go in `sidebar` and the page inside'
+		also: 'it lays out both columns, draws its own button and has no `drawer`: the filters go in `sidebar` and the page inside'
+	},
+	DriveSidebar: { to: { closable: null, onclose: null } },
+	DriveFileUploader: {
+		ask: {
+			onupload:
+				'it gets `report(percent)` after the file, where a second parameter of yours would take it'
+		}
 	},
 	Progress: { to: { striped: null } },
 	SidebarHeader: {
@@ -139,9 +161,9 @@ const PROPS = {
 const TOKENS = {
 	'--ren-border-width-base': '--ren-border-width-thin',
 	'--ren-color-background': '--ren-color-canvas',
-	'--ren-color-control-border': '--ren-color-border-strong',
-	'--ren-color-control-fill': '--ren-color-surface',
-	'--ren-color-control-hover-fill': '--ren-color-surface',
+	'--ren-color-control-border': '--ren-color-edge',
+	'--ren-color-control-fill': '--ren-color-surface-inset',
+	'--ren-color-control-hover-fill': '--ren-color-background-secondary',
 	'--ren-color-placeholder': '--ren-color-text-muted',
 	'--ren-color-surface-card': '--ren-color-surface',
 	'--ren-color-surface-overlay': '--ren-color-surface-raised',
@@ -162,6 +184,7 @@ const CLASSES = {
 	'ren-dashboard-overview-grid': 'ren-grid ren-grid--aside',
 	'ren-flex--between': 'ren-justify--between',
 	'ren-form-action-row': 'ren-field-row',
+	'ren-form-action-row--toolbar': null,
 	'ren-grid--identity-split': 'ren-grid--columns-2-lg',
 	'ren-inline-filters': 'ren-field-row',
 	'ren-inline-filters--compact': null,
@@ -190,6 +213,7 @@ const HINTS = {
 	'--ren-color-border-interactive': 'use --ren-color-border-strong',
 	'--ren-control-focus-shadow': FOCUS,
 	'--ren-easing-bounce': 'use --ren-easing-spring',
+	'--ren-elevation-rim': 'leave it out of the shadow, which it voids',
 	'--ren-focus-ring': FOCUS,
 	'--ren-focus-ring-offset': FOCUS,
 	'--ren-layout-sidebar-min-width': SIDE,
@@ -205,6 +229,8 @@ const HINTS = {
 	'ren-dashboard-layout': SHELL,
 	'ren-filter-summary':
 		'use <Card lit eyebrow title description>, with its chips in `actions`',
+	'ren-field-label':
+		'a field has its name inside; where none fits, give it an aria-label',
 	'ren-form-action-row__': 'remove it: a field in a ren-field-row sizes itself',
 	'ren-inline-filters__': 'remove it: a field in a ren-field-row sizes itself',
 	'ren-item-list': ROWS,
@@ -228,7 +254,7 @@ const HINTS = {
 	'ren-search-panel': 'use <Card title description>',
 	'ren-section-toolbar': 'use <Heading level={2} title description>',
 	'ren-selected-panel': 'use a Card',
-	'ren-sidebar--': SHELL,
+	'ren-sidebar-': SHELL,
 	'ren-toolbar-field':
 		'remove it: a field sizes itself in a ren-field-row and in `actions`',
 	'ren-total-box': 'use the tfoot of the Table',
@@ -565,8 +591,14 @@ function rewrite(file, source) {
 	}
 
 	function component(node) {
-		const { to, was, now = {}, also } = PROPS[origin.get(node.name)];
+		const { to, was, now = {}, also, ask } = PROPS[origin.get(node.name)];
 		const { attributes } = node;
+		/** The expression a prop is given, as it is written. */
+		const written = (name) => {
+			const { expression } =
+				attributes.find((attribute) => attribute.name === name)?.value ?? {};
+			return expression && code.slice(expression.start, expression.end);
+		};
 		if (also) note('manual', `${node.name}: ${also}`, place(node));
 		if (renamed.has(node.name)) rename(node, renamed.get(node.name));
 		if (
@@ -591,7 +623,9 @@ function rewrite(file, source) {
 			const { name, start, end } = attribute;
 			const literal = literalOf(attribute);
 			const rule = to?.[name];
-			const next = typeof rule === 'function' ? rule(literal) : rule;
+			const next = typeof rule === 'function' ? rule(literal, written) : rule;
+			if (ask?.[name])
+				note('manual', `${node.name} ${name}: ${ask[name]}`, place(attribute));
 			if (now[name]?.includes(literal) || next === null) replace(from, end, '');
 			else if (next && next !== name) {
 				const bind = attribute.type === 'BindDirective' ? 'bind:' : '';
@@ -766,7 +800,13 @@ function checkNames(file, source) {
 		const isPath = /^\.(?:css|svelte|[cm]?[jt]s)\b/.test(
 			text.slice(index + name.length)
 		);
-		if (isPath || isKnown(known.classes, name)) continue;
+		// Still there in a dry run; a selector stays for a person to see.
+		const goes =
+			migrating &&
+			name in CLASSES &&
+			text[index - 1] !== '.' &&
+			!file.endsWith('.css');
+		if (isPath || goes || isKnown(known.classes, name)) continue;
 		const what = `RenUI has no class ${name}${hint(name)}`;
 		if (hint(name)) note('manual', what, placeIn(file, text, index));
 		else if (markup) note('info', what, placeIn(file, text, index));
@@ -779,6 +819,12 @@ function checkNames(file, source) {
 				placeIn(file, text, index)
 			);
 	if (!migrating) return;
+	for (const { index } of text.matchAll(/\[role=["']?dialog["']?\]/g))
+		note(
+			'manual',
+			'a Dialog is a native <dialog> with no role written: select `dialog`',
+			placeIn(file, text, index)
+		);
 	for (const { index } of text.matchAll(/(?<![\w.-])\d*\.?\d+rem\b/g))
 		if (
 			!/@media|@container|matchMedia/.test(

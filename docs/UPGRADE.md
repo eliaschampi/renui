@@ -101,7 +101,7 @@ Where the header switches something, such as the company or the branch, it is th
 
 **The account menu.** A `Person` as the first thing in the `content` of a `Dropdown`, then its `DropdownItem`s.
 
-**A page with a side.** `PageSidebar` holds both columns, and on a phone draws the button that opens the side in a drawer. Remove the two-column classes, the button in the heading and, unless something else opens it, the state.
+**A page with a side.** `PageSidebar` holds both columns, and on a phone draws the button that opens the side in a drawer. Remove the two-column classes, the button in the heading and, unless something else opens it, the state. The side is the drawer: there is no `drawer` snippet, and a `DriveSidebar` in it has no `closable` or `onclose`.
 
 ```svelte
 <PageSidebar title="Payment filters" bind:open={filtersOpen}>
@@ -148,7 +148,7 @@ With a face it is a `Person` (`name`, `description`, `src`, `href`, `size="sm"` 
 
 **A total** (`ren-total-box`). The `tfoot` snippet of the `Table` it sums up.
 
-**A dialog that works.** `persistent`, `hideClose` and `closeOnEscape` with the same flag are `busy`: nothing closes the dialog until it is done. `persistent` alone keeps a draft: only its buttons close it, not Escape or a press outside.
+**A dialog that works.** `persistent`, `hideClose` and `closeOnEscape` with the same flag are `busy`: nothing closes the dialog until it is done. `persistent` alone keeps a draft: only its buttons close it, not Escape or a press outside. A dialog that does both takes both: `persistent={draft} busy={saving}`.
 
 **The brand.** The default colors changed. To keep those of 2.x, declare the seeds the codemod prints:
 
@@ -183,6 +183,8 @@ The canvas and the ink still follow the primary seed.
 
 - A custom trigger of `Dropdown` has to put its props on a native `<button>` (`Button` and `SidebarHeader` do): the browser opens the menu through `popovertarget`.
 - `Context onopen` receives the event and the data of what was pressed.
+- `onupload` of `DriveFileUploader` receives `report(percent)` after the file. A function of yours with an optional second parameter, such as a name, takes the report for it: pass `(file) => upload(file)`.
+- A `Dialog` is a native `<dialog>` at the end of the body, with no `role` written: in scripts and tests select `dialog`, not `[role="dialog"]`, which finds nothing and says nothing.
 - `Select` and `DatePicker` can be cleared unless they are `required`; `clearable={false}` still decides.
 - `Collapse` is a `<details>`: those that share a `name` close each other, and find-in-page opens them.
 - `Card` is `spaced` by default and `Chip` is `sm`. The codemod writes out `spaced={false}` and `size="md"` where an app relied on the old defaults: look at each and drop it where the new one reads better.

@@ -145,6 +145,26 @@ describe('migrate-3.0', () => {
 `);
 	});
 
+	it('keeps a draft apart from the work that hides its button', () => {
+		expect(
+			migrated(`<script>
+	import { Dialog } from '@renui/svelte';
+</script>
+
+<Dialog persistent={draft || saving} hideClose={saving} closeOnEscape={!draft && !saving} />
+<Dialog persistent hideClose={saving} />
+<Dialog hideClose={saving} />
+`)
+		).toBe(`<script>
+	import { Dialog } from '@renui/svelte';
+</script>
+
+<Dialog persistent={draft || saving} busy={saving} />
+<Dialog persistent busy={saving} />
+<Dialog busy={saving} />
+`);
+	});
+
 	it('gives classes and tokens their successor, and drops what says nothing', () => {
 		expect(
 			migrated(`<script>
@@ -174,6 +194,45 @@ describe('migrate-3.0', () => {
 <style>
 	p { background: var(--ren-color-canvas); }
 </style>
+`);
+	});
+
+	it('gives a control of the app the ground of a field', () => {
+		expect(
+			migrated(`<select></select>
+
+<style>
+	select {
+		background: var(--ren-color-control-fill);
+		border: 1px solid var(--ren-color-control-border);
+	}
+	select:hover { background: var(--ren-color-control-hover-fill); }
+</style>
+`)
+		).toBe(`<select></select>
+
+<style>
+	select {
+		background: var(--ren-color-surface-inset);
+		border: 1px solid var(--ren-color-edge);
+	}
+	select:hover { background: var(--ren-color-background-secondary); }
+</style>
+`);
+	});
+
+	it('does not report in a dry run what it rewrites', () => {
+		const app = createApp({
+			'src/Page.svelte': `<p class="ren-margin--none">One</p>
+<div class="ren-form-action-row ren-form-action-row--toolbar"></div>
+`
+		});
+		const dry = app.migrate();
+		expect(dry.stdout).not.toContain('RenUI has no class');
+		expect(dry.status, dry.stdout).toBe(0);
+		expect(app.migrate('--write').status).toBe(0);
+		expect(app.read('src/Page.svelte')).toBe(`<p>One</p>
+<div class="ren-field-row"></div>
 `);
 	});
 
@@ -280,6 +339,45 @@ describe('migrate-3.0', () => {
 		expect(app.read('src/Page.svelte')).toContain(
 			'<PageSidebar bind:open={mobileOpen} title={mobileTitle} />'
 		);
+	});
+
+	it('says what goes with a prop, a snippet or a role', () => {
+		const app = createApp({
+			'src/lib/components/index.ts': "export * from '@renui/svelte';\n",
+			'src/Page.svelte': `<script>
+	import {
+		DateRangeFilter,
+		DriveFileUploader,
+		DriveSidebar,
+		PageSidebar,
+		SegmentedControl
+	} from '$lib/components';
+
+	const inDialog = (node) => node.closest('[role="dialog"]');
+</script>
+
+<DateRangeFilter bind:fromValue bind:toValue />
+<SegmentedControl {options} iconOnly />
+<DriveFileUploader onupload={upload} />
+<PageSidebar>
+	{#snippet drawer()}<DriveSidebar {menu} closable onclose={close} />{/snippet}
+</PageSidebar>
+`
+		});
+		const { status, stdout } = app.migrate('--write');
+		expect(status).toBe(1);
+		for (const line of [
+			'error: DateRangeFilter is gone: use <DatePicker range',
+			'manual: SegmentedControl iconOnly: leave out the `label` of its options',
+			'src/Page.svelte:14',
+			'manual: DriveFileUploader onupload: it gets `report(percent)`',
+			'src/Page.svelte:15',
+			'draws its own button and has no `drawer`',
+			'manual: a Dialog is a native <dialog> with no role written: select `dialog`',
+			'src/Page.svelte:10'
+		])
+			expect(stdout).toContain(line);
+		expect(app.read('src/Page.svelte')).toContain('<DriveSidebar {menu} />');
 	});
 
 	it('stops at a utility that is gone and names what replaces it', () => {
