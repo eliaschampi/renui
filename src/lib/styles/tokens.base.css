@@ -41,52 +41,34 @@
 		--ren-color-canvas: oklch(96% 0.011 76.6);
 		--ren-color-neutral: oklch(23.3% 0.01 39.3);
 
-		/* Brightest an accent may be as text: 4.5:1 on every light surface. */
+		/* An accent is its seed, dimmed until it reads 4.5:1 as text on every light
+		   surface: this is the brightest it may be. */
 		--ren-accent-luminance: 0.135;
+		--ren-accent-recipe: xyz-d65
+			calc(x * min(1, var(--ren-accent-luminance) / y))
+			calc(y * min(1, var(--ren-accent-luminance) / y))
+			calc(z * min(1, var(--ren-accent-luminance) / y));
 		--ren-color-primary: color(
-			from var(--ren-brand-primary) xyz-d65
-				calc(x * min(1, var(--ren-accent-luminance) / y))
-				calc(y * min(1, var(--ren-accent-luminance) / y))
-				calc(z * min(1, var(--ren-accent-luminance) / y))
+			from var(--ren-brand-primary) var(--ren-accent-recipe)
 		);
 		--ren-color-secondary: color(
-			from var(--ren-brand-secondary) xyz-d65
-				calc(x * min(1, var(--ren-accent-luminance) / y))
-				calc(y * min(1, var(--ren-accent-luminance) / y))
-				calc(z * min(1, var(--ren-accent-luminance) / y))
+			from var(--ren-brand-secondary) var(--ren-accent-recipe)
 		);
 		--ren-color-success: color(
-			from var(--ren-status-success) xyz-d65
-				calc(x * min(1, var(--ren-accent-luminance) / y))
-				calc(y * min(1, var(--ren-accent-luminance) / y))
-				calc(z * min(1, var(--ren-accent-luminance) / y))
+			from var(--ren-status-success) var(--ren-accent-recipe)
 		);
 		--ren-color-warning: color(
-			from var(--ren-status-warning) xyz-d65
-				calc(x * min(1, var(--ren-accent-luminance) / y))
-				calc(y * min(1, var(--ren-accent-luminance) / y))
-				calc(z * min(1, var(--ren-accent-luminance) / y))
+			from var(--ren-status-warning) var(--ren-accent-recipe)
 		);
 		--ren-color-danger: color(
-			from var(--ren-status-danger) xyz-d65
-				calc(x * min(1, var(--ren-accent-luminance) / y))
-				calc(y * min(1, var(--ren-accent-luminance) / y))
-				calc(z * min(1, var(--ren-accent-luminance) / y))
+			from var(--ren-status-danger) var(--ren-accent-recipe)
 		);
 		--ren-color-info: color(
-			from var(--ren-status-info) xyz-d65
-				calc(x * min(1, var(--ren-accent-luminance) / y))
-				calc(y * min(1, var(--ren-accent-luminance) / y))
-				calc(z * min(1, var(--ren-accent-luminance) / y))
+			from var(--ren-status-info) var(--ren-accent-recipe)
 		);
 
-		/* Solid fills keep the seed itself. */
-		--ren-color-primary-solid: var(--ren-brand-primary);
-		--ren-color-secondary-solid: var(--ren-brand-secondary);
-		--ren-color-success-solid: var(--ren-status-success);
-		--ren-color-warning-solid: var(--ren-status-warning);
-		--ren-color-danger-solid: var(--ren-status-danger);
-		--ren-color-info-solid: var(--ren-status-info);
+		/* Lowest lightness of a solid fill. By day it is the seed itself. */
+		--ren-solid-lightness: 0;
 
 		/* "lightness chroma" of each tone role; .ren-tone keeps only the hue of its
 		   accent. soft = tinted container, strong = its hover, pressed or selected
@@ -126,80 +108,30 @@
 			from var(--ren-brand-primary) 97% min(c, 0.003) h
 		);
 
-		/* How much of the seed stays when an accent is lifted for a dark surface. */
-		--ren-dark-accent-mix: 70%;
+		/* An accent is its seed, three parts in ten of the way to white and never
+		   under the lightness that reads on a dark surface. */
+		--ren-accent-recipe: max(0.7, l * 0.7 + 0.3) calc(c * 0.7) h;
 		--ren-color-primary: oklch(
-			from
-				color-mix(
-					in oklch,
-					var(--ren-brand-primary) var(--ren-dark-accent-mix),
-					var(--ren-color-white)
-				)
-				max(l, 0.7) c h
+			from var(--ren-brand-primary) var(--ren-accent-recipe)
 		);
 		--ren-color-secondary: oklch(
-			from
-				color-mix(
-					in oklch,
-					var(--ren-brand-secondary) var(--ren-dark-accent-mix),
-					var(--ren-color-white)
-				)
-				max(l, 0.7) c h
+			from var(--ren-brand-secondary) var(--ren-accent-recipe)
 		);
 		--ren-color-success: oklch(
-			from
-				color-mix(
-					in oklch,
-					var(--ren-status-success) var(--ren-dark-accent-mix),
-					var(--ren-color-white)
-				)
-				max(l, 0.7) c h
+			from var(--ren-status-success) var(--ren-accent-recipe)
 		);
 		--ren-color-warning: oklch(
-			from
-				color-mix(
-					in oklch,
-					var(--ren-status-warning) var(--ren-dark-accent-mix),
-					var(--ren-color-white)
-				)
-				max(l, 0.7) c h
+			from var(--ren-status-warning) var(--ren-accent-recipe)
 		);
 		--ren-color-danger: oklch(
-			from
-				color-mix(
-					in oklch,
-					var(--ren-status-danger) var(--ren-dark-accent-mix),
-					var(--ren-color-white)
-				)
-				max(l, 0.7) c h
+			from var(--ren-status-danger) var(--ren-accent-recipe)
 		);
 		--ren-color-info: oklch(
-			from
-				color-mix(
-					in oklch,
-					var(--ren-status-info) var(--ren-dark-accent-mix),
-					var(--ren-color-white)
-				)
-				max(l, 0.7) c h
+			from var(--ren-status-info) var(--ren-accent-recipe)
 		);
 
 		/* A near-black brand rises just enough to be seen. */
-		--ren-color-primary-solid: oklch(
-			from var(--ren-brand-primary) max(l, 0.46) c h
-		);
-		--ren-color-secondary-solid: oklch(
-			from var(--ren-brand-secondary) max(l, 0.46) c h
-		);
-		--ren-color-success-solid: oklch(
-			from var(--ren-status-success) max(l, 0.46) c h
-		);
-		--ren-color-warning-solid: oklch(
-			from var(--ren-status-warning) max(l, 0.46) c h
-		);
-		--ren-color-danger-solid: oklch(
-			from var(--ren-status-danger) max(l, 0.46) c h
-		);
-		--ren-color-info-solid: oklch(from var(--ren-status-info) max(l, 0.46) c h);
+		--ren-solid-lightness: 0.46;
 
 		--ren-tone-soft-lc: 28% min(c, 0.06, max(0, (c - 0.02) * 100));
 		--ren-tone-strong-lc: 34% min(c, 0.085, max(0, (c - 0.02) * 100));
@@ -252,43 +184,48 @@
 			var(--ren-color-surface)
 		);
 
-		/* Text on a solid fill: white below the luminance where both read alike,
-		   black above it, so the pair never drops under 4.58:1. */
+		/* Solid fills, and the text on them: white below the luminance where both
+		   read alike, black above it, so the pair never drops under 4.58:1. */
+		--ren-solid-recipe: max(l, var(--ren-solid-lightness)) c h;
+		--ren-foreground-recipe: xyz-d65
+			calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
+			clamp(0, (0.1791 - y) * 1e4, 1)
+			calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1));
+		--ren-color-primary-solid: oklch(
+			from var(--ren-brand-primary) var(--ren-solid-recipe)
+		);
 		--ren-color-primary-foreground: color(
-			from var(--ren-color-primary-solid) xyz-d65
-				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
-				clamp(0, (0.1791 - y) * 1e4, 1)
-				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+			from var(--ren-color-primary-solid) var(--ren-foreground-recipe)
+		);
+		--ren-color-secondary-solid: oklch(
+			from var(--ren-brand-secondary) var(--ren-solid-recipe)
 		);
 		--ren-color-secondary-foreground: color(
-			from var(--ren-color-secondary-solid) xyz-d65
-				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
-				clamp(0, (0.1791 - y) * 1e4, 1)
-				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+			from var(--ren-color-secondary-solid) var(--ren-foreground-recipe)
+		);
+		--ren-color-success-solid: oklch(
+			from var(--ren-status-success) var(--ren-solid-recipe)
 		);
 		--ren-color-success-foreground: color(
-			from var(--ren-color-success-solid) xyz-d65
-				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
-				clamp(0, (0.1791 - y) * 1e4, 1)
-				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+			from var(--ren-color-success-solid) var(--ren-foreground-recipe)
+		);
+		--ren-color-warning-solid: oklch(
+			from var(--ren-status-warning) var(--ren-solid-recipe)
 		);
 		--ren-color-warning-foreground: color(
-			from var(--ren-color-warning-solid) xyz-d65
-				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
-				clamp(0, (0.1791 - y) * 1e4, 1)
-				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+			from var(--ren-color-warning-solid) var(--ren-foreground-recipe)
+		);
+		--ren-color-danger-solid: oklch(
+			from var(--ren-status-danger) var(--ren-solid-recipe)
 		);
 		--ren-color-danger-foreground: color(
-			from var(--ren-color-danger-solid) xyz-d65
-				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
-				clamp(0, (0.1791 - y) * 1e4, 1)
-				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+			from var(--ren-color-danger-solid) var(--ren-foreground-recipe)
+		);
+		--ren-color-info-solid: oklch(
+			from var(--ren-status-info) var(--ren-solid-recipe)
 		);
 		--ren-color-info-foreground: color(
-			from var(--ren-color-info-solid) xyz-d65
-				calc(0.9505 * clamp(0, (0.1791 - y) * 1e4, 1))
-				clamp(0, (0.1791 - y) * 1e4, 1)
-				calc(1.089 * clamp(0, (0.1791 - y) * 1e4, 1))
+			from var(--ren-color-info-solid) var(--ren-foreground-recipe)
 		);
 
 		/* Surfaces. A recess is the canvas with a little ink. */
