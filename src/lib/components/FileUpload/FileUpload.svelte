@@ -1,5 +1,6 @@
 <script module lang="ts">
 	import * as en from '../../i18n/en';
+	import type { FileUploadStatus } from './types';
 
 	const COPY = {
 		fileUploadTitle: en.fileUploadTitle,
@@ -25,20 +26,33 @@
 		});
 	}
 
+	/** The type a small tile has room for: `pdf`, `docx`. */
+	const typeOf = (name: string) => /\.(\w{1,4})$/.exec(name)?.[1];
+
+	/** Draws a picture for as long as its row is there; one the browser cannot
+	 * read leaves the type to say what it is. */
+	const thumbnail = (file: File) => (image: HTMLImageElement) => {
+		image.addEventListener('error', () => (image.hidden = true));
+		image.src = URL.createObjectURL(file);
+		return () => URL.revokeObjectURL(image.src);
+	};
+
+	/** What went well or wrong colors its row. */
+	const TONE: Partial<Record<FileUploadStatus, string>> = {
+		success: 'ren-tone ren-tone--success',
+		error: 'ren-tone ren-tone--danger'
+	};
+
 	let sequence = 0;
 </script>
 
 <script lang="ts">
 	import '../../styles/identity.css';
-	import CircleCheck from '@lucide/svelte/icons/circle-check';
-	import CloudUpload from '@lucide/svelte/icons/cloud-upload';
-	import FileIcon from '@lucide/svelte/icons/file';
 	import { useRenLocale } from '../../i18n';
 	import { formatFileSize } from '../../utils/file';
 	import CloseButton from '../CloseButton/CloseButton.svelte';
-	import Glyph, { PLUS } from '../Icon/Glyph.svelte';
-	import Icon from '../Icon/Icon.svelte';
-	import IconTile from '../IconTile/IconTile.svelte';
+	import Glyph, { ARROW_DOWN, CHECK, PLUS } from '../Icon/Glyph.svelte';
+	import Progress from '../Progress/Progress.svelte';
 	import type { FileUploadFile, FileUploadProps } from './types';
 
 	let {
@@ -107,23 +121,6 @@
 	}
 </script>
 
-<!-- The native input lies over what it stands for, transparent: the browser
-     opens the picker, takes the drop and moves the focus. -->
-{#snippet input(name?: string)}
-	<input
-		type="file"
-		class="ren-file-upload__input"
-		aria-label={name}
-		{accept}
-		{multiple}
-		{disabled}
-		onchange={add}
-		ondragenter={() => (dragging = true)}
-		ondragleave={() => (dragging = false)}
-		ondrop={() => (dragging = false)}
-	/>
-{/snippet}
-
 <div
 	class={[
 		'ren-file-upload ren-tone',
@@ -135,138 +132,201 @@
 	{#if files.length}
 		<ul class="ren-file-upload__list" aria-label={i18n.t.fileUploadList}>
 			{#each files as item (item.id)}
+				{@const file = item.file}
 				{@const uploading = item.status === 'uploading'}
 				{@const failed = item.status === 'error'}
-				<li
-					class={[
-						'ren-file-upload__file ren-identity',
-						failed && 'ren-tone ren-tone--danger'
-					]}
-				>
-					<IconTile
-						icon={FileIcon}
-						size="sm"
-						color={failed ? 'danger' : 'primary'}
-					/>
-					<span class="ren-identity__text">
-						<span class="ren-identity__name">{item.file.name}</span>
-						<span
-							class={[
-								'ren-identity__detail',
-								failed && 'ren-file-upload__error'
-							]}
-						>
-							{failed ? item.error : formatFileSize(item.file.size)}
-						</span>
+				<li class={['ren-file-upload__file ren-identity', TONE[item.status]]}>
+					<span class="ren-file-upload__tile" aria-hidden="true">
+						{typeOf(file.name)}
+						{#if file.type.startsWith('image/')}
+							<img alt="" decoding="async" {@attach thumbnail(file)} />
+						{/if}
 					</span>
+					<div class="ren-identity__text">
+						<span class="ren-identity__name">{file.name}</span>
+						<div class="ren-identity__detail">
+							{failed ? item.error : formatFileSize(file.size)}
+							<!-- Without a number the spinner alone says that it goes on. -->
+							{#if uploading && item.progress > 0}
+								<Progress
+									size="xs"
+									value={item.progress}
+									aria-label={file.name}
+								/>
+							{/if}
+						</div>
+					</div>
 					<span class="ren-identity__end">
 						{#if uploading}
 							<span class="ren-spinner" aria-hidden="true"></span>
 						{:else if item.status === 'success'}
-							<Icon icon={CircleCheck} color="success" />
+							<Glyph d={CHECK} />
 						{:else if !disabled}
 							<CloseButton
-								label={i18n.t.fileUploadRemove(item.file.name)}
+								label={i18n.t.fileUploadRemove(file.name)}
 								onclick={() => remove(item.id)}
 							/>
 						{/if}
 					</span>
-					<!-- Without a number the spinner alone says that it goes on. -->
-					{#if uploading && item.progress > 0}
-						{@const progress = Math.min(100, item.progress)}
-						<span
-							class="ren-file-upload__progress"
-							style:--ren-file-progress={progress / 100}
-							role="progressbar"
-							aria-label={item.file.name}
-							aria-valuenow={progress}
-							aria-valuemin={0}
-							aria-valuemax={100}
-						></span>
-					{/if}
-					<!-- One file only: pressing it, or dropping another on it, swaps it. -->
-					{#if !multiple && !uploading}{@render input(title)}{/if}
 				</li>
 			{/each}
 		</ul>
 	{/if}
 
-	{#if !files.length}
-		<label class="ren-file-upload__zone">
-			<IconTile icon={CloudUpload} />
-			<span class="ren-file-upload__title">{title}</span>
-			<span class="ren-file-upload__hint">
-				{hintText ?? i18n.t.fileUploadHint}
+	<label
+		class={[
+			'ren-file-upload__invite',
+			files.length &&
+				(multiple
+					? 'ren-file-upload__invite--more'
+					: 'ren-file-upload__invite--swap')
+		]}
+	>
+		{#if multiple || !files.length}
+			<span class="ren-file-upload__tile">
+				<Glyph d={dragging ? ARROW_DOWN : PLUS} />
 			</span>
-			{@render input()}
-		</label>
-	{:else if multiple}
-		<label class="ren-file-upload__zone ren-file-upload__zone--more">
-			<Glyph d={PLUS} />
+		{/if}
+		{#if !files.length}
+			<span class="ren-file-upload__title">{title}</span>
+			{hintText ?? i18n.t.fileUploadHint}
+		{:else if multiple}
 			{addMoreText ?? i18n.t.fileUploadAddMore}
-			{@render input()}
-		</label>
-	{/if}
+		{:else}
+			<span class="ren-sr-only">{title}</span>
+		{/if}
+		<!-- It lies over the whole well, transparent: the browser opens the picker,
+		     takes the drop and moves the focus. A file on its way is not swapped.
+		     Its own tooltip would say that nothing is chosen. -->
+		<input
+			type="file"
+			class="ren-file-upload__input"
+			title=""
+			{accept}
+			{multiple}
+			disabled={disabled || (!multiple && files[0]?.status === 'uploading')}
+			onchange={add}
+			ondragenter={() => (dragging = true)}
+			ondragleave={() => (dragging = false)}
+			ondrop={() => (dragging = false)}
+		/>
+	</label>
 </div>
 
 <style>
+	/* One well invites, takes the drop anywhere and holds what was chosen. */
 	.ren-file-upload {
-		display: grid;
-		gap: var(--ren-space-xs);
-		inline-size: 100%;
-	}
-
-	.ren-file-upload--disabled {
-		opacity: var(--ren-opacity-disabled);
-		pointer-events: none;
-	}
-
-	/* A dashed outline is where something can be dropped. */
-	.ren-file-upload__zone {
 		position: relative;
 		display: grid;
-		justify-items: center;
-		align-content: center;
-		gap: var(--ren-space-2xs);
-		min-block-size: calc(var(--ren-space-4xl) * 2.5);
-		padding: var(--ren-space-md);
-		border: var(--ren-border-width-thin) dashed var(--ren-color-border-strong);
+		gap: var(--ren-space-sm);
+		inline-size: 100%;
+		padding: var(--ren-space-sm);
+		background: var(--ren-color-surface-inset);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-panel);
 		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-sm);
 		line-height: var(--ren-line-height-snug);
-		text-align: center;
-		transition: var(--ren-transition-interactive);
+		transition: var(--ren-transition-control);
 	}
 
-	.ren-file-upload__zone--more {
-		--ren-icon-size: var(--ren-icon-sm);
-		grid-auto-flow: column;
-		place-content: center;
-		align-items: center;
-		gap: var(--ren-space-xs);
-		min-block-size: var(--ren-control-height-lg);
-		padding: var(--ren-space-xs);
-		font-weight: var(--ren-font-weight-medium);
+	.ren-file-upload:hover {
+		background: var(--ren-color-background-secondary);
 	}
 
-	.ren-file-upload__zone:hover {
-		--ren-surface-hover: 1;
-		border-color: var(--ren-control-accent);
-		color: var(--ren-color-text);
-	}
-
-	.ren-file-upload__zone:has(:focus-visible) {
-		outline: var(--ren-border-width-thick) solid var(--ren-control-accent);
+	.ren-file-upload:has(.ren-file-upload__input:focus-visible) {
+		outline: var(--ren-focus-outline);
 		outline-offset: var(--ren-focus-outline-offset);
 	}
 
-	.ren-file-upload--dragging .ren-file-upload__zone,
-	.ren-file-upload--dragging .ren-file-upload__file {
-		--ren-surface-hover: 1;
-		border-color: var(--ren-control-accent);
+	.ren-file-upload.ren-file-upload--dragging {
 		background: var(--ren-tone-soft);
 		color: var(--ren-tone-ink);
+	}
+
+	/* The well stays where it is; what it holds fades. */
+	.ren-file-upload--disabled {
+		pointer-events: none;
+
+		.ren-file-upload__list,
+		.ren-file-upload__invite {
+			opacity: var(--ren-opacity-disabled);
+		}
+	}
+
+	.ren-file-upload__list {
+		display: grid;
+		gap: var(--ren-space-sm);
+		list-style: none;
+	}
+
+	.ren-file-upload__file {
+		--ren-identity-detail: var(--ren-font-size-xs);
+		align-items: center;
+	}
+
+	/* A picture, a type or the way in: a key inside the well. */
+	.ren-file-upload__tile {
+		position: relative;
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: var(--ren-space-3xl);
+		aspect-ratio: 1;
+		overflow: hidden;
+		background: var(--ren-color-lit);
+		border-radius: var(--ren-radius-tile);
+		box-shadow: var(--ren-shadow-sm);
+		color: var(--ren-tone-ink);
+		font-size: var(--ren-font-size-xs);
+		font-weight: var(--ren-font-weight-semibold);
+		text-transform: uppercase;
+
+		img {
+			position: absolute;
+			inset: 0;
+			inline-size: 100%;
+			block-size: 100%;
+			object-fit: cover;
+		}
+	}
+
+	.ren-file-upload__file .ren-identity__name {
+		font-weight: var(--ren-font-weight-medium);
+	}
+
+	.ren-file-upload__file .ren-identity__detail {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		column-gap: var(--ren-space-sm);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ren-file-upload__file.ren-tone--danger .ren-identity__detail {
+		color: var(--ren-control-accent);
+	}
+
+	/* Above the input. A mark stands where the button of another row does. */
+	.ren-file-upload__file .ren-identity__end {
+		position: relative;
+		z-index: 1;
+		justify-content: center;
+		min-inline-size: var(--ren-control-height-sm);
+
+		.ren-spinner,
+		> :global(.ren-icon) {
+			color: var(--ren-control-accent);
+		}
+	}
+
+	.ren-file-upload__invite {
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: var(--ren-space-2xs);
+		min-block-size: calc(var(--ren-space-4xl) * 2.5);
+		text-align: center;
 	}
 
 	.ren-file-upload__title {
@@ -274,6 +334,22 @@
 		color: var(--ren-color-text);
 		font-size: var(--ren-font-size-base);
 		font-weight: var(--ren-font-weight-semibold);
+	}
+
+	/* The last row: its tile and its words line up with those of the files. */
+	.ren-file-upload__invite--more {
+		grid-auto-flow: column;
+		justify-content: start;
+		align-items: center;
+		gap: var(--ren-space-sm);
+		min-block-size: 0;
+		font-weight: var(--ren-font-weight-medium);
+		text-align: start;
+	}
+
+	/* Nothing to say, only the input to hold: it takes no row. */
+	.ren-file-upload__invite--swap {
+		display: contents;
 	}
 
 	.ren-file-upload__input {
@@ -293,58 +369,5 @@
 		padding: 0;
 		border: 0;
 		cursor: pointer;
-	}
-
-	.ren-file-upload__list {
-		display: grid;
-		gap: var(--ren-space-xs);
-		list-style: none;
-	}
-
-	.ren-file-upload__file {
-		position: relative;
-		align-items: center;
-		padding: var(--ren-space-xs);
-		overflow: hidden;
-		border: var(--ren-border-width-thin) solid var(--ren-color-border);
-		border-radius: var(--ren-radius-panel);
-		transition: var(--ren-transition-interactive);
-	}
-
-	.ren-file-upload__file:has(> :focus-visible) {
-		outline: var(--ren-border-width-thick) solid var(--ren-control-accent);
-		outline-offset: var(--ren-focus-outline-offset);
-	}
-
-	.ren-file-upload__file .ren-identity__name {
-		font-size: var(--ren-font-size-sm);
-		font-weight: var(--ren-font-weight-medium);
-		overflow-wrap: anywhere;
-	}
-
-	.ren-file-upload__file .ren-identity__detail {
-		font-size: var(--ren-font-size-xs);
-		font-variant-numeric: tabular-nums;
-	}
-
-	.ren-file-upload__file .ren-file-upload__error {
-		color: var(--ren-tone-ink);
-	}
-
-	/* Above the input that covers the row. */
-	.ren-file-upload__file .ren-identity__end {
-		position: relative;
-		z-index: 1;
-		color: var(--ren-control-accent);
-	}
-
-	.ren-file-upload__progress {
-		position: absolute;
-		inset: auto 0 0;
-		block-size: var(--ren-border-width-thick);
-		background: var(--ren-control-solid);
-		transform: scaleX(var(--ren-file-progress, 0));
-		transform-origin: left;
-		transition: transform var(--ren-duration-slow) var(--ren-easing-default);
 	}
 </style>
