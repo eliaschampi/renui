@@ -173,6 +173,8 @@ Brand identity is CSS data. Light/dark/system preference is optional behavior fr
 | ----------------------- | ----------------------------------------- |
 | `--ren-brand-primary`   | Primary actions, focus, active navigation |
 | `--ren-brand-secondary` | Supporting identity and contrast          |
+| `--ren-color-canvas`    | The page; derived from the primary seed   |
+| `--ren-color-neutral`   | The ink; derived from the primary seed    |
 
 Brand seeds also provide the stable filled surface. Dark mode derives a brighter accent without changing that solid.
 
@@ -189,7 +191,7 @@ Feedback states are seeds too. RenUI derives the soft `-bg` and a brighter dark-
 
 Defaults share a perceptually balanced OKLCH system in [`tokens.base.css`](../src/lib/styles/tokens.base.css). Warning keeps a bright amber **solid** (black content) and derives a darker on-surface accent for text/indicators. Accent tints and state backgrounds mix in OKLCH so chroma stays even across hues.
 
-Default identity: ember and graphite on warm paper, with a warm ink. Paper and ink (`--ren-color-canvas`, `--ren-color-neutral`) are seeds of their own, so a brand of any hue keeps them. The seeds live in `tokens.base.css`.
+Default identity: cobalt and slate, with emerald, amber, vermilion and cerulean for the states. The canvas and the ink take a trace of the primary hue in both themes, so an app that declares only its brand gets a page that belongs to it; declare `--ren-color-canvas` and `--ren-color-neutral` for each theme to hold them apart. A primary near the hue of danger reads as an error: keep the two at least 0.2 apart in OKLab, as `tests/tokens.test.ts` holds the defaults.
 
 ### Semantic background/foreground contract
 
@@ -202,7 +204,7 @@ The foreground belongs to the effective background, not to light or dark mode. E
 | `--ren-color-{role}-foreground` | Content on `solid`                        |
 | `--ren-color-{role}-bg`         | Low-intensity soft surface                |
 
-Components consume the semantic family while products override only brand or status seeds. Use `solid + foreground` for filled surfaces; the default foreground is white except warning, which uses black.
+Components consume the semantic family while products override only brand or status seeds. Use `solid + foreground` for filled surfaces; the foreground is black or white, whichever reads better on the solid.
 
 ### Token ownership
 
@@ -469,7 +471,7 @@ One light, one line, one grid.
 1. **One light.** It comes from above. What is higher casts a longer, softer shadow; what is pressed or written in is sunk. A `Card lit` catches the color of its tone from the corner. Nothing else is decorated.
 2. **One line.** Borders are a fine line of the ink, the same everywhere. A line separates or outlines; it never does both next to another one.
 3. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a row, a field and a button of the same step line up.
-4. **One accent.** `.ren-tone` derives a soft fill, a strong one and a readable ink from a semantic color. Color says what is selected, primary or in a state; the rest is paper and ink. A state always has a word or an icon too.
+4. **One accent.** `.ren-tone` derives a soft fill, a strong one and a readable ink from a semantic color. Color says what is selected, primary or in a state; the rest is canvas and ink. A state always has a word or an icon too.
 5. **One grammar.** Page, section, card, person and row are a mark, a name, a detail and what can be done with it (`styles/identity.css`).
 6. **Motion explains.** What opens grows from where it was asked for, and leaves faster than it came. With reduced motion, things change at once.
 
@@ -489,7 +491,7 @@ Cards, level-one headings, navigation and the sticky bar sit above the canvas. T
 
 Components must not invent `purple`, `teal`, or product names as colors. The public color API is `primary | secondary | success | warning | danger | info` ([§3](#3-theming-and-color-scheme)).
 
-A seed keeps its own lightness and chroma; RenUI measures it to choose the ink on its solid fill and to keep accents readable on paper. Warning keeps a bright amber with dark ink.
+A seed keeps its own lightness and chroma; RenUI measures it to choose the ink on its solid fill and to keep accents readable on every surface. Amber and emerald are bright and take dark ink.
 
 ### Geometry — space, type, radius, motion
 

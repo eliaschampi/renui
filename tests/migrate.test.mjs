@@ -28,7 +28,7 @@ function createApp(files) {
 		'src/theme.css': `:root {
 	--ren-brand-primary: oklch(54% 0.21 261);
 	--ren-brand-secondary: oklch(54% 0.21 322);
-	--ren-status-danger: oklch(54% 0.21 24);
+	--ren-status-success: oklch(54% 0.121 158);
 	--ren-status-info: oklch(54% 0.09 210);
 }
 `,

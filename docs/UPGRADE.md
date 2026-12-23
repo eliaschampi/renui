@@ -156,10 +156,12 @@ With a face it is a `Person` (`name`, `description`, `src`, `href`, `size="sm"` 
 :root {
 	--ren-brand-primary: oklch(54% 0.21 261);
 	--ren-brand-secondary: oklch(54% 0.21 322);
-	--ren-status-danger: oklch(54% 0.21 24);
+	--ren-status-success: oklch(54% 0.121 158);
 	--ren-status-info: oklch(54% 0.09 210);
 }
 ```
+
+The canvas and the ink still follow the primary seed.
 
 ### Gone
 

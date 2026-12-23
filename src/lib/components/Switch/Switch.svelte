@@ -53,7 +53,7 @@
 </label>
 
 <style>
-	/* Off, an outline and a small dark bead; on, the ember fills it and the bead
+	/* Off, an outline and a small dark bead; on, the accent fills it and the bead
 	   grows and lights up. The state reads without the color. */
 	.ren-switch {
 		--ren-choice-size: 1.25rem;

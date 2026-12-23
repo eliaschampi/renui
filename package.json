@@ -1,7 +1,7 @@
 {
 	"name": "@renui/svelte",
 	"version": "3.0.0",
-	"description": "Svelte 5 components with a design of their own: warm paper, one accent per surface, whole pixels. English and Spanish built in, the platform before JavaScript.",
+	"description": "Svelte 5 components with a design of their own: one electric accent on a quiet canvas, whole pixels. English and Spanish built in, the platform before JavaScript.",
 	"type": "module",
 	"packageManager": "pnpm@10.33.2",
 	"license": "MIT",

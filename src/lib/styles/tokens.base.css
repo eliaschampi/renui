@@ -18,12 +18,14 @@
 	/* SEEDS — the identity of a product                                          */
 	/* ========================================================================== */
 	:root {
-		--ren-brand-primary: oklch(58.5% 0.237 29.2); /* ember */
-		--ren-brand-secondary: oklch(38% 0.024 60); /* graphite */
-		--ren-status-success: oklch(54% 0.121 158); /* emerald */
+		--ren-brand-primary: oklch(52% 0.25 265); /* cobalt */
+		--ren-brand-secondary: oklch(38% 0.03 265); /* slate */
+		/* Each state keeps its distance from the brand and from the others, also for
+		   readers who confuse red and green. */
+		--ren-status-success: oklch(64% 0.136 162); /* emerald */
 		--ren-status-warning: oklch(80% 0.162 82); /* amber */
-		--ren-status-danger: oklch(54% 0.195 1); /* crimson, apart from ember */
-		--ren-status-info: oklch(54% 0.15 251); /* azure */
+		--ren-status-danger: oklch(54% 0.21 24); /* vermilion */
+		--ren-status-info: oklch(54% 0.104 230); /* cerulean */
 		/* The light pair: a beam leans toward the sun at its head and toward dusk
 		   at its tail, on the shorter hue arc. */
 		--ren-sun: oklch(88% 0.17 95);
@@ -33,13 +35,17 @@
 	}
 
 	/* ========================================================================== */
-	/* DAY — warm paper, white surfaces, depth from shadow                        */
+	/* DAY — a canvas and an ink of the brand, white surfaces, depth from shadow   */
 	/* ========================================================================== */
 	:root,
 	[data-theme='light'] {
 		color-scheme: light;
-		--ren-color-canvas: oklch(96% 0.011 76.6);
-		--ren-color-neutral: oklch(23.3% 0.01 39.3);
+		--ren-color-canvas: oklch(
+			from var(--ren-brand-primary) 96.5% min(c, 0.008) h
+		);
+		--ren-color-neutral: oklch(
+			from var(--ren-brand-primary) 21% min(c, 0.03) h
+		);
 
 		/* An accent is its seed, dimmed until it reads 4.5:1 as text on every light
 		   surface: this is the brightest it may be. */
@@ -97,15 +103,15 @@
 	}
 
 	/* ========================================================================== */
-	/* NIGHT — near black, surfaces rise by lift, an ember glow under them        */
+	/* NIGHT — near black, surfaces rise by lift, the brand glows under them      */
 	/* ========================================================================== */
 	[data-theme='dark'] {
 		color-scheme: dark;
 		--ren-color-canvas: oklch(
-			from var(--ren-brand-primary) 14.5% min(c, 0.004) h
+			from var(--ren-brand-primary) 14.5% min(c, 0.014) h
 		);
 		--ren-color-neutral: oklch(
-			from var(--ren-brand-primary) 97% min(c, 0.003) h
+			from var(--ren-brand-primary) 97% min(c, 0.006) h
 		);
 
 		/* An accent is its seed, three parts in ten of the way to white and never
