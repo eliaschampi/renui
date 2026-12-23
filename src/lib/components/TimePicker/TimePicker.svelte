@@ -40,7 +40,7 @@
 		.ren-time-picker .ren-field__input::-webkit-calendar-picker-indicator
 	) {
 		background: currentColor;
-		mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='red' stroke-width='1.5'><circle cx='8' cy='8' r='6.7'/><path d='M8 4v4l2.7 1.3'/></svg>")
+		mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='red' stroke-width='1.5'><circle cx='8' cy='8' r='6.7'/><path d='M8 4v4l3 1.5'/></svg>")
 			right var(--ren-field-pad-x) center / var(--ren-icon-size) no-repeat;
 	}
 </style>

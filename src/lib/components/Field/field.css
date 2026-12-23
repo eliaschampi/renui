@@ -12,7 +12,7 @@
 	.ren-field {
 		--ren-field-height: var(--ren-control-height-md);
 		--ren-field-font: var(--ren-font-size-base);
-		--ren-field-pad-x: var(--ren-space-md);
+		--ren-field-pad-x: calc(var(--ren-surface-pad) - var(--ren-space-xs));
 		--ren-icon-size: var(--ren-icon-sm);
 		inline-size: 100%;
 		min-inline-size: 0;
