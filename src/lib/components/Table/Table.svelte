@@ -418,6 +418,7 @@
 		position: relative;
 		margin: var(--ren-table-inset);
 		overflow-x: auto;
+		border-radius: var(--ren-radius-control);
 	}
 
 	/* What it says wraps before anything has to scroll out of sight. */
@@ -534,9 +535,10 @@
 		text-decoration-color: transparent;
 	}
 
-	/* What can be done with a row stays in view when the rest has to scroll. */
-	table:has(:global(td:last-child .ren-button))
-		:global(:is(th, td):last-child) {
+	/* What can be done with a row stays in view when the rest has to scroll. (Asked
+	   of the table, a menu that opens in a row would restyle them all.) */
+	table :global(td:last-child:has(.ren-button)),
+	thead:has(+ tbody :global(td:last-child .ren-button)) :global(th:last-child) {
 		position: sticky;
 		inset-inline-end: 0;
 		background:
