@@ -94,14 +94,14 @@ Budgets are release gates: `pnpm run package && pnpm run size` measures every su
 | `Skeleton`                                                                                  |  1,013 |    974 |    ≤ 980 |
 | `Loading`                                                                                   |  1,352 |  1,350 |  ≤ 1,370 |
 | `Calendar`                                                                                  |  5,928 |  4,912 |  ≤ 4,980 |
-| `DatePicker` (includes `Calendar`)                                                          | 11,329 |  9,197 |  ≤ 9,275 |
+| `DatePicker` (includes `Calendar`)                                                          | 11,329 |  9,208 |  ≤ 9,275 |
 | `TimePicker`                                                                                |  4,629 |  4,319 |  ≤ 4,320 |
 | `Message`                                                                                   |  1,570 |  1,507 |  ≤ 1,555 |
 | `MessageList`                                                                               |  3,050 |  2,462 |  ≤ 2,470 |
 | `AppShell`, `SidebarHeader`, `PageSidebar`                                                  |      — | 10,955 | ≤ 11,235 |
 | Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 14,847 | 14,839 | ≤ 15,155 |
 | Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,451 |  9,335 |  ≤ 9,430 |
-| All exports                                                                                 | 78,539 | 74,690 | ≤ 75,565 |
+| All exports                                                                                 | 78,539 | 74,698 | ≤ 75,565 |
 
 What the browser took over is what shrank: `Tooltip` lost more than half, `DatePicker` and `Select` 19% and 16%, the global stylesheet 23%. `Tabs` grew 3%, and the form and table set weighs the same although `Table` draws totals and details of a cell now. The app shell is new; apps drew most of it by hand before.
 

@@ -309,6 +309,37 @@ check(
 );
 
 check(
+	'date picker is a sheet on a phone, filled by its month',
+	'date',
+	{ width: 390, height: 780, touch: true },
+	async (page) => {
+		await page.tap('[role="combobox"]');
+		const sheet = await page.opened('[role="dialog"]:popover-open');
+		const month = await page.box('[role="dialog"] table');
+		near(
+			month.x + month.width / 2,
+			sheet.x + sheet.width / 2,
+			'as much air on each side'
+		);
+		assert.ok(month.width > 330, 'from side to side');
+		const [title, name] = await page.run(() => {
+			const surface = document.querySelector('[role="dialog"]');
+			const inset = (style) => parseFloat(style.paddingInlineStart);
+			const text = document.createRange();
+			text.selectNodeContents(surface.querySelector('select + span'));
+			return [
+				surface.getBoundingClientRect().x +
+					surface.clientLeft +
+					inset(getComputedStyle(surface)) +
+					inset(getComputedStyle(surface, '::before')),
+				text.getBoundingClientRect().x
+			];
+		});
+		near(title, name, 'the title and the month start on one line');
+	}
+);
+
+check(
 	'collapse keeps one of a name open and grows smoothly',
 	'collapse',
 	{ motion: true },

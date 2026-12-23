@@ -240,4 +240,9 @@
 		max-block-size: none;
 		padding: var(--ren-space-sm);
 	}
+
+	/* As a sheet, its title starts where the name of the month does. */
+	.ren-date-picker__surface::before {
+		padding-inline: var(--ren-space-xs);
+	}
 </style>
