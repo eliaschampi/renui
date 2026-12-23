@@ -119,7 +119,7 @@ describe('migrate-3.0', () => {
 `;
 		expect(app.migrate('--write').status).toBe(0);
 		expect(app.read('src/Page.svelte')).toBe(expected);
-		expect(app.read('package.json')).toContain('"@renui/svelte": "^3.0.0"');
+		expect(app.read('package.json')).toContain('"@renui/svelte": "^3.0.1"');
 
 		const again = app.migrate('--write');
 		expect(again.status, again.stdout).toBe(0);

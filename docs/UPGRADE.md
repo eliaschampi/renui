@@ -215,6 +215,16 @@ The canvas and the ink still follow the primary seed.
 - **On a phone** menus, lists and date pickers open as a sheet at the bottom.
 - **Reduced motion** changes things at once, without shorter transitions in between.
 
+## 3.0.0 → 3.0.1
+
+Patch release. No component props, tokens or entry points are removed or renamed; no code changes are required. Install the exact release with `pnpm add --save-exact @renui/svelte@3.0.1`, then run the app's type check and build. The codemod for 2.3 writes this version.
+
+- `List`, `Fieldset` and an unchosen `TagOption` have a well for their ground, so they are told apart from the card that holds them. Remove a ground or a padding that an app drew around them to make up for it.
+- `PageSidebar` has no scroll bar of its own on a wide screen. It follows the page, and one taller than the window goes up until its end is in view.
+- `List maxHeight` keeps its rows at their own height and scrolls them, also when their text wraps.
+- A neutral `Message variant="filled"` takes `--ren-key-bg` from what holds it, so a thread on a well can set it to `--ren-color-lit`.
+- The column of actions of a `Table` takes the ground of the dialog or the well that holds it.
+
 ## 2.3.0 → 2.3.1
 
 Patch release. No component props, tokens or entry points are removed or renamed; no code changes are required. Install the exact release with `pnpm add --save-exact @renui/svelte@2.3.1`, then run the app's type check and build.

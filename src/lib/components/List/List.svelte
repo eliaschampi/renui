@@ -27,7 +27,7 @@
 </ul>
 
 <style>
-	/* Rows on whatever surface holds them; the list draws no box of its own. */
+	/* A group of rows is a well: its ground tells them from what holds them. */
 	.ren-list {
 		--ren-list-name: var(--ren-font-size-base);
 		--ren-list-detail: var(--ren-font-size-sm);
@@ -35,7 +35,11 @@
 		display: flex;
 		flex-direction: column;
 		inline-size: 100%;
+		padding: var(--ren-space-2xs);
 		list-style: none;
+		background: var(--ren-color-surface-inset);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
+		border-radius: var(--ren-radius-panel);
 	}
 
 	.ren-list--sm {
@@ -44,9 +48,10 @@
 		--ren-list-pad: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 	}
 
-	/* A row that is pressed is wider than what it says: the header and the rows
-	   beside it, pressed or not, start on the same line. */
-	.ren-list:has(> :global(.ren-list-item--target)) > :global(li) {
+	/* The header and the rows, pressed or not, start on the same line. In a capped
+	   list they scroll at their own height instead of being squeezed into it. */
+	.ren-list > :global(li) {
+		flex-shrink: 0;
 		padding-inline: var(--ren-space-xs);
 	}
 

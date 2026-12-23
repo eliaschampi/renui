@@ -36,6 +36,15 @@
 		font-size: var(--ren-font-size-sm);
 	}
 
+	/* It takes a value, so it has a ground before it is chosen, deeper on hover. */
+	.ren-tag-option[aria-pressed='false'] {
+		background: var(--ren-color-surface-inset);
+
+		&:hover {
+			background: var(--ren-color-background-secondary);
+		}
+	}
+
 	/* On its own it is a stop of the keyboard, not a row of an open list. */
 	.ren-tag-option:focus-visible {
 		outline: var(--ren-focus-outline);

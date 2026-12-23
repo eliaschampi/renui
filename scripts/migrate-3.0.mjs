@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'svelte/compiler';
 
 const PACKAGE = '@renui/svelte';
-const VERSION = '3.0.0';
+const VERSION = '3.0.1';
 const LIB = fileURLToPath(new URL('../src/lib/', import.meta.url));
 
 /** Exports that have another name. */

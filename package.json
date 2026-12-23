@@ -1,6 +1,6 @@
 {
 	"name": "@renui/svelte",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "Svelte 5 components with a design of their own: light instead of lines, air by default, whole pixels. English and Spanish built in, the platform before JavaScript.",
 	"type": "module",
 	"packageManager": "pnpm@10.33.2",

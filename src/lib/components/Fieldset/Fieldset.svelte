@@ -14,15 +14,13 @@
 </fieldset>
 
 <style>
-	/* A group is a name and the space around it, not a box: it lives inside a
-	   surface. */
+	/* A group inside a card is a well, and its fields sink one step deeper. */
 	.ren-fieldset {
 		min-inline-size: 0;
-		border: 0;
-	}
-
-	:global(.ren-fieldset) + .ren-fieldset {
-		padding-block-start: var(--ren-space-lg);
+		padding: var(--ren-space-md);
+		background: var(--ren-color-surface-inset);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
+		border-radius: var(--ren-radius-panel);
 	}
 
 	/* Floated: the browser stops drawing it over the border. */

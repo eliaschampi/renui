@@ -31,6 +31,7 @@
 	const name = $derived(title ?? i18n.t.pageSidebarTitle);
 
 	let side: HTMLElement | undefined = $state();
+	let height = $state(0);
 
 	const drawer = createOverlay(() => side, {
 		popover: 'auto',
@@ -46,6 +47,8 @@
 	<!-- One element for the column and for the drawer (styles/drawer.css). -->
 	<aside
 		bind:this={side}
+		bind:offsetHeight={height}
+		style:--ren-page-sidebar-height="{height}px"
 		{id}
 		{...drawer.props}
 		class="ren-page-sidebar__side ren-drawer ren-surface ren-flow ren-scrollbar ren-scroll-contain"
@@ -111,21 +114,20 @@
 	}
 
 	/* As wide as in the drawer, so what it holds is laid out once. It follows the
-	   page, under the bar of the shell, and scrolls when it is taller. */
+	   page under the bar of the shell, without a scroll bar of its own: a taller one
+	   goes up until its end is in view. */
 	@media screen and (width > 64rem) {
 		.ren-page-sidebar {
 			grid-template-columns: var(--ren-sidebar-width-mobile) minmax(0, 1fr);
 		}
 
 		.ren-page-sidebar__side:not(:popover-open) {
-			--ren-page-sidebar-top: calc(
-				var(--ren-sticky-top, 0px) + var(--ren-space-xs)
-			);
 			align-self: start;
-			inset-block-start: var(--ren-page-sidebar-top);
-			max-block-size: calc(
-				100dvh - var(--ren-page-sidebar-top) - var(--ren-space-xs)
+			inset-block-start: min(
+				var(--ren-sticky-top, 0px) + var(--ren-space-xs),
+				100dvh - var(--ren-page-sidebar-height) - var(--ren-space-xs)
 			);
+			overflow: visible;
 
 			.ren-page-sidebar__head {
 				display: none;

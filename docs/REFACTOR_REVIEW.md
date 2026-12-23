@@ -1,5 +1,17 @@
 # Reviews
 
+## 3.0.1 review — 2026-12-23
+
+Patch release: no prop, token or entry point changes. Moving Aeduca to 3.0 showed where a ground had gone with its border.
+
+- `List`, `Fieldset` and an unchosen `TagOption` are wells again. On a card they had the ground of the card, against the second principle of the [guide](./GUIDE.md#6-design-language).
+- `PageSidebar` has no scroll bar of its own. It still follows the page, and one taller than the window goes up until its end is in view.
+- `List maxHeight` scrolls its rows at their own height. A row whose text wrapped was squeezed onto the next one.
+- A neutral `Message` that is `filled` takes `--ren-key-bg` from what holds it. It overwrote the token first, so at night it blended into a well.
+- The column of actions of a `Table` takes the ground of the well or the dialog that holds it, not always that of a card.
+
+**Verification.** Lint, type check, 169 unit tests, 47 checks in Chromium and 21 weight budgets pass. The four new checks in Chromium fail on the 3.0.0 sources. Aeduca was built with this version and read by day, by night and at 390 px. Safari and Firefox are still to be checked.
+
 ## 3.0.0 review — 2026-12-23
 
 A breaking release. The gap was neither components nor weight: the design language had matured elsewhere and never came back, so each app finished the library by hand. In the four apps on 2.3 a reading of their pages counted 31 page summaries, 17 section headers, about 85 pairs of a name and its detail drawn with classes of their own, and about 279 overrides of a margin. [Migration guide](./UPGRADE.md#23--300) · [Weight](../README.md#lightweight-contract) · [Speed](./BENCHMARK.md).

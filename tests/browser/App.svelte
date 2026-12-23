@@ -15,12 +15,14 @@
 		DropdownItem,
 		Facts,
 		Fact,
+		Fieldset,
 		FileUpload,
 		Heading,
 		IconTile,
 		Input,
 		List,
 		ListItem,
+		Message,
 		PageSidebar,
 		Person,
 		Radio,
@@ -31,6 +33,7 @@
 		Switch,
 		Table,
 		Tabs,
+		TagOption,
 		Toaster,
 		Tooltip
 	} from '../../src/lib';
@@ -191,6 +194,32 @@
 		</PageSidebar>
 	</AppShell>
 	<Dialog bind:open title="Edit"><Input label="Name" /></Dialog>
+{:else if view === 'side'}
+	<PageSidebar title="Filters">
+		{#snippet sidebar()}
+			<div style:height="900px"></div>
+			<Button>Apply</Button>
+		{/snippet}
+		<div style:height="3000px"></div>
+	</PageSidebar>
+{:else if view === 'wells'}
+	<Card title="Course">
+		<Message variant="filled">Hello</Message>
+		<Fieldset legend="Days"><TagOption label="Monday" /></Fieldset>
+		<List maxHeight="sm">
+			{#each fruits as title (title)}
+				<ListItem {title} description={'A long detail '.repeat(20)} />
+			{/each}
+		</List>
+		<Collapse title="Topics" open>
+			<Table data={people}>
+				{#snippet row({ row })}
+					<td>{row.name}</td>
+					<td><Button size="sm">Edit</Button></td>
+				{/snippet}
+			</Table>
+		</Collapse>
+	</Card>
 {:else if view === 'aside'}
 	<div class="ren-grid ren-grid--aside">
 		<aside>Filter</aside>

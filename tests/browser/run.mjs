@@ -428,6 +428,26 @@ check(
 );
 
 check(
+	'page sidebar taller than the window shows its end without a bar',
+	'side',
+	{ width: 1280, height: 640 },
+	async (page) => {
+		const bar = await page.run(() => {
+			const side = document.querySelector('aside');
+			return getComputedStyle(side).overflow;
+		});
+		assert.equal(bar, 'visible');
+		await page.run(() => scrollTo(0, 1200));
+		await wait(100);
+		const action = await page.box('aside > button:last-child');
+		assert.ok(
+			action.y > 0 && action.bottom < 640,
+			`it ends at ${action.bottom}`
+		);
+	}
+);
+
+check(
 	'shell folds to a rail that opens groups beside it',
 	'shell',
 	{ width: 1280 },
@@ -723,6 +743,66 @@ check(
 			assert.notEqual(fact, 'rgba(0, 0, 0, 0)', theme);
 			assert.notEqual(fact, card, theme);
 		}
+	}
+);
+
+check(
+	'layout tells every group and option from its card',
+	'wells',
+	async (page) => {
+		for (const theme of ['light', 'dark']) {
+			const grounds = await page.run((scheme) => {
+				document.documentElement.dataset.theme = scheme;
+				return ['.ren-list', '.ren-fieldset', '.ren-tag-option'].map(
+					(selector) =>
+						getComputedStyle(document.querySelector(selector)).backgroundColor
+				);
+			}, theme);
+			for (const ground of grounds)
+				assert.notEqual(ground, 'rgba(0, 0, 0, 0)', theme);
+			const covers = await page.run(
+				() =>
+					getComputedStyle(document.querySelector('td:last-child')).background
+			);
+			const well = await page.run(
+				() =>
+					getComputedStyle(document.querySelector('.ren-collapse'))
+						.backgroundColor
+			);
+			assert.ok(covers.includes(well), `${theme}: ${covers} without ${well}`);
+		}
+	}
+);
+
+check(
+	'layout fills a neutral message as its ground says',
+	'wells',
+	async (page) => {
+		const [bubble, key] = await page.run(() => {
+			const message = document.querySelector('.ren-message');
+			const probe = message.parentElement.appendChild(
+				document.createElement('i')
+			);
+			probe.style.background = 'var(--ren-key-bg)';
+			return [message.querySelector('.ren-message__bubble'), probe].map(
+				(element) => getComputedStyle(element).backgroundColor
+			);
+		});
+		assert.equal(bubble, key);
+	}
+);
+
+check(
+	'layout scrolls a capped list without squeezing it',
+	'wells',
+	async (page) => {
+		const cut = await page.run(
+			() =>
+				[...document.querySelectorAll('.ren-list > li')].filter(
+					(row) => row.scrollHeight > row.offsetHeight + 1
+				).length
+		);
+		assert.equal(cut, 0);
 	}
 );
 

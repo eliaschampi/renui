@@ -535,6 +535,18 @@
 		text-decoration-color: transparent;
 	}
 
+	/* What the buttons of a row cover is opaque, on the ground that holds them. */
+	:global(.ren-dialog) .ren-table {
+		--ren-table-paper: var(--ren-color-surface-raised);
+	}
+
+	:global(
+			:is(.ren-card, .ren-dialog) :is(.ren-surface, .ren-card, .ren-fieldset)
+		)
+		.ren-table {
+		--ren-table-well: var(--ren-color-surface-inset);
+	}
+
 	/* What can be done with a row stays in view when the rest has to scroll. (Asked
 	   of the table, a menu that opens in a row would restyle them all.) */
 	table :global(td:last-child:has(.ren-button)),
@@ -545,7 +557,8 @@
 			linear-gradient(var(--ren-table-rule) 0 0) top / 100%
 				var(--ren-border-width-thin) no-repeat,
 			linear-gradient(var(--ren-table-light, transparent) 0 0),
-			var(--ren-color-surface);
+			linear-gradient(var(--ren-table-well, transparent) 0 0),
+			var(--ren-table-paper, var(--ren-color-surface));
 	}
 
 	.ren-table__select {
