@@ -191,7 +191,7 @@ Feedback states are seeds too. RenUI derives the soft `-bg` and a brighter dark-
 
 Defaults share a perceptually balanced OKLCH system in [`tokens.base.css`](../src/lib/styles/tokens.base.css). Warning keeps a bright amber **solid** (deep brown content) and derives a darker on-surface accent for text/indicators. Accent tints and state backgrounds mix in OKLCH so chroma stays even across hues.
 
-Default identity: lavender and graphite, with emerald, amber, vermilion and teal for the states. The canvas and the ink take a trace of the primary hue in both themes, so an app that declares only its brand gets a page that belongs to it; declare `--ren-color-canvas` and `--ren-color-neutral` for each theme to hold them apart. A primary near the hue of danger reads as an error: keep the two at least 0.2 apart in OKLab, as `tests/tokens.test.ts` holds the identities here.
+Default identity: lavender and graphite, with emerald, amber, vermilion and cerulean for the states. The canvas and the ink take a trace of the primary hue in both themes, so an app that declares only its brand gets a page that belongs to it; declare `--ren-color-canvas` and `--ren-color-neutral` for each theme to hold them apart. A primary near the hue of danger reads as an error: keep the two at least 0.2 apart in OKLab, as `tests/tokens.test.ts` holds the identities here.
 
 Two more identities are measured the same way and ready to declare after the styles of RenUI. What they leave out stays as it ships.
 
@@ -200,9 +200,9 @@ Two more identities are measured the same way and ready to declare after the sty
 :root {
 	--ren-brand-primary: oklch(47% 0.185 345);
 	--ren-brand-secondary: oklch(38% 0.03 345);
-	--ren-status-success: oklch(66% 0.13 162);
-	--ren-status-danger: oklch(60% 0.21 34);
-	--ren-status-info: oklch(56% 0.12 238);
+	--ren-status-success: oklch(55% 0.12 160);
+	--ren-status-danger: oklch(59% 0.21 34);
+	--ren-status-info: oklch(53% 0.13 244);
 }
 ```
 
@@ -211,9 +211,9 @@ Two more identities are measured the same way and ready to declare after the sty
 :root {
 	--ren-brand-primary: oklch(70% 0.185 48);
 	--ren-brand-secondary: oklch(38% 0.03 48);
-	--ren-status-success: oklch(66% 0.145 162);
+	--ren-status-success: oklch(47% 0.09 172);
 	--ren-status-danger: oklch(50% 0.195 24);
-	--ren-status-info: oklch(54% 0.12 238);
+	--ren-status-info: oklch(53% 0.1 228);
 }
 ```
 

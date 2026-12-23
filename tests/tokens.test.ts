@@ -96,6 +96,15 @@ describe.each(Object.entries(IDENTITIES))('%s identity', (_, css) => {
 		info: seed(css, '--ren-status-info')
 	};
 
+	it.each(['success', 'danger', 'info'] as const)(
+		'takes white ink on %s',
+		(state) => {
+			const [r, g, b] = toLinear(SEEDS[state]);
+			const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			expect(1.05 / (luminance + 0.05)).toBeGreaterThanOrEqual(4.5);
+		}
+	);
+
 	it.each(Object.entries(VISION))(
 		'keep the brand away from danger with %s',
 		(_, matrix) => {
