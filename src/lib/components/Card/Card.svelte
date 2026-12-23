@@ -148,7 +148,8 @@
 		padding: var(--ren-card-pad);
 	}
 
-	.ren-card__header + .ren-card__content {
+	:is(.ren-card__header, .ren-card__content)
+		+ :is(.ren-card__content, .ren-card__footer) {
 		padding-block-start: 0;
 	}
 
@@ -169,10 +170,9 @@
 		margin-block-start: auto;
 	}
 
-	.ren-card__footer {
-		padding-block: var(--ren-space-sm);
-		border-block-start: var(--ren-border-width-thin) solid
-			var(--ren-color-border-light);
+	/* A picture reaches the very edge. */
+	.ren-card:has(> .ren-card__media) {
+		--ren-surface-border: 0;
 	}
 
 	.ren-card__media {
@@ -230,15 +230,23 @@
 		transform: none;
 	}
 
-	/* The one that matters takes the light of its tone instead of a shadow. */
-	.ren-card--lit {
+	/* The one that matters takes the light of its tone instead of a shadow, and a
+	   soft tone on that light steps to the strong one. */
+	.ren-card--lit,
+	.ren-card--selected {
 		--ren-surface-bg: var(--ren-tone-soft);
+
+		> * {
+			--ren-tone-soft-lc: var(--ren-tone-strong-lc);
+		}
+	}
+
+	.ren-card--lit {
 		--ren-surface-shadow: none;
 	}
 
-	/* The selection ring spans the image without changing layout. */
+	/* The chosen one shines past its edge, also around a picture. */
 	.ren-card--selected {
-		outline: var(--ren-border-width-thick) solid var(--ren-control-accent);
-		outline-offset: calc(-1 * var(--ren-border-width-thin));
+		outline: var(--ren-space-2xs) solid var(--ren-tone-strong);
 	}
 </style>
