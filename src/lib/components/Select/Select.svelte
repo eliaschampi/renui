@@ -457,7 +457,7 @@
 		margin-inline-end: var(--ren-field-pad-x);
 	}
 
-	.ren-select__listbox {
+	.ren-select__listbox:not(:empty) {
 		min-inline-size: anchor-size(inline, 0px);
 	}
 

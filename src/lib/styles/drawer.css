@@ -19,6 +19,7 @@
 		overscroll-behavior: contain;
 		color: var(--ren-color-text);
 		outline: none;
+		pointer-events: auto;
 		transition:
 			opacity var(--ren-duration-slow) var(--ren-easing-default),
 			translate var(--ren-duration-slow) var(--ren-easing-default),
@@ -33,6 +34,17 @@
 	@starting-style {
 		.ren-drawer:popover-open {
 			translate: calc(-110% - var(--ren-safe-area-left));
+		}
+	}
+
+	/* A press or a swipe on the dimmed page closes what dims it, nothing else. */
+	@media (width <= 64rem) {
+		:root:has(.ren-drawer:popover-open) {
+			touch-action: none;
+
+			body {
+				pointer-events: none;
+			}
 		}
 	}
 

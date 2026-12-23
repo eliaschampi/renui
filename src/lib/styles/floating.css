@@ -11,7 +11,10 @@
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
-	.ren-anchor {
+	/* Closed, a surface is empty and needs neither anchor nor place: both cost the
+	   browser more than all the rest of a menu, and a table may hold a menu in
+	   every row. */
+	.ren-anchor:has(> .ren-floating:not(:empty)) {
 		anchor-name: --ren-anchor;
 		anchor-scope: --ren-anchor;
 	}
@@ -52,6 +55,7 @@
 		text-transform: none;
 		white-space: normal;
 		cursor: auto;
+		pointer-events: auto;
 
 		transition:
 			opacity var(--ren-duration-fast) var(--ren-easing-default),
@@ -98,6 +102,9 @@
 			font-size: var(--ren-font-size-sm);
 			margin: var(--ren-floating-gap) var(--ren-floating-edge)
 				var(--ren-floating-edge) 0;
+		}
+
+		.ren-floating:not(:empty) {
 			position-anchor: --ren-anchor;
 			position-area: block-end span-inline-end;
 			position-visibility: anchors-visible;
@@ -107,78 +114,85 @@
 				flip-block flip-inline,
 				--ren-fit,
 				--ren-fit flip-block;
-		}
 
-		.ren-floating[data-placement='bottom'] {
-			margin-inline: var(--ren-floating-edge);
-			position-area: block-end;
-		}
+			&[data-placement='bottom'] {
+				margin-inline: var(--ren-floating-edge);
+				position-area: block-end;
+			}
 
-		.ren-floating[data-placement='bottom-end'] {
-			margin-inline: var(--ren-floating-edge) 0;
-			position-area: block-end span-inline-start;
-		}
+			&[data-placement='bottom-end'] {
+				margin-inline: var(--ren-floating-edge) 0;
+				position-area: block-end span-inline-start;
+			}
 
-		.ren-floating[data-placement^='top'] {
-			margin-block: var(--ren-floating-edge) var(--ren-floating-gap);
-			position-area: block-start span-inline-end;
-		}
+			&[data-placement^='top'] {
+				margin-block: var(--ren-floating-edge) var(--ren-floating-gap);
+				position-area: block-start span-inline-end;
+			}
 
-		.ren-floating[data-placement='top'] {
-			margin-inline: var(--ren-floating-edge);
-			position-area: block-start;
-		}
+			&[data-placement='top'] {
+				margin-inline: var(--ren-floating-edge);
+				position-area: block-start;
+			}
 
-		.ren-floating[data-placement='top-end'] {
-			margin-inline: var(--ren-floating-edge) 0;
-			position-area: block-start span-inline-start;
-		}
+			&[data-placement='top-end'] {
+				margin-inline: var(--ren-floating-edge) 0;
+				position-area: block-start span-inline-start;
+			}
 
-		.ren-floating:is([data-placement^='left'], [data-placement^='right']) {
-			margin: 0 var(--ren-floating-edge) var(--ren-floating-edge)
-				var(--ren-floating-gap);
-			position-area: inline-end span-block-end;
-			position-try-fallbacks:
-				flip-inline,
-				flip-block,
-				flip-block flip-inline,
-				--ren-below;
-		}
+			&:is([data-placement^='left'], [data-placement^='right']) {
+				margin: 0 var(--ren-floating-edge) var(--ren-floating-edge)
+					var(--ren-floating-gap);
+				position-area: inline-end span-block-end;
+				position-try-fallbacks:
+					flip-inline,
+					flip-block,
+					flip-block flip-inline,
+					--ren-below;
+			}
 
-		.ren-floating[data-placement^='left'] {
-			margin-inline: var(--ren-floating-edge) var(--ren-floating-gap);
-			position-area: inline-start span-block-end;
-		}
+			&[data-placement^='left'] {
+				margin-inline: var(--ren-floating-edge) var(--ren-floating-gap);
+				position-area: inline-start span-block-end;
+			}
 
-		.ren-floating[data-placement='right-end'] {
-			margin-block: var(--ren-floating-edge) 0;
-			position-area: inline-end span-block-start;
-		}
+			&[data-placement='right-end'] {
+				margin-block: var(--ren-floating-edge) 0;
+				position-area: inline-end span-block-start;
+			}
 
-		.ren-floating[data-placement='left-end'] {
-			margin-block: var(--ren-floating-edge) 0;
-			position-area: inline-start span-block-start;
-		}
+			&[data-placement='left-end'] {
+				margin-block: var(--ren-floating-edge) 0;
+				position-area: inline-start span-block-start;
+			}
 
-		.ren-floating[data-placement='right'] {
-			margin-block: var(--ren-floating-edge);
-			position-area: inline-end;
-		}
+			&[data-placement='right'] {
+				margin-block: var(--ren-floating-edge);
+				position-area: inline-end;
+			}
 
-		.ren-floating[data-placement='left'] {
-			margin-block: var(--ren-floating-edge);
-			position-area: inline-start;
+			&[data-placement='left'] {
+				margin-block: var(--ren-floating-edge);
+				position-area: inline-start;
+			}
 		}
 
 		.ren-floating::backdrop,
 		.ren-floating[data-title]::before {
 			display: none;
 		}
+	}
 
-		:root:has(.ren-floating:popover-open),
-		body:has(.ren-floating:popover-open) {
-			pointer-events: auto;
-			touch-action: auto;
+	/* A press or a swipe on the page a sheet dims closes the sheet, nothing else.
+	   Only where there are sheets: for each element that comes or goes, the browser
+	   looks through the page again to answer a `:has()` of the root. */
+	@media not ((pointer: fine) or (min-width: 40rem)) {
+		:root:has(.ren-floating:popover-open) {
+			touch-action: none;
+
+			body {
+				pointer-events: none;
+			}
 		}
 	}
 

@@ -46,38 +46,25 @@
 	}
 
 	/* What opens over the page dims it, at the pace it moves itself. */
-	:where(.ren-dialog, .ren-drawer, .ren-floating)::backdrop {
+	.ren-dialog::backdrop,
+	.ren-drawer::backdrop,
+	.ren-floating::backdrop {
 		background: var(--ren-color-overlay);
 		transition: inherit;
 	}
 
-	:where(.ren-dialog, .ren-drawer, .ren-floating):not(
-			[open],
-			:popover-open
-		)::backdrop {
+	.ren-dialog:not([open])::backdrop,
+	.ren-drawer:not(:popover-open)::backdrop,
+	.ren-floating:not(:popover-open)::backdrop {
 		opacity: 0;
 	}
 
 	@starting-style {
-		:where(.ren-dialog, .ren-drawer, .ren-floating):is(
-				[open],
-				:popover-open
-			)::backdrop {
+		.ren-dialog[open]::backdrop,
+		.ren-drawer:popover-open::backdrop,
+		.ren-floating:popover-open::backdrop {
 			opacity: 0;
 		}
-	}
-
-	/* A press or a swipe on the dimmed page closes what dims it, nothing else. */
-	:root:has(:where(.ren-drawer, .ren-floating):popover-open) {
-		touch-action: none;
-	}
-
-	body:has(:where(.ren-drawer, .ren-floating):popover-open) {
-		pointer-events: none;
-	}
-
-	:where(.ren-drawer, .ren-floating) {
-		pointer-events: auto;
 	}
 
 	/* A nested theme restates the colors it inherits from the page. */
@@ -85,7 +72,12 @@
 		color: var(--ren-color-text);
 	}
 
-	:where(h1, h2, h3, h4, h5, h6) {
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
 		font-size: var(--ren-font-size-base);
 		font-weight: var(--ren-font-weight-semibold);
 		line-height: var(--ren-line-height-tight);
@@ -93,15 +85,15 @@
 		text-wrap: balance;
 	}
 
-	:where(h1) {
+	h1 {
 		font-size: var(--ren-font-size-2xl);
 	}
 
-	:where(h2) {
+	h2 {
 		font-size: var(--ren-font-size-xl);
 	}
 
-	:where(h3) {
+	h3 {
 		font-size: var(--ren-font-size-lg);
 	}
 
@@ -129,7 +121,10 @@
 	}
 
 	/* Native controls speak the type and the ink of the page. */
-	:where(button, input, select, textarea) {
+	button,
+	input,
+	select,
+	textarea {
 		font: inherit;
 		color: inherit;
 	}
@@ -153,7 +148,7 @@
 		*,
 		*::before,
 		*::after,
-		*::backdrop {
+		:is(dialog, [popover])::backdrop {
 			animation-duration: 1ms !important;
 			animation-delay: 0ms !important;
 			animation-iteration-count: 1 !important;
@@ -233,20 +228,18 @@
 	/* ========================================================================== */
 	/* One outline for whatever the keyboard is on, components and app markup alike.
 	   It takes the local accent, which a :root token can only bake to primary, so
-	   the recipe resolves on the focused element, or on the sibling that draws for
-	   a hidden input. */
-	:where(:focus-visible, :focus-visible + *) {
+	   the recipe resolves on the focused element. */
+	:where(:focus-visible) {
 		--ren-focus-outline: var(--ren-border-width-thick) solid
 			var(--ren-control-accent, var(--ren-color-primary));
-	}
-
-	:where(:focus-visible) {
 		outline: var(--ren-focus-outline);
 		outline-offset: var(--ren-focus-outline-offset);
 	}
 
 	/* A link in running text and a small mark have no room inside. */
-	:where(a:not([class]), [type='checkbox'], [type='radio']) {
+	a:not([class]),
+	[type='checkbox'],
+	[type='radio'] {
 		outline-offset: var(--ren-border-width-thick);
 	}
 
@@ -263,8 +256,10 @@
 
 	/* One opaque shell for every raised surface: depth is light, not a line. The
 	   edge shows at night, on request and in forced colors. */
-	:where(.ren-surface, .ren-card, .ren-dialog) {
-		background: var(--ren-surface-bg, var(--ren-color-surface-raised));
+	.ren-surface,
+	.ren-card,
+	.ren-dialog {
+		background: var(--ren-surface-bg, var(--ren-color-surface));
 		border: var(
 			--ren-surface-border,
 			var(--ren-border-width-thin) solid var(--ren-color-edge)
@@ -274,27 +269,34 @@
 	}
 
 	/* Paper does not lie on paper: what is inside sinks into a well. */
-	:where(.ren-surface, .ren-card, .ren-dialog, .ren-floating) {
+	.ren-surface,
+	.ren-card,
+	.ren-dialog,
+	.ren-floating {
 		--ren-key-bg: var(--ren-color-surface-inset);
 		--ren-key-shadow: none;
 	}
 
-	:where(.ren-surface, .ren-card, .ren-dialog) :where(.ren-surface, .ren-card) {
+	:where(.ren-surface, .ren-card, .ren-dialog) .ren-surface,
+	:where(.ren-surface, .ren-card, .ren-dialog) .ren-card {
 		--ren-surface-bg: var(--ren-color-surface-inset);
 		--ren-surface-shadow: none;
 		--ren-surface-radius-local: var(--ren-radius-panel);
 	}
 
 	/* Blocks keep their distance wherever a page, a dialog or a side holds them
-	   loose. Any margin of their own wins. */
-	:where(.ren-flow) > :where(* + *) {
+	   loose. Any margin of their own wins. (`* + *` would restyle every sibling,
+	   and all it holds, each time an element of the page comes or goes.) */
+	:where(.ren-flow) > :where(:not(:first-child)) {
 		margin-block-start: var(--ren-flow-gap, var(--ren-space-md));
 	}
 
 	/* ========================================================================== */
 	/* SCROLLING                                                                  */
 	/* ========================================================================== */
-	:where(.ren-scrollbar, .ren-table__wrapper, .ren-list) {
+	.ren-scrollbar,
+	.ren-table__wrapper,
+	.ren-list {
 		scrollbar-width: thin;
 		scrollbar-color: var(--ren-color-border-strong) transparent;
 	}

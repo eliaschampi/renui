@@ -55,6 +55,9 @@
 		onopen() {
 			open = true;
 			onopen?.();
+			// The browser focuses it as it shows it, so arrows work at once. In the
+			// markup, Svelte would focus every closed menu of the page as it mounts.
+			surface!.autofocus = true;
 			// A keyboard user lands on an item; a pointer user on the menu itself.
 			if (document.activeElement?.matches(':focus-visible'))
 				focusAt ??= 'first';
@@ -108,9 +111,7 @@
 	}
 </script>
 
-<!-- Internal: the one menu surface shared by Dropdown and Context. The surface
-     takes the focus on open, so arrows work at once; that is no text field. -->
-<!-- svelte-ignore a11y_autofocus -->
+<!-- Internal: the one menu surface shared by Dropdown and Context. -->
 <div
 	bind:this={surface}
 	{...rest}
@@ -123,7 +124,6 @@
 	data-placement={placement}
 	role="menu"
 	tabindex="-1"
-	autofocus
 	onkeydown={handleKeydown}
 	{onclick}
 >

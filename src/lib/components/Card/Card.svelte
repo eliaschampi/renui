@@ -123,7 +123,6 @@
 <style>
 	.ren-card {
 		--ren-card-pad: var(--ren-space-lg);
-		--ren-surface-bg: var(--ren-color-surface);
 		position: relative;
 		isolation: isolate;
 		display: flex;
@@ -148,8 +147,9 @@
 		padding: var(--ren-card-pad);
 	}
 
-	:is(.ren-card__header, .ren-card__content)
-		+ :is(.ren-card__content, .ren-card__footer) {
+	.ren-card__header + .ren-card__content,
+	.ren-card__header + .ren-card__footer,
+	.ren-card__content + .ren-card__footer {
 		padding-block-start: 0;
 	}
 

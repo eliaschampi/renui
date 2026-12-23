@@ -19,7 +19,8 @@
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let root: HTMLSpanElement | undefined = $state();
 	let bubble: HTMLSpanElement | undefined = $state();
-	let open = $state(false);
+	/** Undefined until somebody asks for it. */
+	let open: boolean | undefined = $state();
 
 	// The bubble describes the first focusable element inside, else a focusable
 	// ancestor, else the wrapper, which becomes focusable. Re-attached when the
@@ -91,6 +92,7 @@
 <span
 	bind:this={root}
 	class="ren-tooltip"
+	data-placement={open === undefined ? undefined : placement}
 	onpointerenter={(event) => {
 		if (event.pointerType !== 'touch') toggle(true, delay);
 	}}
@@ -108,7 +110,6 @@
 			color && `ren-tone ren-tone--${color}`,
 			className
 		]}
-		data-placement={placement}
 		data-theme="dark"
 		role="tooltip"
 		popover="manual"
@@ -123,22 +124,46 @@
 		position: relative;
 		display: inline-flex;
 		align-items: center;
-		anchor-name: --ren-tooltip;
-		anchor-scope: --ren-tooltip;
 	}
 
-	/* A stretched wrapper is wider than the one control it describes. */
-	.ren-tooltip > :global(:first-child:nth-last-child(2)) {
-		anchor-name: --ren-tooltip, --ren-anchor;
+	/* Anchor and place cost the browser more than all the rest of a tooltip: one
+	   that nobody has asked for yet has neither. */
+	.ren-tooltip[data-placement] {
+		--ren-tooltip-area: block-start;
+		--ren-tooltip-else: flip-block;
+		anchor-name: --ren-tooltip;
+		anchor-scope: --ren-tooltip;
+
+		/* A stretched wrapper is wider than the one control it describes. */
+		> :global(:first-child:nth-last-child(2)) {
+			anchor-name: --ren-tooltip, --ren-anchor;
+		}
+
+		> .ren-tooltip__bubble {
+			position-anchor: --ren-tooltip;
+			position-area: var(--ren-tooltip-area);
+			position-visibility: anchors-visible;
+			position-try-fallbacks: var(--ren-tooltip-else);
+		}
+	}
+
+	.ren-tooltip[data-placement='bottom'] {
+		--ren-tooltip-area: block-end;
+	}
+
+	.ren-tooltip[data-placement='left'] {
+		--ren-tooltip-area: inline-start;
+		--ren-tooltip-else: flip-inline, --ren-tooltip-above;
+	}
+
+	.ren-tooltip[data-placement='right'] {
+		--ren-tooltip-area: inline-end;
+		--ren-tooltip-else: flip-inline, --ren-tooltip-above;
 	}
 
 	.ren-tooltip__bubble {
 		position: fixed;
 		inset: auto;
-		position-anchor: --ren-tooltip;
-		position-area: block-start;
-		position-visibility: anchors-visible;
-		position-try-fallbacks: flip-block;
 		max-inline-size: var(--ren-max-width-xs);
 		margin: var(--ren-space-xs);
 		padding: var(--ren-space-2xs) var(--ren-space-xs);
@@ -176,20 +201,6 @@
 		.ren-tooltip__bubble:popover-open {
 			opacity: 0;
 		}
-	}
-
-	.ren-tooltip__bubble[data-placement='bottom'] {
-		position-area: block-end;
-	}
-
-	.ren-tooltip__bubble[data-placement='left'] {
-		position-area: inline-start;
-		position-try-fallbacks: flip-inline, --ren-tooltip-above;
-	}
-
-	.ren-tooltip__bubble[data-placement='right'] {
-		position-area: inline-end;
-		position-try-fallbacks: flip-inline, --ren-tooltip-above;
 	}
 
 	@position-try --ren-tooltip-above {
