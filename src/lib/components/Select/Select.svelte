@@ -397,16 +397,8 @@
 				aria-busy={loading || undefined}
 				onmousedown={(event) => event.preventDefault()}
 			>
-				{#if !overlay.mounted}
-					<!-- Closed: nothing to render -->
-				{:else if loading}
-					<div class="ren-select__empty">
-						<span class="ren-spinner ren-select__spinner" aria-hidden="true"
-						></span>
-						{i18n.t.selectLoading}
-					</div>
-				{:else}
-					{#each visible as option, index (option.key)}
+				{#if overlay.mounted}
+					{#each loading ? [] : visible as option, index (option.key)}
 						{@const isSelected = option.key === selected?.key}
 						<!-- The combobox keeps the focus (mousedown is prevented). -->
 						<!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -428,7 +420,9 @@
 						</div>
 					{:else}
 						<div class="ren-select__empty">
-							{noDataText ?? i18n.t.selectEmpty}
+							{loading
+								? i18n.t.selectLoading
+								: (noDataText ?? i18n.t.selectEmpty)}
 						</div>
 					{/each}
 				{/if}
@@ -491,13 +485,10 @@
 	}
 
 	.ren-select__empty {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--ren-space-sm);
 		padding: var(--ren-space-lg) var(--ren-space-md);
 		font-size: var(--ren-font-size-sm);
 		line-height: var(--ren-line-height-snug);
+		text-align: center;
 		color: var(--ren-color-text-muted);
 	}
 </style>

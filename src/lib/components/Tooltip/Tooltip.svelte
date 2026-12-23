@@ -121,7 +121,6 @@
 
 <style>
 	.ren-tooltip {
-		position: relative;
 		display: inline-flex;
 		align-items: center;
 	}
@@ -129,8 +128,6 @@
 	/* Anchor and place cost the browser more than all the rest of a tooltip: one
 	   that nobody has asked for yet has neither. */
 	.ren-tooltip[data-placement] {
-		--ren-tooltip-area: block-start;
-		--ren-tooltip-else: flip-block;
 		anchor-name: --ren-tooltip;
 		anchor-scope: --ren-tooltip;
 
@@ -141,24 +138,22 @@
 
 		> .ren-tooltip__bubble {
 			position-anchor: --ren-tooltip;
-			position-area: var(--ren-tooltip-area);
+			position-area: block-start;
 			position-visibility: anchors-visible;
-			position-try-fallbacks: var(--ren-tooltip-else);
+			position-try-fallbacks: flip-block, flip-inline, --ren-tooltip-above;
 		}
 	}
 
-	.ren-tooltip[data-placement='bottom'] {
-		--ren-tooltip-area: block-end;
+	.ren-tooltip[data-placement='bottom'] > .ren-tooltip__bubble {
+		position-area: block-end;
 	}
 
-	.ren-tooltip[data-placement='left'] {
-		--ren-tooltip-area: inline-start;
-		--ren-tooltip-else: flip-inline, --ren-tooltip-above;
+	.ren-tooltip[data-placement='left'] > .ren-tooltip__bubble {
+		position-area: inline-start;
 	}
 
-	.ren-tooltip[data-placement='right'] {
-		--ren-tooltip-area: inline-end;
-		--ren-tooltip-else: flip-inline, --ren-tooltip-above;
+	.ren-tooltip[data-placement='right'] > .ren-tooltip__bubble {
+		position-area: inline-end;
 	}
 
 	.ren-tooltip__bubble {
