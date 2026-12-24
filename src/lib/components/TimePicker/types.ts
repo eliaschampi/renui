@@ -1,6 +1,10 @@
 import type { InputProps } from '../Input';
 
-/** Native time field with a string value and native form constraints. */
+/**
+ * Native time field with a string value and native form constraints: type it, or
+ * pick it from the clock, which offers only what `min`, `max` and `step` take.
+ * Under a finger the clock opens the picker of the platform.
+ */
 export interface TimePickerProps extends Omit<
 	InputProps,
 	| 'type'

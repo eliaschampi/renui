@@ -9,6 +9,7 @@
 	export const CHEVRON_LEFT = 'm15 18-6-6 6-6';
 	export const CHEVRON_RIGHT = 'm9 18 6-6-6-6';
 	export const CHEVRONS = 'm7 15 5 5 5-5M7 9l5-5 5 5';
+	export const CLOCK = 'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z';
 	export const CROSS = 'M18 6 6 18M6 6l12 12';
 	export const MINUS = 'M5 12h14';
 	export const PLUS = 'M5 12h14M12 5v14';

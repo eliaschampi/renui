@@ -2,9 +2,17 @@
 	import * as en from '../../i18n/en';
 
 	const COPY = { clear: en.clear };
+
+	/** Writes `next` as a person would: bindings, handlers and forms all see it. */
+	export function enter(input: HTMLInputElement, next: string): void {
+		input.value = next;
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+	}
 </script>
 
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { useRenLocale } from '../../i18n';
 	import Field from '../Field/Field.svelte';
 	import Glyph, { CROSS } from '../Icon/Glyph.svelte';
@@ -32,8 +40,10 @@
 		'aria-describedby': describedBy,
 		class: className,
 		onactionclick,
+		children: picker,
 		...rest
-	}: InputProps = $props();
+		// Internal: the button and the surface of a field that opens its own picker.
+	}: InputProps & { children?: Snippet } = $props();
 
 	let input: HTMLInputElement | undefined = $state();
 
@@ -46,10 +56,7 @@
 
 	function clear(): void {
 		if (!input) return;
-		// Native input + change events so bindings, handlers and forms all observe it.
-		input.value = '';
-		input.dispatchEvent(new Event('input', { bubbles: true }));
-		input.dispatchEvent(new Event('change', { bubbles: true }));
+		enter(input, '');
 		input.focus();
 	}
 
@@ -75,7 +82,7 @@
 	class={className}
 >
 	{#snippet children(field, name)}
-		<div class="ren-field__control">
+		<div class={['ren-field__control', picker && 'ren-anchor']}>
 			{#if icon}
 				<Icon {icon} />
 			{/if}
@@ -117,6 +124,8 @@
 					<Icon icon={actionIcon} />
 				</button>
 			{/if}
+
+			{@render picker?.()}
 		</div>
 	{/snippet}
 </Field>
@@ -125,9 +134,9 @@
 	/* A native picker (time, date, month…) opens from the end of the well, where
 	   Select and DatePicker have their glyph, and clearing sits before it. */
 	@supports selector(::-webkit-calendar-picker-indicator) {
-		.ren-field__control:has(
-			> :is([type='time'], [type='month'], [type='week'], [type^='date'])
-		) {
+		.ren-field__control:not(.ren-anchor):has(
+				> :is([type='time'], [type='month'], [type='week'], [type^='date'])
+			) {
 			padding-inline-end: calc(var(--ren-icon-size) + var(--ren-space-xs));
 
 			&:not(:hover, :focus-within) > :global(.ren-field__clear) {
@@ -155,6 +164,10 @@
 
 		.ren-field__input::-webkit-calendar-picker-indicator:hover {
 			opacity: 1;
+		}
+
+		.ren-anchor > .ren-field__input::-webkit-calendar-picker-indicator {
+			display: none;
 		}
 	}
 

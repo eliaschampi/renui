@@ -84,3 +84,53 @@ it('preserves browser-provided seconds with a sub-minute step', () => {
 	expect(input.value).toBe('09:07:12');
 	expect(onchange).toHaveBeenCalledExactlyOnceWith('09:07:12');
 });
+
+const openClock = async (target: HTMLElement) => {
+	target
+		.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!
+		.click();
+	await tick();
+};
+
+it('offers the times its limits and step take, and writes the chosen one', async () => {
+	const onchange = vi.fn();
+	const target = render(TimePicker, {
+		label: 'Start',
+		value: '09:00',
+		min: '08:30',
+		max: '10:15',
+		step: 900,
+		onchange
+	});
+	// The third column, if there is one, tells morning from afternoon.
+	const offered = () =>
+		[...target.querySelectorAll('[role="radiogroup"]')]
+			.slice(0, 2)
+			.map((column) =>
+				[...column.querySelectorAll('label')].map((option) =>
+					option.textContent!.trim()
+				)
+			);
+	expect(offered()).toEqual([]);
+
+	await openClock(target);
+	expect(offered()).toEqual([
+		['08', '09', '10'],
+		['00', '15', '30', '45']
+	]);
+
+	// Eight o'clock is too early: half past is as near as it gets.
+	target.querySelector<HTMLInputElement>('[role="radiogroup"] input')!.click();
+	flushSync();
+	expect(onchange).toHaveBeenCalledExactlyOnceWith('08:30');
+	expect(offered()[1]).toEqual(['30', '45']);
+});
+
+it.each(['readonly', 'disabled'])(
+	'keeps its clock shut while %s',
+	async (state) => {
+		const target = render(TimePicker, { value: '09:00', [state]: true });
+		await openClock(target);
+		expect(target.querySelector('[role="radiogroup"]')).toBeNull();
+	}
+);
