@@ -2,6 +2,69 @@
 
 Changes for applications upgrading RenUI, including the package rename from Lumi UI 1.x.
 
+## 3.x → 4.0.0
+
+A new look under the same names: glass and light. **No prop, event, export or entry point goes away**, so most apps change the version and read their pages. It is a major release because every screen looks different and some CSS hooks are gone.
+
+### Update to 4.0
+
+1. Save screenshots with the data, the permissions and the theme that you will compare with.
+2. Set `"@renui/svelte": "^4.0.0"` and install.
+3. From a RenUI checkout, run the codemod. In an app that is past 2.x it changes nothing: it names every token and class of RenUI that the app uses and that is no longer there.
+
+   ```bash
+   node scripts/migrate-3.0.mjs <app-dir> --list
+   ```
+
+4. Look for opaque backgrounds of your own on `<html>` or on whatever wraps the page: they hide the light behind the glass. For a plain page, declare `--ren-ambient: none` after the styles of RenUI.
+5. Read the app in both themes, on a phone and printed, with the next list at hand.
+
+An app on 2.3 goes straight to 4.0: the codemod writes the new version. Follow [2.3 → 3.0.0](#23--300) first and this section after it.
+
+### What looks different
+
+- **Surfaces.** Cards, tables and the navigation are translucent panes over a still light of your brand, with a thread of light on their edge by day too. What is read on them is a brighter tile, what is pressed stands up and what is typed in is etched. What opens over the page is solid. Nothing is blurred.
+- **Beads.** `Slider`, `StatusIndicator`, the points of a chart and a chosen `TagOption` share the mark of `Radio`: a ring of the tone around a point of light. A status that is off is a hollow ring, and every status is 12px wide, not 8. `IconTile`, the icon of an `EmptyState` with a tone and that of a selected row are round lights.
+- **Waiting.** `Loading` and every spinner are two panes that pass through one another. `Progress animated` runs bands of light along its fill. An `Image` that has not arrived is a still pane, no longer a skeleton.
+- **Rows.** A `List` and the navigation of `AppShell` share one row: 48px high, with a mark as wide as a small avatar. Up, Down, Home and End walk the rows that lead somewhere. Rows out of view are not laid out, so a row clips what it paints outside itself.
+- **Switchers.** `Tabs`, `SegmentedControl` and `ToggleGroup` fade where more options wait. The first two keep what is chosen in the middle.
+- **`TimePicker`** opens a clock of its own, which offers only the times that `min`, `max` and `step` take. Under a finger it opens the picker of the platform. It is still an `<input type="time">`: typing, validation and reset do not change.
+- **`Dialog`** starts on its first control, also when its content scrolls, and that content fades at the edge where more of it waits.
+- **Charts** write the readout at the point being read, not under the pointer, and a screen reader hears each point.
+- **`Table`.** The column of actions is glass until something passes under it.
+- **On paper** a page leaves out the light and the navigation.
+
+### New
+
+- `Workspace`, `WorkspacePanel` and `Toolbar` frame a tool that edits: panels to resize, hide and bring back around a canvas. [Guide §4](./GUIDE.md#workspace).
+- Tokens for the CSS of an app: `--ren-color-pane`, `--ren-color-tile`, `--ren-sheen`, `--ren-etch` and, inside `.ren-tone`, `--ren-bead`, `--ren-tone-groove` and `--ren-tone-glow`. [Guide §6](./GUIDE.md#surface-ladder) tells what each part is for.
+- Two keys of the built-in copy, `workspacePanels` and `workspaceResize`. An app with a whole `RenMessages` of its own gets them from its type check.
+
+### CSS hooks
+
+| 3.x                                                                                       | 4.0                                                              |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `--ren-table-paper`                                                                       | `--ren-table-ground`                                             |
+| `--ren-loading-size`                                                                      | `--ren-spinner-size`                                             |
+| `--ren-well-lab`                                                                          | `--ren-well-lc`: lightness and chroma, with the hue of the brand |
+| `--ren-track-bg`, `--ren-list-pad`, `--ren-dialog-cover`, `--ren-dialog-line`             | Nothing: remove them                                             |
+| `.ren-list-item--selected`                                                                | `.ren-row--on`                                                   |
+| `.ren-bar-chart__bar` and its modifiers                                                   | `.ren-bar-chart__bars`: one shape for all of them                |
+| `.ren-loading__track`, `.ren-loading__arc`, `.ren-loading__indicator`, `.ren-time-picker` | Nothing                                                          |
+| `@keyframes ren-spin`                                                                     | Declare one of your own                                          |
+
+Three tokens keep their name and mean something else:
+
+- `--ren-color-surface` is the opaque color of a pane, not white paper. For a surface of your own, use the class `.ren-surface`, or `--ren-color-pane` with `--ren-color-edge` as its border.
+- `--ren-color-edge` is visible by day too.
+- `--ren-key-bg` is always the brightest ground, whatever holds the key.
+
+### What it costs
+
+- Everything together weighs 8% more. Three fifths of that are the new components, which only the apps that import them download. [Weight](../README.md#lightweight-contract).
+- Text over glass is smoothed in grays. On Windows with a low-density screen it was smoothed in colors, so letters look slightly lighter.
+- Firefox has no scroll timelines yet: what scrolls ends in a clean cut instead of a fade.
+
 ## 2.3 → 3.0.0
 
 A **breaking release**: names say what things are, the browser does what used to take JavaScript, and every measure sits on a whole pixel. There are no aliases and no compatibility layer; a codemod rewrites what can be decided by a program and lists the rest with its place.
@@ -37,7 +100,7 @@ node scripts/migrate-3.0.mjs "$app" --write --list
 git -C "$app" diff --stat
 ```
 
-El código de salida 1 indica que quedan decisiones pendientes y puede aparecer tras escribir los archivos. La versión 3 del manifiesto cambia el script a modo de comprobación. Revisa cada diagnóstico en su contexto. Si la versión aún no está publicada, prueba un paquete local generado con `pnpm pack` en una copia desechable. Para integrar, instala la versión publicada y confirma el manifiesto y el lockfile juntos, sin rutas locales.
+El código de salida 1 indica que quedan decisiones pendientes y puede aparecer tras escribir los archivos. Con la versión nueva en el manifiesto, el script solo comprueba. Revisa cada diagnóstico en su contexto. Si la versión aún no está publicada, prueba un paquete local generado con `pnpm pack` en una copia desechable. Para integrar, instala la versión publicada y confirma el manifiesto y el lockfile juntos, sin rutas locales.
 
 **Primero el marco compartido.** Carga `@renui/svelte/styles` una vez y conserva las semillas de marca después de los estilos. Retira `styles/patterns.css`. Usa un solo `AppShell` para barra, navegación y contenido. Comprueba navegación móvil, teclado y vuelta atrás antes de continuar. Si falta una capacidad compartida, corrígela en RenUI con una prueba. Evita selectores privados, copias de componentes y ajustes CSS por pantalla.
 
@@ -185,7 +248,7 @@ The canvas and the ink still follow the primary seed.
 | `hoverable` and `clickable` of cards               | A card answers the pointer when it has `href` or `onclick`                               |
 | `SegmentedControl iconOnly`                        | Leave out the `label` of an option and give it an `ariaLabel`                            |
 | `Dialog scrollable`, `hideClose`, `closeOnEscape`  | The body always scrolls; see `busy` and `persistent`                                     |
-| `Progress striped`                                 | Nothing                                                                                  |
+| `Progress striped`                                 | `animated`, which runs bands along the fill since 4.0                                    |
 | `layout` of `InfoItem`                             | A `Fact` has one layout                                                                  |
 
 ### Behavior

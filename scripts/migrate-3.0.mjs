@@ -5,7 +5,7 @@
 //   node scripts/migrate-3.0.mjs <app-dir> --list    also name each file and place
 // Run it from a RenUI checkout, whose source says which names exist. Rules that
 // turn a default around can run only once, so the release the app pins decides:
-// an app on 2.x is migrated, one on 3.x is only checked. Exits 1 while something
+// an app on 2.x is migrated, a later one is only checked. Exits 1 while something
 // needs a decision.
 import { execFileSync } from 'node:child_process';
 import {
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'svelte/compiler';
 
 const PACKAGE = '@renui/svelte';
-const VERSION = '3.1.0';
+const VERSION = '4.0.0';
 const LIB = fileURLToPath(new URL('../src/lib/', import.meta.url));
 
 /** Exports that have another name. */
@@ -374,7 +374,7 @@ const pins = files
 const majors = new Set(
 	pins.map(({ range }) => /^[\^~]?(\d+)\./.exec(range)?.[1])
 );
-if (majors.size !== 1 || !['2', '3'].includes([...majors][0])) {
+if (majors.size !== 1 || !['2', '3', '4'].includes([...majors][0])) {
 	for (const { file, range } of pins)
 		console.error(`error: ${file} pins ${PACKAGE} ${range}`);
 	console.error(

@@ -220,7 +220,7 @@ color: #0b1220;
 
 ### Dynamic color via CSS variables
 
-Use `.ren-tone` plus `.ren-tone--{color}` from the semantic `color` prop (see Button). The base recipe owns accent, solid, foreground, soft, strong, ink and halo roles. Reapply `.ren-tone` on a nested element that changes accent so its derived roles resolve locally.
+Use `.ren-tone` plus `.ren-tone--{color}` from the semantic `color` prop (see Button). The base recipe owns accent, solid, foreground, soft, strong, ink, halo, groove, bead and glow roles. Reapply `.ren-tone` on a nested element that changes accent so its derived roles resolve locally.
 
 ### Background/foreground contract
 
@@ -257,7 +257,7 @@ transition:
 
 ### Where CSS lives
 
-A component's required CSS lives in its scoped `<style>`, in `base.css` (recipes every page needs) or in a stylesheet the `.svelte` component imports itself (`Field/field.css`, `styles/identity.css`, `styles/floating.css`, `styles/switcher.css`…, layer `ren.components`). Never import CSS from an `index.ts` barrel: with `sideEffects: ["**/*.css"]`, bundlers skip re-export-only modules and their CSS. Never depend on `layout.css` or `utilities.css`: pages may not load them.
+A component's required CSS lives in its scoped `<style>`, in `base.css` (recipes every page needs) or in a stylesheet the `.svelte` component imports itself (`Field/field.css`, `styles/identity.css`, `styles/row.css`, `styles/floating.css`…, layer `ren.components`). Never import CSS from an `index.ts` barrel: with `sideEffects: ["**/*.css"]`, bundlers skip re-export-only modules and their CSS. Never depend on `layout.css` or `utilities.css`: pages may not load them.
 
 ### Responsive
 
@@ -271,6 +271,9 @@ A rule costs whenever the page changes, not only where it matches, and a page ma
 - What is closed has no anchor, no place and no `::backdrop`. A surface gets them with its content (`.ren-floating:not(:empty)`), a tooltip when it is first asked for.
 - End a selector in one plain class or element. The browser tries `* + *`, or a list such as `:is(.a, .b)`, on every element that comes or goes.
 - Keep `:root:has()` and `body:has()` inside the media query that needs them.
+- What never stops moving changes only `translate`, `scale`, `rotate`, `transform` and `opacity`, which the compositor moves alone. A shimmer on `background-position` kept the main thread painting every picture that had not arrived, on screen or not.
+- No `backdrop-filter`: the graphics card pays for it in every frame that moves. Glass is a translucent color over a light that is soft already.
+- What follows the pointer is one style of one element, not a render: the edge of a panel, the readout of a chart.
 - Leave `autofocus` out of what mounts closed: each one takes the focus and forces a layout. `onshown` of the overlay helpers is the moment for it.
 
 ---
@@ -308,17 +311,17 @@ Check that a surface works inside a `Dialog`, closes with Escape one level at a 
 
 Forms and interactive peers should feel like one system:
 
-| Concern    | Approach                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| Heights    | `--ren-control-height-xs` … `--ren-control-height-xl`                                            |
-| Radius     | `--ren-radius-control`                                                                           |
-| Ground     | `--ren-color-surface-inset`, deeper on hover, with `--ren-color-edge` as its border              |
-| Accent     | `.ren-tone` with `--ren-control-accent` on the control root: soft, strong and ink roles          |
-| Focus      | A field fills with light, with its accent around it; the rest gets the outline of `base.css`     |
-| Disabled   | `--ren-opacity-disabled` on the content, never on the ground, + `pointer-events: none`           |
-| Motion     | `--ren-transition-control` (+ `transform` only when lift/press is used)                          |
-| Labels     | The control writes the `name` that `Field` hands it inside its well, with a `*` for `required`   |
-| Validation | `error?: FieldError` (`true` or a message) plus `hint`; wrap the control in the internal `Field` |
+| Concern    | Approach                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| Heights    | `--ren-control-height-xs` … `--ren-control-height-xl`                                                |
+| Radius     | `--ren-radius-control`                                                                               |
+| Ground     | `--ren-color-surface-inset` with `--ren-etch`, deeper on hover, and `--ren-color-edge` as its border |
+| Accent     | `.ren-tone` with `--ren-control-accent` on the control root: soft, strong and ink roles              |
+| Focus      | A field fills with light, with its accent around it; the rest gets the outline of `base.css`         |
+| Disabled   | `--ren-opacity-disabled` on the content, never on the ground, + `pointer-events: none`               |
+| Motion     | `--ren-transition-control` (+ `transform` only when lift/press is used)                              |
+| Labels     | The control writes the `name` that `Field` hands it inside its well, with a `*` for `required`       |
+| Validation | `error?: FieldError` (`true` or a message) plus `hint`; wrap the control in the internal `Field`     |
 
 Put a new control **side by side with `Input`** at the sizes it supports and match its height, padding and type.
 
@@ -326,20 +329,24 @@ Put a new control **side by side with `Input`** at the sizes it supports and mat
 
 One role → one CSS recipe. Match the nearest peer; do not invent a second shell, spinner, or tile.
 
-| Role                          | Peers                                         | Owner                                                                  |
-| ----------------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
-| Name, detail and actions      | Heading, Card, Person, ListItem, FileUpload   | `styles/identity.css`: `.ren-identity` and its sizes                   |
-| Field shell                   | Input, NumberInput, Select, Textarea, pickers | `Field/Field.svelte`; `formProxy` where the control shows another text |
-| Choice                        | Checkbox, Radio, Switch                       | `styles/choice.css`                                                    |
-| Switcher                      | Tabs, SegmentedControl, ToggleGroup           | `styles/switcher.css`: a well, a lit pill that slides                  |
-| What opens beside something   | Dropdown, Context, Select, pickers            | `styles/floating.css`: `.ren-floating`                                 |
-| Row to choose                 | DropdownItem, Select, TagOption               | `styles/option.css`: `.ren-option`                                     |
-| Drawer                        | AppShell, PageSidebar                         | `styles/drawer.css`                                                    |
-| Disclosure                    | Collapse, groups of AppShell                  | `styles/disclosure.css`                                                |
-| Pending content               | Skeleton, Image, Table                        | `styles/skeleton.css`; the region that loads carries `aria-busy`       |
-| Spinner                       | Button, Select, Table                         | `.ren-spinner` of `base.css`; `Loading` draws its own                  |
-| Row tint                      | Menu items, options, list and table rows      | `--ren-color-hover` under the pointer; `--ren-tone-soft` when selected |
-| Marks of RenUI's own controls | Chevrons, checks, crosses                     | A path in `Icon/Glyph.svelte`                                          |
+| Role                          | Peers                                             | Owner                                                                  |
+| ----------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
+| Name, detail and actions      | Heading, Card, Person, ListItem, FileUpload       | `styles/identity.css`: `.ren-identity` and its sizes                   |
+| Field shell                   | Input, NumberInput, Select, Textarea, pickers     | `Field/Field.svelte`; `formProxy` where the control shows another text |
+| Choice                        | Checkbox, Radio, Switch                           | `styles/choice.css`                                                    |
+| Switcher                      | Tabs, SegmentedControl, ToggleGroup               | `styles/switcher.css`: a groove, a lit key that slides                 |
+| Row that leads somewhere      | ListItem, the navigation of AppShell              | `styles/row.css`; the arrows with `walkRows` of `utils/roving.ts`      |
+| Several tools, one tab stop   | Toolbar                                           | `walkTools` of `utils/roving.ts`                                       |
+| What scrolls past its edge    | Switchers, Dialog, TimePicker, Toolbar, Workspace | `styles/fade.css`: `.ren-fade`                                         |
+| Mark of a value or a state    | Slider, StatusIndicator, TagOption                | `--ren-bead` of `.ren-tone`                                            |
+| What opens beside something   | Dropdown, Context, Select, pickers                | `styles/floating.css`: `.ren-floating`                                 |
+| Row to choose                 | DropdownItem, Select, TagOption                   | `styles/option.css`: `.ren-option`                                     |
+| Drawer                        | AppShell, PageSidebar                             | `styles/drawer.css`                                                    |
+| Disclosure                    | Collapse, groups of AppShell                      | `styles/disclosure.css`                                                |
+| Pending content               | Skeleton, Table                                   | `styles/skeleton.css`; the region that loads carries `aria-busy`       |
+| Spinner                       | Loading, Button, Select, Table                    | `.ren-spinner` of `base.css`, sized with `--ren-spinner-size`          |
+| Row tint                      | Menu items, options, list and table rows          | `--ren-color-hover` under the pointer; `--ren-tone-soft` when selected |
+| Marks of RenUI's own controls | Chevrons, checks, crosses                         | A path in `Icon/Glyph.svelte`                                          |
 
 Surface roles: [GUIDE §6](./GUIDE.md#6-design-language).
 
@@ -366,7 +373,9 @@ For every touched component:
 - [ ] Interactive → keyboard operable + accessible name
 - [ ] Every filled chromatic surface uses its paired solid foreground
 - [ ] Text ≥ 4.5:1; required non-text indicators and focus ≥ 3:1
-- [ ] Told apart from its neighbours on canvas, paper and a `lit` card, in both themes, without an outline
+- [ ] Told apart from its neighbours on the page, on a pane and on a `lit` card, in both themes, without counting on its edge
+- [ ] Solid if it opens over the page or floats on a stage: `--ren-sheen` over `--ren-color-surface-raised`
+- [ ] In forced colors, what is on is still told from what is off
 - [ ] Overlay → `createOverlay` or `createModal`, with a case in `tests/browser`
 - [ ] Visual: light theme, and dark seeds if colors touched
 - [ ] `pnpm run check` clean
@@ -393,16 +402,16 @@ Rate 1–5. Ship only if each ≥ 4.
 
 ## 12. Reference Components (copy these patterns)
 
-| Need                       | Look at                           |
-| -------------------------- | --------------------------------- |
-| Action control + loading   | `Button`                          |
-| Text field + validation UI | `Input`                           |
-| Modal                      | `Dialog`                          |
-| Floating menu              | `Dropdown`, `Context`             |
-| Async options              | `Select` / `RemoteSelect`         |
-| Shared config              | `config.ts`                       |
-| App and page layout        | `AppShell`, `PageSidebar`         |
-| Token seeds                | `tokens.base.css` header comments |
+| Need                       | Look at                                |
+| -------------------------- | -------------------------------------- |
+| Action control + loading   | `Button`                               |
+| Text field + validation UI | `Input`                                |
+| Modal                      | `Dialog`                               |
+| Floating menu              | `Dropdown`, `Context`                  |
+| Async options              | `Select` / `RemoteSelect`              |
+| Shared config              | `config.ts`                            |
+| App and page layout        | `AppShell`, `PageSidebar`, `Workspace` |
+| Token seeds                | `tokens.base.css` header comments      |
 
 ---
 

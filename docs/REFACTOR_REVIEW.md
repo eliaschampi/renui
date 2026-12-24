@@ -1,5 +1,20 @@
 # Reviews
 
+## 4.0.0 review — 2026-12-23
+
+A major release that breaks one thing: the look. People who use the apps said that 3.x read as Material Design, white cards on gray, and asked for glass. No prop, event or export goes away. [Migration guide](./UPGRADE.md#3x--400) · [Weight](../README.md#lightweight-contract) · [Speed](./BENCHMARK.md).
+
+- **Glass that costs nothing.** A blur is paid again in every frame that moves. The light behind the panes is soft already, so a pane is a translucent color. A shop of 160 cards scrolls without losing a frame, also without a graphics card, where a real blur lost 70 of 123.
+- **Every place tells what it is for.** In 3.x a fact to read and a field to write in were the same well. Now a pane holds, a tile is read, a key is pressed and a well takes a value.
+- **One bead.** `Radio`, `Slider`, `StatusIndicator`, `TagOption` and the points of a chart share one mark. `Loading` and the spinner of a button are one drawing too.
+- **One row.** `ListItem` and the navigation of `AppShell` had a recipe each. They share `styles/row.css` and its arrow keys. A list of 400 rows lays out the ones in sight: 60 frames of its scroll came late, and now one does.
+- **Charts hold still.** All the bars are one shape. With 5,000 of them the drawing went from 5,125 nodes to 117, and a move of the pointer from 144 ms to 4.
+- **The frame of an editor.** `Workspace`, `WorkspacePanel` and `Toolbar`. The grid shares out the room, and the edge of a panel follows the hand through one style, with 0.2 ms of script for each move.
+- **The platform before JavaScript.** The fades of what scrolls, the cover of the column of actions and the room of the panels are CSS. The script that is left does what the browsers of the [floor](../README.md#browser-support) do not do alone: the search of `Select`, the arrows of `NumberInput` in Firefox, the room that the keyboard of a phone leaves, the long press of Drive on iOS, the place of the reader in `MessageList`, a press on the backdrop of a dialog, the delay of `Tooltip` and the labels of a chart.
+- **Defects of 3.x that are gone.** A long form in a dialog gave the focus to what scrolls instead of its first field. In forced colors nothing told a pressed button, a chosen day or a chosen option from the rest. Paper got the navigation. A month did not fit a card on the narrowest phone. Every picture still to load kept the main thread painting.
+
+**Verification.** Lint, type check, 175 unit tests, 75 checks in Chromium and 23 weight budgets pass, and the new checks fail without their feature. Text is measured against the pixels behind it, in both themes and with several brands. A copy of Aeduca passes its type check (814 files) and its build with this version and no change of its own. Safari and Firefox are still to be checked, and so is the look of each app on a real screen.
+
 ## 3.1.0 review — 2026-12-23
 
 Minor release: `Button variant="gradient"` returns. 3.0 had replaced it with `filled`, and the actions that an app had singled out no longer stood out.

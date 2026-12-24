@@ -161,8 +161,9 @@ One controller per app. CSP: authorize the inline script hash or use `createColo
 	color: var(
 		--ren-color-text
 	); /* --ren-color-text-muted, --ren-color-text-light */
-	background: var(--ren-color-surface);
-	border: 1px solid var(--ren-color-edge); /* no line by day */
+	/* On a pane, --ren-color-tile; where nothing may show through, --ren-color-surface. */
+	background: var(--ren-color-pane);
+	border: 1px solid var(--ren-color-edge); /* the light on the glass */
 	/* Prefer shared recipes over raw duration pairs: */
 	transition: var(--ren-transition-control);
 }
@@ -184,6 +185,7 @@ Focus needs no CSS: the keyboard gets the outline of RenUI on anything that take
 | Need                                    | Use                                                      |
 | --------------------------------------- | -------------------------------------------------------- |
 | An app with navigation                  | `AppShell` with `items`; `SidebarHeader` in its `header` |
+| A tool that edits, with panels          | `Workspace` with `WorkspacePanel`s and `Toolbar`s        |
 | A page                                  | `Heading level={1}` + `Card`: the shell spaces them      |
 | What the page is about                  | `Card lit` with an `eyebrow`                             |
 | Filters beside content                  | `PageSidebar`                                            |
@@ -256,26 +258,26 @@ import type { ButtonProps, RenColor, RenSize } from '@renui/svelte';
 | `FileUpload`       | `bind:files`, `accept`, `multiple`, `maxSize`, `validateFile`                                                                       | Queue + validation + removal                                                   |
 | `DatePicker`       | `type` (`'date'` \| `'month'`), `bind:value` or `range` + `bind:start`/`bind:end`, `min`, `max`, `isDateDisabled`, `format`, `name` | `YYYY-MM-DD` or `YYYY-MM`; range submits `start/end`                           |
 | `Calendar`         | Same date/month props as `DatePicker`, `weekStart`, `onchange`                                                                      | Inline day or 4×3 month grid                                                   |
-| `TimePicker`       | `bind:value`, `name`, `min`, `max`, `step` (seconds), `clearable`, `hint`, `error`                                                  | Native time string such as `09:07`                                             |
+| `TimePicker`       | `bind:value`, `name`, `min`, `max`, `step` (seconds), `clearable`, `hint`, `error`                                                  | Native time string such as `09:07`; a clock of the times it takes              |
 | `Fieldset`         | `legend`                                                                                                                            | Semantic grouping                                                              |
 | `TagOption`        | `label`, `color`, `selected`, `onclick`                                                                                             | Compact tag choice                                                             |
 
 ### Surfaces & Feedback
 
-| Component                     | Key props                                                                                                                                                    | Notes                                           |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
-| `Card`                        | `title`, `eyebrow`, `description`, `icon`, `color`, `lit`, `spaced`, `href`, `onclick`, `selected`, `image`; snippets `actions`, `header`, `footer`, `media` | Surface; pressed anywhere with `href`/`onclick` |
-| `Alert`                       | `color`, `title`, `closable`, `bind:active`, `onclose`                                                                                                       | Persistent inline message                       |
-| `Toaster` + `createToaster()` | `toaster`, `placement`; `toaster.show({ title, message, color, duration })`                                                                                  | Transient, top layer, live region               |
-| `Notification`                | `color`, `title`, `message`, `duration`                                                                                                                      | Rendered in place (Toaster uses it)             |
-| `Chip`                        | `color`, `size`, `icon`, `closable`, `closeLabel`, `onclick`, `onclose`                                                                                      | Label / status / token                          |
-| `Collapse`                    | `title`, `bind:open`, `name`, `color`, `size`, `ontoggle`                                                                                                    | `<details>`; one open per `name`                |
-| `Divider`                     | `label`, `align`, `orientation`, `variant`, `spacing`                                                                                                        | `<hr>` when plain                               |
-| `EmptyState`                  | `title`, `description`, `icon`, `image`; snippet `actions`                                                                                                   | No-content guidance                             |
-| `ErrorState`                  | `status`, `message`, `homeHref`                                                                                                                              | HTTP error recovery page                        |
-| `Loading` / `Skeleton`        | `text`, `size` / `shape`, `width`, `height`, `lines`                                                                                                         | Unknown vs known layout while pending           |
-| `Progress`                    | `value`, `indeterminate`, `animated`, `showLabel`                                                                                                            | Determinate / indeterminate                     |
-| `Tooltip`                     | `text` or `content`, `placement`, `color`, `delay`                                                                                                           | Describes its focusable child                   |
+| Component                     | Key props                                                                                                                                                    | Notes                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `Card`                        | `title`, `eyebrow`, `description`, `icon`, `color`, `lit`, `spaced`, `href`, `onclick`, `selected`, `image`; snippets `actions`, `header`, `footer`, `media` | Surface; pressed anywhere with `href`/`onclick`             |
+| `Alert`                       | `color`, `title`, `closable`, `bind:active`, `onclose`                                                                                                       | Persistent inline message                                   |
+| `Toaster` + `createToaster()` | `toaster`, `placement`; `toaster.show({ title, message, color, duration })`                                                                                  | Transient, top layer, live region                           |
+| `Notification`                | `color`, `title`, `message`, `duration`                                                                                                                      | Rendered in place (Toaster uses it)                         |
+| `Chip`                        | `color`, `size`, `icon`, `closable`, `closeLabel`, `onclick`, `onclose`                                                                                      | Label / status / token                                      |
+| `Collapse`                    | `title`, `bind:open`, `name`, `color`, `size`, `ontoggle`                                                                                                    | `<details>`; one open per `name`                            |
+| `Divider`                     | `label`, `align`, `orientation`, `variant`, `spacing`                                                                                                        | `<hr>` when plain                                           |
+| `EmptyState`                  | `title`, `description`, `icon`, `image`; snippet `actions`                                                                                                   | No-content guidance                                         |
+| `ErrorState`                  | `status`, `message`, `homeHref`                                                                                                                              | HTTP error recovery page                                    |
+| `Loading` / `Skeleton`        | `text`, `size` / `shape`, `width`, `height`, `lines`                                                                                                         | Unknown vs known layout while pending                       |
+| `Progress`                    | `value`, `indeterminate`, `animated`, `showLabel`                                                                                                            | Determinate / indeterminate; `animated` runs bands along it |
+| `Tooltip`                     | `text` or `content`, `placement`, `color`, `delay`                                                                                                           | Describes its focusable child                               |
 
 ### Data & Dashboard
 
@@ -294,13 +296,16 @@ import type { ButtonProps, RenColor, RenSize } from '@renui/svelte';
 
 ### Navigation & Layout
 
-| Component       | Key props / snippets                                                                      | Notes                                   |
-| --------------- | ----------------------------------------------------------------------------------------- | --------------------------------------- |
-| `AppShell`      | `items`, `title`, `bind:rail`, `onnavigate`; snippets `header`, `actions`                 | Navigation, rail, drawer, bar, `<main>` |
-| `SidebarHeader` | `name`, `description`, `src`, `cover`, `trailing`; `onclick` or the props of a `Dropdown` | Who the app is open as; a switcher      |
-| `Heading`       | `title`, `level`, `description`, `icon`, `color`, `size`; snippet `actions`               | Name of a page or a section             |
-| `PageSidebar`   | `title`, `icon`, `id`, `bind:open`; snippets `sidebar`, `children`                        | Side column; a drawer at `64rem`        |
-| `Tabs`          | `tabs`, `bind:value`, `color`, `orientation`; `Tab.content` panels                        | Managed panels stay mounted             |
+| Component        | Key props / snippets                                                                      | Notes                                    |
+| ---------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `AppShell`       | `items`, `title`, `bind:rail`, `onnavigate`; snippets `header`, `actions`                 | Navigation, rail, drawer, bar, `<main>`  |
+| `SidebarHeader`  | `name`, `description`, `src`, `cover`, `trailing`; `onclick` or the props of a `Dropdown` | Who the app is open as; a switcher       |
+| `Heading`        | `title`, `level`, `description`, `icon`, `color`, `size`; snippet `actions`               | Name of a page or a section              |
+| `PageSidebar`    | `title`, `icon`, `id`, `bind:open`; snippets `sidebar`, `children`                        | Side column; a drawer at `64rem`         |
+| `Tabs`           | `tabs`, `bind:value`, `color`, `orientation`; `Tab.content` panels                        | Managed panels stay mounted              |
+| `Workspace`      | `bleed`; snippets `header`, `tools`, `status`, `children`                                 | The window of an editing tool            |
+| `WorkspacePanel` | `side`, `title`, `bind:open`, `bind:size`, `min`, `max`; snippets `actions`, `children`   | One for each side; resized from its edge |
+| `Toolbar`        | `title`, `description`, `orientation`                                                     | One tab stop, walked with the arrows     |
 
 ### Overlays & Menus
 

@@ -1,6 +1,6 @@
 # RenUI
 
-Svelte 5 components with a design of their own: light instead of lines, air by default and every measure on a whole pixel. **English and Spanish built in.** The browser does what used to take JavaScript, so a page pays only for what it renders.
+Svelte 5 components with a design of their own: glass and light, air by default and every measure on a whole pixel. **English and Spanish built in.** The browser does what used to take JavaScript, so a page pays only for what it renders.
 
 ```bash
 pnpm add @renui/svelte
@@ -21,7 +21,9 @@ pnpm add @renui/svelte
 
 ## Why RenUI
 
-- **Light by construction.** A `Button` is 2.4 KB gzip with its CSS, a `Tooltip` 1.8 KB and the global stylesheet 5.7 KB. No theme provider at run time, no CSS-in-JS, no positioning engine, no animation library.
+- **Light by construction.** A `Button` is 2.5 KB gzip with its CSS, a `Tooltip` 1.8 KB and the global stylesheet 6.2 KB. No theme provider at run time, no CSS-in-JS, no positioning engine, no animation library.
+- **Glass without the blur.** Surfaces are translucent sheets over a still light of your brand. That light is soft already, so nothing is blurred and [a shop of 160 cards](./docs/BENCHMARK.md#glass-without-a-blur) scrolls without losing a frame, with or without a graphics card.
+- **From a dashboard to an editor.** `AppShell` frames an app with navigation; `Workspace` and `Toolbar` frame an editing tool, with panels to resize, hide and bring back.
 - **The platform first.** Menus and lists open in the browser's top layer and hang from their trigger with anchor positioning; `Dialog` is a `<dialog>`, `Collapse` a `<details>`, and CSS alone runs every transition. Real links, crawlable `Pagination`, native date and time inputs, cascade layers so your CSS wins.
 - **One grammar.** A page, a section, a person and a row read the same way: a mark, a name, a detail and what can be done with it. An accent resolves to its soft, strong and ink roles by itself, in light and in dark.
 - **Bilingual.** English by default; one line switches every built-in label, placeholder and `Intl` format to Spanish (`setRenLocale`). Unused copy never reaches the bundle.
@@ -69,7 +71,7 @@ Brand seeds and color scheme: [Guide §3](./docs/GUIDE.md#3-theming-and-color-sc
 | **[Components](./docs/COMPONENTS.md)**                   | Component catalog and selection                                          |
 | **[Component authoring](./docs/COMPONENT_AUTHORING.md)** | How to build or change a component                                       |
 | **[Consumer reference](./docs/CONSUMER_REFERENCE.md)**   | Compact product integration recipes                                      |
-| **[Upgrade](./docs/UPGRADE.md)**                         | Migration guides, up to 3.0 and its codemod                              |
+| **[Upgrade](./docs/UPGRADE.md)**                         | Migration guides, up to 4.0, and the codemod for 2.3                     |
 | **[Reviews](./docs/REFACTOR_REVIEW.md)**                 | Release changes and the evidence behind them                             |
 | **[AGENTS.md](./AGENTS.md)**                             | Agent rules → [Agent Guide](./docs/AGENT_GUIDE.md)                       |
 
@@ -77,35 +79,46 @@ RenUI was published as Lumi UI (`@lumi-ui/svelte`) until 1.2.1; its [migration g
 
 ## Lightweight Contract
 
-Budgets are release gates: `pnpm run package && pnpm run size` measures every surface and fails over budget. The limits include room for variations between Node and zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized. Both columns were measured **2026-12-23** with Node 26.13.1.
+Budgets are release gates: `pnpm run package && pnpm run size` measures every surface and fails over budget. The limits include room for variations between Node and zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized. All were measured **2026-12-23**, 2.3.1 with Node 26.13.1 and the others with Node 22.23.3, which agree within 1%.
 
-| Surface                                                                                     |  2.3.1 |  3.0.0 |   Budget |
-| ------------------------------------------------------------------------------------------- | -----: | -----: | -------: |
-| Global CSS `@renui/svelte/styles`                                                           |  7,388 |  5,719 |  ≤ 5,720 |
-| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,732 |  4,243 |  ≤ 4,245 |
-| `Button`                                                                                    |  2,594 |  2,352 |  ≤ 2,565 |
-| `Divider`                                                                                   |    962 |    959 |    ≤ 975 |
-| `Tooltip`                                                                                   |  4,032 |  1,841 |  ≤ 1,845 |
-| `Dropdown` + `DropdownItem`                                                                 |  5,484 |  4,704 |  ≤ 4,705 |
-| `Select`                                                                                    |  8,692 |  7,293 |  ≤ 7,335 |
-| `Tabs`                                                                                      |  3,030 |  3,110 |  ≤ 3,125 |
-| `SegmentedControl`                                                                          |  2,754 |  2,689 |  ≤ 2,695 |
-| `ToggleGroup`                                                                               |  2,851 |  2,827 |  ≤ 2,830 |
-| `Skeleton`                                                                                  |  1,013 |    974 |    ≤ 980 |
-| `Loading`                                                                                   |  1,352 |  1,350 |  ≤ 1,370 |
-| `Calendar`                                                                                  |  5,928 |  4,912 |  ≤ 4,980 |
-| `DatePicker` (includes `Calendar`)                                                          | 11,329 |  9,208 |  ≤ 9,275 |
-| `TimePicker`                                                                                |  4,629 |  4,319 |  ≤ 4,320 |
-| `Message`                                                                                   |  1,570 |  1,507 |  ≤ 1,555 |
-| `MessageList`                                                                               |  3,050 |  2,462 |  ≤ 2,470 |
-| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  |      — | 10,955 | ≤ 11,235 |
-| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 14,847 | 14,839 | ≤ 15,155 |
-| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,451 |  9,335 |  ≤ 9,430 |
-| All exports                                                                                 | 78,539 | 74,698 | ≤ 75,565 |
+| Surface                                                                                     |  2.3.1 |  3.1.0 |  4.0.0 |   Budget |
+| ------------------------------------------------------------------------------------------- | -----: | -----: | -----: | -------: |
+| Global CSS `@renui/svelte/styles`                                                           |  7,388 |  5,700 |  6,204 |  ≤ 6,270 |
+| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,732 |  4,223 |  4,732 |  ≤ 4,780 |
+| `Button`                                                                                    |  2,594 |  2,447 |  2,527 |  ≤ 2,555 |
+| `Divider`                                                                                   |    962 |    962 |    962 |    ≤ 975 |
+| `Tooltip`                                                                                   |  4,032 |  1,841 |  1,841 |  ≤ 1,860 |
+| `Dropdown` + `DropdownItem`                                                                 |  5,484 |  4,687 |  4,793 |  ≤ 4,845 |
+| `Select`                                                                                    |  8,692 |  7,267 |  7,398 |  ≤ 7,475 |
+| `Tabs`                                                                                      |  3,030 |  3,096 |  3,747 |  ≤ 3,785 |
+| `SegmentedControl`                                                                          |  2,754 |  2,675 |  3,093 |  ≤ 3,125 |
+| `ToggleGroup`                                                                               |  2,851 |  2,810 |  3,220 |  ≤ 3,255 |
+| `Skeleton`                                                                                  |  1,013 |    968 |    983 |    ≤ 995 |
+| `Loading`                                                                                   |  1,352 |  1,354 |  1,069 |  ≤ 1,080 |
+| `Calendar`                                                                                  |  5,928 |  4,924 |  4,982 |  ≤ 5,035 |
+| `DatePicker` (includes `Calendar`)                                                          | 11,329 |  9,215 |  9,375 |  ≤ 9,470 |
+| `TimePicker`                                                                                |  4,629 |  4,320 |  8,262 |  ≤ 8,345 |
+| `Message`                                                                                   |  1,570 |  1,506 |  1,506 |  ≤ 1,525 |
+| `MessageList`                                                                               |  3,050 |  2,449 |  2,449 |  ≤ 2,475 |
+| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  |      — | 11,103 | 11,802 | ≤ 11,925 |
+| `Toolbar`                                                                                   |      — |      — |  2,046 |  ≤ 2,070 |
+| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |      — |      — |  7,803 |  ≤ 7,860 |
+| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 14,847 | 14,962 | 15,547 | ≤ 15,705 |
+| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,451 |  9,411 |  9,435 |  ≤ 9,530 |
+| All exports                                                                                 | 78,539 | 74,992 | 80,854 | ≤ 81,645 |
 
-What the browser took over is what shrank: `Tooltip` lost more than half, `DatePicker` and `Select` 19% and 16%, the global stylesheet 23%. `Tabs` grew 3%, and the form and table set weighs the same although `Table` draws totals and details of a cell now. The app shell is new; apps drew most of it by hand before.
+With everything in it, 4.0 weighs 8% more than 3.1. What grew has a name:
 
-These are transfer sizes. The [browser benchmark](./docs/BENCHMARK.md) times both versions at work: 3.0 shows a page of 300 controls 12% sooner and moves its sliders in two thirds of the time, a form with a table of 100 rows costs the same, and the menu of a row opens 2 ms later.
+- **Glass.** The panes, the light behind them and the beads are tokens and recipes that every page needs: 0.5 KB more in the global stylesheet.
+- **`TimePicker`** opens a clock of its own, with only the times that the field takes, where it opened that of the browser: 3.9 KB.
+- **`Tabs`, `SegmentedControl` and `ToggleGroup`** fade where more of the track waits, and the first two keep what is chosen in the middle: 0.4 to 0.7 KB.
+- **`AppShell`** draws its rows as a `List` does, arrow keys included: 0.7 KB.
+- **`Workspace` and `Toolbar`** are new: 3.5 KB that an app without them does not download.
+- **The rest** grew 4% at most: what opens is solid glass, what is chosen is a bead, and both have a form in the colors of the system.
+
+`Loading` lost a fifth, now that CSS draws it.
+
+These are transfer sizes. The [browser benchmark](./docs/BENCHMARK.md) times the versions at work: 4.0 shows a shop of 160 products 27% sooner than 3.1 and scrolls it with a third less work, two charts of a year cost two fifths of what they did, and pages of controls and tables cost about the same.
 
 ```bash
 pnpm run package && pnpm run size

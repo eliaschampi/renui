@@ -217,6 +217,17 @@ Two more identities are measured the same way and ready to declare after the sty
 }
 ```
 
+### The light behind the glass
+
+Surfaces are translucent, and what they let through is a still light on `<body>`: three soft glows computed from the primary seed. An app declares nothing for it. An opaque background of your own hides it, on `<html>` or on whatever wraps the page.
+
+| Dial               | Use                                                            |
+| ------------------ | -------------------------------------------------------------- |
+| `--ren-ambient-lc` | Lightness and chroma of the light, for each theme              |
+| `--ren-ambient`    | The light itself: any `background`, or `none` for a plain page |
+
+Text reads 4.5:1 or more over the light that ships, in both themes. Measure it again over a stronger one. A photograph belongs on the stage of a [`Workspace`](#workspace), where every surface is solid.
+
 ### Semantic background/foreground contract
 
 The foreground belongs to the effective background, not to light or dark mode. Every public role (`primary`, `secondary`, `success`, `warning`, `danger`, `info`) exposes the same family:
@@ -338,17 +349,18 @@ Components own behavior and accessibility; classes own the composition of a page
 
 ### Choose a structure
 
-| Need                                    | Start with                                                            |
-| --------------------------------------- | --------------------------------------------------------------------- |
-| An app with navigation                  | `AppShell`                                                            |
-| A page                                  | `Heading level={1}` + `Card`: the shell spaces them                   |
-| Filters beside results                  | `PageSidebar`                                                         |
-| A person or a summary beside the record | `.ren-grid .ren-grid--aside`                                          |
-| Fluid cards                             | `.ren-grid .ren-grid--responsive`, or `--cards` to keep their measure |
-| Fixed columns on wide screens           | `.ren-grid` + `--columns-2-lg` … `--columns-4-lg`                     |
-| Fields and buttons in a line            | `.ren-field-row`                                                      |
-| One focused task, such as signing in    | `.ren-centered-layout` + `.ren-centered-card`                         |
-| Bounded content without a shell         | `.ren-container`, `--sm` for reading                                  |
+| Need                                           | Start with                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------- |
+| An app with navigation                         | `AppShell`                                                            |
+| A tool that edits, with panels around a canvas | `Workspace` + `Toolbar`                                               |
+| A page                                         | `Heading level={1}` + `Card`: the shell spaces them                   |
+| Filters beside results                         | `PageSidebar`                                                         |
+| A person or a summary beside the record        | `.ren-grid .ren-grid--aside`                                          |
+| Fluid cards                                    | `.ren-grid .ren-grid--responsive`, or `--cards` to keep their measure |
+| Fixed columns on wide screens                  | `.ren-grid` + `--columns-2-lg` … `--columns-4-lg`                     |
+| Fields and buttons in a line                   | `.ren-field-row`                                                      |
+| One focused task, such as signing in           | `.ren-centered-layout` + `.ren-centered-card`                         |
+| Bounded content without a shell                | `.ren-container`, `--sm` for reading                                  |
 
 ### App shell
 
@@ -395,7 +407,7 @@ Components own behavior and accessibility; classes own the composition of a page
 <Table data={rows}>…</Table>
 ```
 
-`AppShell`, `Dialog` and the side of `PageSidebar` space what they hold. Elsewhere, a `.ren-stack .ren-stack--lg` does. A `Table` is paper by itself: it needs no `Card` around it. The actions of a row are `Button`s in its last cell, which stays in view when the columns have to scroll.
+`AppShell`, `Dialog` and the side of `PageSidebar` space what they hold. Elsewhere, a `.ren-stack .ren-stack--lg` does. A `Table` is a pane by itself: it needs no `Card` around it. The actions of a row are `Button`s in its last cell, which stays in view when the columns have to scroll.
 
 `Card lit` says what the page is about, with an `eyebrow` over its title: the list, the person or the period in view. One for each page.
 
@@ -415,6 +427,76 @@ It holds both columns. At `64rem` and below the side is a drawer, and the compon
 ```svelte
 <Button popovertarget="filters" class="ren-page-sidebar__open">Filters</Button>
 ```
+
+### Workspace
+
+The frame of a tool that edits something: a drawing, a map, a document, a film. What is worked on is the stage, and the rest stands around it.
+
+```svelte
+<script lang="ts">
+	import UndoIcon from '@lucide/svelte/icons/undo-2';
+	import {
+		Button,
+		Divider,
+		SegmentedControl,
+		Toolbar,
+		Workspace,
+		WorkspacePanel
+	} from '@renui/svelte';
+
+	const { choices } = $props();
+
+	let tool = $state('move');
+	let layers = $state(true);
+	let width = $state<number>();
+</script>
+
+<Workspace>
+	{#snippet header()}
+		<Toolbar title="Poster" description="Draft 3">…</Toolbar>
+		<Toolbar aria-label="Arrange">…</Toolbar>
+		<Toolbar aria-label="Share">
+			<Button
+				size="sm"
+				variant="ghost"
+				pressed={layers}
+				onclick={() => (layers = !layers)}>Layers</Button
+			>
+		</Toolbar>
+	{/snippet}
+	{#snippet tools()}
+		<Toolbar orientation="vertical" aria-label="Tools">
+			<SegmentedControl
+				orientation="vertical"
+				options={choices}
+				bind:value={tool}
+				aria-label="Tool"
+			/>
+			<Divider />
+			<Button size="sm" variant="ghost" icon={UndoIcon} aria-label="Undo" />
+		</Toolbar>
+	{/snippet}
+
+	<WorkspacePanel
+		side="start"
+		title="Layers"
+		bind:open={layers}
+		bind:size={width}>…</WorkspacePanel
+	>
+	<canvas></canvas>
+	<WorkspacePanel side="end" title="Design">…</WorkspacePanel>
+
+	{#snippet status()}…{/snippet}
+</Workspace>
+```
+
+- It takes the whole window, and what scrolls is each panel: give it a route without `AppShell`.
+- What is not a panel is the stage. It gives way first, down to a width of its own; then the panels do, down to their `min`. `bleed` runs it under everything, up to the edges of the window, and nothing on it moves when a panel does.
+- A panel is resized from its edge: with the pointer, with the arrows, Page Up, Page Down, Home and End. A double press gives it back its usual size. Nothing renders while it is dragged; `size` is written when the edge is let go, ready to be saved.
+- There is one panel for each side. What shares it goes inside: `Collapse` for sections, `Tabs` for views.
+- At `64rem` and below one panel shows at a time, and a bar with their names opens each one; on a phone it is a sheet under the stage. What was open comes back with the room for it.
+- The header and the status share what they hold out: the first at the start, the last at the end and the one between them in the middle. A `Toolbar` among the children floats at the foot of the stage.
+- A `Toolbar` is one stop for Tab, at the tool that was used last. The arrows reach the rest, whatever group they are in.
 
 ### Composition rules
 
@@ -473,12 +555,12 @@ The set is small on purpose: it covers what every product repeats. The rest belo
 
 ### Responsive effects
 
-| Boundary                   | Behavior                                                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `64rem`                    | `AppShell` and `PageSidebar` turn their column into a drawer; `--aside` and `mobile-column` collapse; `*-lg` columns start |
-| `48rem`                    | `--responsive` is one column; `--columns-2…4` auto-fit                                                                     |
-| `40rem`, or a fine pointer | Menus, lists and date pickers hang from their trigger; below, they are a sheet at the bottom                               |
-| `30rem`                    | `--columns-2…4` are one column                                                                                             |
+| Boundary                   | Behavior                                                                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `64rem`                    | `AppShell` and `PageSidebar` turn their column into a drawer; `Workspace` shows one panel at a time; `--aside` and `mobile-column` collapse; `*-lg` columns start |
+| `48rem`                    | `--responsive` is one column; `--columns-2…4` auto-fit                                                                                                            |
+| `40rem`, or a fine pointer | Menus, lists and date pickers hang from their trigger; below, they are a sheet at the bottom                                                                      |
+| `30rem`                    | `--columns-2…4` are one column                                                                                                                                    |
 
 ### CSS compatibility
 
@@ -492,31 +574,30 @@ Visual and interaction intent. Structural ownership: [§7 Library design](#7-lib
 
 ### Lumen
 
-Light instead of lines.
+Glass and light.
 
-1. **Light separates.** White paper stands on a tinted canvas by its own brightness and one wide, faint shadow: the navigation, the bar and the heading of a page as much as a card. By day nothing is outlined: `--ren-color-edge`, the border of every surface and well, is transparent. It appears at night, for readers who ask for more contrast and in forced colors. A rule (`--ren-color-border-light`) only parts rows that space does not.
-2. **What takes a value is a well.** A trace of ink that sinks into whatever holds it: a field, an option card, the track of a switcher, a group inside a card. Paper does not lie on paper: a surface inside another becomes a well by itself.
-3. **What is chosen is lit.** A tab or a segment is lighter than the track that holds it (`--ren-color-lit`); the current page, a chosen row, a day or a card takes the soft tone.
-4. **What is off keeps its ground.** Its words and marks fade; its place does not disappear.
-5. **Color has a job.** The brand marks the one action of a view and what is chosen; states mark states, always with a word or an icon. The rest is canvas and ink. Solid fills are flat; what should stand out, such as a `lit` card, an icon tile or a `gradient` button, takes the light from its top corner.
-6. **Air.** A page, a dialog and a page side space what they hold (`.ren-flow`); a surface pads 24px, 20 on a phone, and a control is 44px high, 48 under a finger.
-7. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a row, a field and a button of the same step line up.
-8. **One grammar.** Page, section, card, person and row are a mark, a name, a detail and what can be done with it (`styles/identity.css`).
-9. **Motion explains.** What opens grows from where it was asked for, and leaves faster than it came. With reduced motion, things change at once.
+1. **Glass holds.** A still light of the brand lies behind the page, and surfaces are translucent sheets over it, each with a thread of light on its edge and one wide, faint shadow. That light is soft already, so nothing is blurred and a pane costs what a plain color does. What opens over the page, or floats over a picture, is the same glass painted solid.
+2. **A place tells what it is for.** A pane holds, a tile is read, a key is pressed and a well takes a value. They look different at rest: a tile is brighter than its pane, a key stands up from it and a well is etched into it. A surface inside another becomes a tile by itself.
+3. **What is chosen is lit.** A tab or a segment is a key in the groove that holds it; the current page, a chosen row, a day or a card takes the soft tone.
+4. **What moves or tells a state is a bead.** A ring of the tone around a point of light: a radio, a slider, a status, a point of a chart. What is off is hollow, so no state hangs on a color alone.
+5. **What is off keeps its ground.** Its words and marks fade; its place does not disappear.
+6. **Color has a job.** The brand lights the page and marks its one action and what is chosen; states mark states, always with a word or an icon. The rest is glass and ink. What should stand out, such as a `lit` card, an icon tile or a `gradient` button, catches the light.
+7. **Air.** A page, a dialog and a page side space what they hold (`.ren-flow`); a surface pads 24px, 20 on a phone, a control is 44px high, 48 under a finger, and a row of a list 48.
+8. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a field and a button of the same step line up.
+9. **One grammar.** Page, section, card, person and row are a mark, a name, a detail and what can be done with it (`styles/identity.css`).
+10. **Motion explains.** What opens grows from where it was asked for, and leaves faster than it came. What never stops moving is moved by the compositor alone. With reduced motion, things change at once.
 
 ### Surface ladder
 
-```txt
-well (inset) · canvas → surface (cards, tables) → raised · elevated (what opens over the page)
-```
+| Part        | Is for                                                                | Tokens                                          | At rest                                            |
+| ----------- | --------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------- |
+| Pane        | Holding: `Card`, `Table`, the navigation                              | `--ren-color-pane`                              | The light of the page comes through; a wide shadow |
+| Tile        | Reading: `Fact`, `List`, `Fieldset`, a card inside another            | `--ren-color-tile`                              | Brighter than its pane, without a shadow           |
+| Key         | Pressing: a neutral `Button`, what a switcher has chosen              | `--ren-key-bg`, `--ren-key-shadow`              | The brightest; it stands up                        |
+| Well        | Typing: a field, the groove of a switcher                             | `--ren-color-surface-inset`, `--ren-etch`       | A trace of the brand, shaded under its upper edge  |
+| Solid glass | Opening: `Dialog`, menus, drawers, toasts, the parts of a `Workspace` | `--ren-sheen` over `--ren-color-surface-raised` | Nothing shows through                              |
 
-| Lies on      | A surface becomes | A neutral button is | A field is |
-| ------------ | ----------------- | ------------------- | ---------- |
-| Canvas       | Paper             | Paper               | A well     |
-| Paper        | A well            | A deeper well       | A well     |
-| A `lit` card | A well            | A deeper well       | A well     |
-
-Wells are translucent, so one token reads on all three grounds; where something would show through, as under a sticky column or overlapping avatars, use an opaque `--ren-color-surface*`. `--ren-key-bg` and `--ren-key-shadow` tell a neutral control what it lies on, and `--ren-track-bg` the track of a switcher. In dark mode higher surfaces are lighter, and a thread of light replaces the shadow.
+Surfaces and fields have `--ren-color-edge`, the thread of light, as their border. All but the last are translucent, so one token reads on any ground. Where something would show through, as under a column that stays while the rest scrolls or between overlapping avatars, use `--ren-color-surface`, the opaque color of a pane. By day the glass is clear; at night it is smoked and holds the light back, so what is written on it reads.
 
 ### Contrast and semantics
 
@@ -545,20 +626,22 @@ Control heights share one ladder (`--ren-control-height-xs` … `--ren-control-h
 
 ### Interaction patterns
 
-| Pattern     | Expectation                                                                                    |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| Hover       | A deeper well or a neutral wash; optional 1px lift—never jump (switcher options: ink only)     |
-| Tint        | Rows and options: neutral `--ren-color-hover` on hover, tone soft/strong for selection         |
-| Focus       | One outline from `base.css`, ≥ 3:1 in every role and theme; a field and a mark add a soft halo |
-| Disabled    | `--ren-opacity-disabled` on what a ground holds, never on the ground, + `pointer-events: none` |
-| Loading     | Inline `.ren-spinner`; `Loading` draws a soft track + breathing arc; block double-submit       |
-| Selection   | Marks: solid fill. Switchers: a lit pill. Rows, options, cards: the soft tone                  |
-| Tracks      | The strong tone of what fills them: `Progress`, `Slider`                                       |
-| Destructive | `danger` color; confirm in app logic, not red styling alone                                    |
-| Overlays    | Top layer; a press outside and Escape close them unless `persistent` or `busy`                 |
-| Autofill    | Text fields use `.ren-autofill`                                                                |
+| Pattern     | Expectation                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Hover       | A neutral wash over the ground, whatever it is; a field gets deeper; optional 1px lift—never jump (switcher options: ink only) |
+| Tint        | Rows and options: neutral `--ren-color-hover` on hover, tone soft/strong for selection                                         |
+| Focus       | One outline from `base.css`, ≥ 3:1 in every role and theme; a field and a mark add a soft halo                                 |
+| Disabled    | `--ren-opacity-disabled` on what a ground holds, never on the ground, + `pointer-events: none`                                 |
+| Loading     | `.ren-spinner`: two panes that pass through one another, in `Loading` and inside a control; block double-submit                |
+| Selection   | Marks: solid fill. Switchers: a lit key. Rows, options, cards: the soft tone, and the icon of a row turns on                   |
+| Tracks      | `--ren-tone-groove`, a trace of the tone that fills them: `Progress`, `Slider`                                                 |
+| States      | `--ren-bead`; hollow when off: `StatusIndicator`                                                                               |
+| Overflow    | `.ren-fade`: what scrolls fades where more of it waits. `Tabs` and `SegmentedControl` keep what is chosen in the middle        |
+| Destructive | `danger` color; confirm in app logic, not red styling alone                                                                    |
+| Overlays    | Top layer; a press outside and Escape close them unless `persistent` or `busy`                                                 |
+| Autofill    | Text fields use `.ren-autofill`                                                                                                |
 
-Tooltips of charts lie in the top layer. Line series align by index against the first series; missing values break the curve. Smooth segments stay within adjacent values. Line and bar charts share one signed scale; donut slices stay nonnegative.
+The readout of a chart hangs from the point being read, in the top layer, and is announced as it moves. All the bars are one shape, and so is a line, so the pointer moves one mark and renders nothing else. Line series align by index against the first series; missing values break the curve. Smooth segments stay within adjacent values. Line and bar charts share one signed scale; donut slices stay nonnegative.
 
 Line/area and bar axes measure at most seven evenly spaced label candidates with the actual SVG font. Full labels win over label count: narrow charts first show fewer labels, kept inside the plot, and only a label wider than half the plot ends in `…`, without splitting Unicode code points. `xLabelMaxLength` is an optional hard cap, not a default. Resizing restores labels when space returns; tooltips keep the full labels and all data points remain plotted. Series legends shorten a name only when it exceeds the chart width.
 

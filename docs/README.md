@@ -8,10 +8,10 @@ These documents cover the library. Source remains authoritative for exact APIs.
 | **[Components](./COMPONENTS.md)**                   | Every root-exported component, selection matrix, contracts                                        |
 | **[Component authoring](./COMPONENT_AUTHORING.md)** | How to build or change a component: skeleton, prop contract, CSS, a11y, pre-merge checklist       |
 | **[Consumer reference](./CONSUMER_REFERENCE.md)**   | Compact setup, theming, layout classes, and component usage for product apps                      |
-| **[Upgrade](./UPGRADE.md)**                         | Migration guide of every release, up to 3.0 and its codemod                                       |
+| **[Upgrade](./UPGRADE.md)**                         | Migration guide of every release, up to 4.0, and the codemod                                      |
 | **[Release reviews](./REFACTOR_REVIEW.md)**         | Release changes, measured evidence, remaining considerations                                      |
 
-[Browser benchmark](./BENCHMARK.md): what the same two pages cost with 2.3.1 and with 3.0.0, how it is measured and what it leaves out.
+[Browser benchmark](./BENCHMARK.md): what the same four pages cost with 2.3.1, 3.1.0 and 4.0.0, how it is measured and what it leaves out.
 
 Coding agents: [AGENTS.md](../AGENTS.md) → [Agent Guide](./AGENT_GUIDE.md). Working pages: the [`renweb`](https://github.com/eliaschampi/renweb) showcase.
 
