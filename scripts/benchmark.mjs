@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Times another checkout of the library against this one, in one Chromium:
-//   git worktree add --detach ../renui-2.3.1 v2.3.1   (and install it)
-//   node scripts/benchmark.mjs ../renui-2.3.1
+// Times other checkouts of the library against this one, in one Chromium:
+//   git worktree add --detach ../renui-3.1.0 v3.1.0   (and install it)
+//   node scripts/benchmark.mjs ../renui-3.1.0
 // It prints the tables of docs/BENCHMARK.md, which says what they mean.
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,16 @@ const VIEWS = {
 		update: 'Turn the page of the table',
 		open: 'Open the menu of a row',
 		unmount: 'Take them away'
+	},
+	storefront: {
+		mount: 'Show 160 products with their picture',
+		scroll: 'Scroll ten screens',
+		unmount: 'Take them away'
+	},
+	charts: {
+		mount: 'Show a year of days as a line and as bars',
+		follow: 'Follow the pointer for 20 frames',
+		unmount: 'Take them away'
 	}
 };
 const HELD = [
@@ -32,8 +42,15 @@ const HELD = [
 const WARMUP = 10;
 const ROUNDS = 40;
 
-const baseline = process.argv[2];
-if (!baseline) throw new Error('Name the checkout to compare with.');
+if (process.argv.length < 3)
+	throw new Error('Name the checkouts to compare with.');
+const sources = [
+	...process.argv.slice(2).map((path) => resolve(path)),
+	resolve()
+];
+const versions = sources.map(
+	(source) => JSON.parse(readFileSync(join(source, 'package.json'))).version
+);
 
 const root = fileURLToPath(new URL('./benchmark/', import.meta.url));
 const work = mkdtempSync(join(tmpdir(), 'ren-benchmark-'));
@@ -80,14 +97,15 @@ async function used(page) {
 const take = (page, view, step) =>
 	page.run((...args) => window.step(...args), view, step);
 
-/** Milliseconds each step takes on both sides, shortest first. */
+/** Milliseconds each step takes on every side, shortest first. */
 async function race(view, steps) {
 	const pages = [];
 	for (const server of servers) pages.push(await open(server));
-	const samples = steps.map(() => [[], []]);
+	const samples = steps.map(() => pages.map(() => []));
 	for (let round = 0; round < WARMUP + ROUNDS; round++) {
-		// Taking turns, neither pays alone for a machine that warms up.
-		for (const side of round % 2 ? [1, 0] : [0, 1]) {
+		// Taking turns, none pays alone for a machine that warms up.
+		for (const turn of pages.keys()) {
+			const side = (round + turn) % pages.length;
 			await pages[side].send('Page.bringToFront');
 			for (const [index, step] of steps.entries()) {
 				const before = await used(pages[side]);
@@ -118,14 +136,14 @@ async function weigh(server, view) {
 
 const row = (cells) => console.log(`| ${cells.join(' | ')} |`);
 const at = (sorted, share) => sorted[Math.ceil(sorted.length * share) - 1];
-const change = (before, after) => {
+/** From the version before this one. */
+const change = (amounts) => {
+	const [before, after] = amounts.slice(-2);
 	const share = Math.round((after / before - 1) * 100);
 	return `${share > 0 ? '+' : ''}${share}%`;
 };
 
-const servers = await Promise.all(
-	[resolve(baseline), process.cwd()].map(serve)
-);
+const servers = await Promise.all(sources.map(serve));
 const browser = launch(work);
 try {
 	// The extensions a browser brings reload the tabs they find as they wake up.
@@ -134,15 +152,15 @@ try {
 	for (const [view, steps] of Object.entries(VIEWS)) {
 		const samples = await race(view, Object.keys(steps));
 		console.log(`\n### ${view}\n`);
-		row(['', 'Before', 'After', 'Change', 'p95 before', 'p95 after']);
-		row(['---', ...Array(5).fill('---:')]);
+		row(['', ...versions, 'Change', ...versions.map((name) => `95% ${name}`)]);
+		row(['---', ...Array(2 * versions.length + 1).fill('---:')]);
 		for (const [index, name] of Object.values(steps).entries()) {
 			const median = samples[index].map((sorted) => at(sorted, 0.5));
 			const p95 = samples[index].map((sorted) => at(sorted, 0.95));
 			row([
 				`${name}, ms`,
 				...median.map((ms) => ms.toFixed(1)),
-				change(...median),
+				change(median),
 				...p95.map((ms) => ms.toFixed(1))
 			]);
 		}
@@ -150,7 +168,7 @@ try {
 		for (const server of servers) held.push(await weigh(server, view));
 		for (const [name, key, unit] of HELD) {
 			const amounts = held.map((metrics) => Math.round(metrics[key] / unit));
-			row([name, ...amounts, change(...amounts), '', '']);
+			row([name, ...amounts, change(amounts), ...versions.map(() => '')]);
 		}
 	}
 	const { product } = await browser.send('Browser.getVersion');

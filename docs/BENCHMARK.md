@@ -1,49 +1,88 @@
-# Browser benchmark: 2.3.1 and 3.0.0
+# Browser benchmark: 2.3.1, 3.1.0 and 4.0.0
 
-Measured **2026-12-23** on an Apple M4 with macOS 27.0.1, Node 26.13.1 and headless Chromium **159.0.8154.112**: the source of both versions, built for production with the same Svelte 5.56.4 and Vite. What each one makes a page download is in the [Lightweight Contract](../README.md#lightweight-contract).
+Measured **2026-12-23** on a laptop with an AMD Ryzen 7 5700U and its Radeon graphics, Linux, Node 22.23.3 and headless Chromium **159.0.8154.113**: the source of every version, built for production with the same Svelte 5.56.4 and Vite. What each one makes a page download is in the [Lightweight Contract](../README.md#lightweight-contract).
 
 ## Results
 
-Milliseconds of work on the main thread. Half of the samples are under the first pair of figures and 95% under the second.
+Milliseconds of work on the main thread. Half of the samples are under the first figures and 95% under the second. The change is from 3.1.0 to 4.0.0.
 
-| 60 cards with 300 components | 2.3.1 | 3.0.0 | Change | 95% 2.3.1 | 95% 3.0.0 |
-| ---------------------------- | ----: | ----: | -----: | --------: | --------: |
-| Show them                    |  15.8 |  13.9 |   −12% |      24.3 |      19.6 |
-| Move the 60 sliders          |  11.3 |   7.6 |   −33% |      12.3 |       8.2 |
-| Take them away               |   1.6 |   1.7 |    +5% |       1.7 |       2.0 |
-| Nodes                        | 5,214 | 4,739 |    −9% |           |           |
-| Listeners                    |    82 |    80 |    −2% |           |           |
-| Memory, KB                   | 2,724 | 2,619 |    −4% |           |           |
+| 160 products with their picture |  2.3.1 |  3.1.0 |  4.0.0 | Change | 95% 2.3.1 | 95% 3.1.0 | 95% 4.0.0 |
+| ------------------------------- | -----: | -----: | -----: | -----: | --------: | --------: | --------: |
+| Show them                       |  133.3 |  125.3 |   91.8 |   −27% |     155.6 |     150.2 |     114.8 |
+| Scroll ten screens              |   45.2 |   78.6 |   52.2 |   −34% |      87.8 |     140.4 |      73.8 |
+| Take them away                  |    6.6 |    7.1 |    7.0 |    −1% |       8.4 |       9.9 |       9.1 |
+| Nodes                           | 11,862 | 11,539 | 11,540 |     0% |           |           |           |
+| Listeners                       |    340 |    336 |    336 |     0% |           |           |           |
+| Memory, KB                      |  5,354 |  5,179 |  5,057 |    −2% |           |           |           |
 
-| 24 fields and a table of 100 rows | 2.3.1 | 3.0.0 | Change | 95% 2.3.1 | 95% 3.0.0 |
-| --------------------------------- | ----: | ----: | -----: | --------: | --------: |
-| Show them                         |  29.4 |  28.4 |    −3% |      32.1 |      31.0 |
-| Turn the page of the table        |  29.1 |  28.8 |    −1% |      34.4 |      35.4 |
-| Open the menu of a row            |   4.0 |   5.9 |   +46% |       8.5 |      11.8 |
-| Take them away                    |   2.7 |   3.6 |   +34% |       3.9 |       4.3 |
-| Nodes                             | 9,654 | 9,177 |    −5% |           |           |
-| Listeners                         |   339 |   657 |   +94% |           |           |
-| Memory, KB                        | 6,220 | 5,875 |    −6% |           |           |
+| A year of days, as a line and as bars | 2.3.1 | 3.1.0 | 4.0.0 | Change | 95% 2.3.1 | 95% 3.1.0 | 95% 4.0.0 |
+| ------------------------------------- | ----: | ----: | ----: | -----: | --------: | --------: | --------: |
+| Show them                             |  34.0 |  38.3 |  15.5 |   −59% |      44.6 |      60.8 |      23.9 |
+| Follow the pointer for 20 frames      | 166.9 | 203.0 |  77.6 |   −62% |     194.4 |     250.6 |      94.0 |
+| Take them away                        |   3.8 |   4.3 |   2.5 |   −41% |       4.8 |       5.0 |       2.9 |
+| Nodes                                 |   618 |   595 |   230 |   −61% |           |           |           |
+| Listeners                             |    34 |    30 |    28 |    −7% |           |           |           |
+| Memory, KB                            | 2,591 | 2,549 | 1,840 |   −28% |           |           |           |
 
-Controls show sooner and answer in two thirds of the time. A form with a table costs the same to show and to page through. A menu opens 2 ms later than it did, still within one frame of a 60 Hz screen (16.7 ms), and leaving the page takes 1 ms more: every menu and tooltip is a popover of the browser now, whose events do not bubble, so each one listens to its own.
+| 60 cards with 300 components | 2.3.1 | 3.1.0 | 4.0.0 | Change | 95% 2.3.1 | 95% 3.1.0 | 95% 4.0.0 |
+| ---------------------------- | ----: | ----: | ----: | -----: | --------: | --------: | --------: |
+| Show them                    |  33.6 |  30.6 |  31.6 |    +3% |      48.1 |      40.8 |      44.4 |
+| Move the 60 sliders          |  26.2 |  18.5 |  20.3 |   +10% |      43.5 |      26.5 |      31.2 |
+| Take them away               |   4.2 |   3.9 |   4.1 |    +7% |       6.1 |       5.6 |       9.8 |
+| Nodes                        | 5,214 | 4,739 | 4,740 |     0% |           |           |           |
+| Listeners                    |    81 |    77 |    77 |     0% |           |           |           |
+| Memory, KB                   | 2,683 | 2,580 | 2,580 |     0% |           |           |           |
+
+| 24 fields and a table of 100 rows | 2.3.1 | 3.1.0 | 4.0.0 | Change | 95% 2.3.1 | 95% 3.1.0 | 95% 4.0.0 |
+| --------------------------------- | ----: | ----: | ----: | -----: | --------: | --------: | --------: |
+| Show them                         |  68.2 |  63.8 |  64.8 |    +2% |      91.3 |      87.7 |      86.7 |
+| Turn the page of the table        |  65.3 |  67.5 |  71.1 |    +5% |     103.1 |      88.5 |     122.6 |
+| Open the menu of a row            |  12.0 |  14.2 |  14.9 |    +5% |      29.4 |      25.1 |      23.8 |
+| Take them away                    |   5.4 |   8.5 |   8.7 |    +2% |      12.3 |      24.8 |      19.7 |
+| Nodes                             | 9,654 | 9,177 | 9,196 |     0% |           |           |           |
+| Listeners                         |   338 |   654 |   654 |     0% |           |           |           |
+| Memory, KB                        | 6,176 | 5,824 | 5,834 |     0% |           |           |           |
+
+A shop shows 27% sooner than with 3.1.0 and scrolls with a third less work; ten screens of it still take 7 ms more than with 2.3.1. Charts cost two fifths: all the bars are one shape, and following the pointer moves one mark instead of drawing each bar again. Controls and tables cost about the same. The largest difference, 2 ms, is that of moving 60 sliders, which took 6 ms more with 2.3.1.
+
+Against 2.3.1 a menu opens 3 ms later, still within one frame of a 60 Hz screen (16.7 ms), and leaving the page takes 3 ms more: every menu and tooltip is a popover of the browser, whose events do not bubble, so each one listens to its own.
+
+### Glass without a blur
+
+Glass usually means `backdrop-filter`, which the graphics card pays again in every frame that moves. The panes of 4.0 are a translucent color over a light that is soft already. This is the same shop scrolled 5,000 px in two seconds; the last column adds a real blur of 20px under each card.
+
+|                                     | 2.3.1 | 3.1.0 | 4.0.0 | 4.0.0 with a blur |
+| ----------------------------------- | ----: | ----: | ----: | ----------------: |
+| Main thread, ms                     |   894 |   985 |   206 |               298 |
+| Graphics card, ms                   |  45.7 |  22.5 |  23.0 |              43.7 |
+| Frames lost, of 123                 |     3 |     8 |     0 |                 0 |
+| Frames lost without a graphics card |     5 |     8 |     0 |                70 |
+
+The blur doubles the work of the graphics card, and a machine that draws without one, such as a remote desktop, loses more than half of the frames. What the main thread saved is the shimmer of the pictures still to load: each repainted itself all the time, on screen or not. A picture waits still now, and a `Skeleton` moves its light on the compositor.
+
+These figures add up a trace of the development build, median of 7 runs, and of 5 without a graphics card. Compare them with each other, not with the tables above.
 
 ## Method
 
-[`scripts/benchmark.mjs`](../scripts/benchmark.mjs) builds two pages with each version and opens them at 1440 × 1000 with motion on, as most people have it:
+[`scripts/benchmark.mjs`](../scripts/benchmark.mjs) builds four pages with each version and opens them at 1440 × 1000 with motion on, as most people have it:
 
 - **Controls**: 60 cards, each with a `Button`, a `Chip`, a `Progress` and a `Slider`, in the six colors.
 - **Records**: a card with 24 fields, and a `Table` of 100 rows, each with a checkbox, an `Avatar`, a `Chip`, a `Button` with its `Tooltip` and a `Dropdown`.
+- **Storefront**: 160 linked `Card`s, each with an `Image`, a `Chip` and a `Button`. The scroll goes down a screen in each frame.
+- **Charts**: a `DashboardChart` and a `DashboardBarChart` of 365 points. A pointer crosses each one in ten frames.
 
-After 10 rounds to warm up it takes 40 samples of every step, the two versions by turns so that neither pays alone for a machine that heats up. A sample is the processor time of the main thread from the step until two frames later: script, style, layout and paint, without the wait between frames. Nodes, listeners and memory are what the page holds once it is shown and the garbage is collected.
+After 10 rounds to warm up it takes 40 samples of every step, the versions by turns so that none pays alone for a machine that heats up. A sample is the processor time of the main thread from the step until two frames later: script, style, layout and paint, without the wait between frames. Nodes, listeners and memory are what the page holds once it is shown and the garbage is collected.
 
-The figures leave out the graphics card, the network and hydration. They come from one machine and one browser: Safari and Firefox have not been measured, a few percent are noise, and they say nothing about other libraries.
+The tables leave out the graphics card, the network and hydration. They come from one machine and one browser: Safari and Firefox have not been measured, a few percent are noise, and they say nothing about other libraries.
 
 ## Reproduce
 
 ```bash
-git worktree add --detach ../renui-2.3.1 v2.3.1
-pnpm --dir ../renui-2.3.1 install --ignore-scripts --frozen-lockfile
-node scripts/benchmark.mjs ../renui-2.3.1
+for version in 2.3.1 3.1.0; do
+	git worktree add --detach ../renui-$version v$version
+	pnpm --dir ../renui-$version install --ignore-scripts --frozen-lockfile
+done
+node scripts/benchmark.mjs ../renui-2.3.1 ../renui-3.1.0
 ```
 
-It takes half a minute and uses the Chromium it finds; `BROWSER=/path/to/chromium` names another. Leave the machine alone meanwhile: what else runs shows in the 95%.
+It takes three minutes and uses the Chromium it finds; `BROWSER=/path/to/chromium` names another. Leave the machine alone meanwhile: what else runs shows in the 95%.
