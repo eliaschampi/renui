@@ -7,6 +7,9 @@ export default defineConfig({
 	test: {
 		include: ['tests/**/*.test.{ts,mjs}'],
 		environment: 'jsdom',
+		// It keeps the files that an `import.meta.glob` found, so the tests that read
+		// the sources would never see a new one.
+		fsModuleCache: false,
 		// Vitest empties stylesheets; source tests read them through `?raw`.
 		css: { include: [/\.css\?raw/] },
 		setupFiles: ['tests/setup.ts']
