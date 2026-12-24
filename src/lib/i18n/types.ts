@@ -106,6 +106,8 @@ export interface RenMessages {
 	pageActions: string;
 	pageSidebarTitle: string;
 	pageSidebarClose: string;
+	workspacePanels: string;
+	workspaceResize: (panel: string) => string;
 
 	// Conversation
 	messages: string;

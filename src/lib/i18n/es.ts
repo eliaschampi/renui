@@ -93,6 +93,8 @@ export const renEs: RenMessages = {
 	pageActions: 'Acciones de la página',
 	pageSidebarTitle: 'Filtros',
 	pageSidebarClose: 'Cerrar panel lateral',
+	workspacePanels: 'Paneles',
+	workspaceResize: (panel) => `Cambiar el tamaño de ${panel}`,
 
 	messages: 'Mensajes',
 	messagesLatest: 'Ir al último mensaje',

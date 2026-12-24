@@ -98,6 +98,8 @@ export const skipToContent = 'Skip to content';
 export const pageActions = 'Page actions';
 export const pageSidebarTitle = 'Filters';
 export const pageSidebarClose = 'Close side panel';
+export const workspacePanels = 'Panels';
+export const workspaceResize = (panel: string) => `Resize ${panel}`;
 
 export const messages = 'Messages';
 export const messagesLatest = 'Jump to latest';

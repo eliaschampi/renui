@@ -239,12 +239,19 @@ export type {
 	ToggleGroupValue
 } from './components/ToggleGroup';
 export { ToggleGroup } from './components/ToggleGroup';
+export type { ToolbarProps } from './components/Toolbar';
+export { Toolbar } from './components/Toolbar';
 export type {
 	TooltipColor,
 	TooltipPlacement,
 	TooltipProps
 } from './components/Tooltip';
 export { Tooltip } from './components/Tooltip';
+export type {
+	WorkspacePanelProps,
+	WorkspaceProps
+} from './components/Workspace';
+export { Workspace, WorkspacePanel } from './components/Workspace';
 export { renEn, renEs, setRenLocale } from './i18n';
 export type { RenLocaleOptions, RenMessages } from './i18n';
 export { formatDate, formatNumber } from './utils/format';
