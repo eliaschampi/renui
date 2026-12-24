@@ -1,10 +1,14 @@
 /* RenUI design tokens
-   Lumen: light instead of lines.
+   Lumen: glass and light.
 
-   Light  Nothing is outlined. Paper rises from the canvas by its own brightness
-          and one wide, faint shadow; what takes a value is a well, a trace of ink
-          on whatever holds it; what is chosen is lit. A reader who asks for more
-          contrast gets a firm edge around all of it (--ren-color-edge).
+   Glass  A still light of the brand lies behind the page (--ren-ambient) and the
+          surfaces are translucent sheets over it: a pane holds, a tile is read, a
+          key is pressed and a well, etched into them, takes a value. Nothing is
+          blurred, so glass costs what a plain color does. What opens over the
+          page is the same glass painted solid (--ren-sheen on a raised color).
+   Light  What is chosen, moves or tells a state is a bead of light in its tone.
+          A reader who asks for more contrast gets a firm edge around all of it
+          (--ren-color-edge).
    Color  A product sets seeds; every other color is computed from them here and
           in the tone engine (.ren-tone, base.css). Text and icons dim or lift a
           seed until it reads 4.5:1, and the ink on a solid fill is chosen by
@@ -34,21 +38,23 @@
 	}
 
 	/* ========================================================================== */
-	/* DAY — white paper on a canvas and an ink of the brand                       */
+	/* DAY — clear glass over a pale light, and an ink of the brand                */
 	/* ========================================================================== */
 	:root,
 	[data-theme='light'] {
 		color-scheme: light;
 		--ren-color-canvas: oklch(
-			from var(--ren-brand-primary) 95% min(c, 0.008) h
+			from var(--ren-brand-primary) 94% min(c, 0.012) h
 		);
 		--ren-color-neutral: oklch(
 			from var(--ren-brand-primary) 21% min(c, 0.03) h
 		);
+		/* "lightness chroma" of the light behind the glass. */
+		--ren-ambient-lc: 90.5% min(c * 0.36, 0.055);
 
 		/* An accent is its seed, dimmed until it reads 4.5:1 as text on every light
 		   surface: this is the brightest it may be. */
-		--ren-accent-luminance: 0.135;
+		--ren-accent-luminance: 0.12;
 		--ren-accent-recipe: xyz-d65
 			calc(x * min(1, var(--ren-accent-luminance) / y))
 			calc(y * min(1, var(--ren-accent-luminance) / y))
@@ -83,24 +89,50 @@
 		--ren-tone-strong-lc: 87.5% min(c * 0.65, 0.07, max(0, (c - 0.02) * 100));
 		--ren-tone-ink-lc: 35% min(c, 0.13, max(0, (c - 0.02) * 100));
 
-		--ren-color-surface: var(--ren-color-white);
-		--ren-color-surface-raised: var(--ren-color-white);
-		--ren-color-surface-elevated: var(--ren-color-white);
-		/* What is chosen, and a key inside a well: lighter than whatever holds it. */
+		/* Glass: a pane, a tile on it, and what stands up from either. */
+		--ren-color-pane: color-mix(
+			in srgb,
+			var(--ren-color-white) 52%,
+			transparent
+		);
+		--ren-color-tile: color-mix(
+			in srgb,
+			var(--ren-color-white) 66%,
+			transparent
+		);
 		--ren-color-lit: var(--ren-color-white);
+		/* The light on its outline, and the stronger one on its upper edge. */
+		--ren-color-edge: color-mix(
+			in srgb,
+			var(--ren-color-white) 80%,
+			transparent
+		);
+		--ren-color-rim: var(--ren-color-white);
+
+		/* Solid: the color of a pane where nothing may show through, and what opens
+		   over the page. */
+		--ren-color-surface: color-mix(
+			in srgb,
+			var(--ren-color-canvas) 40%,
+			var(--ren-color-white)
+		);
+		--ren-color-surface-raised: color-mix(
+			in srgb,
+			var(--ren-color-canvas) 12%,
+			var(--ren-color-white)
+		);
+		--ren-color-surface-elevated: var(--ren-color-white);
 
 		/* Dials: how much ink a well, a rule, a hover wash and a shadow carry. */
-		--ren-well-lab: 45% calc(a * 8) calc(b * 8);
+		--ren-well-lc: 42% min(c * 0.5, 0.085);
 		--ren-well-strength: 9%;
 		--ren-line-strength: 8%;
 		--ren-state-hover-strength: 5%;
-		--ren-shadow-strength: 9%;
+		--ren-shadow-strength: 12%;
 		--ren-color-shadow-key: oklab(
 			from var(--ren-color-canvas) 38% calc(a * 8) calc(b * 8)
 		);
 		--ren-control-focus-ring-strength: 16%;
-		/* The outline of a surface, a well or a mark: by day there is none. */
-		--ren-color-edge: transparent;
 		--ren-color-overlay: color-mix(
 			in oklch,
 			var(--ren-color-neutral) 34%,
@@ -109,16 +141,17 @@
 	}
 
 	/* ========================================================================== */
-	/* NIGHT — near black, surfaces rise by lift                                  */
+	/* NIGHT — smoked glass over a deep light; what is solid rises by lift         */
 	/* ========================================================================== */
 	[data-theme='dark'] {
 		color-scheme: dark;
 		--ren-color-canvas: oklch(
-			from var(--ren-brand-primary) 14.5% min(c, 0.014) h
+			from var(--ren-brand-primary) 15.5% min(c, 0.024) h
 		);
 		--ren-color-neutral: oklch(
 			from var(--ren-brand-primary) 97% min(c, 0.006) h
 		);
+		--ren-ambient-lc: 34% min(c * 0.65, 0.12);
 
 		/* An accent is its seed, three parts in ten of the way to white and never
 		   under the lightness that reads on a dark surface. */
@@ -145,44 +178,59 @@
 		/* A near-black brand rises just enough to be seen. */
 		--ren-solid-lightness: 0.46;
 
-		--ren-tone-soft-lc: 28% min(c * 0.6, 0.06, max(0, (c - 0.02) * 100));
-		--ren-tone-strong-lc: 34% min(c * 0.8, 0.085, max(0, (c - 0.02) * 100));
-		--ren-tone-ink-lc: 87% min(c, 0.085, max(0, (c - 0.02) * 100));
+		--ren-tone-soft-lc: 35% min(c * 0.8, 0.085, max(0, (c - 0.02) * 100));
+		--ren-tone-strong-lc: 42% min(c, 0.105, max(0, (c - 0.02) * 100));
+		--ren-tone-ink-lc: 90% min(c, 0.07, max(0, (c - 0.02) * 100));
 
 		--ren-color-surface: color-mix(
 			in srgb,
-			var(--ren-color-canvas) 94%,
+			var(--ren-color-canvas) 92%,
 			var(--ren-color-white)
 		);
 		--ren-color-surface-raised: color-mix(
 			in srgb,
-			var(--ren-color-canvas) 91%,
+			var(--ren-color-canvas) 89%,
 			var(--ren-color-white)
 		);
 		--ren-color-surface-elevated: color-mix(
 			in srgb,
-			var(--ren-color-canvas) 89%,
+			var(--ren-color-canvas) 86%,
 			var(--ren-color-white)
+		);
+		/* Smoked: it holds the light back, so what is written on it reads. */
+		--ren-color-pane: color-mix(
+			in srgb,
+			var(--ren-color-surface) 60%,
+			transparent
+		);
+		--ren-color-tile: color-mix(
+			in srgb,
+			var(--ren-color-white) 6%,
+			transparent
 		);
 		--ren-color-lit: color-mix(
 			in srgb,
 			var(--ren-color-white) 16%,
 			transparent
 		);
-
-		--ren-well-lab: 92% calc(a * 1.4) calc(b * 1.4);
-		--ren-well-strength: 7%;
-		--ren-line-strength: 9%;
-		--ren-state-hover-strength: 7%;
-		--ren-shadow-strength: 24%;
-		--ren-color-shadow-key: var(--ren-color-black);
-		--ren-control-focus-ring-strength: 26%;
-		/* Between two near blacks a shadow says nothing: a thread of light does. */
 		--ren-color-edge: color-mix(
 			in srgb,
-			var(--ren-color-white) 5%,
+			var(--ren-color-white) 9%,
 			transparent
 		);
+		--ren-color-rim: color-mix(
+			in srgb,
+			var(--ren-color-white) 13%,
+			transparent
+		);
+
+		--ren-well-lc: 6% min(c * 0.1, 0.02);
+		--ren-well-strength: 36%;
+		--ren-line-strength: 9%;
+		--ren-state-hover-strength: 7%;
+		--ren-shadow-strength: 30%;
+		--ren-color-shadow-key: var(--ren-color-black);
+		--ren-control-focus-ring-strength: 26%;
 		--ren-color-overlay: color-mix(
 			in oklch,
 			var(--ren-color-black) 62%,
@@ -259,23 +307,52 @@
 			from var(--ren-color-info-solid) var(--ren-foreground-recipe)
 		);
 
-		/* Wells: the canvas, deeper and translucent, so they read on paper, on it
-		   and on each other, and are as warm or as cold as it is. (By its axes: a
-		   gray this faint has no hue left once a browser converts it.) The second
-		   one is the hover of the first, and what sinks into paper (base.css). */
-		--ren-color-surface-inset: oklab(
-			from var(--ren-color-canvas) var(--ren-well-lab) /
-				var(--ren-well-strength)
+		/* The light of the brand and of its two neighbours stands still behind the page
+		   (base.css), and glass lets it through. It is soft already, so nothing has
+		   to be blurred: a pane costs what a flat color costs. */
+		--ren-ambient-a: oklch(
+			from var(--ren-brand-primary) var(--ren-ambient-lc) h
 		);
-		--ren-color-background-secondary: oklab(
-			from var(--ren-color-canvas) var(--ren-well-lab) /
-				calc(var(--ren-well-strength) * 1.6)
+		--ren-ambient-b: oklch(
+			from var(--ren-brand-primary) var(--ren-ambient-lc) calc(h - 42)
+		);
+		--ren-ambient-c: oklch(
+			from var(--ren-brand-primary) var(--ren-ambient-lc) calc(h + 45)
+		);
+		--ren-ambient:
+			radial-gradient(75% 85% at 6% 0%, var(--ren-ambient-a), transparent),
+			radial-gradient(70% 90% at 104% 16%, var(--ren-ambient-b), transparent),
+			radial-gradient(80% 70% at 48% 108%, var(--ren-ambient-c), transparent);
+		/* The same light, painted on what is solid. */
+		--ren-sheen: linear-gradient(
+			165deg,
+			color-mix(in srgb, var(--ren-ambient-a) 55%, transparent),
+			transparent 60%
 		);
 
-		/* A neutral control stands out from its ground: paper on the canvas, a well
-		   on paper (base.css). */
-		--ren-key-bg: var(--ren-color-surface-raised);
+		/* Wells: a trace of the brand, deep and translucent, so they read on a pane,
+		   on a tile and on each other. The second one is the hover of the first. */
+		--ren-color-surface-inset: oklch(
+			from var(--ren-brand-primary) var(--ren-well-lc) h /
+				var(--ren-well-strength)
+		);
+		--ren-color-background-secondary: oklch(
+			from var(--ren-brand-primary) var(--ren-well-lc) h /
+				calc(var(--ren-well-strength) * 1.5)
+		);
+
+		/* What is pressed stands up from its ground, whatever that is. */
+		--ren-key-bg: var(--ren-color-lit);
 		--ren-key-shadow: var(--ren-shadow-sm);
+		/* What is typed in is carved: shade under its upper edge, light on the lower. */
+		--ren-etch:
+			inset 0 1px 2px
+				color-mix(
+					in srgb,
+					var(--ren-color-shadow-key) var(--ren-shadow-strength),
+					transparent
+				),
+			0 1px 0 color-mix(in srgb, var(--ren-color-rim) 50%, transparent);
 
 		/* Neutral wash under the pointer: translucent, so it reads on any surface.
 		   Color is kept for selection. */
@@ -322,14 +399,16 @@
 			from var(--ren-color-info) var(--ren-tone-soft-lc) h
 		);
 
-		/* One light from above: a breath where paper touches, and a wide, faint
-		   shadow that grows with the height. */
-		--ren-shadow-contact: 0 1px 2px
-			color-mix(
-				in srgb,
-				var(--ren-color-shadow-key) calc(var(--ren-shadow-strength) * 0.7),
-				transparent
-			);
+		/* One light from above: it catches the upper edge of the glass and leaves a
+		   wide, faint shadow that grows with the height. */
+		--ren-shadow-contact:
+			inset 0 1px 0 var(--ren-color-rim),
+			0 1px 2px
+				color-mix(
+					in srgb,
+					var(--ren-color-shadow-key) calc(var(--ren-shadow-strength) * 0.7),
+					transparent
+				);
 		--ren-shadow-sm:
 			var(--ren-shadow-contact),
 			0 3px 10px -2px
@@ -579,5 +658,20 @@
 				var(--ren-color-surface)
 			);
 		}
+	}
+
+	/* The glass turns solid, and the light behind it goes out. */
+	@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+		:root,
+		[data-theme] {
+			--ren-ambient: none;
+			--ren-sheen: none;
+			--ren-color-pane: var(--ren-color-surface);
+		}
+	}
+
+	/* A theme inside another has the light of the page behind it, not its own. */
+	[data-theme]:not(html, body) {
+		--ren-color-pane: var(--ren-color-surface);
 	}
 }

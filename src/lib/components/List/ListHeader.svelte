@@ -19,6 +19,7 @@
 		align-items: center;
 		gap: var(--ren-space-xs);
 		min-block-size: var(--ren-row-height);
+		padding-inline: var(--ren-space-xs);
 		color: var(--ren-color-text-muted);
 	}
 

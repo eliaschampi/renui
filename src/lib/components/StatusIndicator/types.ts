@@ -17,10 +17,10 @@ export interface StatusIndicatorProps {
 	/** Shorthand for `status="active"` / `"inactive"`; wins over `status` */
 	active?: boolean;
 
-	/** Gentle breathing animation (static under reduced motion) */
+	/** A ring leaves the bead: it is live (still under reduced motion) */
 	pulse?: boolean;
 
-	/** Accessible name and native tooltip; without it the dot is decorative */
+	/** Accessible name and native tooltip; without it the bead is decorative */
 	tooltip?: string;
 
 	class?: string;

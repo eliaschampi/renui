@@ -237,12 +237,12 @@
 <style>
 	/* A month is one piece: it flips rather than scrolls. */
 	.ren-date-picker__surface {
+		--ren-floating-pad: var(--ren-space-sm);
 		max-block-size: none;
-		padding: var(--ren-space-sm);
 	}
 
 	/* As a sheet, its title starts where the name of the month does. */
 	.ren-date-picker__surface::before {
-		padding-inline: var(--ren-space-xs);
+		padding-inline: calc(var(--ren-space-xs) + var(--ren-floating-pad));
 	}
 </style>

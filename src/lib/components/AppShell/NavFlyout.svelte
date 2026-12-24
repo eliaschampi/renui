@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import '../../styles/floating.css';
 	import { createOverlay } from '../../utils/overlay.svelte';
+	import { walkRows } from '../../utils/roving';
 
 	const { id, children }: { id: string; children: Snippet } = $props();
 
@@ -15,6 +16,7 @@
 	bind:this={surface}
 	{id}
 	{...overlay.props}
+	{@attach walkRows}
 	class="ren-floating"
 	data-placement="right-start"
 >

@@ -5,9 +5,10 @@
 </script>
 
 <script lang="ts">
+	import '../../styles/fade.css';
 	import '../../styles/switcher.css';
 	import { useRenLocale } from '../../i18n';
-	import { rovingIndex } from '../../utils/roving';
+	import { centerOn, rovingIndex } from '../../utils/roving';
 	import Icon from '../Icon/Icon.svelte';
 	import type { TabsProps } from './types';
 
@@ -38,9 +39,13 @@
 
 	const managedPanels = $derived(tabs.some((tab) => tab.content));
 
+	// The first panel is there with the page; the ones a person opens come in.
+	let turned = $state(false);
+
 	function selectTab(next: string | number): void {
 		const previous = tabs[activeIndex]?.value;
 		if (previous === next) return;
+		turned = true;
 		value = next;
 		onchange?.(next, previous);
 	}
@@ -60,9 +65,17 @@
 	}
 </script>
 
-<div class="ren-tabs ren-tone ren-tone--{color} {className}">
+<div
+	class={[
+		'ren-tabs',
+		turned && 'ren-tabs--turned',
+		`ren-tone ren-tone--${color}`,
+		className
+	]}
+>
 	<div
-		class="ren-switcher ren-switcher--slides ren-switcher--{orientation ===
+		{@attach centerOn(activeIndex)}
+		class="ren-switcher ren-switcher--slides ren-fade ren-switcher--{orientation ===
 		'vertical'
 			? 'vertical'
 			: 'full'}"
@@ -139,6 +152,17 @@
 	.ren-switcher--vertical > button {
 		white-space: normal;
 		overflow-wrap: anywhere;
+	}
+
+	.ren-tabs--turned > [role='tabpanel'] {
+		transition:
+			opacity var(--ren-duration-base) var(--ren-easing-default),
+			translate var(--ren-duration-base) var(--ren-easing-default);
+
+		@starting-style {
+			opacity: 0;
+			translate: 0 calc(var(--ren-space-2xs) * var(--ren-motion-scale));
+		}
 	}
 
 	@media (width > 48rem) {

@@ -149,7 +149,7 @@
 		background: var(--ren-control-solid);
 	}
 
-	/* A solid ground of its own: a button in it is paper again. */
+	/* A solid ground of its own: a key in it is lit again. */
 	.ren-message--filled .ren-message__bubble > :global(*) {
 		--ren-key-bg: var(--ren-color-surface-elevated);
 	}

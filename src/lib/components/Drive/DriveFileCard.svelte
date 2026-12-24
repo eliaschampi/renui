@@ -217,8 +217,7 @@
 </button>
 
 <style>
-	/* A sheet of paper per file: what it is, lit in the color of its type, over its
-	   name. */
+	/* A key per file: what it is, lit in the color of its type, over its name. */
 	.ren-drive-file-card {
 		--ren-drive-pad: var(--ren-drive-file-card-padding, var(--ren-space-xs));
 		position: relative;

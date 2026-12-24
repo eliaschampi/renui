@@ -62,7 +62,7 @@
 
 <!-- Internal: the one status shell shared by Alert, Notification and Toaster.
      In flow it is a tinted panel; floating it is a raised card. Both carry the
-     same seal: the status glyph on a solid tile. -->
+     same seal: the status glyph on a bead. -->
 <div
 	bind:this={node}
 	class={[
@@ -130,13 +130,13 @@
 		--ren-status-seal: var(--ren-icon-2xl);
 		inline-size: min(100%, var(--ren-max-width-md));
 		color: var(--ren-color-text);
-		background: var(--ren-color-surface-raised);
+		background: var(--ren-sheen) var(--ren-color-surface-raised);
 		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-floating);
 		box-shadow: var(--ren-shadow-lg);
 	}
 
-	/* The seal: a disc in flow, a tile on a toast. */
+	/* The seal: a bead of the tone. */
 	.ren-status__seal {
 		flex-shrink: 0;
 		inline-size: var(--ren-status-seal);
@@ -152,10 +152,6 @@
 		stroke-width: 2.5;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-	}
-
-	.ren-status--floating .ren-status__seal {
-		border-radius: var(--ren-radius-control);
 	}
 
 	/* One line centers on the seal; more lines start level with it. */

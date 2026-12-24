@@ -388,7 +388,8 @@
 
 <style>
 	.ren-calendar {
-		--ren-calendar-cell: var(--ren-control-height-sm);
+		/* Seven of them fit a card on the narrowest phone. */
+		--ren-calendar-cell: min(var(--ren-control-height-sm), 10.5vw);
 		--ren-icon-size: var(--ren-icon-sm);
 		display: flex;
 		flex-direction: column;
@@ -574,5 +575,13 @@
 		font-weight: var(--ren-font-weight-semibold);
 		color: var(--ren-control-foreground);
 		background-color: var(--ren-control-solid);
+	}
+
+	@media (forced-colors: active) {
+		.ren-calendar__day--selected {
+			color: HighlightText;
+			background-color: Highlight;
+			forced-color-adjust: none;
+		}
 	}
 </style>

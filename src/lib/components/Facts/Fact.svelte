@@ -45,13 +45,16 @@
 	/* The read-only twin of a field: a small name over its value, on a ground of
 	   its own. */
 	.ren-fact {
+		--ren-identity-corner: calc(
+			var(--ren-radius-panel) - var(--ren-border-width-thin)
+		);
 		position: relative;
 		display: grid;
 		align-content: center;
 		gap: var(--ren-space-3xs);
 		min-inline-size: 0;
 		padding: var(--ren-space-sm) var(--ren-space-md);
-		background: var(--ren-color-surface-inset);
+		background: var(--ren-color-tile);
 		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-panel);
 		overflow-wrap: break-word;
@@ -66,7 +69,8 @@
 	}
 
 	.ren-fact:has(> dt > button):hover {
-		background: var(--ren-color-background-secondary);
+		background:
+			linear-gradient(var(--ren-color-hover) 0 0), var(--ren-color-tile);
 	}
 
 	.ren-fact__label :global(.ren-icon-tile) {
@@ -85,7 +89,6 @@
 
 	.ren-fact__label button {
 		cursor: inherit;
-		border-radius: var(--ren-radius-panel);
 	}
 
 	.ren-fact__value {

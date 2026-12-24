@@ -1,0 +1,65 @@
+/* A row of a list or of the navigation: a mark, a name and what goes with it.
+   ListItem and AppShell draw theirs from here, so a folder, a person and a page of
+   the app sit, light up and move with the same air.
+
+   .ren-row (+ --target, --on) > mark, text, end
+   .ren-row__target  the link or button of the row, or the row itself when it is
+                     one; the arrow keys walk them (walkRows, utils/roving.ts)
+
+   The mark is an avatar or an icon, which gets a bead as wide as a small avatar:
+   names start on one line whatever comes before them. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-row {
+		--ren-row-mark: var(--ren-space-xl);
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: var(--ren-space-sm);
+		min-block-size: calc(var(--ren-row-mark) + 2 * var(--ren-space-xs));
+		padding: var(--ren-space-xs);
+		border-radius: var(--ren-radius-option);
+		color: var(--ren-color-text);
+		transition: var(--ren-transition-control);
+	}
+
+	.ren-row > .ren-icon:first-child {
+		inline-size: var(--ren-row-mark);
+		block-size: var(--ren-row-mark);
+		padding: calc((var(--ren-row-mark) - var(--ren-icon-md)) / 2);
+		overflow: visible; /* its round corners would clip the glyph */
+		border-radius: var(--ren-radius-full);
+		color: var(--ren-color-text-muted);
+		transition: var(--ren-transition-control);
+	}
+
+	.ren-row--target {
+		cursor: pointer;
+	}
+
+	.ren-row--target:hover {
+		background: var(--ren-color-hover);
+	}
+
+	/* The one you are on: its glass takes the tone and its mark turns on. */
+	.ren-row--on,
+	.ren-row--on:hover {
+		background: var(--ren-tone-soft);
+		color: var(--ren-tone-ink);
+	}
+
+	.ren-row--on > .ren-icon:first-child {
+		background: var(--ren-control-solid);
+		box-shadow: var(--ren-tone-glow);
+		color: var(--ren-control-foreground);
+	}
+
+	/* The system paints over every ground: the one you are on takes its line. */
+	@media (forced-colors: active) {
+		.ren-row--on:not(:focus-visible) {
+			outline: var(--ren-border-width-thick) solid Highlight;
+			outline-offset: var(--ren-focus-outline-offset);
+		}
+	}
+}

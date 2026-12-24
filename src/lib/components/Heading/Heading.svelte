@@ -69,7 +69,7 @@
 		gap: var(--ren-space-xs);
 	}
 
-	/* The name of a page has paper of its own; on a card, that one does. What can
+	/* The name of a page has a pane of its own; on a card, that one does. What can
 	   be done with the page is at the end, also when it takes a line for itself. */
 	.ren-heading--page {
 		align-items: center;

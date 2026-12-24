@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+	import '../../styles/fade.css';
 	import { useRenLocale } from '../../i18n';
 	import { createModal } from '../../utils/modal.svelte';
 	import CloseButton from '../CloseButton/CloseButton.svelte';
@@ -72,7 +73,9 @@
 			</header>
 		{/if}
 
-		<div class="ren-dialog__content ren-flow ren-scrollbar">
+		<div
+			class="ren-dialog__content ren-fade ren-fade--block ren-flow ren-scrollbar"
+		>
 			{@render children?.()}
 		</div>
 
@@ -93,7 +96,7 @@
 
 <style>
 	.ren-dialog {
-		--ren-surface-bg: var(--ren-color-surface-raised);
+		--ren-surface-bg: var(--ren-sheen) var(--ren-color-surface-raised);
 		--ren-surface-radius-local: var(--ren-radius-2xl);
 		--ren-surface-shadow: var(--ren-shadow-xl);
 		--ren-dialog-edge: var(--ren-space-lg);
@@ -169,27 +172,12 @@
 		inset-inline-end: calc(var(--ren-dialog-pad) - var(--ren-space-2xs));
 	}
 
-	/* A hairline shows on the edge that still hides content: the line stays put
-	   while its cover scrolls away with the text. */
 	.ren-dialog__content {
-		--ren-dialog-cover: linear-gradient(
-			var(--ren-surface-bg),
-			var(--ren-surface-bg)
-		);
-		--ren-dialog-line: linear-gradient(
-			var(--ren-color-border),
-			var(--ren-color-border)
-		);
 		flex: 1;
 		min-block-size: 0;
 		padding: var(--ren-space-2xs) var(--ren-dialog-pad) var(--ren-dialog-pad);
 		overflow: hidden auto;
 		overscroll-behavior: contain;
-		background:
-			var(--ren-dialog-cover) top / 100% 1px local no-repeat,
-			var(--ren-dialog-cover) bottom / 100% 1px local no-repeat,
-			var(--ren-dialog-line) top / 100% 1px no-repeat,
-			var(--ren-dialog-line) bottom / 100% 1px no-repeat;
 	}
 
 	.ren-dialog__content:first-child {

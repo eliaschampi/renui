@@ -47,9 +47,14 @@
 
 <style>
 	.ren-person {
+		--ren-identity-corner: var(--ren-radius-sm);
 		position: relative;
 		align-items: center;
-		border-radius: var(--ren-radius-control);
+	}
+
+	/* No room inside for the ring: it goes around the picture and the name. */
+	.ren-person a {
+		--ren-focus-outline-offset: var(--ren-border-width-thick);
 	}
 
 	/* One line each: a person is found by the start of their name. */

@@ -351,9 +351,9 @@
 </div>
 
 <style>
-	/* Names, rows and paging are one sheet of paper. Its corners are concentric: a
-	   row lies as far in as the paper is rounder than the row, and what it says
-	   falls on the line of a card. */
+	/* Names, rows and paging are one pane. Its corners are concentric: a row lies as
+	   far in as the pane is rounder than the row, and what it says falls on the line
+	   of a card. */
 	.ren-table {
 		--ren-table-column-main-width: 48%;
 		--ren-table-column-main-min-width: 10rem;
@@ -373,7 +373,6 @@
 			var(--ren-surface-radius) - var(--ren-radius-control)
 		);
 		--ren-table-line: calc(var(--ren-table-inset) + var(--ren-table-gutter));
-		--ren-surface-bg: var(--ren-color-surface);
 		inline-size: 100%;
 		min-inline-size: 0;
 	}
@@ -385,7 +384,7 @@
 		font-size: var(--ren-font-size-sm);
 	}
 
-	/* A card or a dialog is its paper: the names line up with the title. */
+	/* A card or a dialog is its pane: the names line up with the title. */
 	:global(:is(.ren-card, .ren-dialog)) .ren-table {
 		--ren-surface-bg: none;
 		--ren-surface-border: 0;
@@ -505,7 +504,7 @@
 	/* The names of the columns are a band over them. A th inherits the alignment,
 	   and a text utility still wins over it. */
 	thead {
-		--ren-table-light: var(--ren-color-surface-inset);
+		--ren-table-light: var(--ren-color-tile);
 		text-align: left;
 	}
 
@@ -537,14 +536,14 @@
 
 	/* What the buttons of a row cover is opaque, on the ground that holds them. */
 	:global(.ren-dialog) .ren-table {
-		--ren-table-paper: var(--ren-color-surface-raised);
+		--ren-table-ground: var(--ren-color-surface-raised);
 	}
 
 	:global(
 			:is(.ren-card, .ren-dialog) :is(.ren-surface, .ren-card, .ren-fieldset)
 		)
 		.ren-table {
-		--ren-table-well: var(--ren-color-surface-inset);
+		--ren-table-well: var(--ren-color-tile);
 	}
 
 	/* What can be done with a row stays in view when the rest has to scroll. (Asked
@@ -557,8 +556,23 @@
 			linear-gradient(var(--ren-table-rule) 0 0) top / 100%
 				var(--ren-border-width-thin) no-repeat,
 			linear-gradient(var(--ren-table-light, transparent) 0 0),
-			linear-gradient(var(--ren-table-well, transparent) 0 0),
-			var(--ren-table-paper, var(--ren-color-surface));
+			linear-gradient(var(--ren-table-cover-well, transparent) 0 0),
+			var(--ren-table-cover, transparent);
+	}
+
+	/* That column is glass like the rest until something passes under it: a scroll
+	   timeline runs only while there is overflow. */
+	.ren-table__wrapper {
+		animation: ren-table-cover linear both;
+		animation-timeline: scroll(self inline);
+	}
+
+	@keyframes ren-table-cover {
+		from,
+		to {
+			--ren-table-cover: var(--ren-table-ground, var(--ren-color-surface));
+			--ren-table-cover-well: var(--ren-table-well, transparent);
+		}
 	}
 
 	.ren-table__select {

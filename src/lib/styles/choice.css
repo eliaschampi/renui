@@ -55,7 +55,7 @@
 		flex-shrink: 0;
 		block-size: var(--ren-choice-size);
 		margin-block: calc((1lh - var(--ren-choice-size)) / 2);
-		background: var(--ren-color-surface);
+		background: var(--ren-color-tile);
 		border: var(--ren-icon-stroke) solid var(--ren-color-text-light);
 		cursor: inherit;
 		transition: var(--ren-transition-interactive);

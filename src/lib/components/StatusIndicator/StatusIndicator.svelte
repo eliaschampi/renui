@@ -1,18 +1,17 @@
 <script module lang="ts">
+	import type { RenColor } from '../config';
 	import type { StatusIndicatorStatus } from './types';
 
-	const NEUTRAL = 'var(--ren-color-text-light)';
-	const COLORS: Record<StatusIndicatorStatus, string> = {
-		default: NEUTRAL,
-		inactive: NEUTRAL,
-		active: 'var(--ren-color-success)',
-		pending: 'var(--ren-color-warning)',
-		primary: 'var(--ren-color-primary)',
-		secondary: 'var(--ren-color-secondary)',
-		success: 'var(--ren-color-success)',
-		warning: 'var(--ren-color-warning)',
-		danger: 'var(--ren-color-danger)',
-		info: 'var(--ren-color-info)'
+	/** The tone each state shines in; the ones left out are off. */
+	const TONES: Partial<Record<StatusIndicatorStatus, RenColor>> = {
+		active: 'success',
+		pending: 'warning',
+		primary: 'primary',
+		secondary: 'secondary',
+		success: 'success',
+		warning: 'warning',
+		danger: 'danger',
+		info: 'info'
 	};
 </script>
 
@@ -26,16 +25,18 @@
 		tooltip = '',
 		class: className
 	}: StatusIndicatorProps = $props();
+
+	const tone = $derived(
+		TONES[active === undefined ? status : active ? 'active' : 'inactive']
+	);
 </script>
 
 <span
 	class={[
 		'ren-status-indicator',
+		tone && `ren-status-indicator--on ren-tone ren-tone--${tone}`,
 		pulse && 'ren-status-indicator--pulse',
 		className
-	]}
-	style:--ren-control-accent={COLORS[
-		active === undefined ? status : active ? 'active' : 'inactive'
 	]}
 	role={tooltip ? 'img' : undefined}
 	aria-label={tooltip || undefined}
@@ -44,25 +45,47 @@
 ></span>
 
 <style>
+	/* The bead of a radio, a size smaller: hollow while it is off, so the state
+	   does not hang on a color. */
 	.ren-status-indicator {
 		position: relative;
 		display: inline-block;
 		flex-shrink: 0;
-		inline-size: var(--ren-space-xs);
-		block-size: var(--ren-space-xs);
+		inline-size: var(--ren-space-sm);
+		block-size: var(--ren-space-sm);
 		border-radius: var(--ren-radius-full);
-		background: var(--ren-control-accent);
-		transition: background-color var(--ren-duration-fast)
-			var(--ren-easing-default);
+
+		&::before,
+		&::after {
+			position: absolute;
+			inset: 0;
+			border: var(--ren-icon-stroke) solid var(--ren-color-text-light);
+			border-radius: inherit;
+		}
+
+		&::after {
+			content: '';
+		}
 	}
 
-	/* A ring that leaves the dot: it is live. */
-	.ren-status-indicator--pulse::after {
+	.ren-status-indicator--on {
+		forced-color-adjust: none;
+		box-shadow: 0 0 0 calc(var(--ren-space-2xs) * 0.75) var(--ren-tone-halo);
+
+		&::before,
+		&::after {
+			border: 0;
+		}
+
+		&::after {
+			background: var(--ren-bead);
+		}
+	}
+
+	/* A ring leaves from under the bead: it is live. */
+	.ren-status-indicator--pulse::before {
 		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		background: inherit;
+		background: var(--ren-control-solid);
 		animation: ren-status-pulse var(--ren-duration-pulse)
 			var(--ren-easing-default) infinite;
 	}

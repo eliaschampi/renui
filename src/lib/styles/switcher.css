@@ -1,7 +1,7 @@
 /* Switcher shared by Tabs, SegmentedControl and ToggleGroup; imported by those
-   components, so only pages that render one ship it. A well as tall as the button
-   of its size, and a sheet of paper under each chosen option. The root carries
-   .ren-tone; options are buttons, or labels wrapping a hidden input. */
+   components, so only pages that render one ship it. A groove as tall as the
+   button of its size, and a key of glass under each chosen option. The root
+   carries .ren-tone; options are buttons, or labels wrapping a hidden input. */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
@@ -17,9 +17,15 @@
 		overflow: auto hidden;
 		overscroll-behavior-inline: contain;
 		scrollbar-width: none;
-		background: var(--ren-track-bg, var(--ren-color-surface-inset));
+		background: var(--ren-color-surface-inset);
 		border-radius: calc(var(--ren-radius-control) + var(--ren-switcher-pad));
+		box-shadow: var(--ren-etch);
 		user-select: none;
+	}
+
+	/* It moves with the hand; what a page loads with is simply there. */
+	.ren-switcher:focus-within {
+		scroll-behavior: smooth;
 	}
 
 	.ren-switcher--sm {
@@ -132,5 +138,18 @@
 
 	.ren-switcher--sm:has(> .ren-switcher__option--active)::before {
 		border-radius: var(--ren-radius-sm);
+	}
+
+	/* The system paints over every ground: what is chosen takes its highlight. */
+	@media (forced-colors: active) {
+		.ren-switcher:not(.ren-switcher--slides) > .ren-switcher__option--active,
+		.ren-switcher--slides::before {
+			background: Highlight;
+		}
+
+		.ren-switcher__option--active {
+			color: HighlightText;
+			forced-color-adjust: none;
+		}
 	}
 }

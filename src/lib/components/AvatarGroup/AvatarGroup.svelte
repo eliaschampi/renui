@@ -57,7 +57,7 @@
 	}
 
 	/* Each one is cut where the next begins, so the ring between them is the
-	   ground itself: paper, a tinted row or a photo. */
+	   ground itself: glass, a tinted row or a photo. */
 	.ren-avatar-group > :global(span:not(:last-child)) {
 		margin-inline-end: calc(-1 * var(--ren-avatar-group-overlap));
 		mask: radial-gradient(
@@ -74,8 +74,8 @@
 		inline-size: var(--ren-avatar-size);
 		block-size: var(--ren-avatar-size);
 		border-radius: var(--ren-radius-full);
-		background: var(--ren-color-background-secondary);
-		color: var(--ren-color-text-muted);
+		background: var(--ren-color-border-strong);
+		color: var(--ren-color-text);
 		font-size: round(var(--ren-avatar-size) * 0.34, 1px);
 		font-weight: var(--ren-font-weight-semibold);
 		line-height: var(--ren-line-height-none);

@@ -94,7 +94,7 @@
 		inline-size: calc(var(--ren-choice-size) * 0.4);
 		aspect-ratio: 1;
 		border-radius: var(--ren-radius-full);
-		background: var(--ren-control-foreground);
+		background: var(--ren-color-white);
 		opacity: 0;
 		scale: 2;
 		transition:
@@ -119,7 +119,7 @@
 		gap: var(--ren-space-md);
 		inline-size: 100%;
 		padding: var(--ren-space-sm) var(--ren-space-md);
-		background: var(--ren-color-surface-inset);
+		background: var(--ren-color-tile);
 		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-option);
 		transition: var(--ren-transition-control);
@@ -130,7 +130,7 @@
 	}
 
 	.ren-radio-option:hover:not(:has(> :disabled)) {
-		background: var(--ren-color-background-secondary);
+		background: var(--ren-color-lit);
 	}
 
 	.ren-radio-option:has(> :checked):has(> :checked) {

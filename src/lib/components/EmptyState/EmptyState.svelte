@@ -63,7 +63,7 @@
 		text-align: center;
 	}
 
-	/* A quiet round well; a tone says the emptiness means something. */
+	/* A light that is off; a tone turns it on: the emptiness means something. */
 	.ren-empty-state__icon {
 		display: grid;
 		place-items: center;
@@ -76,8 +76,9 @@
 	}
 
 	.ren-empty-state__icon:global(.ren-tone) {
-		background: var(--ren-tone-soft);
-		color: var(--ren-tone-ink);
+		background: var(--ren-control-solid);
+		box-shadow: var(--ren-tone-glow);
+		color: var(--ren-control-foreground);
 	}
 
 	.ren-empty-state__image {

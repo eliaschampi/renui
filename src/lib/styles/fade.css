@@ -1,0 +1,62 @@
+/* What scrolls fades where more of it waits past an edge: the track of a switcher,
+   the columns of a clock, the body of a dialog. Imported by the components that
+   use it.
+
+   .ren-fade (+ --block)  the element that scrolls, along its line or down
+
+   A scroll timeline runs only while there is overflow, so what fits is never
+   masked; a browser that has none yet cuts the edge clean. */
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	@supports (animation-timeline: scroll()) {
+		.ren-fade {
+			--ren-fade: var(--ren-space-2xl);
+			--ren-fade-to: right;
+			/* Where the mask starts, and how long it is, for the faded end to fall
+			   outside: that edge has nothing past it. */
+			--ren-fade-out: calc(var(--ren-fade) * -1) 0;
+			--ren-fade-long: calc(100% + var(--ren-fade)) 100%;
+			scroll-padding: var(--ren-fade); /* the focus stops short of it */
+			mask-size: 100% 100%;
+			animation:
+				ren-fade-start linear both,
+				ren-fade-end linear both;
+			animation-timeline: scroll(self inline);
+			animation-range:
+				0 var(--ren-fade),
+				calc(100% - var(--ren-fade)) 100%;
+		}
+
+		.ren-fade--block {
+			--ren-fade-to: bottom;
+			--ren-fade-out: 0 calc(var(--ren-fade) * -1);
+			--ren-fade-long: 100% calc(100% + var(--ren-fade));
+			animation-timeline: scroll(self block);
+		}
+	}
+
+	@keyframes ren-fade-start {
+		from {
+			mask-position: var(--ren-fade-out);
+			mask-size: var(--ren-fade-long);
+		}
+	}
+
+	@keyframes ren-fade-end {
+		from,
+		to {
+			mask-image: linear-gradient(
+				to var(--ren-fade-to),
+				transparent,
+				#000 var(--ren-fade) calc(100% - var(--ren-fade)),
+				transparent
+			);
+			mask-repeat: no-repeat;
+		}
+
+		to {
+			mask-size: var(--ren-fade-long);
+		}
+	}
+}

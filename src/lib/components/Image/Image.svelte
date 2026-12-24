@@ -5,7 +5,6 @@
 </script>
 
 <script lang="ts">
-	import '../../styles/skeleton.css';
 	import { useRenLocale } from '../../i18n';
 	import type { ImageProps } from './types';
 
@@ -30,9 +29,7 @@
 
 	const i18n = useRenLocale(COPY);
 
-	// Keyed by URL so a new `src` starts fresh without an effect. The image is
-	// never hidden while loading: server-rendered pixels paint before hydration.
-	let loadedSrc = $state('');
+	// Keyed by URL so a new `src` starts fresh without an effect.
 	let failedSrc = $state('');
 </script>
 
@@ -42,7 +39,6 @@
 		ratio && 'ren-image--ratio',
 		fit === 'contain' && 'ren-image--contain',
 		zoom && 'ren-image--zoom',
-		loadedSrc !== src && failedSrc !== src && 'ren-skeleton',
 		className
 	]}
 	style:--ren-image-radius={radius === 'lg'
@@ -88,10 +84,7 @@
 			{loading}
 			{fetchpriority}
 			decoding="async"
-			onload={(event) => {
-				loadedSrc = src;
-				onload?.(event);
-			}}
+			{onload}
 			onerror={(event) => {
 				failedSrc = src;
 				onerror?.(event);
@@ -101,18 +94,16 @@
 </div>
 
 <style>
-	/* The frame shows the shared skeleton until the image reports load; the
-	   background only applies once loaded (letterboxing for `contain`). */
+	/* The frame waits as a still pane, which also shows around `contain`: in a long
+	   page most pictures are far from the screen, and a light that crosses each of
+	   them keeps the browser at work all the time. */
 	.ren-image {
 		position: relative;
 		display: inline-block;
 		max-inline-size: 100%;
 		overflow: hidden;
+		background: var(--ren-color-surface-inset);
 		border-radius: var(--ren-image-radius, var(--ren-radius-lg));
-	}
-
-	.ren-image:not(.ren-skeleton) {
-		background: var(--ren-color-background-secondary);
 	}
 
 	.ren-image--ratio {

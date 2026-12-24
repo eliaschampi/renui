@@ -205,6 +205,13 @@ describe('packaging', () => {
 		expect(offenders).toEqual([]);
 	});
 
+	it('blurs nothing: the light behind the glass is soft already', () => {
+		const offenders = Object.keys(sourcesOf(/\.(css|svelte)$/)).filter((path) =>
+			/backdrop-filter|blur\(/.test(SOURCES[path])
+		);
+		expect(offenders).toEqual([]);
+	});
+
 	it('takes its lengths from tokens', () => {
 		const offenders = Object.entries(sourcesOf(/\.(css|svelte)$/))
 			.filter(([path]) => !path.endsWith('tokens.base.css'))

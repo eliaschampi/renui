@@ -5,8 +5,10 @@
 </script>
 
 <script lang="ts">
+	import '../../styles/fade.css';
 	import '../../styles/switcher.css';
 	import { useRenLocale } from '../../i18n';
+	import { centerOn } from '../../utils/roving';
 	import Icon from '../Icon/Icon.svelte';
 	import type { SegmentedControlProps } from './types';
 
@@ -24,8 +26,6 @@
 		onchange
 	}: SegmentedControlProps = $props();
 
-	let root: HTMLDivElement | undefined = $state();
-
 	const i18n = useRenLocale(COPY);
 	const uid = $props.id();
 	const name = `ren-sc-${uid}`;
@@ -40,28 +40,12 @@
 		event.preventDefault();
 		select('');
 	}
-
-	// Keep the active segment visible inside an overflowing track only;
-	// scrollIntoView would also scroll the page.
-	$effect(() => {
-		void value;
-		const track = root;
-		const option = track?.querySelector<HTMLElement>(
-			'.ren-switcher__option--active'
-		);
-		if (!track || !option || track.scrollWidth <= track.clientWidth) return;
-		const box = option.getBoundingClientRect();
-		const offset = box.left - track.getBoundingClientRect().left;
-		track.scrollTo({
-			left: track.scrollLeft + offset - (track.clientWidth - box.width) / 2
-		});
-	});
 </script>
 
 <div
-	bind:this={root}
+	{@attach centerOn(options.findIndex((option) => option.value === value))}
 	class={[
-		'ren-switcher ren-switcher--slides ren-segmented-control',
+		'ren-switcher ren-switcher--slides ren-segmented-control ren-fade',
 		size === 'sm' && 'ren-switcher--sm',
 		orientation === 'vertical' && 'ren-switcher--vertical',
 		disabled && 'ren-switcher--disabled',

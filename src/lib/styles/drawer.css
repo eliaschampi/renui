@@ -1,11 +1,12 @@
 /* A column of the page that small screens keep in a drawer: the navigation of
    AppShell, the side of PageSidebar. It is one element, a popover, that wide
    screens show in its place while it is closed; the browser opens it over the
-   page, closes it and hands the focus back. */
+   page, closes it and hands the focus back. Paper leaves it out. */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
 	.ren-drawer {
+		--ren-surface-bg: var(--ren-sheen) var(--ren-color-surface-raised);
 		--ren-surface-shadow: var(--ren-shadow-xl);
 		--ren-drawer-edge: var(--ren-space-xs);
 		position: fixed;
@@ -48,8 +49,9 @@
 		}
 	}
 
-	@media (width > 64rem) {
+	@media screen and (width > 64rem) {
 		.ren-drawer:not(:popover-open) {
+			--ren-surface-bg: initial;
 			--ren-surface-shadow: initial;
 			position: sticky;
 			inset: auto;

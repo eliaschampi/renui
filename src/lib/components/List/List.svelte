@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { walkRows } from '../../utils/roving';
 	import type { ListProps } from './types';
 
 	const {
@@ -22,22 +23,22 @@
 	]}
 	role="list"
 	inert={disabled || undefined}
+	{@attach walkRows}
 >
 	{@render children?.()}
 </ul>
 
 <style>
-	/* A group of rows is a well: its ground tells them from what holds them. */
+	/* A group of rows is one tile of glass. */
 	.ren-list {
 		--ren-list-name: var(--ren-font-size-base);
 		--ren-list-detail: var(--ren-font-size-sm);
-		--ren-list-pad: var(--ren-space-xs);
 		display: flex;
 		flex-direction: column;
 		inline-size: 100%;
-		padding: var(--ren-space-2xs);
+		padding: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 		list-style: none;
-		background: var(--ren-color-surface-inset);
+		background: var(--ren-color-tile);
 		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-panel);
 	}
@@ -45,14 +46,16 @@
 	.ren-list--sm {
 		--ren-list-name: var(--ren-font-size-sm);
 		--ren-list-detail: var(--ren-font-size-xs);
-		--ren-list-pad: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 	}
 
 	/* The header and the rows, pressed or not, start on the same line. In a capped
-	   list they scroll at their own height instead of being squeezed into it. */
+	   list they scroll at their own height instead of being squeezed into it. Those
+	   out of view are not laid out: a list of hundreds costs what is seen of it. */
 	.ren-list > :global(li) {
 		flex-shrink: 0;
-		padding-inline: var(--ren-space-xs);
+		content-visibility: auto;
+		contain-intrinsic-block-size: auto
+			calc(var(--ren-space-3xl) + var(--ren-space-xs));
 	}
 
 	/* Inner scroller only when capped; unbounded lists stay in the parent. */

@@ -79,7 +79,7 @@
 </div>
 
 <style>
-	/* A track is the strong tone of what fills it. */
+	/* A groove of the tone that fills it. */
 	.ren-progress {
 		--_track: var(--ren-space-xs);
 		display: flex;
@@ -93,7 +93,7 @@
 		flex: 1;
 		height: var(--_track);
 		overflow: hidden;
-		background: var(--ren-tone-strong);
+		background: var(--ren-tone-groove);
 		border-radius: var(--ren-radius-full);
 	}
 
@@ -115,20 +115,22 @@
 			var(--ren-easing-in-out) infinite;
 	}
 
-	/* Work in progress: a glint runs along the fill. */
+	/* Work in progress: bands of light run along the fill. They are painted once,
+	   a band past its start, and slide by exactly one. */
 	.ren-progress--animated .ren-progress__bar::after {
+		--ren-progress-band: max(calc(var(--_track) * 2), var(--ren-space-md));
 		content: '';
 		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			90deg,
-			transparent,
-			color-mix(in srgb, var(--ren-color-white) 45%, transparent),
-			transparent
+		inset: 0 0 0 calc(var(--ren-progress-band) * -1);
+		/* Across a slope of 45deg, one band and one gap measure sin(45deg) of what
+		   they take along the bar. */
+		background: repeating-linear-gradient(
+			-45deg,
+			color-mix(in srgb, var(--ren-color-white) 30%, transparent) 0
+				calc(var(--ren-progress-band) * sin(45deg) / 2),
+			transparent 0 calc(var(--ren-progress-band) * sin(45deg))
 		);
-		transform: translateX(-100%);
-		animation: ren-progress-glint var(--ren-duration-pulse)
-			var(--ren-easing-in-out) infinite;
+		animation: ren-progress-bands var(--ren-duration-spin) linear infinite;
 	}
 
 	.ren-progress__label {
@@ -166,9 +168,21 @@
 		}
 	}
 
-	@keyframes ren-progress-glint {
+	@keyframes ren-progress-bands {
 		to {
-			transform: translateX(100%);
+			transform: translateX(var(--ren-progress-band));
+		}
+	}
+
+	/* The system paints over every ground, and a bar is nothing but that. */
+	@media (forced-colors: active) {
+		.ren-progress__track {
+			border: var(--ren-border-width-thin) solid;
+		}
+
+		.ren-progress__bar {
+			background: Highlight;
+			forced-color-adjust: none;
 		}
 	}
 

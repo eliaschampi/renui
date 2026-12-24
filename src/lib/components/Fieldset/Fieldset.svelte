@@ -18,7 +18,7 @@
 	.ren-fieldset {
 		min-inline-size: 0;
 		padding: var(--ren-space-md);
-		background: var(--ren-color-surface-inset);
+		background: var(--ren-color-tile);
 		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-panel);
 	}

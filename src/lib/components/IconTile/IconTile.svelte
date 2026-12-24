@@ -27,15 +27,13 @@
 		display: inline-grid;
 		flex-shrink: 0;
 		place-items: center;
-		inline-size: var(--ren-space-2xl);
-		aspect-ratio: 1;
-		border-radius: 30%;
-		background: linear-gradient(
-			145deg,
-			var(--ren-tone-soft),
-			var(--ren-tone-strong)
-		);
-		color: var(--ren-tone-ink);
+		--ren-icon-tile-size: var(--ren-space-2xl);
+		inline-size: var(--ren-icon-tile-size);
+		block-size: var(--ren-icon-tile-size);
+		border-radius: var(--ren-radius-full);
+		background: var(--ren-control-solid);
+		box-shadow: var(--ren-tone-glow);
+		color: var(--ren-control-foreground);
 	}
 
 	/* It answers the surface it sits on (--ren-surface-hover), never itself: a
@@ -49,14 +47,14 @@
 	}
 
 	.ren-icon-tile--sm {
-		inline-size: var(--ren-space-xl);
+		--ren-icon-tile-size: var(--ren-space-xl);
 	}
 
 	.ren-icon-tile--lg {
-		inline-size: var(--ren-space-3xl);
+		--ren-icon-tile-size: var(--ren-space-3xl);
 	}
 
 	.ren-icon-tile--xl {
-		inline-size: var(--ren-space-4xl);
+		--ren-icon-tile-size: var(--ren-space-4xl);
 	}
 </style>

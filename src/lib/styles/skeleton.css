@@ -1,19 +1,30 @@
-/* Skeleton placeholder shared by Skeleton, Image and Table; imported by those
-   components, so only pages that render one ship it. One soft shimmer pass per
-   cycle; static under reduced motion. Size it from outside. */
+/* Skeleton placeholder shared by Skeleton and Table; imported by those
+   components, so only pages that render one ship it. A pane with light crossing
+   it: the light is all that moves, and the compositor moves it alone, so a page
+   of them costs the main thread nothing. Still under reduced motion. Size it from
+   outside. */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
 	.ren-skeleton {
+		position: relative;
 		display: block;
+		overflow: hidden;
 		border-radius: var(--ren-radius-control);
+		background: var(--ren-color-border);
+	}
+
+	.ren-skeleton::after {
+		content: '';
+		position: absolute;
+		inset: 0;
 		background: linear-gradient(
-				90deg,
-				var(--ren-color-background-secondary) 25%,
-				var(--ren-color-surface-inset) 50%,
-				var(--ren-color-background-secondary) 75%
-			)
-			0 0 / 200% 100%;
+			90deg,
+			transparent,
+			var(--ren-color-lit),
+			transparent
+		);
+		translate: -100%;
 		animation: ren-shimmer var(--ren-duration-shimmer) linear infinite;
 	}
 
@@ -35,12 +46,8 @@
 	}
 
 	@keyframes ren-shimmer {
-		from {
-			background-position: 100% 0;
-		}
-
 		to {
-			background-position: -100% 0;
+			translate: 100%;
 		}
 	}
 }

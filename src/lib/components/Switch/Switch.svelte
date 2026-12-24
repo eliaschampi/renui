@@ -95,6 +95,17 @@
 		translate: calc(var(--ren-choice-size) * 0.7);
 	}
 
+	/* The system draws a box to check, which is as wide as it is tall. */
+	@media (forced-colors: active) {
+		input {
+			inline-size: var(--ren-choice-size);
+		}
+
+		input::before {
+			display: none;
+		}
+	}
+
 	/* Pressing a switch presses its bead, not the track. */
 	.ren-switch:active > input:enabled {
 		transform: none;

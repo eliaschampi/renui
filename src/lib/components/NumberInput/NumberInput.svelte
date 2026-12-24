@@ -165,7 +165,7 @@
 		margin: 0;
 	}
 
-	/* Two keys of paper at the end of the well. On its own, without a name, the
+	/* Two lit keys at the end of the well. On its own, without a name, the
 	   number sits between them. */
 	.ren-field__button {
 		--ren-key: calc(var(--ren-field-height) - var(--ren-space-sm));

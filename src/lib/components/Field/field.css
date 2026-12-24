@@ -68,6 +68,7 @@
 		background: var(--ren-color-surface-inset);
 		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-control);
+		box-shadow: var(--ren-etch);
 		color: var(--ren-color-text-muted);
 		transition: var(--ren-transition-control);
 	}
@@ -82,7 +83,7 @@
 
 	/* The well fills with light while it is written in. */
 	.ren-field__control:focus-within {
-		background: var(--ren-color-surface);
+		background: var(--ren-color-lit);
 		border-color: var(--ren-control-accent);
 		box-shadow: 0 0 0 var(--ren-space-2xs) var(--ren-tone-halo);
 	}
@@ -109,9 +110,12 @@
 		transition: inherit;
 	}
 
-	.ren-field__control:focus-within > .ren-field__label,
-	.ren-field--invalid .ren-field__label {
+	.ren-field__control:focus-within > .ren-field__label {
 		color: var(--ren-control-accent);
+	}
+
+	.ren-field--invalid .ren-field__label {
+		color: var(--ren-tone-ink);
 	}
 
 	/* Seen, not read: the control already says that it is required. */
@@ -189,8 +193,12 @@
 		color: var(--ren-color-text);
 	}
 
-	.ren-field__clear + .ren-field__button {
+	.ren-field__button ~ .ren-field__button {
 		grid-column-start: 4;
+	}
+
+	.ren-field__button ~ .ren-field__button ~ .ren-field__button {
+		grid-column-start: 5;
 	}
 
 	/* Beside the glyph that names the field, clearing waits until it is needed. */

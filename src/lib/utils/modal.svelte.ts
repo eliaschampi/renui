@@ -41,6 +41,22 @@ export function liveRegion(node: HTMLElement): () => void {
 	};
 }
 
+/**
+ * What scrolls takes the keyboard too, and the browser starts on it before it
+ * reaches the first field of a long form. Text alone keeps it, to be read.
+ */
+function startInside(scroller: HTMLElement): void {
+	if (scroller.tabIndex >= 0) return;
+	[...scroller.querySelectorAll<HTMLElement>('*')]
+		.find(
+			(element) =>
+				element.tabIndex >= 0 &&
+				!element.matches(':disabled') &&
+				element.checkVisibility()
+		)
+		?.focus();
+}
+
 export interface ModalOptions {
 	open: () => boolean;
 	/** Escape, the back gesture or a press on the backdrop asked to leave */
@@ -75,6 +91,7 @@ export function createModal(options: ModalOptions) {
 		if (window.innerWidth > root.clientWidth)
 			root.style.scrollbarGutter = 'stable';
 		dialog.showModal();
+		startInside(document.activeElement as HTMLElement);
 		modals.push(dialog);
 		placeLiveRegions();
 		void settled(dialog).then(() => {

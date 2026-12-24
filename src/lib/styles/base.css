@@ -40,6 +40,19 @@
 		overflow-x: clip;
 	}
 
+	/* The light behind the glass: painted once, on a layer of its own that never
+	   moves, so scrolling only slides the page over it. */
+	@media screen {
+		body::before {
+			content: '';
+			position: fixed;
+			inset: 0;
+			z-index: -1;
+			background: var(--ren-ambient);
+			pointer-events: none;
+		}
+	}
+
 	/* The page behind a modal does not scroll. */
 	:root:has(dialog:modal) {
 		overflow: hidden;
@@ -148,6 +161,7 @@
 		*,
 		*::before,
 		*::after,
+		details::details-content,
 		:is(dialog, [popover])::backdrop {
 			animation-duration: 1ms !important;
 			animation-delay: 0ms !important;
@@ -168,10 +182,10 @@
 	/* ========================================================================== */
 	/* TONE ENGINE                                                                */
 	/* ========================================================================== */
-	/* One accent in, five roles out. .ren-tone anchors the accent trio (primary
+	/* One accent in, every role out. .ren-tone anchors the accent trio (primary
 	   unless a color class or an app rule says otherwise) and derives the rest for
 	   itself and its descendants: soft, strong and ink keep only the accent hue, on
-	   the planes of the theme, and the halo is the light around what is in use. An
+	   the planes of the theme; the halo is the light around what is in use. An
 	   accent change without .ren-tone keeps the roles it inherited. */
 	:where(.ren-tone) {
 		--ren-control-accent: var(--ren-color-primary);
@@ -191,6 +205,24 @@
 			var(--ren-control-accent) var(--ren-control-focus-ring-strength),
 			transparent
 		);
+		/* What a value runs along: a slider, a bar. */
+		--ren-tone-groove: color-mix(
+			in srgb,
+			var(--ren-control-accent) 24%,
+			transparent
+		);
+		/* The mark of Lumen: a ring of the tone around a point of light. A round
+		   element paints it as its background. */
+		--ren-bead: radial-gradient(
+			closest-side,
+			var(--ren-color-white) 40%,
+			var(--ren-control-solid) calc(40% + 1px)
+		);
+		/* The light a solid thing catches on its upper edge and leaves under it. */
+		--ren-tone-glow:
+			inset 0 1px 0 color-mix(in srgb, var(--ren-color-white) 30%, transparent),
+			0 var(--ren-space-2xs) var(--ren-space-md) calc(var(--ren-space-2xs) * -1)
+				color-mix(in srgb, var(--ren-control-solid) 60%, transparent);
 	}
 
 	:where(.ren-tone--secondary) {
@@ -254,12 +286,12 @@
 		background-clip: text;
 	}
 
-	/* One opaque shell for every raised surface: depth is light, not a line. The
-	   edge shows at night, on request and in forced colors. */
+	/* One shell for every surface: a pane of glass, the thread of light on its edge
+	   and the shadow it leaves. */
 	.ren-surface,
 	.ren-card,
 	.ren-dialog {
-		background: var(--ren-surface-bg, var(--ren-color-surface));
+		background: var(--ren-surface-bg, var(--ren-color-pane));
 		border: var(
 			--ren-surface-border,
 			var(--ren-border-width-thin) solid var(--ren-color-edge)
@@ -268,21 +300,10 @@
 		box-shadow: var(--ren-surface-shadow, var(--ren-shadow-md));
 	}
 
-	/* Paper does not lie on paper: a key inside sinks, one step deeper than the
-	   well of a field, so that one never passes for the other. So does the track
-	   of a switcher, which on the canvas has a darker ground to begin with. */
-	.ren-surface,
-	.ren-card,
-	.ren-dialog,
-	.ren-floating {
-		--ren-key-bg: var(--ren-color-background-secondary);
-		--ren-track-bg: var(--ren-color-background-secondary);
-		--ren-key-shadow: none;
-	}
-
+	/* A pane inside a pane is a tile of it. */
 	:where(.ren-surface, .ren-card, .ren-dialog) .ren-surface,
 	:where(.ren-surface, .ren-card, .ren-dialog) .ren-card {
-		--ren-surface-bg: var(--ren-color-surface-inset);
+		--ren-surface-bg: var(--ren-color-tile);
 		--ren-surface-shadow: none;
 		--ren-surface-radius-local: var(--ren-radius-panel);
 	}
@@ -351,18 +372,41 @@
 		border: 0 !important;
 	}
 
-	/* Spinner (Button, Select, Table, Loading): a faint track and a solid arc in
-	   currentColor. Size it with --ren-spinner-size. */
+	/* Waiting (Loading, Button, Select, Table): two panes of glass turn as they
+	   pass through one another, and the light is stronger where both let it by.
+	   Drawn in currentColor; size it with --ren-spinner-size. Still, it is the same
+	   mark. */
 	.ren-spinner {
+		position: relative;
 		display: inline-block;
 		flex-shrink: 0;
 		inline-size: var(--ren-spinner-size, 1em);
 		block-size: var(--ren-spinner-size, 1em);
-		border: var(--ren-border-width-thick) solid
-			color-mix(in srgb, currentColor 18%, transparent);
-		border-top-color: currentColor;
-		border-radius: var(--ren-radius-full);
-		animation: ren-spin var(--ren-duration-spin) linear infinite;
+	}
+
+	.ren-spinner::before,
+	.ren-spinner::after {
+		content: '';
+		position: absolute;
+		inset: 0 36% 36% 0;
+		border-radius: 34%;
+		background: currentColor;
+		opacity: 0.55;
+		animation: ren-panes var(--ren-duration-shimmer) var(--ren-easing-in-out)
+			infinite;
+	}
+
+	.ren-spinner::after {
+		transform: translate(56.25%, 56.25%);
+		animation-delay: calc(var(--ren-duration-shimmer) / -2);
+	}
+
+	/* The system paints over every ground, and these panes are nothing else. */
+	@media (forced-colors: active) {
+		.ren-spinner::before,
+		.ren-spinner::after {
+			background: CanvasText;
+		}
 	}
 
 	@keyframes ren-scroll-contain {
@@ -372,9 +416,17 @@
 		}
 	}
 
-	@keyframes ren-spin {
+	@keyframes ren-panes {
+		from {
+			transform: none;
+		}
+
+		50% {
+			transform: translate(56.25%, 56.25%) rotate(90deg);
+		}
+
 		to {
-			transform: rotate(360deg);
+			transform: rotate(180deg);
 		}
 	}
 }

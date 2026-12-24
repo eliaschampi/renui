@@ -158,16 +158,15 @@
 	.ren-button--filled {
 		color: var(--ren-control-foreground);
 		background: var(--ren-control-solid);
-		box-shadow: 0 var(--ren-space-2xs) var(--ren-space-md)
-			calc(var(--ren-space-xs) * -1)
-			color-mix(in srgb, var(--ren-control-solid) 60%, transparent);
+		box-shadow: var(--ren-tone-glow);
 	}
 
 	.ren-button--filled:hover {
 		transform: translateY(var(--ren-interactive-lift));
-		box-shadow: 0 var(--ren-space-xs) var(--ren-space-lg)
-			calc(var(--ren-space-xs) * -1)
-			color-mix(in srgb, var(--ren-control-solid) 90%, transparent);
+		box-shadow:
+			inset 0 1px 0 color-mix(in srgb, var(--ren-color-white) 30%, transparent),
+			0 var(--ren-space-xs) var(--ren-space-lg) calc(var(--ren-space-xs) * -1)
+				color-mix(in srgb, var(--ren-control-solid) 90%, transparent);
 	}
 
 	.ren-button--filled:active {
@@ -193,7 +192,7 @@
 			border-box;
 	}
 
-	/* The rest live on the tone roles: ink on paper, on a soft fill or on nothing;
+	/* The rest live on the tone roles: ink on a key, on a soft fill or on nothing;
 	   hover and press step soft → strong. */
 	.ren-button--border {
 		color: var(--ren-tone-ink);
@@ -241,6 +240,16 @@
 	:global(details[open])
 		> .ren-button.ren-button:not(.ren-button--filled):hover {
 		background: var(--ren-tone-strong);
+	}
+
+	/* The system paints over every ground: what is on takes its highlight. */
+	@media (forced-colors: active) {
+		.ren-button.ren-button[aria-pressed='true']:enabled:enabled {
+			forced-color-adjust: none;
+			color: HighlightText;
+			background: Highlight;
+			border-color: Highlight;
+		}
 	}
 
 	.ren-button.ren-button:is(:disabled, [aria-disabled='true']):not(

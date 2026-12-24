@@ -36,12 +36,13 @@
 		font-size: var(--ren-font-size-sm);
 	}
 
-	/* It takes a value, so it has a ground before it is chosen, deeper on hover. */
+	/* A key before it is chosen; then it is lit, and so is its light. */
 	.ren-tag-option[aria-pressed='false'] {
-		background: var(--ren-color-surface-inset);
+		background: var(--ren-key-bg);
+		box-shadow: var(--ren-key-shadow);
 
 		&:hover {
-			background: var(--ren-color-background-secondary);
+			background: linear-gradient(var(--ren-color-hover) 0 0) var(--ren-key-bg);
 		}
 	}
 
@@ -50,13 +51,17 @@
 		outline: var(--ren-focus-outline);
 	}
 
-	/* The dot sits in the space an icon would take, so rows line up. */
+	/* In the space an icon would take, so rows line up. */
 	.ren-tag-option__dot {
 		flex-shrink: 0;
-		inline-size: var(--ren-space-xs);
+		inline-size: var(--ren-space-sm);
 		aspect-ratio: 1;
-		margin-inline: calc((var(--ren-icon-sm) - var(--ren-space-xs)) / 2);
+		margin-inline: calc((var(--ren-icon-sm) - var(--ren-space-sm)) / 2);
 		border-radius: var(--ren-radius-full);
-		background: var(--ren-control-accent);
+		background: var(--ren-control-solid);
+
+		[aria-pressed='true'] > & {
+			background: var(--ren-bead);
+		}
 	}
 </style>

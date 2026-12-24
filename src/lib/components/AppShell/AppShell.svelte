@@ -9,8 +9,10 @@
 	import PanelLeft from '@lucide/svelte/icons/panel-left';
 	import '../../styles/disclosure.css';
 	import '../../styles/drawer.css';
+	import '../../styles/row.css';
 	import { useRenLocale } from '../../i18n';
 	import { createOverlay } from '../../utils/overlay.svelte';
+	import { walkRows } from '../../utils/roving';
 	import Button from '../Button/Button.svelte';
 	import Glyph, { CHEVRON_DOWN } from '../Icon/Glyph.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -64,7 +66,10 @@
 
 {#snippet link(item: NavLink)}
 	<a
-		class="ren-shell__item"
+		class={[
+			'ren-shell__item ren-row ren-row--target ren-row__target',
+			item.current && 'ren-row--on'
+		]}
 		href={item.href}
 		aria-current={item.current ? 'page' : undefined}
 		onclick={(event) => onnavigate?.(event, item)}
@@ -90,7 +95,10 @@
 	>
 		{#if header}<div class="ren-shell__head">{@render header()}</div>{/if}
 
-		<ul class="ren-shell__list ren-scrollbar ren-scroll-contain">
+		<ul
+			class="ren-shell__list ren-scrollbar ren-scroll-contain"
+			{@attach walkRows}
+		>
 			{#each items as item, index (item.label)}
 				<li>
 					{#if 'items' in item}
@@ -99,7 +107,7 @@
 						     another is opened. -->
 						<details class="ren-disclosure" name={navId} open={current}>
 							<summary
-								class="ren-shell__item"
+								class="ren-shell__item ren-row ren-row--target ren-row__target"
 								aria-current={current || undefined}
 							>
 								{@render face(item)}
@@ -117,7 +125,10 @@
 							<div class="ren-shell__fly ren-anchor">
 								<button
 									type="button"
-									class="ren-shell__item"
+									class={[
+										'ren-shell__item ren-row ren-row--target ren-row__target',
+										current && 'ren-row--on'
+									]}
 									aria-current={current || undefined}
 									popovertarget={`${navId}-${index}`}
 								>
@@ -209,7 +220,7 @@
 	}
 
 	/* ---------------------------------------------------------------- Navigation */
-	/* The column and the bar are sheets of paper that float over the canvas. */
+	/* The column and the bar are panes that float over the light of the page. */
 	.ren-shell__nav {
 		z-index: 2;
 		flex-direction: column;
@@ -220,14 +231,13 @@
 		display: flex;
 	}
 
-	/* Its tone covers the edge of the paper: no thread of white shows around it.
-	   What it holds fits the width it finds (SidebarHeader does). */
+	/* The light of the brand falls from the top of the pane. What it holds fits the
+	   width it finds (SidebarHeader does). */
 	.ren-shell__head {
 		container-type: inline-size;
 		flex-shrink: 0;
-		margin: calc(-1 * var(--ren-border-width-thin));
 		padding: var(--ren-space-sm);
-		background: var(--ren-tone-soft);
+		background: linear-gradient(var(--ren-tone-soft), transparent);
 		border-radius: inherit;
 		border-end-start-radius: 0;
 		border-end-end-radius: 0;
@@ -256,42 +266,22 @@
 	}
 
 	.ren-shell__item {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: var(--ren-space-sm);
 		inline-size: 100%;
-		min-block-size: var(--ren-control-height-md);
-		padding: var(--ren-space-2xs) var(--ren-space-sm);
-		background: none;
+		padding-inline-end: var(--ren-space-sm);
 		border: 0;
-		border-radius: var(--ren-radius-control);
-		color: var(--ren-color-text-muted);
 		font-size: var(--ren-font-size-base);
 		font-weight: var(--ren-font-weight-medium);
 		line-height: var(--ren-line-height-tight);
 		text-align: start;
 		text-decoration: none;
-		cursor: pointer;
-		transition: var(--ren-transition-control);
 	}
 
-	.ren-shell__item:hover {
-		color: var(--ren-color-text);
-		background: var(--ren-color-hover);
+	button.ren-shell__item:not(:hover, :global(.ren-row--on)) {
+		background: none;
 	}
 
 	.ren-shell__item[aria-current] {
-		color: var(--ren-color-text);
 		font-weight: var(--ren-font-weight-semibold);
-		--ren-icon-color: var(--ren-control-accent);
-	}
-
-	/* The page you are on takes the tone. An open group shows its current page
-	   inside: only that one does. */
-	.ren-shell__item[aria-current]:not([open] > *) {
-		background: var(--ren-tone-soft);
-		color: var(--ren-tone-ink);
 	}
 
 	summary > :global(.ren-icon:last-child) {
@@ -336,14 +326,28 @@
 	}
 
 	/* ------------------------------------------------------------ Bar and content */
-	/* What scrolls under the bar never shows over it. */
 	.ren-shell__top {
 		position: sticky;
 		inset-block-start: 0;
 		z-index: 1;
 		min-inline-size: 0;
 		padding-block-start: var(--ren-shell-start);
-		background: linear-gradient(var(--ren-color-canvas) 50%, transparent 0);
+	}
+
+	/* What scrolls fades out before it reaches the bar: behind its glass there is
+	   only the light of the page, painted again where the page has it. */
+	.ren-shell__top::before {
+		content: '';
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: -1;
+		block-size: calc(var(--ren-sticky-top) + var(--ren-space-md));
+		background-color: var(--ren-color-canvas);
+		background-image: var(--ren-ambient);
+		background-repeat: no-repeat;
+		background-size: 100% 100dvh;
+		mask: linear-gradient(#000 calc(100% - var(--ren-space-md)), transparent);
+		pointer-events: none;
 	}
 
 	.ren-shell__bar {

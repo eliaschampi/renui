@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+	import '../../styles/fade.css';
 	import '../../styles/switcher.css';
 	import Icon from '../Icon/Icon.svelte';
 	import { useRenLocale } from '../../i18n';
@@ -70,7 +71,7 @@
 
 <div
 	class={[
-		'ren-switcher',
+		'ren-switcher ren-fade',
 		'ren-toggle-group',
 		size === 'sm' && 'ren-switcher--sm',
 		vertical && 'ren-switcher--vertical',

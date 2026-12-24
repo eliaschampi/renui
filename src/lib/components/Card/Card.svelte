@@ -122,6 +122,10 @@
 
 <style>
 	.ren-card {
+		--ren-identity-corner: calc(
+			var(--ren-surface-radius-local, var(--ren-surface-radius)) -
+				var(--ren-border-width-thin)
+		);
 		position: relative;
 		isolation: isolate;
 		display: flex;
@@ -169,6 +173,7 @@
 	}
 
 	.ren-card__media {
+		--ren-image-radius: 0;
 		position: relative;
 		flex-shrink: 0;
 		block-size: var(--ren-card-image-height, var(--ren-card-media-height));
@@ -176,11 +181,15 @@
 		background: var(--ren-color-background-secondary);
 	}
 
-	.ren-card__media > img {
+	.ren-card__media > img,
+	.ren-card__media > :global(.ren-image) {
 		display: block;
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
+	}
+
+	.ren-card__media :global(img) {
 		transition: scale var(--ren-duration-slow) var(--ren-easing-default);
 	}
 
@@ -213,7 +222,7 @@
 			transform: translateY(calc(var(--ren-interactive-lift) * 2));
 		}
 
-		.ren-card--interactive:hover > .ren-card__media > img {
+		.ren-card--interactive:hover > .ren-card__media :global(img) {
 			scale: var(--ren-interactive-zoom-scale);
 		}
 	}

@@ -17,7 +17,7 @@ export interface ProgressProps {
 	/** Whether to show progress text */
 	showLabel?: boolean;
 
-	/** A glint runs along the bar while the work goes on */
+	/** Bands of light run along the bar while the work goes on */
 	animated?: boolean;
 
 	/** Custom progress text */

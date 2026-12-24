@@ -22,6 +22,7 @@
 	.ren-floating {
 		--ren-floating-gap: var(--ren-space-2xs);
 		--ren-floating-edge: var(--ren-space-xs);
+		--ren-floating-pad: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
 		/* The pose it enters from and leaves to. */
 		--ren-floating-translate: 0 var(--ren-space-lg);
 		--ren-floating-scale: 1;
@@ -35,10 +36,10 @@
 		block-size: auto;
 		max-block-size: 72dvh;
 		margin: 0 auto;
-		padding: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
+		padding: var(--ren-floating-pad);
 		overflow: hidden auto;
 		overscroll-behavior: contain;
-		background: var(--ren-color-surface-raised);
+		background: var(--ren-sheen) var(--ren-color-surface-raised);
 		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
 		border-radius: var(--ren-radius-floating);
 		box-shadow: var(--ren-shadow-lg);
@@ -80,13 +81,24 @@
 		}
 	}
 
+	/* The title covers what scrolls under it, so it carries the light of the sheet
+	   itself. */
 	.ren-floating[data-title]::before {
 		content: attr(data-title) / '';
 		position: sticky;
-		inset-block-start: calc((var(--ren-space-2xs) + var(--ren-space-3xs)) * -1);
+		z-index: 1;
+		inset-block-start: calc(var(--ren-floating-pad) * -1);
 		display: block;
-		padding: var(--ren-space-xs) var(--ren-space-sm);
-		background: var(--ren-color-surface-raised);
+		margin: calc(var(--ren-floating-pad) * -1);
+		margin-block-end: 0;
+		padding: calc(var(--ren-space-xs) + var(--ren-floating-pad));
+		padding-inline: calc(var(--ren-space-sm) + var(--ren-floating-pad));
+		background:
+			linear-gradient(
+				color-mix(in srgb, var(--ren-ambient-a) 55%, transparent),
+				transparent
+			),
+			var(--ren-color-surface-raised);
 		font-size: var(--ren-font-size-base);
 		font-weight: var(--ren-font-weight-semibold);
 	}
@@ -187,6 +199,10 @@
 	   Only where there are sheets: for each element that comes or goes, the browser
 	   looks through the page again to answer a `:has()` of the root. */
 	@media not ((pointer: fine) or (min-width: 40rem)) {
+		.ren-floating[data-title] {
+			--ren-sheen: none; /* its title has it */
+		}
+
 		:root:has(.ren-floating:popover-open) {
 			touch-action: none;
 
