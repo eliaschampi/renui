@@ -1,11 +1,12 @@
 /* What scrolls fades where more of it waits past an edge: the track of a switcher,
-   the columns of a clock, the body of a dialog. Imported by the components that
-   use it.
+   the columns of a clock, the body of a dialog or of a panel. Imported by the
+   components that use it.
 
    .ren-fade (+ --block)  the element that scrolls, along its line or down
 
    A scroll timeline runs only while there is overflow, so what fits is never
-   masked; a browser that has none yet cuts the edge clean. */
+   masked; a browser that has none yet cuts the edge clean. What scrolls down also
+   holds the wheel on that timeline, as `.ren-scroll-contain` does (base.css). */
 @layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
@@ -32,6 +33,7 @@
 			--ren-fade-to: bottom;
 			--ren-fade-out: 0 calc(var(--ren-fade) * -1);
 			--ren-fade-long: 100% calc(100% + var(--ren-fade));
+			animation-name: ren-fade-start, ren-fade-end, ren-scroll-contain;
 			animation-timeline: scroll(self block);
 		}
 	}

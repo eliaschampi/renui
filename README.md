@@ -90,22 +90,22 @@ Budgets are release gates: `pnpm run package && pnpm run size` measures every su
 | `Tooltip`                                                                                   |  4,032 |  1,841 |  1,841 |  ≤ 1,860 |
 | `Dropdown` + `DropdownItem`                                                                 |  5,484 |  4,687 |  4,793 |  ≤ 4,845 |
 | `Select`                                                                                    |  8,692 |  7,267 |  7,398 |  ≤ 7,475 |
-| `Tabs`                                                                                      |  3,030 |  3,096 |  3,747 |  ≤ 3,785 |
-| `SegmentedControl`                                                                          |  2,754 |  2,675 |  3,093 |  ≤ 3,125 |
-| `ToggleGroup`                                                                               |  2,851 |  2,810 |  3,220 |  ≤ 3,255 |
+| `Tabs`                                                                                      |  3,030 |  3,096 |  3,757 |  ≤ 3,785 |
+| `SegmentedControl`                                                                          |  2,754 |  2,675 |  3,103 |  ≤ 3,125 |
+| `ToggleGroup`                                                                               |  2,851 |  2,810 |  3,230 |  ≤ 3,255 |
 | `Skeleton`                                                                                  |  1,013 |    968 |    983 |    ≤ 995 |
 | `Loading`                                                                                   |  1,352 |  1,354 |  1,069 |  ≤ 1,080 |
 | `Calendar`                                                                                  |  5,928 |  4,924 |  4,982 |  ≤ 5,035 |
 | `DatePicker` (includes `Calendar`)                                                          | 11,329 |  9,215 |  9,375 |  ≤ 9,470 |
-| `TimePicker`                                                                                |  4,629 |  4,320 |  8,262 |  ≤ 8,345 |
+| `TimePicker`                                                                                |  4,629 |  4,320 |  8,271 |  ≤ 8,345 |
 | `Message`                                                                                   |  1,570 |  1,506 |  1,506 |  ≤ 1,525 |
 | `MessageList`                                                                               |  3,050 |  2,449 |  2,449 |  ≤ 2,475 |
 | `AppShell`, `SidebarHeader`, `PageSidebar`                                                  |      — | 11,103 | 11,802 | ≤ 11,925 |
-| `Toolbar`                                                                                   |      — |      — |  2,046 |  ≤ 2,070 |
-| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |      — |      — |  7,803 |  ≤ 7,860 |
-| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 14,847 | 14,962 | 15,547 | ≤ 15,705 |
+| `Toolbar`                                                                                   |      — |      — |  2,057 |  ≤ 2,070 |
+| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |      — |      — |  7,801 |  ≤ 7,860 |
+| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 14,847 | 14,962 | 15,557 | ≤ 15,705 |
 | Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,451 |  9,411 |  9,435 |  ≤ 9,530 |
-| All exports                                                                                 | 78,539 | 74,992 | 80,846 | ≤ 81,645 |
+| All exports                                                                                 | 78,539 | 74,992 | 80,850 | ≤ 81,645 |
 
 With everything in it, 4.0 weighs 8% more than 3.1. What grew has a name:
 

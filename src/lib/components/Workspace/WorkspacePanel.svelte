@@ -244,7 +244,6 @@
 		min-block-size: 0;
 		padding: 0 var(--ren-space-md) var(--ren-space-md);
 		overflow: hidden auto;
-		overscroll-behavior: contain;
 	}
 
 	/* A list that has the panel for itself needs no tile: its rows take the width,

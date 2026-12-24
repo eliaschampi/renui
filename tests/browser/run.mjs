@@ -1431,6 +1431,28 @@ check(
 );
 
 check(
+	'panel holds the wheel only while it scrolls',
+	'workspace',
+	{ width: 1300 },
+	async (page) => {
+		const BODY = '#start .ren-workspace__body';
+		const holds = (behavior) =>
+			page.until(
+				(at, wanted) =>
+					getComputedStyle(document.querySelector(at)).overscrollBehaviorY ===
+					wanted,
+				BODY,
+				behavior
+			);
+		await holds('auto');
+		await page.run((at) => {
+			document.querySelector(at).style.paddingBlockEnd = '3000px';
+		}, BODY);
+		await holds('contain');
+	}
+);
+
+check(
 	'panels give way before the stage gets too narrow',
 	'workspace',
 	{ width: 1500 },
