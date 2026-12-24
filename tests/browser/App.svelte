@@ -2,6 +2,7 @@
 	import {
 		AppShell,
 		Button,
+		Calendar,
 		Card,
 		Checkbox,
 		Chip,
@@ -19,23 +20,32 @@
 		FileUpload,
 		Heading,
 		IconTile,
+		Image,
 		Input,
 		List,
 		ListItem,
+		Loading,
 		Message,
 		PageSidebar,
 		Person,
+		Progress,
 		Radio,
 		SegmentedControl,
 		Select,
 		type SelectValue,
 		SidebarHeader,
+		Skeleton,
+		StatusIndicator,
 		Switch,
 		Table,
 		Tabs,
 		TagOption,
+		TimePicker,
 		Toaster,
-		Tooltip
+		Toolbar,
+		Tooltip,
+		Workspace,
+		WorkspacePanel
 	} from '../../src/lib';
 	import Users from '@lucide/svelte/icons/users';
 
@@ -50,11 +60,15 @@
 
 	let said = $state('');
 	let open = $state(false);
+	let reading = $state(false);
 	let persistent = $state(false);
 	let fruit = $state<SelectValue | null>('Fruit 20');
 	let day = $state('2026-11-19');
+	let hour = $state('09:00');
 	let tab = $state('a');
 	let context: Context | undefined = $state();
+	let layers = $state(true);
+	let width = $state<number>();
 </script>
 
 {#snippet menu(items = 2)}
@@ -113,6 +127,18 @@
 		>
 	</Dialog>
 	<Toaster {toaster} />
+{:else if view === 'long'}
+	<button id="open" onclick={() => (open = true)}>Open</button>
+	<button id="read" onclick={() => (reading = true)}>Read</button>
+	<Dialog bind:open title="Enroll">
+		{#each fruits as label (label)}<Input {label} name={label} />{/each}
+	</Dialog>
+	<Dialog bind:open={reading} title="Terms">
+		{#each fruits as text (text)}<p>{`${text}, `.repeat(60)}</p>{/each}
+	</Dialog>
+	<div style:padding="12px">
+		<Card><Calendar value={day} /></Card>
+	</div>
 {:else if view === 'tooltip'}
 	<div style:padding="80px">
 		<Tooltip text="Saves the draft">
@@ -136,6 +162,34 @@
 		<DatePicker label="Due" bind:value={day} />
 	</div>
 	<p><button id="after">After</button></p>
+{:else if view === 'time'}
+	<div style:width="260px">
+		<TimePicker
+			id="hour"
+			label="Start"
+			min="08:00"
+			max="18:30"
+			step={900}
+			bind:value={hour}
+		/>
+	</div>
+	<p><button id="after">After</button></p>
+{:else if view === 'live'}
+	<Loading />
+	<Button loading>Save</Button>
+	<Skeleton lines={2} />
+	<Progress indeterminate />
+	<Progress value={40} animated />
+	<StatusIndicator active pulse />
+	<Image src="/never-there.png" alt="Late" loading="lazy" />
+{:else if view === 'tabs'}
+	<div style="width: 300px; margin-top: 1200px">
+		<Tabs
+			value={3}
+			tabs={fruits.slice(0, 12).map((label, value) => ({ value, label }))}
+		/>
+	</div>
+	<div style:height="1200px"></div>
 {:else if view === 'collapse'}
 	<Collapse name="faq" title="One">First answer</Collapse>
 	<Collapse name="faq" title="Two">Second answer</Collapse>
@@ -202,6 +256,56 @@
 		{/snippet}
 		<div style:height="3000px"></div>
 	</PageSidebar>
+{:else if view === 'rows'}
+	<List>
+		{#each { length: 300 }, i}
+			<ListItem
+				title={`Row ${i + 1}`}
+				onclick={() => (said = `row ${i + 1}`)}
+			/>
+		{/each}
+	</List>
+{:else if view === 'workspace' || view === 'bleed'}
+	<Workspace bleed={view === 'bleed'}>
+		{#snippet header()}
+			<Toolbar title="Poster">
+				<Button id="undo" size="sm" variant="ghost">Undo</Button>
+				<Button size="sm" variant="ghost" disabled>Redo</Button>
+				<SegmentedControl
+					size="sm"
+					value="b"
+					options={['a', 'b', 'c'].map((value) => ({ value, label: value }))}
+				/>
+				{@render menu()}
+			</Toolbar>
+			<Toolbar aria-label="Show">
+				<Button
+					id="layers"
+					size="sm"
+					variant="ghost"
+					pressed={layers}
+					onclick={() => (layers = !layers)}>Layers</Button
+				>
+			</Toolbar>
+		{/snippet}
+		<WorkspacePanel
+			id="start"
+			side="start"
+			title="Layers"
+			bind:open={layers}
+			bind:size={width}
+		>
+			<Select label="Fruit" options={fruits} bind:value={fruit} />
+		</WorkspacePanel>
+		<main id="stage"></main>
+		<WorkspacePanel id="end" side="end" title="Look">
+			<Input label="Name" />
+		</WorkspacePanel>
+		<WorkspacePanel id="bottom" side="bottom" title="Timeline">
+			<p>Clips</p>
+		</WorkspacePanel>
+		{#snippet status()}<span id="width">{width}</span>{/snippet}
+	</Workspace>
 {:else if view === 'gradient'}
 	{#each ['primary', 'secondary', 'success', 'warning', 'danger', 'info'] as const as color (color)}
 		<Button variant="gradient" {color}>Save</Button>

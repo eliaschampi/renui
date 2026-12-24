@@ -96,7 +96,13 @@ const KEYS = {
 	Enter: 13,
 	Escape: 27,
 	' ': 32,
+	PageUp: 33,
+	PageDown: 34,
+	End: 35,
+	Home: 36,
+	ArrowLeft: 37,
 	ArrowUp: 38,
+	ArrowRight: 39,
 	ArrowDown: 40
 };
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -105,7 +111,7 @@ export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function visit(
 	browser,
 	url,
-	{ width = 1000, height = 700, touch, motion }
+	{ width = 1000, height = 700, touch, motion, forced }
 ) {
 	const { targetId } = await browser.send('Target.createTarget', {
 		url: 'about:blank'
@@ -138,7 +144,8 @@ export async function visit(
 			{
 				name: 'prefers-reduced-motion',
 				value: motion ? 'no-preference' : 'reduce'
-			}
+			},
+			{ name: 'forced-colors', value: forced ? 'active' : 'none' }
 		]
 	});
 	await send('Page.navigate', { url });
@@ -196,6 +203,40 @@ export async function visit(
 			await mouse('mousePressed', point, { button, clickCount: 1 });
 			await mouse('mouseReleased', point, { button, clickCount: 1 });
 		},
+		/** Takes it, moves it that far and lets it go, unless it is to be held. */
+		async drag(at, [right, down], { hold } = {}) {
+			const [x, y] = await center(at);
+			await mouse('mouseMoved', [x, y]);
+			await mouse('mousePressed', [x, y], { button: 'left', clickCount: 1 });
+			for (const part of [0.5, 1])
+				await mouse('mouseMoved', [x + right * part, y + down * part], {
+					button: 'left',
+					buttons: 1
+				});
+			const drop = () =>
+				mouse('mouseReleased', [x + right, y + down], {
+					button: 'left',
+					clickCount: 1
+				});
+			if (!hold) await drop();
+			return drop;
+		},
+		async doubleClick(at) {
+			const point = await center(at);
+			await mouse('mouseMoved', point);
+			for (const clickCount of [1, 2]) {
+				await mouse('mousePressed', point, { button: 'left', clickCount });
+				await mouse('mouseReleased', point, { button: 'left', clickCount });
+			}
+		},
+		/** The window takes another size. */
+		resize: (width, height = 700) =>
+			send('Emulation.setDeviceMetricsOverride', {
+				width,
+				height,
+				deviceScaleFactor: 1,
+				mobile: Boolean(touch)
+			}),
 		async tap(at) {
 			const [x, y] = await center(at);
 			await send('Input.dispatchTouchEvent', {
@@ -217,6 +258,27 @@ export async function visit(
 					modifiers: shift ? 8 : 0,
 					text: { Enter: '\r', ' ': ' ' }[key]
 				});
+		},
+		/** What the eye gets in the box of an element: its pixels, edges aside. */
+		async look(selector, edge = 0) {
+			const { data } = await send('Page.captureScreenshot', { format: 'png' });
+			return run(
+				async (png, at, inset) => {
+					const image = new Image();
+					image.src = `data:image/png;base64,${png}`;
+					await image.decode();
+					const box = document.querySelector(at).getBoundingClientRect();
+					const width = Math.round(box.width) - 2 * inset;
+					const height = Math.round(box.height) - 2 * inset;
+					const pen = new OffscreenCanvas(width, height).getContext('2d');
+					const [x, y] = [box.x, box.y].map((side) => Math.round(side) + inset);
+					pen.drawImage(image, -x, -y);
+					return [...pen.getImageData(0, 0, width, height).data];
+				},
+				data,
+				selector,
+				edge
+			);
 		},
 		async choose(selector, files) {
 			const { root } = await send('DOM.getDocument');

@@ -24,6 +24,12 @@ const near = (actual, expected, what) =>
 		`${what}: ${actual}, expected ${expected}`
 	);
 
+/** A ground nobody could miss, if it were seen through something. */
+const LOUD = 'repeating-linear-gradient(45deg, red 0 20px, lime 20px 40px)';
+/** Two looks at a thing are one, but for the noise a browser adds to a gradient. */
+const same = (one, other) =>
+	one.every((level, i) => Math.abs(level - other[i]) <= 2);
+
 const checks = [];
 const check = (name, view, options, task = options) =>
 	checks.push({ name, view, options: task === options ? {} : options, task });
@@ -194,6 +200,51 @@ check('dialog holds the focus and gives it back', 'dialog', async (page) => {
 });
 
 check(
+	'dialog starts in the first field of a long form, or on a long text',
+	'long',
+	async (page) => {
+		await page.click('#open');
+		await page.opened('dialog[open]');
+		await page.focused('dialog [name="Fruit 1"]');
+		await page.press('Escape');
+		await page.closed('dialog');
+		await page.click('#read');
+		await page.opened('dialog[open]');
+		await page.press('End');
+		await page.until(
+			() => document.querySelector('.ren-dialog__content').scrollTop > 0
+		);
+	}
+);
+
+check('dialog fades where more of it waits', 'long', async (page) => {
+	const BODY = '.ren-dialog__content';
+	await page.click('#open');
+	await page.opened('dialog[open]');
+	const seen = [];
+	for (const top of [0, 300, 9999]) {
+		await page.run(
+			(at, y) => {
+				const body = document.querySelector(at);
+				body.style.background = 'red';
+				body.scrollTop = y;
+			},
+			BODY,
+			top
+		);
+		// Inside the round corners, and still in the fade.
+		const pixels = await page.look(BODY, 20);
+		// The green of the first pixel and of the last: whole red has none.
+		seen.push([1, -3].map((at) => pixels.at(at) < 20));
+	}
+	assert.deepEqual(seen, [
+		[true, false],
+		[false, false],
+		[false, true]
+	]);
+});
+
+check(
 	'dialog closes on its backdrop unless it is persistent',
 	'dialog',
 	async (page) => {
@@ -324,7 +375,9 @@ check(
 		assert.ok(month.width > 330, 'from side to side');
 		const [title, name] = await page.run(() => {
 			const surface = document.querySelector('[role="dialog"]');
-			const inset = (style) => parseFloat(style.paddingInlineStart);
+			const inset = (style) =>
+				parseFloat(style.paddingInlineStart) +
+				parseFloat(style.marginInlineStart);
 			const text = document.createRange();
 			text.selectNodeContents(surface.querySelector('select + span'));
 			return [
@@ -490,6 +543,11 @@ check(
 		await page.tap(MENU_BUTTON);
 		await page.opened(NAV);
 		await page.focused('nav');
+		const over = await page.look(NAV, 24);
+		await page.run((paint) => {
+			document.querySelector('main').style.background = paint;
+		}, LOUD);
+		assert.ok(same(over, await page.look(NAV, 24)), 'the page shows through');
 		await page.press('Escape');
 		await page.closed(NAV);
 		await page.focused(MENU_BUTTON);
@@ -523,6 +581,252 @@ check(
 		await page.focused('main [popovertarget]');
 	}
 );
+
+check('rows of a list are walked with the arrows', 'grid', async (page) => {
+	await page.click('.ren-list li:nth-child(1) button');
+	await page.said('');
+	for (const [key, row] of [
+		['ArrowDown', 2],
+		['ArrowDown', 1],
+		['ArrowUp', 2],
+		['Home', 1],
+		['End', 2]
+	]) {
+		await page.press(key);
+		await page.focused(`.ren-list li:nth-child(${row}) button`);
+	}
+});
+
+check(
+	'shell walks its pages with the arrows, folded ones aside',
+	'shell',
+	{ width: 1280 },
+	async (page) => {
+		await page.run(() => document.querySelector('nav a').focus());
+		for (const stop of [
+			'summary',
+			'a[href="#payments"]',
+			'a[href="#closings"]',
+			'a[href="#home"]',
+			'summary'
+		]) {
+			await page.press('ArrowDown');
+			await page.focused(`nav ${stop}`);
+		}
+		await page.press('Enter');
+		await page.until(() => !document.querySelector('nav details').open);
+		await page.press('ArrowDown');
+		await page.focused('nav a[href="#home"]');
+	}
+);
+
+check(
+	'tabs keep the chosen one in the middle of what fits, and the page still',
+	'tabs',
+	async (page) => {
+		const seen = (label) =>
+			page.until((name) => {
+				const track = document.querySelector('[role=tablist]');
+				const tab = [...track.children].find((it) => it.innerText === name);
+				const [frame, box] = [track, tab].map((it) =>
+					it.getBoundingClientRect()
+				);
+				return box.x >= frame.x - 1 && box.right <= frame.right + 1;
+			}, label);
+		await page.run(() => scrollTo(0, 900));
+		await seen('Fruit 4');
+		await page.click('[aria-selected=true]');
+		await page.press('End');
+		await seen('Fruit 12');
+		await page.press('ArrowLeft');
+		await seen('Fruit 11');
+		await page.press('ArrowRight');
+		await page.press('ArrowRight');
+		await seen('Fruit 1');
+		await page.focused('[aria-selected=true]');
+		assert.equal(await page.run(() => scrollY), 900);
+	}
+);
+
+check(
+	'time picker opens columns that the arrows choose from',
+	'time',
+	async (page) => {
+		const PANEL = '[role="dialog"]:popover-open';
+		const written = () =>
+			page.run(() => {
+				const { value, validity } = document.querySelector('#hour');
+				return validity.valid ? value : `${value}, which it does not take`;
+			});
+		await page.click('[aria-haspopup="dialog"]');
+		const panel = await page.opened(PANEL);
+		const field = await page.box('.ren-field__control');
+		assert.ok(panel.y >= field.bottom, 'under its field');
+		await page.press('ArrowDown');
+		assert.equal(await written(), '10:00');
+		await page.press('ArrowRight');
+		await page.press('ArrowDown');
+		assert.equal(await written(), '10:15');
+		await page.press('Enter');
+		await page.closed(PANEL);
+		await page.focused('#hour');
+		// Every time that it offers is one that the field takes.
+		await page.press(' ');
+		await page.opened(PANEL);
+		const refused = await page.run(async () => {
+			const input = document.querySelector('#hour');
+			const wrong = [];
+			const columns = [...document.querySelectorAll('[role="radiogroup"]')];
+			for (const column of columns.reverse())
+				for (let i = 0; i < column.children.length; i++) {
+					column.children[i].click();
+					await new Promise(requestAnimationFrame);
+					if (!input.validity.valid) wrong.push(input.value);
+				}
+			return wrong;
+		});
+		assert.deepEqual(refused, []);
+		await page.click([900, 600]);
+		await page.closed(PANEL);
+	}
+);
+
+check(
+	'time picker leaves a finger the clock of its platform',
+	'time',
+	{ width: 390, height: 780, touch: true },
+	async (page) => {
+		await page.run(() => {
+			HTMLInputElement.prototype.showPicker = function () {
+				document.querySelector('#said').textContent = this.id;
+			};
+		});
+		await page.tap('[aria-haspopup="dialog"]');
+		await page.said('hour');
+		assert.equal(
+			await page.run(() => !!document.querySelector(':popover-open')),
+			false
+		);
+	}
+);
+
+check(
+	'what never stops moving leaves the main thread alone',
+	'live',
+	{ motion: true },
+	async (page) => {
+		const moving = await page.run(() =>
+			document
+				.getAnimations()
+				.filter(
+					({ effect, timeline }) =>
+						timeline === document.timeline &&
+						effect.getTiming().iterations === Infinity
+				)
+				.map(({ animationName, effect }) => [
+					animationName,
+					effect
+						.getKeyframes()
+						.flatMap(Object.keys)
+						.filter(
+							(key) =>
+								!/^(offset|computedOffset|easing|composite|opacity|transform|translate|rotate|scale)$/.test(
+									key
+								)
+						)
+				])
+		);
+		assert.ok(moving.length >= 6, `only ${moving.length} move`);
+		assert.deepEqual(
+			moving.filter(([, others]) => others.length),
+			[]
+		);
+		// Pictures that wait do it still: a shop has a hundred of them.
+		assert.equal(
+			await page.run(
+				() =>
+					document.querySelector('.ren-image').getAnimations({ subtree: true })
+						.length
+			),
+			0
+		);
+	}
+);
+
+check(
+	'the colors of the system leave what waits in sight',
+	'live',
+	{ forced: true },
+	async (page) => {
+		for (const mark of [
+			'.ren-loading .ren-spinner',
+			'.ren-button .ren-spinner',
+			'.ren-progress__track',
+			'.ren-status-indicator'
+		]) {
+			const pixels = await page.look(mark);
+			const drawn = pixels.some((level, i) => 255 - level > 40 && i % 4 < 3);
+			assert.ok(drawn, `${mark} is as white as the page`);
+		}
+	}
+);
+
+check(
+	'the colors of the system tell what is chosen',
+	'grid',
+	{ forced: true },
+	async (page) => {
+		const ground = async (option) => (await page.look(option, 5)).slice(0, 4);
+		for (const track of ['.ren-segmented-control', '[role=tablist]']) {
+			const chosen = await ground(`${track} .ren-switcher__option--active`);
+			const other = await ground(`${track} .ren-switcher__option:last-child`);
+			assert.ok(!same(chosen, other), track);
+		}
+	}
+);
+
+check(
+	'the colors of the system tell what is pressed',
+	'workspace',
+	{ width: 1300, forced: true },
+	async (page) => {
+		const pressed = await page.look('#layers', 5);
+		await page.click('#layers');
+		await page.hover('#stage');
+		const released = await page.look('#layers', 5);
+		assert.ok(!same(pressed.slice(0, 4), released.slice(0, 4)));
+	}
+);
+
+check(
+	'paper gets the page without its navigation',
+	'shell',
+	{ width: 1280 },
+	async (page) => {
+		await page.send('Emulation.setEmulatedMedia', { media: 'print' });
+		await page.until(() => !document.querySelector('nav a').checkVisibility());
+		assert.ok(
+			await page.run(() => document.querySelector('h1').checkVisibility())
+		);
+	}
+);
+
+for (const view of ['grid', 'shell', 'wells'])
+	check(
+		`text reads on the glass of any brand: ${view}`,
+		view,
+		{ width: 1280, height: 1300 },
+		async (page) => {
+			for (const theme of ['light', 'dark'])
+				for (const brand of ['', 'oklch(0.55 0.2 27)', 'oklch(0.7 0.16 50)']) {
+					const texts = await page.run(listTexts, theme, brand);
+					assert.ok(texts.length > 8, `only ${texts.length} texts`);
+					const { data } = await page.send('Page.captureScreenshot', {});
+					const faint = await page.run(findFaint, texts, data);
+					assert.deepEqual(faint, [], `${theme} ${brand}`);
+				}
+		}
+	);
 
 check('card is pressed anywhere but on its actions', 'cards', async (page) => {
 	const card = await page.box('.ren-card');
@@ -588,33 +892,28 @@ for (const width of [390, 1280]) {
 		'shell',
 		{ width },
 		async (page) => {
+			await page.run((paint) => {
+				document.querySelector('main').style.background = paint;
+			}, LOUD);
+			const looks = [];
 			for (const top of [0, 400]) {
 				const bar = await page.run((y) => {
 					scrollTo(0, y);
-					const style = (selector) =>
-						getComputedStyle(document.querySelector(selector));
 					const title = document.querySelector('.ren-shell__title');
 					const box = title.getBoundingClientRect();
 					return {
 						scrolled: scrollY,
-						// The bar is paper, opaque, on a strip of canvas: nothing shows
-						// through its name, or between it and the top of the screen.
-						fill: style('.ren-shell__bar').backgroundColor,
 						above: title.contains(
 							document.elementFromPoint(box.x + 8, box.y + box.height / 2)
 						),
-						strip: document.elementFromPoint(box.x + 8, 2).tagName,
-						opacity: style('.ren-shell__title').opacity
+						strip: document.elementFromPoint(box.x + 8, 2).tagName
 					};
 				}, top);
-				assert.deepEqual(bar, {
-					scrolled: top,
-					fill: 'rgb(255, 255, 255)',
-					above: true,
-					strip: 'HEADER',
-					opacity: '1'
-				});
+				assert.deepEqual(bar, { scrolled: top, above: true, strip: 'HEADER' });
+				looks.push(await page.look('.ren-shell__bar'));
 			}
+			// It is glass, and what passes under it is not seen through it.
+			assert.ok(same(...looks), 'the page shows through the bar');
 		}
 	);
 }
@@ -820,16 +1119,42 @@ check(
 			}, theme);
 			for (const ground of grounds)
 				assert.notEqual(ground, 'rgba(0, 0, 0, 0)', theme);
-			const covers = await page.run(
-				() =>
-					getComputedStyle(document.querySelector('td:last-child')).background
-			);
-			const well = await page.run(
-				() =>
-					getComputedStyle(document.querySelector('.ren-collapse'))
-						.backgroundColor
-			);
-			assert.ok(covers.includes(well), `${theme}: ${covers} without ${well}`);
+		}
+	}
+);
+
+check(
+	'table hides what scrolls under the actions of a row',
+	'wells',
+	async (page) => {
+		const PINNED = 'td:last-child';
+		const [fits] = await page.run(() => {
+			const row = document.querySelector('td').parentElement;
+			return [...row.cells]
+				.slice(-1)
+				.map((cell) => getComputedStyle(cell).backgroundColor);
+		});
+		assert.equal(fits, 'rgba(0, 0, 0, 0)', 'glass, while everything fits');
+		await page.run(() => {
+			document.querySelector('.ren-table').style.width = '120px';
+			for (const cell of document.querySelectorAll('td:first-child'))
+				cell.style.minWidth = '300px';
+		});
+		for (const theme of ['light', 'dark']) {
+			const looks = [];
+			for (const paint of ['none', LOUD]) {
+				await page.run(
+					(scheme, under) => {
+						document.documentElement.dataset.theme = scheme;
+						for (const cell of document.querySelectorAll('td:first-child'))
+							cell.style.background = under;
+					},
+					theme,
+					paint
+				);
+				looks.push(await page.look(PINNED, 12));
+			}
+			assert.ok(same(...looks), `${theme}: it shows through`);
 		}
 	}
 );
@@ -936,6 +1261,17 @@ check(
 	}
 );
 
+check(
+	'layout fits a month in a card on the narrowest phone',
+	'long',
+	{ width: 320, touch: true },
+	async (page) => {
+		const card = await page.box('.ren-card');
+		const last = await page.box('.ren-calendar tbody td:last-child');
+		assert.ok(last.right <= card.right, `${last.right} of ${card.right}`);
+	}
+);
+
 check('what has an edge sits on whole pixels', 'grid', async (page) => {
 	const off = await page.run(() => {
 		const whole = (value) => Math.abs(value - Math.round(value)) < 0.02;
@@ -962,6 +1298,317 @@ check('what has an edge sits on whole pixels', 'grid', async (page) => {
 	});
 	assert.deepEqual(off, []);
 });
+
+check(
+	'list lays out the rows in sight, and its keys reach the rest',
+	'rows',
+	async (page) => {
+		const laidOut = await page.run(
+			() =>
+				[...document.querySelectorAll('li button')].filter((row) =>
+					row.checkVisibility({ contentVisibilityAuto: true })
+				).length
+		);
+		assert.ok(laidOut > 5 && laidOut < 60, `${laidOut} of 300 rows`);
+		await page.run(() => document.querySelector('li button').focus());
+		await page.press('End');
+		await page.focused('li:last-child button');
+		await page.opened('li:last-child');
+		await page.press('Enter');
+		await page.said('row 300');
+	}
+);
+
+const EDGE = '[role="separator"]';
+/** The glass of a panel; around it is the gap where its edge is held. */
+const wide = (page, id) =>
+	page.box(`#${id} > .ren-surface`).then(({ width }) => width);
+
+check(
+	'panel follows the hand and tells its size when it is let go',
+	'workspace',
+	{ width: 1300 },
+	async (page) => {
+		const told = () =>
+			page.run(() => document.querySelector('#width').textContent);
+		const stage = (await page.box('#stage')).width;
+		const drop = await page.drag(`#start ${EDGE}`, [60, 0], { hold: true });
+		near(await wide(page, 'start'), 324, 'under the hand');
+		near((await page.box('#stage')).width, stage - 60, 'the stage makes room');
+		assert.equal(await told(), '', 'nothing is told on the way');
+		await drop();
+		await page.until(
+			() => document.querySelector('#width').textContent === '324'
+		);
+		await page.drag(`#start ${EDGE}`, [600, 0]);
+		near(await wide(page, 'start'), 440, 'no wider than its limit');
+		await page.doubleClick(`#start ${EDGE}`);
+		near(await wide(page, 'start'), 264, 'as it was');
+		const { height } = await page.box('#bottom');
+		await page.drag(`#bottom ${EDGE}`, [0, -40]);
+		near((await page.box('#bottom')).height, height + 40, 'upwards');
+	}
+);
+
+check(
+	'panel follows a finger, which is wider than the gap',
+	'workspace',
+	{ width: 900, height: 1100, touch: true },
+	async (page) => {
+		await page.tap('[aria-label="Panels"] button');
+		await page.opened('#start');
+		const { right, y } = await page.box(`#start ${EDGE}`);
+		const touch = (type, ...touchPoints) =>
+			page.send('Input.dispatchTouchEvent', { type, touchPoints });
+		await touch('touchStart', { x: right + 6, y: y + 90 });
+		for (const by of [30, 70])
+			await touch('touchMove', { x: right + 6 + by, y: y + 90 });
+		await touch('touchEnd');
+		near(await wide(page, 'start'), 334, 'under the finger');
+	}
+);
+
+check(
+	'panel goes back to its size on Escape',
+	'workspace',
+	{ width: 1300 },
+	async (page) => {
+		const drop = await page.drag(`#end ${EDGE}`, [-90, 0], { hold: true });
+		near(await wide(page, 'end'), 354, 'under the hand');
+		await page.press('Escape');
+		near(await wide(page, 'end'), 264, 'as it was');
+		await drop();
+		near(await wide(page, 'end'), 264, 'and stays so');
+	}
+);
+
+check(
+	'panel is sized from the keyboard',
+	'workspace',
+	{ width: 1300 },
+	async (page) => {
+		await page.run(
+			(at) => document.querySelector(at).focus(),
+			`#start ${EDGE}`
+		);
+		for (const [key, width] of [
+			['ArrowRight', 280],
+			['ArrowLeft', 264],
+			['PageUp', 328],
+			['PageDown', 264],
+			['End', 440],
+			['ArrowRight', 440],
+			['Home', 200]
+		]) {
+			await page.press(key);
+			near(await wide(page, 'start'), width, key);
+			await page.until(
+				(at, now) =>
+					document.querySelector(at).getAttribute('aria-valuenow') === now,
+				`#start ${EDGE}`,
+				String(width)
+			);
+		}
+		await page.run((at) => document.querySelector(at).focus(), `#end ${EDGE}`);
+		await page.press('ArrowLeft');
+		near(await wide(page, 'end'), 280, 'the other side grows the other way');
+	}
+);
+
+check(
+	'panels give way before the stage gets too narrow',
+	'workspace',
+	{ width: 1500 },
+	async (page) => {
+		for (const [id, by] of [
+			['start', 400],
+			['end', -400]
+		])
+			await page.drag(`#${id} ${EDGE}`, [by, 0]);
+		near(await wide(page, 'start'), 440, 'with room');
+		await page.resize(1030);
+		await page.until(
+			() => document.querySelector('#stage').offsetWidth === 336
+		);
+		near(await wide(page, 'start'), await wide(page, 'end'), 'both alike');
+		await page.resize(1500);
+		await page.until(
+			() => document.querySelector('#start > *').offsetWidth === 440
+		);
+		// Asked twice for more than there is room for, it stays as it is seen.
+		await page.resize(1030);
+		await page.run(
+			(at) => document.querySelector(at).focus(),
+			`#start ${EDGE}`
+		);
+		await page.press('End');
+		await page.press('End');
+		const left = await wide(page, 'start');
+		await page.resize(1500);
+		await page.until(() => document.querySelector('#stage').offsetWidth > 400);
+		near(await wide(page, 'start'), left, 'as it was left');
+		await page.click('#layers');
+		await page.until(() => !document.querySelector('#start').checkVisibility());
+		near((await page.box('#stage')).x, 12, 'the stage takes its place');
+	}
+);
+
+check(
+	'stage under everything does not move with a panel',
+	'bleed',
+	{ width: 1300 },
+	async (page) => {
+		const window = { x: 0, y: 0, width: 1300, height: 700 };
+		const stage = async () => {
+			const { x, y, width, height } = await page.box('#stage');
+			return { x, y, width, height };
+		};
+		assert.deepEqual(await stage(), window);
+		await page.drag(`#start ${EDGE}`, [90, 0]);
+		await page.click('#layers');
+		assert.deepEqual(await stage(), window);
+	}
+);
+
+check(
+	'panels of a small screen come one at a time, and all with the room',
+	'workspace',
+	{ width: 390, height: 780, touch: true },
+	async (page) => {
+		const seen = () =>
+			page.run(() =>
+				[...document.querySelectorAll('aside')]
+					.filter((panel) => panel.checkVisibility())
+					.map(({ id }) => id)
+			);
+		const name = (index) => `[aria-label="Panels"] button:nth-child(${index})`;
+		await page.opened(name(1));
+		assert.deepEqual(await seen(), [], 'the stage comes first');
+		await page.tap(name(1));
+		await page.opened('#start');
+		await page.until(
+			() => document.querySelector('#layers').ariaPressed === 'true'
+		);
+		const sheet = await page.box('#start');
+		assert.ok(sheet.width > 360, 'from side to side');
+		assert.ok(sheet.y >= (await page.box('#stage')).bottom, 'under the stage');
+		await page.tap(name(3));
+		await page.opened('#bottom');
+		assert.deepEqual(await seen(), ['bottom']);
+		await page.tap('#bottom .ren-close-button');
+		await page.until(
+			() => !document.querySelector('#bottom').checkVisibility()
+		);
+		await page.resize(1300);
+		await page.until(() => document.querySelector('#end').checkVisibility());
+		assert.deepEqual(await seen(), ['start', 'end', 'bottom']);
+	}
+);
+
+check(
+	'toolbar is one stop, and its arrows reach every tool',
+	'workspace',
+	{ width: 1300 },
+	async (page) => {
+		await page.press('Tab');
+		await page.focused('#undo');
+		await page.press('ArrowRight');
+		await page.focused('input[value="a"]');
+		assert.ok(
+			await page.run(() => document.querySelector('[value="b"]').checked),
+			'going over a choice does not make it'
+		);
+		await page.press('End');
+		await page.focused('[data-menu]');
+		await page.press('ArrowRight');
+		await page.focused('#undo');
+		await page.press('ArrowLeft');
+		await page.press('Tab');
+		await page.focused('#layers');
+		await page.press('Tab', { shift: true });
+		await page.focused('[data-menu]');
+		await page.press('ArrowDown');
+		await page.focused('[role="menuitem"]:first-of-type');
+		await page.press('ArrowDown');
+		await page.focused('[role="menuitem"]:last-of-type');
+	}
+);
+
+check(
+	'list opens beside its field inside a panel',
+	'workspace',
+	{ width: 1300 },
+	async (page) => {
+		const field = await page.box('#start .ren-field__control');
+		await page.click('#start [role="combobox"]');
+		const list = await page.opened(LIST);
+		near(list.x, field.x, 'start edge');
+	}
+);
+
+/** In the page: every text on screen, with its ink; then the ink is gone. */
+function listTexts(theme, brand) {
+	const root = document.documentElement;
+	root.dataset.theme = theme;
+	root.style.setProperty('--ren-brand-primary', brand);
+	document.querySelector('#no-ink')?.remove();
+	const texts = [];
+	const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+	while (nodes.nextNode()) {
+		const { data, parentElement: element } = nodes.currentNode;
+		const range = document.createRange();
+		range.selectNodeContents(nodes.currentNode);
+		const { x, y, width, height } = range.getBoundingClientRect();
+		const [middle, center] = [x + width / 2, y + height / 2];
+		if (
+			data.trim() &&
+			width > 1 &&
+			element.contains(document.elementFromPoint(middle, center)) &&
+			!element.closest(':disabled, [aria-disabled="true"]')
+		) {
+			const { color } = getComputedStyle(element);
+			texts.push({ data, color, x, y, width, height });
+		}
+	}
+	const style = document.createElement('style');
+	style.id = 'no-ink';
+	style.textContent =
+		'* { color: transparent !important; transition: none !important }';
+	document.head.append(style);
+	return texts;
+}
+
+/** In the page: those with less than 4.5:1 on any pixel behind them. */
+async function findFaint(texts, png) {
+	const image = new Image();
+	image.src = `data:image/png;base64,${png}`;
+	await image.decode();
+	const pen = new OffscreenCanvas(image.width, image.height).getContext('2d', {
+		willReadFrequently: true
+	});
+	const luminance = ([r, g, b]) =>
+		[r, g, b]
+			.map((x) => x / 255)
+			.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+			.reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
+	const inks = texts.map(({ color }) => {
+		pen.clearRect(0, 0, 1, 1);
+		pen.fillStyle = color;
+		pen.fillRect(0, 0, 1, 1);
+		return luminance(pen.getImageData(0, 0, 1, 1).data);
+	});
+	pen.drawImage(image, 0, 0);
+	return texts.flatMap(({ data, x, y, width, height }, i) => {
+		const ground = pen.getImageData(x, y, width, height).data;
+		let least = 21;
+		for (let at = 0; at < ground.length; at += 4) {
+			const behind = luminance(ground.subarray(at, at + 3));
+			const [dim, bright] = [inks[i], behind].sort((a, b) => a - b);
+			least = Math.min(least, (bright + 0.05) / (dim + 0.05));
+		}
+		return least < 4.45 ? [`${data.trim()}: ${least.toFixed(2)}`] : [];
+	});
+}
 
 const server = await createServer({
 	configFile: false,
