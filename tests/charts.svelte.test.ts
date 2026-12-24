@@ -24,7 +24,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 
 describe.each([
 	['DashboardChart', DashboardChart, '.ren-line-chart__line'],
-	['DashboardBarChart', DashboardBarChart, '.ren-bar-chart__bar']
+	['DashboardBarChart', DashboardBarChart, '.ren-bar-chart__bars']
 ] as const)('%s', (_, chart, mark) => {
 	it('draws its series and its axes as SVG', () => {
 		const target = render(chart as typeof DashboardChart, { data: WEEK });
@@ -50,6 +50,20 @@ describe.each([
 		press(plot, 'Escape');
 		flushSync();
 		expect(document.querySelector('[role="tooltip"]')).toBeNull();
+	});
+
+	it('stays on a point that exists when its data shrinks', () => {
+		const props = $state({ data: WEEK });
+		const plot = render(chart as typeof DashboardChart, props).querySelector(
+			'svg'
+		)!;
+		plot.focus();
+		press(plot, 'End');
+		props.data = WEEK.slice(0, 2);
+		flushSync();
+		expect(document.querySelector('[role="tooltip"]')!.textContent).toMatch(
+			/Tue.*-5/
+		);
 	});
 
 	it('says so when there is nothing to draw', () => {

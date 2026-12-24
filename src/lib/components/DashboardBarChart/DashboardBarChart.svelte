@@ -8,13 +8,15 @@
 
 	/** Wider bands leave air between the bars instead of making blocks. */
 	const MAX_BAR_WIDTH = 24;
+	const BAR_RADIUS = 6;
 </script>
 
 <script lang="ts">
 	import {
 		chartColor,
 		chartScale,
-		computeSparseXLabels
+		computeSparseXLabels,
+		pathPoint
 	} from '../../utils/chartCoordinates';
 	import { formatChartValue } from '../../utils/chartFormat';
 	import { useChartPlot } from '../../utils/chartLayout.svelte';
@@ -49,6 +51,22 @@
 		Math.min(bandW, Math.max(4, Math.min(bandW * 0.58, MAX_BAR_WIDTH)))
 	);
 	const barCenter = (index: number) => plot.gutter.left + (index + 0.5) * bandW;
+
+	/** One shape for all the bars: however many, the page holds and paints one. */
+	const bars = $derived(data.map((_, index) => bar(index)).join(''));
+
+	/** Round where the value is, square where every bar starts. */
+	function bar(index: number): string {
+		const { value } = data[index];
+		const tall = Number.isFinite(value) ? plot.y(value) - zeroY : 0;
+		const radius = Math.min(BAR_RADIUS, barW / 2, Math.abs(tall));
+		const turn = Math.sign(tall) * radius;
+		const start = barCenter(index) - barW / 2;
+		return tall
+			? `M${pathPoint(start, zeroY)}v${tall - turn}q${pathPoint(0, turn)},${pathPoint(radius, turn)}h${barW - 2 * radius}q${pathPoint(radius, 0)},${pathPoint(radius, -turn)}V${zeroY}Z`
+			: '';
+	}
+
 	const xLabels = $derived(computeSparseXLabels(data, barCenter));
 	const read = $derived.by(() => {
 		const { index } = plot.hover;
@@ -72,6 +90,7 @@
 		pointAt={(ratio) => Math.floor(ratio * data.length)}
 		readout={read && {
 			x: barCenter(read.index),
+			y: plot.y(read.point.value),
 			title: read.point.label,
 			rows: [
 				{
@@ -86,37 +105,25 @@
 			]
 		}}
 	>
-		{#each data as point, index}
-			{@const y = Number.isFinite(point.value) ? plot.y(point.value) : zeroY}
-			<rect
-				x={barCenter(index) - barW / 2}
-				y={Math.min(y, zeroY)}
-				width={barW}
-				height={Math.abs(y - zeroY)}
-				fill={fillColor}
-				class={[
-					'ren-bar-chart__bar',
-					y > zeroY && 'ren-bar-chart__bar--below',
-					read && read.index !== index && 'ren-bar-chart__bar--muted'
-				]}
-			/>
-		{/each}
+		<path
+			d={bars}
+			fill={fillColor}
+			class={['ren-bar-chart__bars', read && 'ren-bar-chart__bars--muted']}
+		/>
+
+		{#snippet marks()}
+			{#if read}<path d={bar(read.index)} fill={fillColor} />{/if}
+		{/snippet}
 	</ChartPlot>
 </div>
 
 <style>
-	/* Round where the value is, square where every bar starts. */
-	.ren-bar-chart__bar {
-		clip-path: inset(0 round var(--ren-radius-xs) var(--ren-radius-xs) 0 0);
-		pointer-events: none;
+	.ren-bar-chart__bars {
 		transition: opacity var(--ren-duration-fast) var(--ren-easing-default);
 	}
 
-	.ren-bar-chart__bar--below {
-		clip-path: inset(0 round 0 0 var(--ren-radius-xs) var(--ren-radius-xs));
-	}
-
-	.ren-bar-chart__bar--muted {
+	/* The one being read is drawn over the rest, whole. */
+	.ren-bar-chart__bars--muted {
 		opacity: var(--ren-opacity-muted);
 	}
 </style>

@@ -1,4 +1,5 @@
 import { untrack } from 'svelte';
+import { createAttachmentKey } from 'svelte/attachments';
 import {
 	CHART_LABEL_GAP,
 	CHART_PADDING,
@@ -8,83 +9,52 @@ import {
 const INITIAL_CHART_WIDTH = 320;
 const MAX_GUTTER_RATIO = 1 / 3;
 
-/** One interaction state for pointer, keyboard, and focus across chart shapes. */
-export function useChartInteraction() {
-	let index = $state<number | null>(null);
-	let anchor = $state({ clientX: 0, clientY: 0 });
+/** The one point being read in a chart, by pointer, finger or keyboard. */
+export function useChartInteraction(count: () => number) {
+	let chosen = $state<number | null>(null);
+	// Data that shrinks leaves the reader on its last point.
+	const index = $derived(
+		chosen === null || !count() ? null : Math.min(chosen, count() - 1)
+	);
 	const clear = () => {
-		index = null;
+		chosen = null;
 	};
-	const set = (next: number, position: typeof anchor) => {
-		index = next;
-		anchor = { clientX: position.clientX, clientY: position.clientY };
+	const set = (next: number) => {
+		chosen = Math.max(0, Math.min(count() - 1, next));
 	};
+
+	function onkeydown(event: KeyboardEvent): void {
+		const { key } = event;
+		if (key === 'Escape') {
+			if (index !== null) event.stopPropagation();
+			return clear();
+		}
+		if (key === 'Home') set(0);
+		else if (key === 'End') set(count() - 1);
+		else if (key === 'ArrowRight' || key === 'ArrowDown')
+			set((index ?? -1) + 1);
+		else if (key === 'ArrowLeft' || key === 'ArrowUp')
+			set((index ?? count()) - 1);
+		else return;
+		event.preventDefault();
+	}
+
 	return {
 		get index() {
 			return index;
 		},
-		get anchor() {
-			return anchor;
-		},
 		set,
 		clear,
-		keyboard(node: SVGSVGElement, count: number) {
-			const select = (next: number) => {
-				if (!count) return clear();
-				const bounds = node.getBoundingClientRect();
-				set(Math.max(0, Math.min(count - 1, next)), {
-					clientX: bounds.left + bounds.width / 2,
-					clientY: bounds.top + bounds.height / 2
-				});
-			};
-			const focus = () => select(index ?? 0);
+		/** Spread on the drawing: it takes the focus, and forgets once it is gone. */
+		props: {
+			tabindex: 0,
+			onfocus: () => set(index ?? 0),
 			// Removing a focused SVG can dispatch blur during Svelte's render.
-			const blur = () => untrack(clear);
-			const keydown = (event: KeyboardEvent) => {
-				let next = index ?? -1;
-				switch (event.key) {
-					case 'ArrowRight':
-					case 'ArrowDown':
-						next++;
-						break;
-					case 'ArrowLeft':
-					case 'ArrowUp':
-						next = index === null ? count - 1 : index - 1;
-						break;
-					case 'Home':
-						next = 0;
-						break;
-					case 'End':
-						next = count - 1;
-						break;
-					case 'Escape':
-						if (index !== null) event.stopPropagation();
-						clear();
-						return;
-					default:
-						return;
-				}
-				event.preventDefault();
-				select(next);
-			};
-			node.addEventListener('focus', focus);
-			node.addEventListener('blur', blur);
-			node.addEventListener('keydown', keydown);
-			return {
-				update(next: number) {
-					count = next;
-					if (index !== null) {
-						if (count <= 0) clear();
-						else if (index >= count) index = count - 1;
-					}
-				},
-				destroy() {
-					node.removeEventListener('focus', focus);
-					node.removeEventListener('blur', blur);
-					node.removeEventListener('keydown', keydown);
-					clear();
-				}
-			};
+			onblur: () => untrack(clear),
+			onkeydown,
+			onpointerleave: clear,
+			onpointercancel: clear,
+			[createAttachmentKey()]: () => clear
 		}
 	};
 }
@@ -108,6 +78,7 @@ function useChartGutter(chartWidth: () => number) {
 		get left() {
 			return left;
 		},
+		/** Attachment of the labels. */
 		measure(node: SVGGElement) {
 			const read = () => {
 				if (node.ownerSVGElement?.getBoundingClientRect().width)
@@ -117,7 +88,7 @@ function useChartGutter(chartWidth: () => number) {
 			read();
 			const observer = new ResizeObserver(read);
 			observer.observe(node);
-			return { destroy: () => observer.disconnect() };
+			return () => observer.disconnect();
 		}
 	};
 }
@@ -171,7 +142,7 @@ interface ChartPlotOptions {
 export function useChartPlot(options: ChartPlotOptions) {
 	const layout = useChartSize();
 	const gutter = useChartGutter(() => layout.chartW);
-	const hover = useChartInteraction();
+	const hover = useChartInteraction(options.count);
 	const width = $derived(
 		Math.max(1, layout.chartW - gutter.left - CHART_PADDING.right)
 	);
@@ -193,9 +164,6 @@ export function useChartPlot(options: ChartPlotOptions) {
 		gutter,
 		hover,
 		y,
-		get count() {
-			return options.count();
-		},
 		get hasValues() {
 			return options.scale().hasValues;
 		},

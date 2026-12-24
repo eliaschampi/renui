@@ -44,7 +44,7 @@
 
 	const instanceId = $props.id();
 
-	const hover = useChartInteraction();
+	const hover = useChartInteraction(() => arcs.length);
 	const centerId = $derived(
 		centerLabel || centerValue ? `${instanceId}-center` : undefined
 	);
@@ -117,6 +117,16 @@
 			undefined
 	);
 
+	/** Halfway along a slice, which starts at the top and goes clockwise. */
+	function middle({ offset, length }: { offset: number; length: number }) {
+		const angle = (length / 2 - offset - 0.25) * 2 * Math.PI;
+		const radius = RING_RADIUS / VIEWBOX_SIZE;
+		return {
+			x: 0.5 + radius * Math.cos(angle),
+			y: 0.5 + radius * Math.sin(angle)
+		};
+	}
+
 	function formatShare(value: number, ratio: number): string {
 		if (value > 0 && ratio < MIN_DISPLAY_SHARE) {
 			return `<${formatChartPercent(MIN_DISPLAY_SHARE, i18n)}`;
@@ -143,17 +153,13 @@
 			</div>
 		{:else}
 			<div class="ren-donut-chart__ring">
-				<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard exploration keeps the chart image semantics.) -->
 				<svg
 					viewBox="0 0 {VIEWBOX_SIZE} {VIEWBOX_SIZE}"
 					class="ren-chart-svg"
 					role="img"
 					aria-label={ariaLabel ?? i18n.t.chartDonut}
 					aria-describedby={descriptions}
-					tabindex="0"
-					use:hover.keyboard={arcs.length}
-					onpointerleave={hover.clear}
-					onpointercancel={hover.clear}
+					{...hover.props}
 				>
 					<g transform="rotate(-90 {CENTER} {CENTER})">
 						{#each arcs as arc, index (arc.sourceIndex)}
@@ -174,8 +180,7 @@
 										'ren-donut-chart__slice--muted'
 								]}
 								aria-hidden="true"
-								onpointerenter={(event) => hover.set(index, event)}
-								onpointermove={(event) => hover.set(index, event)}
+								onpointerenter={() => hover.set(index)}
 								onpointerleave={hover.clear}
 							/>
 						{/each}
@@ -199,6 +204,19 @@
 							>
 						{/if}
 					</div>
+				{/if}
+				{#if hovered}
+					<ChartTooltip
+						id={tooltipId}
+						at={middle(hovered)}
+						title={hovered.label}
+						rows={[
+							{
+								color: hovered.fill,
+								value: `${hovered.formattedValue} · ${hovered.share}`
+							}
+						]}
+					/>
 				{/if}
 			</div>
 		{/if}
@@ -229,20 +247,6 @@
 		</ul>
 	{/if}
 </div>
-
-{#if hovered}
-	<ChartTooltip
-		id={tooltipId}
-		at={hover.anchor}
-		title={hovered.label}
-		rows={[
-			{
-				color: hovered.fill,
-				value: `${hovered.formattedValue} · ${hovered.share}`
-			}
-		]}
-	/>
-{/if}
 
 <style>
 	.ren-donut-chart {

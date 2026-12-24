@@ -8,8 +8,8 @@
 
 	interface Props {
 		id: string;
-		/** Pointer position, or the center of the chart for the keyboard */
-		at: { clientX: number; clientY: number };
+		/** The point it speaks of, in shares of the drawing */
+		at: { x: number; y: number };
 		title: string;
 		rows: Row[];
 	}
@@ -17,12 +17,12 @@
 	const { id, at, title, rows }: Props = $props();
 </script>
 
-<!-- Internal: the one readout of every Dashboard* chart. It hangs from a point,
-     an empty anchor under the pointer. -->
+<!-- Internal: the one readout of every Dashboard* chart. It hangs from the point
+     being read, an empty anchor over the drawing, and says it aloud as it moves. -->
 <div
 	class="ren-chart-pointer"
-	style:left="{at.clientX}px"
-	style:top="{at.clientY}px"
+	style:left="{at.x * 100}%"
+	style:top="{at.y * 100}%"
 >
 	<div
 		{@attach (node: HTMLElement) => node.showPopover()}
@@ -30,6 +30,7 @@
 		class="ren-chart-tooltip"
 		role="tooltip"
 		popover="manual"
+		aria-live="polite"
 	>
 		<span class="ren-chart-tooltip__title">{title}</span>
 		{#each rows as { key, color, label, value } (key)}

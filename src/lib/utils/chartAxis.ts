@@ -73,28 +73,26 @@ function layoutAxis(
 	});
 }
 
-/** Measures real SVG text, including font changes, without observing data points. */
-export function chartAxis(node: SVGGElement, params: ChartAxisLayout) {
-	let frame = 0;
-	// Text fitting changes the observed bounds; write outside the observer delivery.
-	const schedule = () => {
-		if (frame) return;
-		frame = requestAnimationFrame(() => {
-			frame = 0;
-			layoutAxis(node, params);
-		});
-	};
-	const observer = new ResizeObserver(schedule);
-	observer.observe(node);
-	schedule();
-	return {
-		update(next: ChartAxisLayout) {
-			params = next;
-			schedule();
-		},
-		destroy() {
+/**
+ * Attachment of the axis: measures real SVG text, including font changes, without
+ * observing data points.
+ */
+export function chartAxis(axis: ChartAxisLayout): (node: SVGGElement) => void {
+	return (node) => {
+		let frame = 0;
+		// Text fitting changes the observed bounds; write outside the observer delivery.
+		const schedule = () => {
+			frame ||= requestAnimationFrame(() => {
+				frame = 0;
+				layoutAxis(node, axis);
+			});
+		};
+		const observer = new ResizeObserver(schedule);
+		observer.observe(node);
+		schedule();
+		return () => {
 			observer.disconnect();
 			cancelAnimationFrame(frame);
-		}
+		};
 	};
 }

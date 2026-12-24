@@ -20,10 +20,14 @@ const ELLIPSIS = '\u2026';
 
 /**
  * A series wears the solid of its tone, so any two keep the distance of their
- * seeds; a very bright one is dimmed to show on paper, and night lifts them all.
+ * seeds; a very bright one is dimmed to show by day, and night lifts them all.
  */
 export const chartColor = (color: ChartColor): string =>
 	`oklch(from var(--ren-color-${color}-solid) calc(min(l, 0.73) + var(--ren-solid-lightness) * 0.15) calc(c * min(1, 0.73 / l)) h)`;
+
+/** Coordinates as a path writes them; what is computed keeps its precision. */
+export const pathPoint = (x: number, y: number): string =>
+	`${Math.round(x * 1000) / 1000},${Math.round(y * 1000) / 1000}`;
 
 /** Smallest 1-2-5 step at or above `value`, never finer than `minimum`. */
 function niceStep(value: number, minimum: number): number {

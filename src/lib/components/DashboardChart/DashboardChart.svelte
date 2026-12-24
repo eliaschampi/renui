@@ -13,7 +13,8 @@
 	import {
 		chartColor,
 		chartScale,
-		computeSparseXLabels
+		computeSparseXLabels,
+		pathPoint
 	} from '../../utils/chartCoordinates';
 	import { formatChartValue } from '../../utils/chartFormat';
 	import { useChartPlot } from '../../utils/chartLayout.svelte';
@@ -84,7 +85,7 @@
 				if (segment.length === 0) return;
 				const path = monotonePath(segment);
 				linePath += path;
-				areaPath += `${path}L${svgPoint(segment[segment.length - 1].x, zeroY)}L${svgPoint(segment[0].x, zeroY)}Z`;
+				areaPath += `${path}L${pathPoint(segment[segment.length - 1].x, zeroY)}L${pathPoint(segment[0].x, zeroY)}Z`;
 				if (segment.length === 1) lonePoints.push(segment[0]);
 				segment = [];
 			}
@@ -135,9 +136,9 @@
 
 	function monotonePath(pts: { x: number; y: number }[]): string {
 		if (pts.length === 0) return '';
-		const start = `M${svgPoint(pts[0].x, pts[0].y)}`;
+		const start = `M${pathPoint(pts[0].x, pts[0].y)}`;
 		if (pts.length === 1) return start;
-		if (pts.length === 2) return `${start}L${svgPoint(pts[1].x, pts[1].y)}`;
+		if (pts.length === 2) return `${start}L${pathPoint(pts[1].x, pts[1].y)}`;
 
 		const firstDx = pts[1].x - pts[0].x;
 		let slope = firstDx === 0 ? 0 : (pts[1].y - pts[0].y) / firstDx;
@@ -159,16 +160,11 @@
 			const cp1y = pts[i].y + tangent * dx;
 			const cp2x = pts[i + 1].x - dx;
 			const cp2y = pts[i + 1].y - nextTangent * dx;
-			d += `C${svgPoint(cp1x, cp1y)},${svgPoint(cp2x, cp2y)},${svgPoint(pts[i + 1].x, pts[i + 1].y)}`;
+			d += `C${pathPoint(cp1x, cp1y)},${pathPoint(cp2x, cp2y)},${pathPoint(pts[i + 1].x, pts[i + 1].y)}`;
 			slope = nextSlope;
 			tangent = nextTangent;
 		}
 		return d;
-	}
-
-	function svgPoint(x: number, y: number): string {
-		// Subpixel serialization only; curve calculations retain full precision.
-		return `${Math.round(x * 1000) / 1000},${Math.round(y * 1000) / 1000}`;
 	}
 
 	function toggleSeries(key: string): void {
@@ -181,8 +177,8 @@
 	}
 </script>
 
-{#snippet dot(cx: number, cy: number, fill: string)}
-	<circle {cx} {cy} r="4" {fill} class="ren-line-chart__dot" />
+{#snippet dot(cx: number, cy: number, stroke: string)}
+	<circle {cx} {cy} r="4" {stroke} class="ren-line-chart__dot" />
 {/snippet}
 
 <div class={['ren-line-chart', className]}>
@@ -228,6 +224,9 @@
 			readout={activeIndex !== null && hoveredEntries.length
 				? {
 						x: scaleX(activeIndex),
+						y: Math.min(
+							...hoveredEntries.map(({ point }) => plot.y(point.value))
+						),
 						title: hoveredEntries[0].point.label,
 						rows: hoveredEntries.map(({ key, color, label, point }) => ({
 							key,
@@ -344,9 +343,10 @@
 		stroke-width: var(--ren-border-width-thick);
 	}
 
+	/* The bead of a radio or a slider: white, in a ring of its color. */
 	.ren-line-chart__dot {
-		stroke: var(--ren-color-surface);
-		stroke-width: var(--ren-border-width-thick);
+		fill: var(--ren-color-white);
+		stroke-width: var(--ren-space-2xs);
 		pointer-events: none;
 	}
 </style>

@@ -20,7 +20,7 @@
 		/** Index of the point at a share of the width, from 0 to 1 */
 		pointAt: (ratio: number) => number;
 		/** Where the point being read is, and what the tooltip says of it */
-		readout?: { x: number } & Pick<
+		readout?: { x: number; y: number } & Pick<
 			ComponentProps<typeof ChartTooltip>,
 			'title' | 'rows'
 		>;
@@ -43,14 +43,15 @@
 
 	const uid = $props.id();
 	const tooltipId = `ren-chart-${uid}-tooltip`;
+	// Told once as a reading starts, not again at each of its points.
+	const description = $derived(readout ? tooltipId : undefined);
 
 	function follow(event: PointerEvent): void {
 		const bounds = (
 			event.currentTarget as SVGRectElement
 		).getBoundingClientRect();
 		if (!bounds.width) return;
-		const index = pointAt((event.clientX - bounds.left) / bounds.width);
-		plot.hover.set(Math.max(0, Math.min(plot.count - 1, index)), event);
+		plot.hover.set(pointAt((event.clientX - bounds.left) / bounds.width));
 	}
 </script>
 
@@ -61,18 +62,14 @@
 		<p class="ren-chart-empty__text">{empty}</p>
 	</div>
 {:else}
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard exploration keeps the chart image semantics.) -->
 	<svg
 		viewBox="0 0 {plot.layout.chartW} {plot.chartHeight}"
 		preserveAspectRatio="xMidYMid meet"
 		class="ren-chart-svg"
 		role="img"
 		aria-label={label}
-		aria-describedby={readout ? tooltipId : undefined}
-		tabindex="0"
-		use:plot.hover.keyboard={plot.count}
-		onpointerleave={plot.hover.clear}
-		onpointercancel={plot.hover.clear}
+		aria-describedby={description}
+		{...plot.hover.props}
 	>
 		{#each plot.ticks as tick}
 			<line
@@ -83,7 +80,7 @@
 				class="ren-chart-grid"
 			/>
 		{/each}
-		<g use:plot.gutter.measure>
+		<g {@attach plot.gutter.measure}>
 			{#each plot.ticks as tick}
 				<text
 					x={plot.gutter.left - CHART_LABEL_GAP}
@@ -98,11 +95,11 @@
 		</g>
 
 		<g
-			use:chartAxis={{
+			{@attach chartAxis({
 				labels: xLabels,
 				width: plot.layout.chartW,
 				maxLength: xLabelMaxLength
-			}}
+			})}
 		>
 			{#each xLabels as xLabel}
 				<text
@@ -148,7 +145,10 @@
 {#if readout}
 	<ChartTooltip
 		id={tooltipId}
-		at={plot.hover.anchor}
+		at={{
+			x: readout.x / plot.layout.chartW,
+			y: readout.y / plot.chartHeight
+		}}
 		title={readout.title}
 		rows={readout.rows}
 	/>
