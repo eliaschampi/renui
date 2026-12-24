@@ -83,8 +83,8 @@ Budgets are release gates: `pnpm run package && pnpm run size` measures every su
 
 | Surface                                                                                     |  2.3.1 |  3.1.0 |  4.0.0 |   Budget |
 | ------------------------------------------------------------------------------------------- | -----: | -----: | -----: | -------: |
-| Global CSS `@renui/svelte/styles`                                                           |  7,388 |  5,700 |  6,204 |  ≤ 6,270 |
-| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,732 |  4,223 |  4,732 |  ≤ 4,780 |
+| Global CSS `@renui/svelte/styles`                                                           |  7,388 |  5,700 |  6,203 |  ≤ 6,270 |
+| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,732 |  4,223 |  4,731 |  ≤ 4,780 |
 | `Button`                                                                                    |  2,594 |  2,447 |  2,527 |  ≤ 2,555 |
 | `Divider`                                                                                   |    962 |    962 |    962 |    ≤ 975 |
 | `Tooltip`                                                                                   |  4,032 |  1,841 |  1,841 |  ≤ 1,860 |
@@ -105,7 +105,7 @@ Budgets are release gates: `pnpm run package && pnpm run size` measures every su
 | `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |      — |      — |  7,803 |  ≤ 7,860 |
 | Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 14,847 | 14,962 | 15,547 | ≤ 15,705 |
 | Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,451 |  9,411 |  9,435 |  ≤ 9,530 |
-| All exports                                                                                 | 78,539 | 74,992 | 80,854 | ≤ 81,645 |
+| All exports                                                                                 | 78,539 | 74,992 | 80,846 | ≤ 81,645 |
 
 With everything in it, 4.0 weighs 8% more than 3.1. What grew has a name:
 

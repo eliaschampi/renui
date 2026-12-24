@@ -250,19 +250,20 @@
 		overflow: hidden auto;
 	}
 
+	/* A row is as wide as the pane: a longer name ends in dots. */
 	.ren-shell__list,
 	.ren-shell__sub {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		align-content: start;
 		gap: var(--ren-space-2xs);
 		list-style: none;
 	}
 
-	/* Its pages start under the name of the group. */
 	.ren-shell__sub {
 		--ren-icon-size: var(--ren-icon-sm);
 		margin: var(--ren-space-2xs) 0 0;
-		padding-inline-start: calc(var(--ren-icon-md) + var(--ren-space-xs));
+		padding-inline-start: var(--ren-space-lg);
 	}
 
 	.ren-shell__item {

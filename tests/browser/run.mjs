@@ -534,6 +534,21 @@ check(
 );
 
 check(
+	'shell keeps the row of a long name within its pane',
+	'shell',
+	{ width: 1280 },
+	async (page) => {
+		const LINK = 'nav a[href="#payments"]';
+		const before = await page.box(LINK);
+		await page.run((at) => {
+			const name = document.querySelector(`${at} .ren-shell__label`);
+			name.textContent = 'Payments received from every branch';
+		}, LINK);
+		near((await page.box(LINK)).right, before.right, 'the end of the row');
+	}
+);
+
+check(
 	'shell navigation is a drawer on a phone',
 	'shell',
 	{ width: 390, height: 780, touch: true },
