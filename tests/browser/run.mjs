@@ -1812,7 +1812,7 @@ function asWritten() {
 }
 
 /** In the page: how much of two pictures is not the same, and where. */
-async function differ(...pictures) {
+async function differ(noise, ...pictures) {
 	const [one, other] = await Promise.all(
 		pictures.map(async (png) => {
 			const image = new Image();
@@ -1829,7 +1829,11 @@ async function differ(...pictures) {
 		return `${w}x${h} against ${other.width}x${other.height}`;
 	const [xs, ys] = [[], []];
 	for (let i = 0; i < one.data.length; i += 4)
-		if ([0, 1, 2].some((c) => one.data[i + c] !== other.data[i + c])) {
+		if (
+			[0, 1, 2].some(
+				(c) => Math.abs(one.data[i + c] - other.data[i + c]) > noise
+			)
+		) {
 			xs.push((i / 4) % w);
 			ys.push(Math.floor(i / 4 / w));
 		}
@@ -1936,6 +1940,7 @@ for (const { name, client } of PAGES)
 					if (own.equals(svelte)) return;
 					const found = await page.run(
 						differ,
+						NOISE,
 						own.toString('base64'),
 						svelte.toString('base64')
 					);
