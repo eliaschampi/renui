@@ -11,8 +11,9 @@ const { port } = Bun.serve({
 	port: Bun.env.PORT ?? 0,
 	routes: {
 		'/': page(Shop, (request) => {
-			const name = asked(request);
-			return { products: name ? [{ ...products[0], name }] : products };
+			const [first, ...rest] = products;
+			const name = asked(request) ?? first.name;
+			return { products: [{ ...first, name }, ...rest] };
 		}),
 		'/about': page(
 			About,
