@@ -9,6 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import manifest from '../package.json' with { type: 'json' };
 
 // Vitest runs from the checkout root.
 const CODEMOD = resolve('scripts/migrate-3.0.mjs');
@@ -119,7 +120,9 @@ describe('migrate-3.0', () => {
 `;
 		expect(app.migrate('--write').status).toBe(0);
 		expect(app.read('src/Page.svelte')).toBe(expected);
-		expect(app.read('package.json')).toContain('"@renui/svelte": "^4.0.0"');
+		expect(app.read('package.json')).toContain(
+			`"@renui/svelte": "^${manifest.version}"`
+		);
 
 		const again = app.migrate('--write');
 		expect(again.status, again.stdout).toBe(0);
@@ -407,6 +410,7 @@ describe('migrate-3.0', () => {
 
 		for (const files of [
 			{ 'package.json': pin('^1.2.0') },
+			{ 'package.json': pin('^99.0.0') },
 			{ 'package.json': '{}\n' },
 			{ 'package.json': pin('^2.3.1'), 'web/package.json': pin('^3.0.0') }
 		]) {

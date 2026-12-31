@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Times other checkouts of the library against this one, in one Chromium:
 //   git worktree add --detach ../renui-3.1.0 v3.1.0   (and install it)
 //   bun scripts/benchmark.mjs ../renui-3.1.0

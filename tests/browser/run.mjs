@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // What jsdom cannot see, in a real browser: the top layer, placement, light
 // dismiss, focus, motion and the pixel grid.
 //   bun run test:browser             the first Chromium found
