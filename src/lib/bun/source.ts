@@ -46,6 +46,7 @@ export class Source {
 		if (
 			!value ||
 			binding.changes ||
+			binding.by.id.type !== 'Identifier' ||
 			!/^\$derived(\.deep)?$/.test(calleeOf(binding.by.init))
 		)
 			return undefined;

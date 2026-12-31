@@ -92,7 +92,7 @@ export class Attributes {
 	several(node: Node): string {
 		const says: string[] = [];
 		for (const it of node.attributes as Node[])
-			if (it.name === 'multiple') says.unshift(this.code(it));
+			if (it.name?.toLowerCase() === 'multiple') says.unshift(this.code(it));
 			else if (it.type === 'SpreadAttribute')
 				says.unshift(`${this.source.code(it.expression)}?.multiple`);
 		return says.join(' ?? ');
@@ -329,11 +329,9 @@ export class Attributes {
 			// What is written as text is there, whatever it says.
 			const isText = [it.value].flat().some(({ type }) => type === 'Text');
 			if ('known' in value)
-				return isText
-					? attr(name, value.known)
-					: attribute(name, value.known, svg);
+				return isText ? attr(name, value.known) : attribute(name, value.known);
 		}
-		const isFlag = !svg && BOOLEAN.has(name);
+		const isFlag = BOOLEAN.has(name);
 		const kind = ODD.has(name) ? 'attribute' : isFlag ? 'flag' : 'attr';
 		return { is: 'html', code: `$.${kind}(${literal(name)}, ${code})` };
 	}

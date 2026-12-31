@@ -47,7 +47,7 @@ function identifiersOf(node: Node | null | undefined): Node[] {
 			return identifiersOf(node.argument);
 		case 'FunctionDeclaration':
 		case 'ClassDeclaration':
-			return [node.id];
+			return node.id ? [node.id] : [];
 		default:
 			return [];
 	}
@@ -93,9 +93,11 @@ export class Names {
 		fragment?: Node
 	) {
 		const top: Scope = { names: new Map() };
+		this.#vars(module, top);
 		this.#block(module, top);
 		this.#level = 'instance';
 		const own: Scope = { names: new Map(), outer: top };
+		this.#vars(instance, own);
 		this.#block(instance, own);
 		if (fragment) this.#declareFragment(fragment, own);
 		this.#level = 'inner';
@@ -135,11 +137,25 @@ export class Names {
 		}
 	}
 
+	/** A `var` belongs to the function around it, not to its block. */
+	#vars(body: unknown, scope: Scope): void {
+		if (Array.isArray(body)) for (const it of body) this.#vars(it, scope);
+		if (!body || typeof body !== 'object' || !('type' in body)) return;
+		const node = body as Node;
+		if (node.type.includes('Function') || node.type.startsWith('Class')) return;
+		if (node.type === 'VariableDeclaration' && node.kind === 'var')
+			for (const it of node.declarations)
+				this.#declare(scope, identifiersOf(it.id), it);
+		for (const [name, child] of Object.entries(node))
+			if (typeof child === 'object' && !NOT_CODE.has(name))
+				this.#vars(child, scope);
+	}
 	/** Takes down what the statements of a block declare. */
 	#block(statements: Node[], scope: Scope): void {
 		for (const outer of statements) {
 			const node = outer.declaration ?? outer;
 			if (node.type === 'VariableDeclaration') {
+				if (node.kind === 'var') continue;
 				for (const it of node.declarations)
 					this.#declare(scope, identifiersOf(it.id), it, {
 						isConst: node.kind === 'const'
@@ -193,13 +209,30 @@ export class Names {
 	}
 
 	/** Something on its left takes another value. */
-	#assign(target: Node, scope: Scope): void {
-		if (target.type === 'MemberExpression') return this.#visit(target, scope);
-		for (const id of identifiersOf(target)) {
-			const binding = this.#use(id.name, id, scope);
-			if (binding) binding.changes = true;
+	#assign(target: Node, scope: Scope, parent?: Node): void {
+		switch (target?.type) {
+			case 'Identifier': {
+				const binding = this.#use(target.name, target, scope, { parent });
+				if (binding) binding.changes = true;
+				return;
+			}
+			case 'ObjectPattern':
+				for (const it of target.properties) {
+					if (it.computed) this.#visit(it.key, scope);
+					this.#assign(it.value ?? it.argument, scope, it);
+				}
+				return;
+			case 'ArrayPattern':
+				for (const it of target.elements) this.#assign(it, scope);
+				return;
+			case 'AssignmentPattern':
+				this.#assign(target.left, scope, parent);
+				return this.#visit(target.right, scope);
+			case 'RestElement':
+				return this.#assign(target.argument, scope);
+			default:
+				if (target) this.#visit(target, scope);
 		}
-		this.#pattern(target, scope);
 	}
 
 	#visit(node: unknown, scope: Scope, parent?: Node, key?: string): void {
@@ -230,6 +263,7 @@ export class Names {
 					this.#declare(own, [it.id], it, { isHoisted: true });
 				this.#declare(own, it.params.flatMap(identifiersOf), it);
 				for (const param of it.params) this.#pattern(param, own);
+				this.#vars(it.body, own);
 				return this.#visit(it.body, own, it, 'body');
 			}
 			case 'ClassDeclaration':

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { resolve } from 'node:path';
 import { compileComponent } from '../../src/lib/bun/emit';
+import { compileModule } from '../../src/lib/bun/script';
 
 /** Why the app's own component with this source draws no page, if it does not. */
 function refusalOf(source: string): string | undefined {
@@ -69,6 +70,7 @@ const REFUSED: [source: string, at: string, problem: string, way: string][] = [
 	],
 	['{new Date().getFullYear()}', '1:2', SAME, LOADER],
 	['{Date()}', '1:2', SAME, LOADER],
+	['{globalThis.crypto.randomUUID()}', '1:2', SAME, LOADER],
 	[`{Date['now']()}`, '1:2', SAME, LOADER],
 	['{performance.now()}', '1:2', SAME, LOADER],
 	['{Date.now()}', '1:2', SAME, LOADER],
@@ -220,6 +222,20 @@ test('takes what a page can keep', () => {
 	const year = $derived(new Date(at).getFullYear());
 </script>
 <A online only={year} onboarded={at.$id} />
+<A onclick={undefined} />
+{#each [String] as Date}{Date()}{/each}
 <form method="post"><input name="q" /><button>{year}</button></form>`;
 	expect(refusalOf(source)).toBeUndefined();
+});
+
+test('a module says where it stops too', () => {
+	expect(() =>
+		compileModule(
+			'const a = 1;\n$inspect(a);',
+			resolve('src/a.svelte.ts'),
+			'runtime'
+		)
+	).toThrow(
+		'src/a.svelte.ts:2:1 A page has no $inspect. Instead, use a plain value.'
+	);
 });

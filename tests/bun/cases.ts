@@ -1081,5 +1081,246 @@ export const CASES: Record<string, [source: string, props?: object]> = {
 	deepRunes: [
 		'<script>let {a} = $props(); const b = $derived.deep(a.x), c = $derived.deep.by(() => b + 1);</script>{#if a}{b}{c}{/if}',
 		{ a: { x: 1 } }
+	],
+	shVarHoist: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const total = $derived(String(a) + b);function f() { if (a) { var total = 'v' } return total };</script>{f()}|{total}"
+	],
+	shVarFor: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const total = $derived(String(a) + b);function f() { for (var total = 0; total < 2; total++); return total };</script>{f()}|{total}"
+	],
+	useNew: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const K = $derived(o.k ?? class { v = a });</script>{new K().v}{new K.constructor('return 5')()}"
+	],
+	useNewMember: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const lib = $derived({ Box: class { v = 'boxed' } });</script>{new lib.Box().v}"
+	],
+	useNewDeep: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const lib = $derived({ x: { Box: class { v = 'b' } } });const f = () => new lib.x['Box']().v</script>{f()}"
+	],
+	unreadThrowIn: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const has = $derived('k' in n);</script>{#if n}{has}{/if}ok"
+	],
+	unreadThrowInst: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const has = $derived(o instanceof n);</script>{#if n}{has}{/if}ok"
+	],
+	unreadThrowBig: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const has = $derived(n + 1n);</script>{#if n}{has}{/if}ok"
+	],
+	unreadThrowNeg: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const has = $derived(+(n ?? 1n));</script>{#if n}{has}{/if}ok"
+	],
+	unreadPattern: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const { x, y } = $derived(n); const [z] = $derived(n);</script>{#if n}{x}{y}{z}{/if}ok"
+	],
+	unreadPatternDeep: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const { x: { deep } } = $derived(n ?? {});</script>{#if n}{deep}{/if}ok"
+	],
+	patArrClass: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const [cls, other] = $derived(['one', b]);</script><p class={cls}>x</p><p class={other}>y</p>"
+	],
+	patArrClass2: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const [cls = 'd'] = $derived(['one two', b, 'three']);</script><p class={cls}>x</p>"
+	],
+	patLenClass: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const { length } = $derived(['one', b]);</script><p class={length}>x</p>"
+	],
+	reassignUnread: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();let d = $derived(n.x); const bump = () => { d = 9 };</script>{#if n}{d}{bump()}{/if}ok"
+	],
+	reassignLazy: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();let d = $derived(e + 1); const e = $derived(a * 2); function bump() { d++ } bump()</script>{d}{e}"
+	],
+	reassignFwd: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();let d = $derived(later + 1); const later = 4; function bump() { d = 2 }</script>{d}{typeof bump}"
+	],
+	patSelfLazy: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const get = () => o; const { x, z = x } = $derived(get());</script>{x}{z}"
+	],
+	patSelfLazy2: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const { u, v = u, w = v } = $derived(o.k ?? { u: 5 });</script>{w}"
+	],
+	patSelfLazyArr: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const [p, q = p] = $derived(b.split(''));</script>{p}{q}"
+	],
+	patKeyLazy: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const { u, [u]: v } = $derived(o.k ?? { u: 'q', q: 3 });</script>{v}"
+	],
+	unreadUser: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const { x, y } = $derived(n);</script>{#if n}<p>{x}{y}</p>{:else}none{/if}"
+	],
+	unreadRest: [
+		"<script lang=\"ts\">let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const { x, ...r } = $derived(n as any);</script>{#if n}<p {...r}>{x}</p>{:else}none{/if}"
+	],
+	unreadUserClass: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();const [first] = $derived(n);</script>{#if n}{first}{/if}k"
+	],
+	classFieldIdentity: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();class K { l = $derived([1]); n = $state(0); c = $derived.by(() => ++cnt) } let cnt = 0; const k = new K();</script>{k.l === k.l}{k.c}{k.c}"
+	],
+	classFieldAssign: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();class K { v = $derived(1); set(x) { this.v = x; return this } } const k = new K().set(7);</script>{k.v}"
+	],
+	dRootHead: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();</script><svelte:head><title>{t}</title><meta name=\"k\" content={t} /></svelte:head>{const t = b + '!'}"
+	],
+	dElement: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();</script><div>{const y = b + 1}<p>{y}</p></div>{const y = 2}{y}"
+	],
+	dDestrDerivedNull: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();</script>{const { x } = $derived(n)}{#if n}{x}{/if}ok"
+	],
+	sNamedSet2: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n } = $props();</script>{#snippet Set(x)}<p {...x} class=\"a\">x</p>{/snippet}{@render Set({ class: 'z', id: 'i' })}"
+	],
+	sc9: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><svelte:element this=\"p\" class=\"a\" {...o}>x</svelte:element><style>.a { color: red } .on { color: blue } p.k { top: 0 }</style>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	st1: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><p style=\"color: red; COLOR: blue\" style:color={b}>x</p>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	st2: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><p style=\"Color: red; top: 0\" style:color=\"blue\">x</p>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	st3: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><p style=\"a:b;c\" style:color={f} style:top={z} style:left={e} style:right={n}>x</p>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	st6: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><p style=\"color: red\" style:COLOR=\"blue\">x</p>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	st7: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><p style={H} style:top=\"0\">x</p>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	se31: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><select MULTIPLE value={list}><option value=\"p\">p</option><option value=\"q\">q</option></select>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	pr9: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><pre>{const q = '\\nq'}{q}</pre>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	pr10: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><pre>{const q = 1}\n{b}</pre>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	pr11: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script><pre><!-- c -->\n x</pre>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	v2: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false, z = 0, e = '', H } = $props();</script>{#snippet r()}<circle CX={1} hidden={f} disabled={f} /><g><path/></g>{/snippet}<svg>{@render r()}</svg>",
+		{
+			H: '"\'&<>`${x}</textarea></select></style></script><img src=x onerror=1>'
+		}
+	],
+	sib: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><p>{const l = a + 1}{l}</p><p>{const l = b + 1}{l}</p>"
+	],
+	sibInIf: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script>{#if a}<p>{const l = a + 1}{l}</p><p>{const l = b + 1}{l}</p>{/if}"
+	],
+	leakIf: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script>{#if a}<p>{const b = 'in'}{b}</p>{b}{/if}"
+	],
+	leakIfBefore: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script>{#if a}{b}<p>{const b = 'in'}{b}</p>{/if}"
+	],
+	leakRootProp: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><p>{const b = 'in'}{b}</p>{b}"
+	],
+	leakScript: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();const q = $derived(b + 'out');</script><p>{const q = 'in'}{q}</p>{q}"
+	],
+	leakScriptLit: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();const q = 'out';</script><p>{const q = 'in' + a}{q}</p>{q}"
+	],
+	leakEach: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script>{#each list as l}<p>{const l = 'in'}{l}</p>{l}{/each}"
+	],
+	leakLet: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script>{#if a}<p>{let b = 'in'}{b}</p><i>{b}</i>{/if}"
+	],
+	dynSame: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><svelte:element this=\"p\">{const l = 1}{l}</svelte:element><svelte:element this=\"p\">{const l = 2}{l}</svelte:element>"
+	],
+	selP: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><svelte:element this=\"p\" class=\"a\">x</svelte:element>"
+	],
+	selP2: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><svelte:element this=\"p\" class=\"a\">x</svelte:element><style>.a { color: red }</style>"
+	],
+	selP5: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><svelte:element this=\"p\" {...o}>x</svelte:element>"
+	],
+	selP6: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><svelte:element this=\"svg\" class=\"a\"><path/></svelte:element>"
+	],
+	selP7: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><svelte:element this=\"custom-el\" class=\"a\">y</svelte:element>"
+	],
+	headConst: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><svelte:head><title>{ti}</title></svelte:head>{const ti = b + '|shop'}<h1>{ti}</h1>"
+	],
+	svgBool3: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><svg><g inert={f} hidden={f} autofocus={t} /><text selected={f}>x</text></svg>"
+	],
+	svgA3: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();</script><svg><a href=\"x\" disabled={f}><rect /></a></svg>"
+	],
+	userOpt2: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();const { name, nick = name } = $derived(n ?? null);</script>{#if n}<b>{name}{nick}</b>{:else}<a href=\"/in\">In</a>{/if}"
+	],
+	defSelfCall: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();const { x, label = `n${x}` } = $derived(Object.assign({}, o));</script>{x}{label}"
+	],
+	defSelfUnread: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();const { x, label = x } = $derived(Object.assign({}, o));</script>{x}"
+	],
+	newTpl: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();const Lib = $derived(Object.freeze({ A: class { v; constructor(v) { this.v = v } } }));</script>{new Lib.A(1).v}"
+	],
+	newIntl: [
+		"<script>let { a = 1, b = 'x', o = { x: 1, y: 'why' }, list = ['p','q'], n, t = true, f = false } = $props();const Lib = $derived(o.lib ?? Intl); const fmt = $derived(new Lib.NumberFormat('en')); </script>{fmt.format(5)}"
+	],
+	tagVar: [
+		'<script>const p = \'h2\';</script><svelte:element this="p">x</svelte:element>{p}'
+	],
+	cardUser: [
+		'<script>let { user } = $props(); const { name } = $derived(user);</script>{#if user}{name}{:else}guest{/if}'
+	],
+	twoCards: [
+		'<script>let { a = 2, b = 3 } = $props();</script><div>{const total = $derived(a * 2)}{total}</div><div>{const total = $derived(b * 2)}{total}</div>'
+	],
+	money: [
+		"<script>let { price = 5 } = $props();</script>{#if price}<s>{const price = 'old'}{price}</s><b>{price}</b>{/if}"
+	],
+	preComment: ['<pre><!-- c -->\nx</pre>'],
+	module: [
+		"<script>import count, { closing, Counter } from './counter.svelte'; const a = new Counter(); a.own = 9; const b = new Counter();</script>{closing}{a.next === a.next}{a.own}{b.own}{count(3).size()}"
 	]
 };

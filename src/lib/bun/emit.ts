@@ -96,7 +96,7 @@ export function compileComponent(
 			: undefined);
 	const code = `import * as $ from ${JSON.stringify(runtime)};
 ${script.module}
-const $leaves = [${template.attributes.leaves.map((it) => `new Set(${it})`).join(', ')}];
+const $leaves = [${template.attributes.leaves.map((it) => `$.leaving(${it})`).join(', ')}];
 ${shared}
 export default function $draw($props) {
 ${

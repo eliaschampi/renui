@@ -54,22 +54,23 @@ export function addHead(html: string): void {
 	head += html;
 }
 
-/** What derives: computed when it is first read, and kept. */
-export function once<T, R = T>(
-	read: () => T,
-	pick?: (value: T) => R
-): () => T | R {
-	let isRead = false;
-	let value: T | R;
-	return () => {
-		if (!isRead) {
-			const all = read();
-			value = pick ? pick(all) : all;
-			isRead = true;
-		}
-		return value;
-	};
+/** What derives: computed when it is first read, and kept until it is set. */
+class Derived<T> {
+	#read?: () => T;
+	#value?: T;
+	constructor(read: () => T) {
+		this.#read = read;
+	}
+	get value(): T {
+		if (this.#read) this.value = this.#read();
+		return this.#value!;
+	}
+	set value(value: T) {
+		this.#value = value;
+		this.#read = undefined;
+	}
 }
+export const derived = <T>(read: () => T): Derived<T> => new Derived(read);
 
 /** An id of its own for an instance: the same page always gets the same ones. */
 export function uid(): string {
@@ -245,21 +246,26 @@ export function classes(value: unknown, scope = '', switches?: Props): string {
 
 /** A declaration of CSS, with whatever its quotes and brackets hold. */
 const DECLARATION = /(?:"[^"]*"|'[^']*'|\([^)]*\)|[^;"'(])+/g;
+/** CSS reads its own names without their capitals, and yours with them. */
+const property = (name: string): string =>
+	name.startsWith('--') ? name : name.toLowerCase();
 /** `style` with its directives, which take the place of what the text says. */
 export function styles(value: unknown, directives?: Props): string {
 	if (!directives) return attr('style', value);
-	const all: string[] = [];
-	if (value)
-		for (const it of `${value}`
+	const set = new Map(
+		Object.entries(directives).map(([name, it]) => [property(name), it])
+	);
+	const all =
+		`${value || ''}`
 			.replace(/\/\*.*?\*\//gs, '')
-			.match(DECLARATION) ?? []) {
-			const own = it.trim();
-			if (own && !(own.split(':')[0].trim() in directives)) all.push(own);
-		}
-	for (const name in directives) {
-		const it = directives[name];
+			.match(DECLARATION)
+			?.map((it) => it.trim())
+			.filter((it) => {
+				const [name, rest] = it.split(':', 2);
+				return rest !== undefined && !set.has(property(name.trim()));
+			}) ?? [];
+	for (const [name, it] of set)
 		if (it != null && it !== '') all.push(`${name}: ${it}`);
-	}
 	return all.length ? attr('style', `${all.join('; ')};`) : '';
 }
 
@@ -305,6 +311,9 @@ export function attributes(
 		? written
 		: written + styles(all.style, around.styles);
 }
+
+/** Names of attributes, for a spread to leave out. */
+export const leaving = (names: string[]): ReadonlySet<string> => new Set(names);
 
 /** What a `<select>` holds while its options are drawn; answers what was there. */
 export function choose(value: unknown, several?: unknown): unknown {

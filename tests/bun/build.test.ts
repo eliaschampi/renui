@@ -124,7 +124,7 @@ test('the script of an island holds no more than it was given', () => {
 	const [script, ...others] = files('.js');
 	expect(others).toEqual([]);
 	const weight = Bun.gzipSync(readFileSync(script), { level: 9 }).length;
-	expect(weight).toBeLessThanOrEqual(28_400);
+	expect(weight).toBeLessThanOrEqual(33_600);
 });
 
 test('nothing of Svelte is left in a server that draws no island', async () => {

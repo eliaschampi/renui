@@ -9,7 +9,7 @@ The CSS of RenUI leaves Svelte. Each component has a plain stylesheet, written w
 ### Update to 5.0
 
 1. Save screenshots with the data, the permissions and the theme that you will compare with.
-2. Set `"@renui/svelte": "^5.0.0"` and install. Nothing in your components changes.
+2. Set `"@renui/svelte": "^5.0.0"` and `"svelte": "^5.57.0"` or later, and install. Nothing in your components changes. The newest Svelte sends more script, some 6 KB in a small island, so weigh your app before and after.
 3. Search the CSS of the app for rules on bare elements (`a`, `button`, `table`), with the next section at hand.
 4. From a RenUI checkout, run the codemod. In an app that is past 2.x it changes nothing: it names every class of RenUI that the app uses and that is no longer there.
 
@@ -62,7 +62,7 @@ A part that borrowed the name of another component, or the tag of its element, h
 
 - `@renui/svelte/bun`: pages and islands on `Bun.serve`, without a framework. An app that does not import it does not change. [Pages on Bun](./BUN.md).
 - `@renui/svelte/styles/all.css`: every stylesheet in one file, for a page [without Svelte](./GUIDE.md#without-svelte).
-- TypeScript 6 and 7 accept `import '@renui/svelte/styles'` without a declaration of yours. The types work from 5.9.
+- TypeScript 6 and 7 accept `import '@renui/svelte/styles'`, and each of its sheets, without a declaration of yours. The types work from 5.9.
 
 The files of the package moved to `dist/src` and `dist/types`. Only a path that goes around its entry points, as in `node_modules/@renui/svelte/dist/styles`, has to change: `dist/src/styles`.
 

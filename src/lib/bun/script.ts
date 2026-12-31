@@ -1,7 +1,8 @@
+import { relative } from 'node:path';
 import { parse } from 'svelte/compiler';
 import { Edits } from './edits';
 import { type Binding, isLabel, Names, namesOf } from './names';
-import { type Component, ISLAND, type Node, walk } from './parse';
+import { type Component, ISLAND, type Node, reportOn, walk } from './parse';
 
 /** The full name of what a call calls: `$state.raw`. */
 export function calleeOf({ callee }: Node): string {
@@ -41,15 +42,16 @@ export function plainRunes(
 			return false;
 		}
 		if (node.type === 'PropertyDefinition' && isDerived(node.value)) {
-			// A field that follows others is read again each time.
-			const [value] = node.value.arguments;
-			edits.replace(
-				node.start,
-				node.key.start,
-				node.static ? 'static get ' : 'get '
-			);
-			edits.replace(node.key.end, value.start, '() { return (');
-			edits.replace(value.end, node.end, isBy(node.value) ? ')(); }' : '); }');
+			// What holds a value and what reads it are two members of the class.
+			const { start, end, key, value } = node;
+			const at = node.static ? 'static ' : '';
+			const cell = `#$derived${start}`;
+			edits.replace(start, end, () => {
+				const name = node.computed ? `[${edits.read(key)}]` : edits.read(key);
+				return `${at}${cell} = ${derivedBy(value, edits)};
+${at}get ${name}() { return this.${cell}.value; }
+${at}set ${name}($value) { this.${cell}.value = $value; }`;
+			});
 		}
 		if (node.type !== 'CallExpression') return;
 		if (lazy.has(node) || isDerived(parent?.value)) return;
@@ -80,14 +82,26 @@ export function readsOf(nodes: unknown, into = new Set<string>()): Set<string> {
 	return into;
 }
 
+/** What makes a value of a call to `$derived`, from which a pattern may pick. */
+function derivedBy(call: Node, edits: Edits, pick?: Node, names = ''): string {
+	const value = edits.read(call.arguments[0]);
+	if (pick) {
+		const all = isBy(call) ? `(${value})()` : value;
+		return `$.derived(() => { const ${edits.read(pick)} = ${all}; return { ${names} }; })`;
+	}
+	return `$.derived(${isBy(call) ? value : `() => (${value})`})`;
+}
+
 /** Expressions that cannot fail, and give the same until a name changes. */
 const PLAIN =
-	/^(Literal|Template(Literal|Element)|(Array|Object|Conditional|Logical|Binary|Unary)Expression|Property|TS(As|Satisfies|NonNull)Expression)$/;
+	/^(Literal|Template(Literal|Element)|(Array|Object|Conditional|Logical)Expression|Property|TS(As|Satisfies|NonNull)Expression)$/;
+/** Operators that take whatever they are given. */
+const SAFE = new Set('=== !== == != ! typeof void'.split(' '));
 
 /**
  * Svelte computes what derives when somebody reads it, and once. So does a
- * page: `total` becomes `total()`. Where nothing could tell the difference it
- * stays a plain value.
+ * page: `total` becomes `total.value`. Where nothing could tell the difference
+ * it stays a plain value.
  */
 export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 	const done = new Set<Node>();
@@ -101,46 +115,43 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 				settled &&= it
 					? !it.changes && !it.code && (it.isHoisted || it.start < start)
 					: node.name === 'undefined';
-			} else settled &&= PLAIN.test(node.type);
+			} else settled &&= PLAIN.test(node.type) || SAFE.has(node.operator);
 		});
 		return settled;
 	};
 	const lazy: [declarator: Node, bindings: Binding[]][] = [];
 	for (const by of new Set(names.all.map((it) => it.by))) {
 		if (by.type !== 'VariableDeclarator' || !isDerived(by.init)) continue;
+		const isWhole = by.id.type === 'Identifier';
+		const [value] = by.init.arguments;
+		if (isWhole && !isBy(by.init) && isSettled(value, by.start)) continue;
 		const bindings = names.all.filter((it) => it.by === by);
-		if (bindings.some(({ changes }) => changes)) continue;
-		if (!isBy(by.init) && isSettled(by.init.arguments[0], by.start)) continue;
 		for (const it of bindings)
-			it.code =
-				by.id.type === 'Identifier'
-					? `${it.name}()`
-					: `$derived${by.start}().${it.name}`;
+			it.code = isWhole
+				? `${it.name}.value`
+				: `$derived${by.start}.value.${it.name}`;
 		lazy.push([by, bindings]);
 	}
-	for (const { name, code, uses } of names.all)
+	for (const { name, code, uses, by } of names.all)
 		if (code)
-			for (const { node, parent, key } of uses) {
+			for (const { node, parent } of uses) {
+				// A pattern may read its own names, which it has at hand.
+				if (node.start >= by.id.start && node.end <= by.id.end) continue;
 				const isShort = parent?.type === 'Property' && parent.shorthand;
-				const isMade = parent?.type === 'NewExpression' && key === 'callee';
 				edits.replace(
 					node.start,
 					node.end,
-					isShort ? `${name}: ${code}` : isMade ? `(${code})` : code
+					isShort ? `${name}: ${code}` : code
 				);
 			}
 	for (const [{ id, init, start, end }, bindings] of lazy) {
 		done.add(init);
-		const [value] = init.arguments;
-		const [open, close] = isBy(init) ? ['', ''] : ['() => (', ')'];
-		const isWhole = id.type === 'Identifier';
-		// Of a pattern, each name is one of what a single function gives.
-		const pick = isWhole
-			? ''
-			: `, (${edits.read(id)}) => ({ ${bindings.map(({ name }) => name).join(', ')} })`;
-		const cell = isWhole ? id.name : `$derived${start}`;
-		edits.replace(start, value.start, `${cell} = $.once(${open}`);
-		edits.replace(value.end, end, `${close}${pick})`);
+		const all = bindings.map(({ name }) => name).join(', ');
+		edits.replace(start, end, () =>
+			id.type === 'Identifier'
+				? `${id.name} = ${derivedBy(init, edits)}`
+				: `$derived${start} = ${derivedBy(init, edits, id, all)}`
+		);
 	}
 	return done;
 }
@@ -224,16 +235,23 @@ export function compileModule(
 	runtime: string
 ): string {
 	// Svelte only parses modules on its way to compile them; a component with
-	// nothing but a script is the same program.
-	const open = '<script lang="ts">';
-	const wrapped = `${open}${source}</script>`;
-	const { instance } = parse(wrapped, { modern: true });
+	// nothing but a script is the same program. Its line is before those of the
+	// module, and a text that says it ends has to say something else as long.
+	const open = '<script lang="ts">\n';
+	const wrapped = `${open}${source}\n</script>`;
+	const { instance } = parse(
+		`${open}${source.replaceAll('</script', '<_script')}\n</script>`,
+		{ modern: true }
+	);
 	const edits = new Edits(wrapped);
 	const body = instance!.content.body as unknown as Node[];
+	const report = reportOn(relative(process.cwd(), path), source);
 	plainRunes(body, edits, {
 		names: new Names(wrapped, body),
-		refuse(_, problem) {
-			throw new Error(`${path}: ${problem}`);
+		refuse({ start, ...node }, ...found) {
+			throw new Error(
+				report({ ...node, start: start - open.length } as Node, ...found)
+			);
 		},
 		blame() {}
 	});

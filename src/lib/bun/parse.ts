@@ -71,16 +71,22 @@ const REFUSED: Record<string, string> = {
 /** What only works with script, so a page may not promise it. */
 const INTERACTIVE = new Set(['AttachTag', 'BindDirective', 'UseDirective']);
 /** What answers something else each time, so a drawing would not be one. */
-export function isClockOrChance({ type, callee, ...node }: Node): boolean {
+const CLOCK_OR_CHANCE =
+	/^((Date|performance)\.now|Math\.random|crypto\.(randomUUID|getRandomValues))$/;
+const pathOf = (node: Node): string =>
+	node.type === 'MemberExpression'
+		? `${pathOf(node.object)}.${node.property.name ?? node.property.value}`
+		: (node.name ?? '');
+const rootOf = (node: Node): Node =>
+	node.type === 'MemberExpression' ? rootOf(node.object) : node;
+function isClockOrChance(node: Node, names: Names): boolean {
+	const { type, callee } = node;
+	// One that the source declares is another thing.
+	if (names.of(rootOf(callee ?? node))) return false;
 	if (type === 'NewExpression' || type === 'CallExpression')
 		return callee.name === 'Date' && !node.arguments.length;
-	const key = node.property?.name ?? node.property?.value;
-	return (
-		type === 'MemberExpression' &&
-		/^((Date|performance)\.now|Math\.random|crypto\.(randomUUID|getRandomValues))$/.test(
-			`${node.object.name}.${key}`
-		)
-	);
+	const path = pathOf(node).replace(/^(globalThis|window)\./, '');
+	return type === 'MemberExpression' && CLOCK_OR_CHANCE.test(path);
 }
 /** The events of an element, as a component takes their handlers too. */
 const EVENTS = new RegExp(
@@ -92,23 +98,17 @@ const EVENTS = new RegExp(
 		''
 	)
 );
-const isFunction = (node: Node | undefined, names: Names): boolean => {
-	if (node?.type === 'Identifier') {
-		const by = names.of(node)?.by;
-		return /Function/.test(by?.init?.type ?? by?.type ?? '');
-	}
-	return /Function/.test(node?.type ?? '');
-};
 /** In a tag, or in an object on its way to one. */
 function isHandler(node: Node, parent: Node | undefined, names: Names) {
 	if (node.type !== 'Attribute' && node.type !== 'Property') return false;
 	const name = node.name ?? node.key.name ?? node.key.value;
 	if (!/^on[a-z]/i.test(name) || parent?.type === 'ObjectPattern') return false;
-	return (
-		!!parent?.type.endsWith('Element') ||
-		EVENTS.test(name) ||
-		isFunction(node.value.expression ?? node.value, names)
-	);
+	const value = node.value.expression ?? node.value;
+	if (value.name === 'undefined' || value.raw === 'null') return false;
+	if (EVENTS.test(name) || parent?.type.endsWith('Element')) return true;
+	// A component names its own the same way, and `once` or `online` start so too.
+	const by = names.of(value)?.by;
+	return /Function/.test(by?.init?.type ?? by?.type ?? value.type ?? '');
 }
 /** What Svelte runs in a browser, or once the page is over. */
 const LATER = new Set(
@@ -130,17 +130,22 @@ export interface ParseOptions {
 	own: boolean;
 }
 
+/** Words what was found in a file: where, what, and the way out. */
+export function reportOn(file: string, source: string): Report<string> {
+	return ({ start }, problem, wayOut) => {
+		const before = source.slice(0, start).split('\n');
+		const place = `${file}:${before.length}:${before.at(-1)!.length + 1}`;
+		return `${place} ${problem}. Instead, ${wayOut}.`;
+	};
+}
+
 export function parseComponent(
 	source: string,
 	path: string,
 	{ own }: ParseOptions
 ): Component {
 	const file = relative(process.cwd(), path);
-	const report: Report<string> = ({ start }, problem, wayOut) => {
-		const before = source.slice(0, start).split('\n');
-		const place = `${file}:${before.length}:${before.at(-1)!.length + 1}`;
-		return `${place} ${problem}. Instead, ${wayOut}.`;
-	};
+	const report = reportOn(file, source);
 	const root = parse(source, { filename: file, modern: true });
 	const names = new Names(
 		source,
@@ -178,7 +183,7 @@ export function parseComponent(
 			blame(node, 'A page sends no script, so this would do nothing', ISLAND);
 		if (node.type === 'LabeledStatement' && node.label.name === '$')
 			refuse(node, 'A page has no `$:`', 'write it with $derived');
-		if (isClockOrChance(node))
+		if (isClockOrChance(node, names))
 			blame(
 				node,
 				'A drawing is the same each time, and this is not',

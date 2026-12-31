@@ -81,7 +81,10 @@
 			"types": "./dist/types/styles/index.d.ts",
 			"default": "./dist/src/styles/index.css"
 		},
-		"./styles/*.css": "./dist/src/styles/*.css"
+		"./styles/*.css": {
+			"types": "./dist/types/styles/index.d.ts",
+			"default": "./dist/src/styles/*.css"
+		}
 	},
 	"peerDependencies": {
 		"svelte": "^5.57.0"

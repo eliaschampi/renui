@@ -24,12 +24,12 @@ const SVG = new Set(
 	linearGradient marker mask path pattern polygon polyline radialGradient rect
 	stop svg symbol text textPath tspan use`.split(/\s+/)
 );
+const HEADS = new Set(['SvelteHead', 'TitleElement']);
 const DECLARED = new Set([
 	'ConstTag',
 	'DeclarationTag',
 	'SnippetBlock',
-	'SvelteHead',
-	'TitleElement'
+	...HEADS
 ]);
 interface Place {
 	svg: boolean;
@@ -50,6 +50,9 @@ const PAGE: Place = { svg: false, exact: false };
 const isBlank = (node: Node | undefined): boolean =>
 	node?.type === 'Text' && !/[^ \t\r\n]/.test(node.data);
 
+const isSilent = ({ type }: Node): boolean =>
+	type === 'Comment' || DECLARED.has(type);
+
 /** The children that draw something, with the blanks HTML would keep. */
 function childrenOf(
 	nodes: Node[],
@@ -57,7 +60,7 @@ function childrenOf(
 ): Node[] {
 	const drawn: Node[] = [];
 	for (const node of nodes) {
-		if (node.type === 'Comment' || DECLARED.has(node.type)) continue;
+		if (isSilent(node)) continue;
 		const last = drawn.at(-1);
 		// What stood between two texts is gone, so they are one.
 		if (node.type === 'Text' && last?.type === 'Text') {
@@ -145,8 +148,12 @@ export class Template {
 
 	#fragment({ nodes }: Node, place: Place): Part[] {
 		const declared = nodes.filter(({ type }: Node) => DECLARED.has(type));
+		// What goes to the head may read any of the names.
+		const [own, heads] = [false, true].map((isHead) =>
+			declared.filter(({ type }: Node) => HEADS.has(type) === isHead)
+		);
 		return [
-			...declared.flatMap((node: Node) => this.#declare(node)),
+			...[...own, ...heads].flatMap((node: Node) => this.#declare(node)),
 			...childrenOf(nodes, place).flatMap((node) => this.#node(node, place))
 		];
 	}
@@ -270,10 +277,11 @@ export class Template {
 	#checkIsland(node: Node, place: Place): void {
 		const { names } = this.source.component;
 		if (!names.of(node)?.source?.endsWith('.island.svelte')) return;
-		if (HOLDS_ONLY.has(place.within ?? ''))
+		const around = place.svg ? 'svg' : place.within;
+		if (place.svg || HOLDS_ONLY.has(around ?? ''))
 			this.source.component.refuse(
 				node,
-				`An island has an element of its own, and <${place.within}> takes none`,
+				`An island has an element of its own, and <${around}> takes none`,
 				'make an island of what is around it'
 			);
 		const strays = [...node.attributes, ...node.fragment.nodes].filter(
@@ -357,21 +365,28 @@ export class Template {
 			name,
 			svg
 		);
-		const isRaw = name === 'script' || name === 'style';
-		const children = isRaw
-			? node.fragment.nodes.map(({ data }: Node) => data)
-			: (content ?? this.#fragment(node.fragment, inside));
+		const nodes: Node[] = node.fragment.nodes;
+		const drawn =
+			name === 'script' || name === 'style'
+				? nodes.map(({ data }) => data)
+				: (content ?? this.#fragment(node.fragment, inside));
 		// A browser drops the first line break of a <pre>. Svelte loses that of an
 		// expression too, and keeps that of a block.
-		const [first] = node.fragment.nodes;
+		const first = nodes.find((it) => !isSilent(it));
 		if (name === 'pre' && first && !/^(Text|ExpressionTag)$/.test(first.type))
-			children.unshift('\n');
+			drawn.unshift('\n');
+		// What is declared inside ends with it.
+		const children: Part[] = nodes.some(({ type }) => DECLARED.has(type))
+			? [{ is: 'block', open: '{', parts: drawn, close: '}' }]
+			: drawn;
 
 		if (dynamic) {
 			const tag =
 				typeof node.tag === 'string'
 					? literal(node.tag)
-					: this.source.code(node.tag);
+					: node.tag.type === 'Literal'
+						? literal(node.tag.value)
+						: this.source.code(node.tag);
 			return [
 				{
 					is: 'block',

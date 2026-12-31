@@ -78,7 +78,7 @@ The stylesheet of a page has what the components it can draw import, and nothing
 
 ## What a page can hold
 
-Elements, components, snippets, `{#if}`, `{#each}`, `{@const}`, `{@render}`, `{@html}`, `class`, `class:`, `style:`, spreads, `<svelte:head>`, `<svelte:element>` and scoped `<style>`. Of the runes, `$props`, `$derived` and `$props.id`. As in Svelte, what derives is computed when somebody reads it, once. The tests hold its HTML to that of Svelte: the same elements, attributes and texts, without the comments that Svelte leaves to hydrate or an empty `class`. In two places a page shows what Svelte sets once it has script: a `<select multiple>` marks every option its value holds, and an option keeps the `selected` you wrote.
+Elements, components, snippets, `{#if}`, `{#each}`, `{const}`, `{let}`, `{@render}`, `{@html}`, `class`, `class:`, `style:`, spreads, `<svelte:head>`, `<svelte:element>` and scoped `<style>`. Of the runes, `$props`, `$derived` and `$props.id`. As in Svelte, what derives is computed when somebody reads it, once. The tests hold its HTML to that of Svelte: the same elements, attributes and texts, without the comments that Svelte leaves to hydrate or an empty `class`. In two places a page shows what Svelte sets once it has script: a `<select multiple>` marks every option its value holds, and an option keeps the `selected` you wrote.
 
 What a page could not keep stops the build. It says where, and the way out:
 
@@ -112,6 +112,6 @@ Text and attributes are escaped, and so are the props of an island. The name of 
 
 - It serves no data of its own: a route that answers JSON is a route of `Bun.serve`.
 - It does not navigate without loading the page, and it does not build again while you edit: run the build when a file changes.
-- It compiles the markup itself and leaves the scope of the styles and the islands to Svelte. The tests compare it with the Svelte of the lockfile (5.56.4), component by component, so a new Svelte waits for them to pass.
+- It compiles the markup itself and leaves the scope of the styles and the islands to Svelte. The tests compare it with the Svelte of the lockfile (5.64.0), component by component, so a new Svelte waits for them to pass.
 
 How much faster it is, and where it is not, is in the [benchmark](./BENCHMARK.md#a-shop-on-the-server).
