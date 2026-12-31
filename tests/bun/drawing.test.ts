@@ -87,8 +87,8 @@ test('scoped styles reach the elements that Svelte marks', async () => {
 
 test('a module derives again for each visitor', async () => {
 	for (const { name, items, says } of [
-		{ name: 'ann', items: [1], says: 'ann 1: 1' },
-		{ name: 'bob', items: [2, 3], says: 'bob 2: 5' }
+		{ name: 'ann', items: [1], says: 'ann 1: 1, ann.' },
+		{ name: 'bob', items: [2, 3], says: 'bob 2: 5, bob.' }
 	])
 		expect((await native(VISIT, { name, items })).body).toContain(says);
 });

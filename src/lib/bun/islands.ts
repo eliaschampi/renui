@@ -3,7 +3,8 @@ import { dirname, isAbsolute, relative } from 'node:path';
 import type { BuildConfig, BunPlugin } from 'bun';
 import { rolldown } from 'rolldown';
 import { transformSync } from 'rolldown/utils';
-import { compile, compileModule, type CompileError } from 'svelte/compiler';
+import { compile, compileModule } from 'svelte/compiler';
+import { asking } from './parse';
 
 export const ISLAND = /\.island\.svelte$/;
 export const RUNES = /\.svelte\.[jt]s$/;
@@ -28,23 +29,6 @@ function resolveInside(path: string, importer?: string): string | undefined {
 	return Bun.resolveSync(path, from) + INSIDE;
 }
 
-/** Has Svelte compile a source, and says where in it a mistake is. */
-function compiling<T>(path: string, run: () => T, map?: SourceMap): T {
-	try {
-		return run();
-	} catch (error) {
-		const { message, start } = error as CompileError;
-		if (!start) throw error;
-		const from = map?.findEntry(start.line - 1, start.column);
-		const [line, column] =
-			from && 'originalLine' in from
-				? [from.originalLine + 1, from.originalColumn]
-				: [start.line, start.column];
-		const place = `${relative(process.cwd(), path)}:${line}:${column + 1}`;
-		throw new Error(`${place} ${message}`, { cause: error });
-	}
-}
-
 /** What a file of an island is for one of its sides, when Svelte has a say. */
 async function compileFor(
 	generate: Side,
@@ -58,7 +42,7 @@ async function compileFor(
 	if (COMPONENT.test(id)) {
 		const source = await Bun.file(path).text();
 		const filename = relative(process.cwd(), path);
-		const { js, css } = compiling(path, () =>
+		const { js, css } = asking(path, () =>
 			compile(source, { filename, generate, css: 'external' })
 		);
 		return { code: js.code, css: css?.code };
@@ -68,13 +52,20 @@ async function compileFor(
 		// Svelte reads no types in a module.
 		const { code, map, errors } = transformSync(path, source, {
 			target: 'esnext',
+			tsconfig: false,
 			sourcemap: true
 		});
 		if (errors.length) throw errors[0];
-		return compiling(
+		const lines = new SourceMap(map as unknown as SourceMapPayload);
+		return asking(
 			path,
 			() => compileModule(code, { filename: path, generate }).js,
-			new SourceMap(map as unknown as SourceMapPayload)
+			(line, column) => {
+				const from = lines.findEntry(line - 1, column);
+				return 'originalLine' in from
+					? [from.originalLine + 1, from.originalColumn]
+					: [line, column];
+			}
 		);
 	}
 	return id.endsWith('.css') ? { code: '' } : undefined;
@@ -159,7 +150,12 @@ export async function writeScripts(
 				async resolveId(path, importer) {
 					const inside = resolveInside(path, importer);
 					if (inside || !importer || /^[./]/.test(path)) return inside;
-					// It reads the paths of the files a tsconfig names, never a `.svelte`.
+					// A tsconfig is for the files it names, and few name a `.svelte`.
+					if (COMPONENT.test(importer)) {
+						const typed = `${importer.replace(INSIDE, '')}.ts`;
+						const found = await this.resolve(path, typed, { skipSelf: true });
+						if (found) return found;
+					}
 					if (await this.resolve(path, importer, { skipSelf: true })) return;
 					return resolvePaths(path, importer);
 				},

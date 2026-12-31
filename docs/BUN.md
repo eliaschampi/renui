@@ -78,7 +78,7 @@ The stylesheet of a page has what the components it can draw import, and nothing
 
 ## What a page can hold
 
-Elements, components, snippets, `{#if}`, `{#each}`, `{const}`, `{let}`, `{@render}`, `{@html}`, `class`, `class:`, `style:`, spreads, `<svelte:head>`, `<svelte:element>` and scoped `<style>`. Of the runes, `$props`, `$derived` and `$props.id`. A module of runes, `name.svelte.ts`, may serve a page and an island: on the page its state is the value it starts with, and its effects do not run. As in Svelte, what derives is computed when somebody reads it, once for each page. The tests hold its HTML to that of Svelte: the same elements, attributes and texts, without the comments that Svelte leaves to hydrate or an empty `class`. In one place a page shows what Svelte sets once it has script: an option keeps the `selected` you wrote.
+Elements, components, snippets, `{#if}`, `{#each}`, `{const}`, `{let}`, `{@render}`, `{@html}`, `class`, `class:`, `style:`, spreads, `<svelte:head>`, `<svelte:element>` and scoped `<style>`. Of the runes, `$props`, `$derived` and `$props.id`. A module of runes, `name.svelte.ts`, may serve a page and an island: on the page its state is the value it starts with, and its effects do not run. Svelte takes no decorator or `using` in one. As in Svelte, what derives is computed when somebody reads it, once for each page. The tests hold its HTML to that of Svelte: the same elements, attributes and texts, without the comments that Svelte leaves to hydrate or an empty `class`. In one place a page shows what Svelte sets once it has script: an option keeps the `selected` you wrote.
 
 What a page could not keep stops the build. It says where, and the way out:
 

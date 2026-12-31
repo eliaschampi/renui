@@ -353,3 +353,39 @@ export const onDestroy = onMount;
 export const tick = async (): Promise<void> => {};
 export const untrack = <T>(read: () => T): T => read();
 export const createAttachmentKey = (): symbol => Symbol();
+
+/** A copy as deep as that of `$state.snapshot`, to change without its source. */
+export function snapshot<T>(value: T, copies = new Map<unknown, unknown>()): T {
+	if (copies.has(value)) return copies.get(value) as T;
+	const keep = <C>(copy: C): C => {
+		copies.set(value, copy);
+		return copy;
+	};
+	if (value instanceof Map) return new Map(value) as T;
+	if (value instanceof Set) return new Set(value) as T;
+	if (Array.isArray(value)) {
+		const copy = keep<unknown[]>(Array(value.length));
+		value.forEach((it, index) => void (copy[index] = snapshot(it, copies)));
+		return copy as T;
+	}
+	if (value && Object.getPrototypeOf(value) === Object.prototype) {
+		const copy = keep({});
+		// One named `__proto__` is a property like the rest.
+		for (const [name, it] of Object.entries(value))
+			Object.defineProperty(copy, name, {
+				value: snapshot(it, copies),
+				configurable: true,
+				enumerable: true,
+				writable: true
+			});
+		return copy as T;
+	}
+	const { toJSON } = (value ?? {}) as { toJSON?: () => T };
+	if (typeof toJSON === 'function' && !(value instanceof Date))
+		return keep(snapshot(toJSON.call(value), copies));
+	try {
+		return structuredClone(value);
+	} catch {
+		return value;
+	}
+}

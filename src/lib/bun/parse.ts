@@ -1,5 +1,5 @@
 import { relative } from 'node:path';
-import { compile, parse, type AST } from 'svelte/compiler';
+import { compile, type CompileError, parse, type AST } from 'svelte/compiler';
 import { Names } from './names';
 
 /** A node of either language: both carry their place in the source. */
@@ -139,6 +139,23 @@ export function reportOn(file: string, source: string): Report<string> {
 	};
 }
 
+/** What Svelte makes of a source, or an error that says where it stopped. */
+export function asking<T>(
+	path: string,
+	run: () => T,
+	placeOf = (line: number, column: number) => [line, column]
+): T {
+	try {
+		return run();
+	} catch (error) {
+		const { message, start } = error as CompileError;
+		if (!start) throw error;
+		const [line, column] = placeOf(start.line, start.column);
+		const place = `${relative(process.cwd(), path)}:${line}:${column + 1}`;
+		throw new Error(`${place} ${message}`, { cause: error });
+	}
+}
+
 export function parseComponent(
 	source: string,
 	path: string,
@@ -146,7 +163,9 @@ export function parseComponent(
 ): Component {
 	const file = relative(process.cwd(), path);
 	const report = reportOn(file, source);
-	const root = parse(source, { filename: file, modern: true });
+	const root = asking(path, () =>
+		parse(source, { filename: file, modern: true })
+	);
 	const names = new Names(
 		source,
 		(root.module?.content.body ?? []) as unknown as Node[],

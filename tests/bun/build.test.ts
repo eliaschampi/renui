@@ -262,23 +262,26 @@ test('islands of one name in two folders are two', async () => {
 
 test('the script of an island is one that its browsers can run', async () => {
 	const { scripts } = await app({
-		'tsconfig.json': `{ "compilerOptions": { "paths": { "$lib/*": ["./lib/*"] } }, "include": ["*.ts"] }`,
+		'tsconfig.json': `{ "compilerOptions": { "paths": { "$lib/*": ["./lib/*"], "svelte/store": ["./lib/ours.ts"] } }, "include": ["*.ts"] }`,
 		'lib/tsconfig.json': `{ "compilerOptions": { "paths": { "@/*": ["./deep/*"] } }, "include": ["*.js"] }`,
+		'lib/ours.ts': `export const ours = 'before a package';`,
 		'lib/deep/far.ts': `export const far: string = 'far';`,
 		'lib/log.ts': `const log = (it: unknown) => it;
 import { far } from '@/far';
 export class Log { far = far; @log say() { using end = { [Symbol.dispose]() {} }; return 'said'; } }`,
 		'It.island.svelte': `<script lang="ts">
 	import { Log } from '$lib/log';
+	import { ours } from 'svelte/store';
 	const it = new Log();
 </script>
-<button onclick={() => it.say()}>Say</button>`,
+<button onclick={() => it.say()}>{ours}</button>`,
 		'Page.svelte': PAGE,
 		'show.ts': SHOW
 	});
 	const code = scripts();
 	expect(code).toContain('said');
 	expect(code).toContain('far');
+	expect(code).toContain('before a package');
 	expect(
 		() => new Function(code.replaceAll('import.meta.url', '""'))
 	).not.toThrow();

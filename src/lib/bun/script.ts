@@ -2,7 +2,14 @@ import { relative } from 'node:path';
 import { parse } from 'svelte/compiler';
 import { Edits } from './edits';
 import { type Binding, isLabel, Names, namesOf } from './names';
-import { type Component, ISLAND, type Node, reportOn, walk } from './parse';
+import {
+	asking,
+	type Component,
+	ISLAND,
+	type Node,
+	reportOn,
+	walk
+} from './parse';
 
 /** The full name of what a call calls: `$state.raw`. */
 export function calleeOf({ callee }: Node): string {
@@ -26,9 +33,14 @@ function derivedOf(value?: Node): Node | undefined {
 /** One that takes a function, not an expression. */
 const isBy = (call: Node): boolean => calleeOf(call).endsWith('.by');
 
+/** What reads a state, and may stand anywhere. */
+const OF_NOW: Record<string, string> = {
+	'$state.eager': '(',
+	'$state.snapshot': '$.snapshot('
+};
 /** What a rune is on a server, where nothing changes. */
 const STILL: Record<string, string> = {
-	'$effect.root': '(() => {})',
+	'$effect.root': '$.onMount',
 	'$effect.tracking': 'false'
 };
 /** A statement that waits for a browser: it leaves with all it holds. */
@@ -60,8 +72,8 @@ export function plainRunes(
 		if (node.type !== 'CallExpression' || done.has(node)) return;
 		const rune = calleeOf(node);
 		if (!rune.startsWith('$')) return;
-		if (/^\$state\.(snapshot|eager)$/.test(rune)) {
-			edits.unwrap(node, node.arguments[0]);
+		if (rune in OF_NOW) {
+			edits.unwrap(node, node.arguments[0], OF_NOW[rune]);
 			return;
 		}
 		if (/^\$(state|derived)/.test(rune) && !placed.has(node))
@@ -327,9 +339,13 @@ export function compileModule(
 	// module, and a text that says it ends has to say something else as long.
 	const open = '<script lang="ts">\n';
 	const wrapped = `${open}${source}\n</script>`;
-	const { instance } = parse(
-		`${open}${source.replaceAll('</script', '<_script')}\n</script>`,
-		{ modern: true }
+	const { instance } = asking(
+		path,
+		() =>
+			parse(`${open}${source.replaceAll('</script', '<_script')}\n</script>`, {
+				modern: true
+			}),
+		(line, column) => [line - 1, column]
 	);
 	const edits = new Edits(wrapped);
 	const body = instance!.content.body as unknown as Node[];

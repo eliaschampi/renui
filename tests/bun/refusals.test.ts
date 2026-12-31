@@ -246,6 +246,7 @@ for (const [source, says] of [
 		'const { b } = $derived(a);\nexport { b as c };',
 		'3:1 b derives, and no module can give that away. Instead, export a function that returns it.'
 	],
+	['const b = ;', '2:11 Unexpected token'],
 	[
 		'class B { go() { this.b = $derived(a); } }',
 		`2:27 $derived makes no value here. Instead, ${LAY}.`

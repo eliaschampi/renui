@@ -1413,5 +1413,30 @@ export const CASES: Record<string, [source: string, props?: object]> = {
 </script>
 {JSON.stringify(sizes)} {sizes.still} {$state.snapshot(a).b}`,
 		{}
+	],
+	snapshots: [
+		`<script>
+	const { list = [3, 1, 2] } = $props();
+	class Money { cents = 5; say() { return 'no'; } }
+	class Cart { items = [1]; toJSON() { return { items: this.items }; } }
+	const cart = new Cart();
+	const all = { list, cart, again: cart, money: new Money(), at: new Date(0), map: new Map([['a', list]]), set: new Set([1]), go: String, none: null, nothing: undefined, holes: [, 1] };
+	all.self = all;
+	const copy = $state.snapshot(all);
+	copy.list.sort();
+	const last = $state.snapshot(list).reverse();
+</script>
+{list.join()} {last.join()} {copy.list.join()} {copy.self === copy} {copy.cart === copy.again} {copy.cart instanceof Cart} {typeof copy.money.say} {copy.money.cents} {copy.at.getTime()} {copy.map.get('a') === list} {copy.set.has(1)} {copy.go === String} {copy.none} {0 in copy.holes} {Object.keys(copy).join()}`,
+		{}
+	],
+	no_semicolons: [
+		`<script module>
+	let runs = 0
+	const go = () => () => runs++
+	const theme = go()
+	$effect.root(() => {})
+</script>
+{typeof theme} {runs}`,
+		{}
 	]
 };

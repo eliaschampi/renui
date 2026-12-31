@@ -28,6 +28,14 @@ export class Sizes {
 	stop = $effect.root(() => {});
 	still = $effect.tracking();
 }
+const blank = $state({ names: [] as string[] });
+$effect.root(() => {});
+/** A copy to write on, which no other visitor sees. */
+export function sign(name: string): string {
+	const page = $state.snapshot(blank);
+	page.names.push(name);
+	return page.names.join();
+}
 export const closing = '</script>';
 export default function (count: number) {
 	const all = $derived(Array.from({ length: count }, (_, i) => i));
