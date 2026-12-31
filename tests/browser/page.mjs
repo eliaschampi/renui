@@ -4,7 +4,12 @@ import * as engines from 'playwright';
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** @param {'chromium' | 'firefox' | 'webkit'} engine */
-export const launch = (engine) => engines[engine].launch();
+export const launch = (engine) =>
+	engines[engine].launch({
+		// It paints over what it has where a page grows, and round corners come out
+		// of that with other pixels now and then.
+		args: engine === 'chromium' ? ['--disable-partial-raster'] : []
+	});
 
 /** One tab showing `url`. */
 export async function visit(
