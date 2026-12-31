@@ -247,7 +247,7 @@
 		--ren-color-text: var(--ren-color-neutral);
 		--ren-color-text-muted: color-mix(
 			in srgb,
-			var(--ren-color-text) 70%,
+			var(--ren-color-text) 71%,
 			var(--ren-color-surface)
 		);
 		--ren-color-text-light: color-mix(
