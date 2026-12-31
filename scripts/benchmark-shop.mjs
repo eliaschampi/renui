@@ -118,7 +118,7 @@ export const load = () => ({ name: 'Us' });`
 
 /** What stands before a server on the internet and compresses its pages. */
 function serveProxy({ url }) {
-	const { port, stop } = Bun.serve({
+	const proxy = Bun.serve({
 		port: 0,
 		async fetch(request) {
 			const { pathname, search } = new URL(request.url);
@@ -136,7 +136,10 @@ function serveProxy({ url }) {
 			});
 		}
 	});
-	return { url: `http://127.0.0.1:${port}`, stop };
+	return {
+		url: `http://127.0.0.1:${proxy.port}`,
+		stop: () => proxy.stop(true)
+	};
 }
 
 /** Requests answered in a second, sixteen at a time. */
