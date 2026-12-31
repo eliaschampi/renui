@@ -28,6 +28,7 @@
 	import { formProxy } from '../Field/FormProxy.svelte';
 	import Glyph, { CALENDAR, CROSS } from '../Icon/Glyph.svelte';
 	import type { DatePickerProps } from './types';
+	import './DatePicker.css';
 
 	let {
 		id: idProp,
@@ -233,16 +234,3 @@
 		</div>
 	{/snippet}
 </Field>
-
-<style>
-	/* A month is one piece: it flips rather than scrolls. */
-	.ren-date-picker__surface {
-		--ren-floating-pad: var(--ren-space-sm);
-		max-block-size: none;
-	}
-
-	/* As a sheet, its title starts where the name of the month does. */
-	.ren-date-picker__surface::before {
-		padding-inline: calc(var(--ren-space-xs) + var(--ren-floating-pad));
-	}
-</style>

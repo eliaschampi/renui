@@ -19,6 +19,7 @@
 		type DriveDateFormatter
 	} from '../../utils/drive';
 	import type { DriveFileItem, DriveFileViewProps } from './types';
+	import './DriveFileList.css';
 
 	interface Props extends DriveFileViewProps {
 		formatDate?: DriveDateFormatter;
@@ -128,45 +129,3 @@
 		<td class="ren-drive-file-list__meta" {...carries}>{modified}</td>
 	{/snippet}
 </Table>
-
-<style>
-	.ren-drive-file-list__name-content {
-		display: flex;
-		align-items: center;
-		gap: var(--ren-space-sm);
-		min-inline-size: 0;
-	}
-
-	.ren-drive-file-list__name {
-		flex: 1;
-		min-inline-size: 0;
-	}
-
-	.ren-drive-file-list__name-text {
-		display: -webkit-box;
-		overflow: hidden;
-		font-weight: var(--ren-font-weight-medium);
-		overflow-wrap: anywhere;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-	}
-
-	.ren-drive-file-list__meta {
-		color: var(--ren-color-text-muted);
-		white-space: nowrap;
-	}
-
-	/* What the columns say goes under the name where they have no room. */
-	@media (width <= 48rem) {
-		.ren-drive-file-list__meta {
-			display: none;
-		}
-	}
-
-	@media (width > 48rem) {
-		.ren-drive-file-list__name small {
-			display: none;
-		}
-	}
-</style>

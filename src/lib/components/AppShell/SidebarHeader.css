@@ -1,0 +1,91 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	/* The button of a switcher is the whole of it, its padding outside the column. */
+	.ren-sidebar-header--switch {
+		--ren-icon-size: var(--ren-icon-sm);
+		inline-size: calc(100% + 2 * var(--ren-space-2xs));
+		margin: calc(var(--ren-space-2xs) * -1);
+		padding: var(--ren-space-2xs);
+		background: none;
+		border: 0;
+		border-radius: var(--ren-radius-control);
+		text-align: start;
+		cursor: pointer;
+		transition: background-color var(--ren-duration-fast)
+			var(--ren-easing-default);
+	}
+
+	.ren-sidebar-header--switch:hover {
+		background: var(--ren-color-hover);
+	}
+
+	.ren-dropdown:has(> .ren-sidebar-header--switch) {
+		display: flex;
+	}
+
+	/* Whose the app is reads whole, on two lines when it takes them. */
+	.ren-sidebar-header > .ren-person > .ren-identity__text > span {
+		white-space: normal;
+	}
+
+	.ren-sidebar-header__cover {
+		block-size: var(--ren-space-5xl);
+		border-radius: var(--ren-radius-panel);
+		overflow: hidden;
+	}
+
+	.ren-sidebar-header--switch > .ren-sidebar-header__cover {
+		margin-block-end: var(--ren-space-sm);
+	}
+
+	.ren-sidebar-header__picture {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	/* A cover frames the account. Keep switchers and the rail compact. */
+	@container (width >= 8rem) {
+		.ren-sidebar-header--framed > .ren-person {
+			flex-direction: column;
+			gap: var(--ren-space-xs);
+			margin-block-start: calc(-1 * var(--ren-space-xl));
+			text-align: center;
+		}
+
+		.ren-sidebar-header--framed > .ren-person > .ren-avatar {
+			--ren-portrait-size: calc(var(--ren-space-4xl) - var(--ren-space-xs));
+			inline-size: var(--ren-portrait-size);
+			block-size: var(--ren-portrait-size);
+			font-size: var(--ren-font-size-2xl);
+			outline: var(--ren-space-2xs) solid var(--ren-color-surface);
+		}
+
+		.ren-sidebar-header--framed > .ren-person > .ren-identity__text {
+			max-inline-size: 100%;
+		}
+	}
+
+	/* On the rail there is room for the face; its name is still read out. */
+	@container (width < 8rem) {
+		.ren-sidebar-header {
+			display: grid;
+			justify-items: center;
+		}
+
+		.ren-sidebar-header__cover,
+		.ren-sidebar-header > .ren-person > .ren-identity__end {
+			display: none;
+		}
+
+		.ren-sidebar-header > .ren-person > .ren-identity__text {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+}

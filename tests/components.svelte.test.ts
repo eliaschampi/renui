@@ -719,20 +719,26 @@ describe('DropdownItem & Tooltip regressions', () => {
 		expect(link.getAttribute('aria-disabled')).toBe('true');
 	});
 
-	it('does not open an empty Tooltip bubble', async () => {
-		const target = render(Tooltip, {
-			text: '',
-			children: createRawSnippet(() => ({
-				render: () => '<button>Go</button>'
-			}))
-		});
-		target
-			.querySelector('.ren-tooltip')!
-			.dispatchEvent(
-				new PointerEvent('pointerenter', { pointerType: 'mouse' })
-			);
-		await tick();
-		expect(document.querySelector('.ren-tooltip__content')).toBeNull();
+	it('does not open an empty Tooltip bubble', () => {
+		vi.useFakeTimers();
+		try {
+			const target = render(Tooltip, {
+				text: '',
+				children: createRawSnippet(() => ({
+					render: () => '<button>Go</button>'
+				}))
+			});
+			target
+				.querySelector('.ren-tooltip')!
+				.dispatchEvent(
+					new PointerEvent('pointerenter', { pointerType: 'mouse' })
+				);
+			vi.runAllTimers();
+			const bubble = target.querySelector('[role="tooltip"]')!;
+			expect(bubble.matches(':popover-open')).toBe(false);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('closes an open Tooltip even if its text is cleared while open', () => {

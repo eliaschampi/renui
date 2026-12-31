@@ -1,0 +1,13 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-drive-file-grid {
+		display: grid;
+		grid-template-columns: repeat(
+			auto-fill,
+			minmax(min(100%, var(--ren-min-width-sm)), 1fr)
+		);
+		gap: var(--ren-space-sm);
+		min-inline-size: 0;
+	}
+}

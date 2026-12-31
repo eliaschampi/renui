@@ -1,6 +1,7 @@
 <script lang="ts">
 	import MenuSurface from './MenuSurface.svelte';
 	import type { DropdownProps, DropdownTriggerProps } from './types';
+	import './Dropdown.css';
 
 	let {
 		open = $bindable(false),
@@ -75,29 +76,3 @@
 		{@render menuBody?.()}
 	</MenuSurface>
 </div>
-
-<style>
-	.ren-dropdown {
-		position: relative;
-		display: inline-flex;
-		max-inline-size: 100%;
-	}
-
-	.ren-dropdown__trigger {
-		display: inline-flex;
-		align-items: center;
-		min-inline-size: 0;
-		padding: 0;
-		background: none;
-		border: 0;
-		border-radius: var(--ren-radius-control);
-		color: inherit;
-		text-align: inherit;
-		cursor: pointer;
-	}
-
-	.ren-dropdown__trigger:disabled {
-		opacity: var(--ren-opacity-disabled);
-		pointer-events: none;
-	}
-</style>

@@ -1,0 +1,30 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	/* Its glyph is bare, so it sits close to the name. */
+	.ren-heading {
+		gap: var(--ren-space-xs);
+	}
+
+	/* The name of a page has a pane of its own; on a card, that one does. What can
+	   be done with the page is at the end, also when it takes a line for itself. */
+	.ren-heading--page {
+		align-items: center;
+		gap: var(--ren-space-sm) var(--ren-space-md);
+		padding: var(--ren-space-md) var(--ren-surface-pad);
+	}
+
+	:is(.ren-card, .ren-dialog) .ren-heading--page {
+		--ren-surface-bg: none;
+		--ren-surface-border: 0;
+		padding: 0;
+	}
+
+	.ren-heading > .ren-identity__end {
+		margin-inline-start: auto;
+	}
+
+	.ren-heading--sm > .ren-icon {
+		--ren-icon-size: var(--ren-icon-sm);
+	}
+}

@@ -3,7 +3,7 @@
 /* The measures of a page. Optional: AppShell frames an app and PageSidebar a */
 /* page with a side; these arrange what is left.                              */
 /* ========================================================================== */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
 
 @layer ren.layout {
 	#app {
@@ -37,9 +37,13 @@
 	}
 
 	.ren-centered-card {
-		--ren-surface-shadow: var(--ren-shadow-xl);
 		inline-size: 100%;
 		max-inline-size: var(--ren-centered-card-width-md);
+	}
+
+	/* A lit card has its light instead of a shadow. */
+	.ren-centered-card:not(.ren-card--lit) {
+		--ren-surface-shadow: var(--ren-shadow-xl);
 	}
 
 	/* Fields and what acts on them, in one line: a message under a field moves

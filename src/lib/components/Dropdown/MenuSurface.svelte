@@ -13,6 +13,7 @@
 	import type { FloatingPlacement } from '../../types/placement';
 	import { createOverlay } from '../../utils/overlay.svelte';
 	import { rovingIndex } from '../../utils/roving';
+	import './MenuSurface.css';
 
 	interface Props {
 		id?: string;
@@ -129,29 +130,3 @@
 >
 	{#if overlay.mounted}{@render children?.()}{/if}
 </div>
-
-<style>
-	.ren-menu {
-		--ren-menu-width: var(--ren-min-width-md);
-	}
-
-	.ren-menu--sm {
-		--ren-menu-width: var(--ren-min-width-sm);
-	}
-
-	.ren-menu--lg {
-		--ren-menu-width: var(--ren-min-width-lg);
-	}
-
-	@media (min-width: 40rem) {
-		.ren-menu {
-			min-inline-size: var(--ren-menu-width);
-		}
-	}
-
-	/* Whose menu it is: a Person at the top, in line with the icons and with room
-	   under it. */
-	.ren-menu > :global(.ren-person) {
-		padding: var(--ren-space-sm) var(--ren-space-sm) var(--ren-space-md);
-	}
-</style>

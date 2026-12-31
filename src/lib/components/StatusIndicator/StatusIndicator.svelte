@@ -17,6 +17,7 @@
 
 <script lang="ts">
 	import type { StatusIndicatorProps } from './types';
+	import './StatusIndicator.css';
 
 	const {
 		status = 'default',
@@ -43,62 +44,3 @@
 	aria-hidden={tooltip ? undefined : 'true'}
 	title={tooltip || undefined}
 ></span>
-
-<style>
-	/* The bead of a radio, a size smaller: hollow while it is off, so the state
-	   does not hang on a color. */
-	.ren-status-indicator {
-		position: relative;
-		display: inline-block;
-		flex-shrink: 0;
-		inline-size: var(--ren-space-sm);
-		block-size: var(--ren-space-sm);
-		border-radius: var(--ren-radius-full);
-
-		&::before,
-		&::after {
-			position: absolute;
-			inset: 0;
-			border: var(--ren-icon-stroke) solid var(--ren-color-text-light);
-			border-radius: inherit;
-		}
-
-		&::after {
-			content: '';
-		}
-	}
-
-	.ren-status-indicator--on {
-		forced-color-adjust: none;
-		box-shadow: 0 0 0 calc(var(--ren-space-2xs) * 0.75) var(--ren-tone-halo);
-
-		&::before,
-		&::after {
-			border: 0;
-		}
-
-		&::after {
-			background: var(--ren-bead);
-		}
-	}
-
-	/* A ring leaves from under the bead: it is live. */
-	.ren-status-indicator--pulse::before {
-		content: '';
-		background: var(--ren-control-solid);
-		animation: ren-status-pulse var(--ren-duration-pulse)
-			var(--ren-easing-default) infinite;
-	}
-
-	@keyframes ren-status-pulse {
-		from {
-			opacity: 0.55;
-		}
-
-		70%,
-		to {
-			opacity: 0;
-			scale: 2.75;
-		}
-	}
-</style>

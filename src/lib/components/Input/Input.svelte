@@ -18,6 +18,7 @@
 	import Glyph, { CROSS } from '../Icon/Glyph.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import type { InputProps } from './types';
+	import './Input.css';
 
 	let {
 		type = 'text',
@@ -82,7 +83,7 @@
 	class={className}
 >
 	{#snippet children(field, name)}
-		<div class={['ren-field__control', picker && 'ren-anchor']}>
+		<div class={['ren-field__control ren-input', picker && 'ren-anchor']}>
 			{#if icon}
 				<Icon {icon} />
 			{/if}
@@ -129,58 +130,3 @@
 		</div>
 	{/snippet}
 </Field>
-
-<style>
-	/* A native picker (time, date, month…) opens from the end of the well, where
-	   Select and DatePicker have their glyph, and clearing sits before it. */
-	@supports selector(::-webkit-calendar-picker-indicator) {
-		.ren-field__control:not(.ren-anchor):has(
-				> :is([type='time'], [type='month'], [type='week'], [type^='date'])
-			) {
-			padding-inline-end: calc(var(--ren-icon-size) + var(--ren-space-xs));
-
-			&:not(:hover, :focus-within) > :global(.ren-field__clear) {
-				display: none;
-			}
-		}
-
-		.ren-field__input::-webkit-calendar-picker-indicator {
-			position: absolute;
-			inset: 0 0 0 auto;
-			box-sizing: border-box;
-			inline-size: calc(
-				var(--ren-icon-size) + var(--ren-field-pad-x) + var(--ren-space-xs)
-			);
-			block-size: auto;
-			margin: 0;
-			padding: 0;
-			background-position: right var(--ren-field-pad-x) center;
-			background-size: var(--ren-icon-size);
-			background-repeat: no-repeat;
-			opacity: 0.6;
-			cursor: pointer;
-			transition: opacity var(--ren-duration-fast) var(--ren-easing-default);
-		}
-
-		.ren-field__input::-webkit-calendar-picker-indicator:hover {
-			opacity: 1;
-		}
-
-		.ren-anchor > .ren-field__input::-webkit-calendar-picker-indicator {
-			display: none;
-		}
-	}
-
-	.ren-field__input::-webkit-datetime-edit {
-		padding: 0;
-	}
-
-	.ren-field__input::-webkit-date-and-time-value {
-		text-align: start;
-	}
-
-	/* The clearable button replaces WebKit's search cancel glyph. */
-	.ren-field__input::-webkit-search-cancel-button {
-		appearance: none;
-	}
-</style>

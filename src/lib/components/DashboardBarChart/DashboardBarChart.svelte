@@ -23,6 +23,7 @@
 	import { useRenLocale } from '../../i18n';
 	import ChartPlot from '../DashboardChart/ChartPlot.svelte';
 	import type { DashboardBarChartProps } from './types';
+	import './DashboardBarChart.css';
 
 	const {
 		data,
@@ -116,14 +117,3 @@
 		{/snippet}
 	</ChartPlot>
 </div>
-
-<style>
-	.ren-bar-chart__bars {
-		transition: opacity var(--ren-duration-fast) var(--ren-easing-default);
-	}
-
-	/* The one being read is drawn over the rest, whole. */
-	.ren-bar-chart__bars--muted {
-		opacity: var(--ren-opacity-muted);
-	}
-</style>

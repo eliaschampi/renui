@@ -1,0 +1,9 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-context {
+		position: fixed;
+		inset-block-start: var(--ren-context-y);
+		left: var(--ren-context-x);
+	}
+}

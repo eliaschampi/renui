@@ -1,0 +1,26 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-list-header {
+		display: flex;
+		align-items: center;
+		gap: var(--ren-space-xs);
+		min-block-size: var(--ren-row-height);
+		padding-inline: var(--ren-space-xs);
+		color: var(--ren-color-text-muted);
+	}
+
+	.ren-list-header__title {
+		flex: 1;
+		min-inline-size: 0;
+		font-size: var(--ren-font-size-sm);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-tight);
+	}
+
+	.ren-list-header__actions {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ren-space-xs);
+	}
+}

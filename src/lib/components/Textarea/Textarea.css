@@ -1,0 +1,37 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	/* `rows` is the minimum height; the field grows with its content. */
+	.ren-textarea > .ren-field__input {
+		--ren-textarea-start: calc(
+			(var(--ren-field-height) - 1lh) / 2 - var(--ren-border-width-thin)
+		);
+		--ren-textarea-end: var(--ren-textarea-start);
+		field-sizing: content;
+		padding: var(--ren-textarea-start) var(--ren-field-pad-x)
+			var(--ren-textarea-end);
+		min-block-size: calc(
+			var(--ren-textarea-rows) * 1lh + var(--ren-textarea-start) +
+				var(--ren-textarea-end)
+		);
+		resize: none;
+	}
+
+	.ren-textarea > .ren-field__label ~ .ren-field__input {
+		--ren-textarea-start: var(--ren-space-2xs);
+	}
+
+	.ren-textarea--count > .ren-field__input {
+		--ren-textarea-end: var(--ren-space-xl);
+	}
+
+	.ren-textarea__count {
+		position: absolute;
+		inset-block-end: var(--ren-space-xs);
+		inset-inline-end: var(--ren-field-pad-x);
+		font-size: var(--ren-font-size-xs);
+		font-variant-numeric: tabular-nums;
+		line-height: var(--ren-line-height-tight);
+		pointer-events: none;
+	}
+}

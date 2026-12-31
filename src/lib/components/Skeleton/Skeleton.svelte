@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../../styles/skeleton.css';
 	import type { SkeletonProps } from './types';
+	import './Skeleton.css';
 
 	const {
 		shape = 'text',
@@ -35,17 +36,3 @@
 		aria-hidden="true"
 	></span>
 {/if}
-
-<style>
-	/* Shimmer and shapes come from the shared .ren-skeleton recipe. */
-	.ren-skeleton-lines {
-		display: flex;
-		flex-direction: column;
-		/* What --ren-line-height-normal leaves between lines of text. */
-		gap: var(--ren-space-xs);
-	}
-
-	.ren-skeleton-lines > :last-child {
-		inline-size: 60%;
-	}
-</style>

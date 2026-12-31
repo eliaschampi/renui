@@ -3,9 +3,9 @@
    it: the light is all that moves, and the compositor moves it alone, so a page
    of them costs the main thread nothing. Still under reduced motion. Size it from
    outside. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
 
-@layer ren.components {
+@layer ren.recipes {
 	.ren-skeleton {
 		position: relative;
 		display: block;

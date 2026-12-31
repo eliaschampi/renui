@@ -13,6 +13,7 @@
 	import Icon from '../Icon/Icon.svelte';
 	import IconTile from '../IconTile/IconTile.svelte';
 	import type { HeadingProps } from './types';
+	import './Heading.css';
 
 	const {
 		title,
@@ -62,32 +63,3 @@
 		</div>
 	{/if}
 </div>
-
-<style>
-	/* Its glyph is bare, so it sits close to the name. */
-	.ren-heading {
-		gap: var(--ren-space-xs);
-	}
-
-	/* The name of a page has a pane of its own; on a card, that one does. What can
-	   be done with the page is at the end, also when it takes a line for itself. */
-	.ren-heading--page {
-		align-items: center;
-		gap: var(--ren-space-sm) var(--ren-space-md);
-		padding: var(--ren-space-md) var(--ren-surface-pad);
-	}
-
-	:global(:is(.ren-card, .ren-dialog)) .ren-heading--page {
-		--ren-surface-bg: none;
-		--ren-surface-border: 0;
-		padding: 0;
-	}
-
-	.ren-heading > .ren-identity__end {
-		margin-inline-start: auto;
-	}
-
-	.ren-heading--sm > :global(.ren-icon) {
-		--ren-icon-size: var(--ren-icon-sm);
-	}
-</style>

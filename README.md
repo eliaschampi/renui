@@ -24,7 +24,7 @@ bun add @renui/svelte
 - **Light by construction.** A `Button` is 2.5 KB gzip with its CSS, a `Tooltip` 1.8 KB and the global stylesheet 6.2 KB. No theme provider at run time, no CSS-in-JS, no positioning engine, no animation library.
 - **Glass without the blur.** Surfaces are translucent sheets over a still light of your brand. That light is soft already, so nothing is blurred and [a shop of 160 cards](./docs/BENCHMARK.md#glass-without-a-blur) scrolls without losing a frame, with or without a graphics card.
 - **From a dashboard to an editor.** `AppShell` frames an app with navigation; `Workspace` and `Toolbar` frame an editing tool, with panels to resize, hide and bring back.
-- **The platform first.** Menus and lists open in the browser's top layer and hang from their trigger with anchor positioning; `Dialog` is a `<dialog>`, `Collapse` a `<details>`, and CSS alone runs every transition. Real links, crawlable `Pagination`, native date and time inputs, cascade layers so your CSS wins.
+- **The platform first.** Menus and lists open in the browser's top layer and hang from their trigger with anchor positioning; `Dialog` is a `<dialog>`, `Collapse` a `<details>`, and CSS alone runs every transition. Real links, crawlable `Pagination`, native date and time inputs, cascade layers so your CSS wins, and [stylesheets that work without Svelte](./docs/GUIDE.md#without-svelte).
 - **One grammar.** A page, a section, a person and a row read the same way: a mark, a name, a detail and what can be done with it. An accent resolves to its soft, strong and ink roles by itself, in light and in dark.
 - **Bilingual.** English by default; one line switches every built-in label, placeholder and `Intl` format to Spanish (`setRenLocale`). Unused copy never reaches the bundle.
 
@@ -47,15 +47,16 @@ Explicit props (`placeholder`, `closeLabel`, …) always win. Details: [Guide §
 
 ## Entry Points
 
-| Import                                        | Purpose                                                      |
-| --------------------------------------------- | ------------------------------------------------------------ |
-| `@renui/svelte`                               | Components, types, locale API, formatters, icon registry API |
-| `@renui/svelte/icons`                         | Optional curated `renIcons` map for string icon names        |
-| `@renui/svelte/drive`                         | Pure Drive helpers, types and Drive copy                     |
-| `@renui/svelte/color-scheme`                  | Optional light/dark/system controller and pre-paint script   |
-| `@renui/svelte/styles`                        | Tokens + core (base, layout, utilities), import once         |
-| `@renui/svelte/styles/{tokens.base,base}.css` | Minimum for pages that only render components                |
-| `@renui/svelte/styles/{layout,utilities}.css` | App shells / composition helpers, when the markup uses them  |
+| Import                                        | Purpose                                                                                 |
+| --------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `@renui/svelte`                               | Components, types, locale API, formatters, icon registry API                            |
+| `@renui/svelte/icons`                         | Optional curated `renIcons` map for string icon names                                   |
+| `@renui/svelte/drive`                         | Pure Drive helpers, types and Drive copy                                                |
+| `@renui/svelte/color-scheme`                  | Optional light/dark/system controller and pre-paint script                              |
+| `@renui/svelte/styles`                        | Tokens + core (base, layout, utilities), import once                                    |
+| `@renui/svelte/styles/{tokens.base,base}.css` | Minimum for pages that only render components                                           |
+| `@renui/svelte/styles/{layout,utilities}.css` | App shells / composition helpers, when the markup uses them                             |
+| `@renui/svelte/styles/all.css`                | Every stylesheet in one file, for [HTML without Svelte](./docs/GUIDE.md#without-svelte) |
 
 Brand seeds and color scheme: [Guide §3](./docs/GUIDE.md#3-theming-and-color-scheme). Lean loading for public pages: [Guide §1](./docs/GUIDE.md#load-styles-once).
 
@@ -71,7 +72,7 @@ Brand seeds and color scheme: [Guide §3](./docs/GUIDE.md#3-theming-and-color-sc
 | **[Components](./docs/COMPONENTS.md)**                   | Component catalog and selection                                          |
 | **[Component authoring](./docs/COMPONENT_AUTHORING.md)** | How to build or change a component                                       |
 | **[Consumer reference](./docs/CONSUMER_REFERENCE.md)**   | Compact product integration recipes                                      |
-| **[Upgrade](./docs/UPGRADE.md)**                         | Migration guides, up to 4.0, and the codemod for 2.3                     |
+| **[Upgrade](./docs/UPGRADE.md)**                         | Migration guides, up to 5.0, and the codemod for 2.3                     |
 | **[Reviews](./docs/REFACTOR_REVIEW.md)**                 | Release changes and the evidence behind them                             |
 | **[AGENTS.md](./AGENTS.md)**                             | Agent rules → [Agent Guide](./docs/AGENT_GUIDE.md)                       |
 
@@ -79,44 +80,36 @@ RenUI was published as Lumi UI (`@lumi-ui/svelte`) until 1.2.1; its [migration g
 
 ## Lightweight Contract
 
-Budgets are release gates: `bun run package && bun run size` measures every surface and fails over budget. The limits include room for variations between Node and zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized. All were measured **2026-12-23**, 2.3.1 with Node 26.13.1 and the others with Node 22.23.3, which agree within 1%.
+Budgets are release gates: `bun run package && bun run size` measures every surface and fails over budget. The limits include room for variations between zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized. Both versions were measured **2026-12-31** with Bun 1.5.0.
 
-| Surface                                                                                     |  2.3.1 |  3.1.0 |  4.0.0 |   Budget |
+| Surface                                                                                     |  4.0.0 |  5.0.0 | Change |   Budget |
 | ------------------------------------------------------------------------------------------- | -----: | -----: | -----: | -------: |
-| Global CSS `@renui/svelte/styles`                                                           |  7,388 |  5,700 |  6,203 |  ≤ 6,270 |
-| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,732 |  4,223 |  4,731 |  ≤ 4,780 |
-| `Button`                                                                                    |  2,594 |  2,447 |  2,527 |  ≤ 2,555 |
-| `Divider`                                                                                   |    962 |    962 |    962 |    ≤ 975 |
-| `Tooltip`                                                                                   |  4,032 |  1,841 |  1,841 |  ≤ 1,860 |
-| `Dropdown` + `DropdownItem`                                                                 |  5,484 |  4,687 |  4,793 |  ≤ 4,845 |
-| `Select`                                                                                    |  8,692 |  7,267 |  7,398 |  ≤ 7,475 |
-| `Tabs`                                                                                      |  3,030 |  3,096 |  3,757 |  ≤ 3,785 |
-| `SegmentedControl`                                                                          |  2,754 |  2,675 |  3,103 |  ≤ 3,125 |
-| `ToggleGroup`                                                                               |  2,851 |  2,810 |  3,230 |  ≤ 3,255 |
-| `Skeleton`                                                                                  |  1,013 |    968 |    983 |    ≤ 995 |
-| `Loading`                                                                                   |  1,352 |  1,354 |  1,069 |  ≤ 1,080 |
-| `Calendar`                                                                                  |  5,928 |  4,924 |  4,982 |  ≤ 5,035 |
-| `DatePicker` (includes `Calendar`)                                                          | 11,329 |  9,215 |  9,375 |  ≤ 9,470 |
-| `TimePicker`                                                                                |  4,629 |  4,320 |  8,271 |  ≤ 8,345 |
-| `Message`                                                                                   |  1,570 |  1,506 |  1,506 |  ≤ 1,525 |
-| `MessageList`                                                                               |  3,050 |  2,449 |  2,449 |  ≤ 2,475 |
-| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  |      — | 11,103 | 11,802 | ≤ 11,925 |
-| `Toolbar`                                                                                   |      — |      — |  2,057 |  ≤ 2,070 |
-| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |      — |      — |  7,801 |  ≤ 7,860 |
-| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 14,847 | 14,962 | 15,557 | ≤ 15,705 |
-| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,451 |  9,411 |  9,435 |  ≤ 9,530 |
-| All exports                                                                                 | 78,539 | 74,992 | 80,850 | ≤ 81,645 |
+| Global CSS `@renui/svelte/styles`                                                           |  6,153 |  6,171 |  +0.3% |  ≤ 6,235 |
+| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,695 |  4,700 |  +0.1% |  ≤ 4,750 |
+| Without Svelte `@renui/svelte/styles/all.css`                                               |      — | 24,363 |      — | ≤ 24,610 |
+| `Button`                                                                                    |  2,520 |  2,494 |  −1.0% |  ≤ 2,520 |
+| `Divider`                                                                                   |    963 |    983 |  +2.1% |    ≤ 995 |
+| `Tooltip`                                                                                   |  1,845 |  1,849 |  +0.2% |  ≤ 1,870 |
+| `Dropdown` + `DropdownItem`                                                                 |  4,799 |  4,728 |  −1.5% |  ≤ 4,780 |
+| `Select`                                                                                    |  7,387 |  7,305 |  −1.1% |  ≤ 7,380 |
+| `Tabs`                                                                                      |  3,762 |  3,710 |  −1.4% |  ≤ 3,750 |
+| `SegmentedControl`                                                                          |  3,104 |  3,109 |  +0.2% |  ≤ 3,145 |
+| `ToggleGroup`                                                                               |  3,229 |  3,234 |  +0.2% |  ≤ 3,270 |
+| `Skeleton`                                                                                  |    984 |    958 |  −2.6% |    ≤ 970 |
+| `Loading`                                                                                   |  1,066 |  1,087 |  +2.0% |  ≤ 1,100 |
+| `Calendar`                                                                                  |  4,966 |  4,931 |  −0.7% |  ≤ 4,985 |
+| `DatePicker` (includes `Calendar`)                                                          |  9,354 |  9,239 |  −1.2% |  ≤ 9,335 |
+| `TimePicker`                                                                                |  8,259 |  8,165 |  −1.1% |  ≤ 8,250 |
+| `Message`                                                                                   |  1,507 |  1,503 |  −0.3% |  ≤ 1,520 |
+| `MessageList`                                                                               |  2,451 |  2,461 |  +0.4% |  ≤ 2,490 |
+| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  | 11,779 | 11,473 |  −2.6% | ≤ 11,590 |
+| `Toolbar`                                                                                   |  2,061 |  2,013 |  −2.3% |  ≤ 2,035 |
+| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |  7,779 |  7,572 |  −2.7% |  ≤ 7,650 |
+| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 15,484 | 15,134 |  −2.3% | ≤ 15,290 |
+| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,397 |  9,106 |  −3.1% |  ≤ 9,200 |
+| All exports                                                                                 | 80,659 | 77,797 |  −3.5% | ≤ 78,575 |
 
-With everything in it, 4.0 weighs 8% more than 3.1. What grew has a name:
-
-- **Glass.** The panes, the light behind them and the beads are tokens and recipes that every page needs: 0.5 KB more in the global stylesheet.
-- **`TimePicker`** opens a clock of its own, with only the times that the field takes, where it opened that of the browser: 3.9 KB.
-- **`Tabs`, `SegmentedControl` and `ToggleGroup`** fade where more of the track waits, and the first two keep what is chosen in the middle: 0.4 to 0.7 KB.
-- **`AppShell`** draws its rows as a `List` does, arrow keys included: 0.7 KB.
-- **`Workspace` and `Toolbar`** are new: 3.5 KB that an app without them does not download.
-- **The rest** grew 4% at most: what opens is solid glass, what is chosen is a bead, and both have a form in the colors of the system.
-
-`Loading` lost a fifth, now that CSS draws it.
+With everything in it, 5.0 weighs 3.5% less than 4.0: the selectors no longer carry the hash that Svelte adds to each class, nor does the HTML that the server sends. What grew has one cause: every stylesheet starts with the line that orders the layers, some 20 bytes that show in a component as small as `Divider` or `Loading`.
 
 These are transfer sizes. The [browser benchmark](./docs/BENCHMARK.md) times the versions at work: 4.0 shows a shop of 160 products 27% sooner than 3.1 and scrolls it with a third less work, two charts of a year cost two fifths of what they did, and pages of controls and tables cost about the same.
 

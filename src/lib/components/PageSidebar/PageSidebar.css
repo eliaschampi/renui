@@ -1,0 +1,68 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-page-sidebar {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ren-layout-gap);
+	}
+
+	.ren-page-sidebar__side {
+		padding: calc(var(--ren-space-md) + var(--ren-space-2xs));
+	}
+
+	.ren-page-sidebar__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ren-space-xs);
+	}
+
+	.ren-page-sidebar__title {
+		font-size: var(--ren-font-size-lg);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-tight);
+	}
+
+	.ren-page-sidebar__main {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--ren-layout-gap);
+		min-inline-size: 0;
+	}
+
+	.ren-page-sidebar__main > .ren-page-sidebar__open {
+		align-self: flex-start;
+	}
+
+	/* As wide as in the drawer, so what it holds is laid out once. It follows the
+	   page under the bar of the shell, without a scroll bar of its own: a taller one
+	   goes up until its end is in view. */
+	@media screen and (width > 64rem) {
+		.ren-page-sidebar {
+			grid-template-columns: var(--ren-sidebar-width-mobile) minmax(0, 1fr);
+		}
+
+		.ren-page-sidebar__side:not(:popover-open) {
+			align-self: start;
+			inset-block-start: min(
+				var(--ren-sticky-top, 0px) + var(--ren-space-xs),
+				100dvh - var(--ren-page-sidebar-height) - var(--ren-space-xs)
+			);
+			overflow: visible;
+
+			.ren-page-sidebar__head {
+				display: none;
+
+				+ * {
+					margin-block-start: 0;
+				}
+			}
+		}
+
+		.ren-page-sidebar__open[popovertarget] {
+			display: none;
+		}
+	}
+}

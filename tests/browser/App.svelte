@@ -209,8 +209,15 @@
 			{#snippet actions()}
 				<button id="inner" onclick={() => (said = 'inner')}>More</button>
 			{/snippet}
-			Body
+			<p>
+				<span id="beside">Body</span>
+				<button id="deep" onclick={() => (said = 'deep')}>Open</button>
+			</p>
 		</Card>
+		<Message variant="filled">
+			<p>See <a id="link" class="mine" href="#a">this</a></p>
+			<Button href="#b">Go</Button>
+		</Message>
 	</div>
 {:else if view === 'shell'}
 	<AppShell

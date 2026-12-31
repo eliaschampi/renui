@@ -2,6 +2,7 @@
 	import DriveFileCard from './DriveFileCard.svelte';
 	import type { DriveFileViewProps } from './types';
 	import type { DriveServeUrlResolver } from '../../utils/drive';
+	import './DriveFileGrid.css';
 
 	interface Props extends DriveFileViewProps {
 		serveUrl?: DriveServeUrlResolver;
@@ -39,15 +40,3 @@
 		/>
 	{/each}
 </div>
-
-<style>
-	.ren-drive-file-grid {
-		display: grid;
-		grid-template-columns: repeat(
-			auto-fill,
-			minmax(min(100%, var(--ren-min-width-sm)), 1fr)
-		);
-		gap: var(--ren-space-sm);
-		min-inline-size: 0;
-	}
-</style>

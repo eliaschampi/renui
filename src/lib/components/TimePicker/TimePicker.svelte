@@ -37,6 +37,7 @@
 	import Glyph, { CLOCK } from '../Icon/Glyph.svelte';
 	import Input, { enter } from '../Input/Input.svelte';
 	import type { TimePickerProps } from './types';
+	import './TimePicker.css';
 
 	let {
 		defaultValue,
@@ -261,44 +262,3 @@
 		{/if}
 	</div>
 </Input>
-
-<style>
-	/* Each column brings the air around it, where the focus ring of a row fits. */
-	.ren-time:popover-open {
-		display: flex;
-		padding: var(--ren-space-3xs);
-		overflow: hidden;
-	}
-
-	/* Half a row more than what fits says that there are others. */
-	.ren-time__column {
-		max-block-size: calc(var(--ren-row-height) * 6.5);
-		padding: var(--ren-space-2xs);
-		overflow: hidden auto;
-		scrollbar-width: none;
-	}
-
-	.ren-time__column:focus-within {
-		scroll-behavior: smooth;
-	}
-
-	.ren-time__option {
-		position: relative;
-		justify-content: center;
-		min-inline-size: var(--ren-space-4xl);
-		font-size: var(--ren-font-size-base);
-		font-variant-numeric: tabular-nums;
-		transition: var(--ren-transition-control);
-	}
-
-	.ren-time__option:has(:checked) {
-		background: var(--ren-control-solid);
-		color: var(--ren-control-foreground);
-		font-weight: var(--ren-font-weight-semibold);
-	}
-
-	.ren-time__option:has(:focus-visible) {
-		outline: var(--ren-focus-outline);
-		outline-offset: calc(var(--ren-space-2xs) / 2);
-	}
-</style>

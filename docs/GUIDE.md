@@ -31,6 +31,7 @@ Supported Svelte versions: [`peerDependencies`](../package.json). No Tailwind, B
 | `@renui/svelte/styles/layout.css`      | [`layout.css`](../src/lib/styles/layout.css)                | Containers, the centered task and the row of fields                                                           |
 | `@renui/svelte/styles/utilities.css`   | [`utilities.css`](../src/lib/styles/utilities.css)          | Flex, grid, stack, text, spacing and display helpers                                                          |
 | `@renui/svelte/styles/*.css`           | [`styles/`](../src/lib/styles)                              | Recipes the components that use them import themselves; import one only to use its classes in your own markup |
+| `@renui/svelte/styles/all.css`         | Every stylesheet above and of every component               | One file for a page [without Svelte](#without-svelte); a Svelte app never needs it                            |
 
 Drive UI components are root exports. Add a subpath only for cohesive optional capability—not mere convenience.
 
@@ -60,7 +61,12 @@ At the application root, import RenUI styles, then brand overrides:
 
 RenUI derives semantic states, surfaces, and light/dark values. Advanced seeds: [§3 Theming](#3-theming-and-color-scheme).
 
-Every global stylesheet declares the same cascade-layer order (`ren.tokens, ren.base, ren.components, ren.layout, ren.utilities`), so **unlayered consumer CSS always wins** over RenUI globals regardless of import order or selector specificity. Component styles are scoped and unlayered; restyle components through their tokens and props, never by patching internals.
+All the CSS of RenUI sits in cascade layers, and every stylesheet declares the same order: `ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities`. Four things follow, whatever loads first and whatever its specificity:
+
+- **Your CSS always wins**, a component's own rules included, as long as it is outside any layer. An app with layers of its own declares them after these.
+- **Your defaults go in `ren.base`**, below every component: `@layer ren.base { .shop a { color: inherit } }`. Outside a layer, that rule would also take the color of a `Button` that is a link.
+- A layout or utility class wins over the component that wears it.
+- Restyle a component through its tokens and props. A selector of yours that reaches the classes inside it works, but those classes are not a contract: a release may rename them.
 
 **Lean public pages.** Pages that only render components (storefronts, landing pages) need tokens + base; add utilities or layout only when the markup uses them:
 
@@ -122,7 +128,20 @@ Built-in copy (accessible names, empty states, pagination, placeholders) default
 - Explicit props (`placeholder`, `closeLabel`, `noDataText`…) always win over locale copy.
 - `formatNumber(value, { locale, style: 'currency', currency })`, `formatDate(value, { locale, timeZone })` and `getInitials(name)` are the same cached, pure helpers components use; prefer them to per-app copies.
 
+### Without Svelte
+
+The stylesheets are plain CSS and know nothing of Svelte: the classes say it all. For a page that something else writes, `all.css` holds every one of them in a single file (25 KB gzip):
+
+```html
+<link rel="stylesheet" href="/renui.css" />
+<!-- a copy of node_modules/@renui/svelte/dist/styles/all.css -->
+```
+
+Take the markup of a component from what it renders on the server. That HTML and this file are enough to draw it, which [`tests/browser`](../tests/browser/run.mjs) proves property by property. The script of a component adds what HTML cannot do alone: the arrow keys of a list, a menu that opens beside its trigger, the readout of a chart.
+
 ### Local package development
+
+Test what npm would get, not a link to the sources:
 
 ```bash
 cd ../renui && bun run package && bun pm pack --destination /tmp
@@ -715,7 +734,7 @@ src/lib/
 ├── color-scheme/   optional preference lifecycle
 ├── utils/          shared internal and pure helpers
 ├── types/          cross-component public types
-├── styles/         tokens, core CSS and the recipes components import
+├── styles/         tokens, core CSS and the recipes components share
 ├── drive.ts        Drive helper/type subpath
 └── index.ts        root API
 ```
@@ -738,6 +757,7 @@ Audit findings and measured tradeoffs: [2026-10-12 review](./REFACTOR_REVIEW.md)
 ```text
 components/Name/
 ├── Name.svelte
+├── Name.css
 ├── types.ts
 └── index.ts
 ```
@@ -759,12 +779,13 @@ An exported helper or class family is a compatibility promise. Prefer semantic p
 ### CSS ownership
 
 ```text
-tokens.base.css → core.css → consumer brand CSS → consumer page CSS
+ren.tokens → ren.base → ren.recipes → ren.components → ren.layout → ren.utilities → consumer CSS
 ```
 
 - Tokens: reusable visual values
 - Core CSS ([§5](#5-core-css-reference)): global reset, shells, layouts, utilities
-- Component-local CSS: non-public selectors
+- Recipes: what a few components share, imported by them
+- Component CSS: one plain stylesheet beside each component; its selectors are not public
 - Consumer CSS: compose with public tokens; never patch component internals
 
 ### State and browser lifecycle

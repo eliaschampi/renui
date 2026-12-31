@@ -1,0 +1,27 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-menu {
+		--ren-menu-width: var(--ren-min-width-md);
+	}
+
+	.ren-menu--sm {
+		--ren-menu-width: var(--ren-min-width-sm);
+	}
+
+	.ren-menu--lg {
+		--ren-menu-width: var(--ren-min-width-lg);
+	}
+
+	@media (min-width: 40rem) {
+		.ren-menu {
+			min-inline-size: var(--ren-menu-width);
+		}
+	}
+
+	/* Whose menu it is: a Person at the top, in line with the icons and with room
+	   under it. */
+	.ren-menu > .ren-person {
+		padding: var(--ren-space-sm) var(--ren-space-sm) var(--ren-space-md);
+	}
+}

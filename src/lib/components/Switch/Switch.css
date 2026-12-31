@@ -1,0 +1,65 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	/* A white bead on a track; the track lights up under it. */
+	.ren-switch {
+		--ren-choice-size: var(--ren-icon-lg);
+	}
+
+	.ren-switch.ren-choice--sm {
+		--ren-choice-size: calc(var(--ren-icon-sm) + var(--ren-space-2xs));
+	}
+
+	.ren-switch.ren-choice--lg {
+		--ren-choice-size: calc(var(--ren-icon-lg) + var(--ren-space-2xs));
+	}
+
+	.ren-switch > .ren-choice__mark {
+		inline-size: calc(var(--ren-choice-size) * 1.7);
+		padding: var(--ren-space-3xs);
+		background: var(--ren-color-text-light);
+		border: 0;
+		border-radius: var(--ren-radius-full);
+	}
+
+	.ren-switch > .ren-choice__mark::before {
+		content: '';
+		display: block;
+		block-size: 100%;
+		aspect-ratio: 1;
+		border-radius: var(--ren-radius-full);
+		background: var(--ren-color-white);
+		box-shadow: var(--ren-shadow-sm);
+		transition:
+			translate var(--ren-duration-base) var(--ren-easing-spring),
+			scale var(--ren-duration-fast) var(--ren-easing-default);
+	}
+
+	.ren-switch > .ren-choice__mark:checked {
+		background: var(--ren-control-solid);
+	}
+
+	.ren-switch > .ren-choice__mark:checked::before {
+		translate: calc(var(--ren-choice-size) * 0.7);
+	}
+
+	/* The system draws a box to check, which is as wide as it is tall. */
+	@media (forced-colors: active) {
+		.ren-switch > .ren-choice__mark {
+			inline-size: var(--ren-choice-size);
+
+			&::before {
+				display: none;
+			}
+		}
+	}
+
+	/* Pressing a switch presses its bead, not the track. */
+	.ren-switch:active > .ren-choice__mark:enabled {
+		transform: none;
+
+		&::before {
+			scale: 0.88;
+		}
+	}
+}

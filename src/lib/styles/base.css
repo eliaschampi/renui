@@ -1,13 +1,13 @@
 /* RenUI base: reset, the tone engine, focus, surfaces and the recipes every page
    needs (icon, spinner, sr-only, scrollbars). Every component requires it.
    Recipes a few components share ship with them: the other stylesheets of this
-   folder and Field/field.css.
+   folder.
 
    Cascade layers, weakest first; every RenUI stylesheet repeats this order so
-   import order never changes it. ren.components holds the stylesheets components
-   import. Component <style> blocks stay unlayered, as does app CSS, so both win
-   over all layers. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+   import order never changes it. ren.recipes holds the shared recipes and
+   ren.components one sheet per component. The CSS of an app stays out of layers,
+   so it wins over all of them. */
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
 
 @layer ren.base {
 	/* ========================================================================== */
@@ -358,8 +358,8 @@
 		vector-effect: non-scaling-stroke;
 	}
 
-	/* Visually hidden, still announced. !important: layered rules lose to any
-	   unlayered component or app rule, and hidden text must stay hidden. */
+	/* Visually hidden, still announced. !important: a component and the CSS of the
+	   app win over this layer, and hidden text must stay hidden. */
 	.ren-sr-only {
 		position: absolute !important;
 		width: 1px !important;
