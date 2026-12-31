@@ -24,7 +24,7 @@ const named = (...names) =>
 const CSS = [
 	['Global CSS (`/styles`)', ['index.css'], 6_235],
 	['Lean CSS (`tokens.base` + `base`)', ['tokens.base.css', 'base.css'], 4_750],
-	['Without Svelte (`/styles/all`)', ['all.css'], 24_610]
+	['Without Svelte (`/styles/all.css`)', ['all.css'], 24_610]
 ];
 
 const BUNDLES = [
