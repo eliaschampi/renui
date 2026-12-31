@@ -1424,7 +1424,7 @@ export const CASES: Record<string, [source: string, props?: object]> = {
 	all.self = all;
 	const copy = $state.snapshot(all);
 	copy.list.sort();
-	const last = $state.snapshot(list).reverse();
+	const last = $state.snapshot((list.length, list)).reverse();
 </script>
 {list.join()} {last.join()} {copy.list.join()} {copy.self === copy} {copy.cart === copy.again} {copy.cart instanceof Cart} {typeof copy.money.say} {copy.money.cents} {copy.at.getTime()} {copy.map.get('a') === list} {copy.set.has(1)} {copy.go === String} {copy.none} {0 in copy.holes} {Object.keys(copy).join()}`,
 		{}

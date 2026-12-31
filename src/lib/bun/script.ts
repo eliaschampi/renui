@@ -34,9 +34,9 @@ function derivedOf(value?: Node): Node | undefined {
 const isBy = (call: Node): boolean => calleeOf(call).endsWith('.by');
 
 /** What reads a state, and may stand anywhere. */
-const OF_NOW: Record<string, string> = {
-	'$state.eager': '(',
-	'$state.snapshot': '$.snapshot('
+const OF_NOW: Record<string, [before: string, after: string]> = {
+	'$state.eager': ['(', ')'],
+	'$state.snapshot': ['$.snapshot((', '))']
 };
 /** What a rune is on a server, where nothing changes. */
 const STILL: Record<string, string> = {
@@ -73,7 +73,7 @@ export function plainRunes(
 		const rune = calleeOf(node);
 		if (!rune.startsWith('$')) return;
 		if (rune in OF_NOW) {
-			edits.unwrap(node, node.arguments[0], OF_NOW[rune]);
+			edits.unwrap(node, node.arguments[0], ...OF_NOW[rune]);
 			return;
 		}
 		if (/^\$(state|derived)/.test(rune) && !placed.has(node))
