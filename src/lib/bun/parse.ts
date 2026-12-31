@@ -16,9 +16,14 @@ export interface Component {
 	root: AST.Root;
 	/** The class of its `<style>`, and which elements wear it, by position. */
 	scope?: { hash: string; css: string; elements: Set<number> };
+	/** What in it a page could not keep, for the build to stop where it is drawn. */
+	fault?: string;
 	/** Stops the build: what was found, where, and the way out. */
-	refuse(node: Node, problem: string, wayOut: string): never;
+	refuse: Report<never>;
+	/** Takes note of what an app wrote for a browser that will not run it. */
+	blame: Report<void>;
 }
+type Report<T> = (node: Node, problem: string, wayOut: string) => T;
 
 /** Calls `visit` on every node below `node`; what it answers `false` is left. */
 export function walk(
@@ -76,7 +81,7 @@ const isHandler = (node: Node): boolean =>
 	node.type === 'Attribute' && /^on[a-z]/.test(node.name);
 
 export interface ParseOptions {
-	/** Written by the app: what needs script stops the build here. */
+	/** Written by the app, which may not count on script. */
 	own: boolean;
 }
 
@@ -86,24 +91,30 @@ export function parseComponent(
 	{ own }: ParseOptions
 ): Component {
 	const file = relative(process.cwd(), path);
+	const report: Report<string> = ({ start }, problem, wayOut) => {
+		const before = source.slice(0, start).split('\n');
+		const place = `${file}:${before.length}:${before.at(-1)!.length + 1}`;
+		return `${place} ${problem}. Instead, ${wayOut}.`;
+	};
 	const component: Component = {
 		file,
 		source,
 		root: parse(source, { filename: file, modern: true }),
-		refuse(node, problem, wayOut) {
-			const before = source.slice(0, node.start).split('\n');
-			const place = `${file}:${before.length}:${before.at(-1)!.length + 1}`;
-			throw new Error(`${place} ${problem}. Instead, ${wayOut}.`);
+		refuse(...found) {
+			throw new Error(report(...found));
+		},
+		blame(...found) {
+			if (own) component.fault ??= report(...found);
 		}
 	};
-	const { root, refuse } = component;
+	const { root, refuse, blame } = component;
 	walk([root.module, root.instance, root.fragment], (node) => {
 		if (REFUSED[node.type])
 			refuse(node, `A page has no ${node.type}`, REFUSED[node.type]);
-		if (own && (isHandler(node) || INTERACTIVE.has(node.type)))
-			refuse(node, 'A page sends no script, so this would do nothing', ISLAND);
-		if (own && isClockOrChance(node))
-			refuse(
+		if (isHandler(node) || INTERACTIVE.has(node.type))
+			blame(node, 'A page sends no script, so this would do nothing', ISLAND);
+		if (isClockOrChance(node))
+			blame(
 				node,
 				'A drawing is the same each time, and this is not',
 				'read it in the loader of the page and pass it'

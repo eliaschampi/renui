@@ -25,12 +25,11 @@ const waits = (node: Node): boolean =>
 export function plainRunes(
 	nodes: unknown,
 	edits: Edits,
-	refuse: Component['refuse'],
-	own = false
+	{ refuse, blame }: Pick<Component, 'refuse' | 'blame'>
 ): void {
 	walk(nodes, (node) => {
 		if (waits(node)) {
-			if (own) refuse(node, 'A page has no effects', ISLAND);
+			blame(node, 'A page has no effects', ISLAND);
 			edits.replace(node.start, node.end);
 			return false;
 		}
@@ -39,7 +38,7 @@ export function plainRunes(
 		if (!rune.startsWith('$')) return;
 		const [value] = node.arguments as Node[];
 		if (/^\$(state(\.raw)?|bindable)$/.test(rune)) {
-			if (own) refuse(node, `A page has no ${rune}`, ISLAND);
+			blame(node, `A page has no ${rune}`, ISLAND);
 			if (value) edits.unwrap(node, value);
 			else edits.replace(node.start, node.end, 'undefined');
 		} else if (rune === '$derived') edits.unwrap(node, value);
@@ -104,11 +103,8 @@ export interface Script {
 	instance: (reads: Set<string>) => string;
 }
 
-export function compileScript(
-	{ root, refuse }: Component,
-	edits: Edits,
-	own: boolean
-): Script {
+export function compileScript(component: Component, edits: Edits): Script {
+	const { root, refuse } = component;
 	const module = (root.module?.content.body ?? []) as unknown as Node[];
 	const body = ((root.instance?.content.body ?? []) as unknown as Node[]).map(
 		(node) => {
@@ -123,7 +119,7 @@ export function compileScript(
 			return node.declaration as Node;
 		}
 	);
-	plainRunes([module, body], edits, refuse, own);
+	plainRunes([module, body], edits, component);
 
 	const imports = body.filter(({ type }) => type === 'ImportDeclaration');
 	const statements = body.filter(
@@ -161,8 +157,11 @@ export function compileModule(source: string, path: string): string {
 	const wrapped = `${open}${source}</script>`;
 	const { instance } = parse(wrapped, { modern: true });
 	const edits = new Edits(wrapped);
-	plainRunes(instance!.content.body, edits, (_, problem) => {
-		throw new Error(`${path}: ${problem}`);
+	plainRunes(instance!.content.body, edits, {
+		refuse(_, problem) {
+			throw new Error(`${path}: ${problem}`);
+		},
+		blame() {}
 	});
 	return edits.read({ start: open.length, end: open.length + source.length });
 }

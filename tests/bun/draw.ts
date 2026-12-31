@@ -2,6 +2,7 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
+// @ts-expect-error: it comes without types.
 import { JSDOM } from 'jsdom';
 import type { Component } from 'svelte';
 import { islands, pages } from '../../src/lib/bun/plugin';
@@ -30,17 +31,12 @@ async function bundle(
 		import(join(outdir, relative('/', path)).replace(/\.\w+$/, '.js'));
 }
 
-/** Both sides of the components at `paths`; `clients` are those a page refuses. */
+/** Both sides of the components at `paths`. */
 export async function bothSides(files: string[]) {
 	const paths = files.map((path) => resolve(path));
-	const clients = new Set<string>();
 	const server = Bun.resolveSync('svelte/server', import.meta.dir);
 	const [native, svelte] = await Promise.all([
-		bundle(
-			paths,
-			RUNTIME,
-			pages({ own: () => false, onclient: (path) => void clients.add(path) })
-		),
+		bundle(paths, RUNTIME, pages({ own: () => false })),
 		bundle(paths, server, islands('server'))
 	]);
 	const { draw } = (await native(
@@ -48,7 +44,6 @@ export async function bothSides(files: string[]) {
 	)) as typeof import('../../src/lib/bun/runtime');
 	const { render } = (await svelte(server)) as typeof import('svelte/server');
 	return {
-		clients,
 		native: (async (path, props = {}) =>
 			draw((await native(resolve(path))).default as never, props)) as Side,
 		svelte: (async (path, props = {}) => {
@@ -66,9 +61,13 @@ const tidy: Record<string, (value: string) => string> = {
 	style: (value) => value.replace(/\s*([:;])\s*/g, '$1').replace(/;$/, '')
 };
 
-/** What a browser makes of it: every element, attribute and text. */
+/** What a browser makes of some HTML. */
+export const documentOf = (html: string): Document =>
+	new JSDOM(html).window.document;
+
+/** Every element, attribute and text. */
 export function domOf({ head, body }: Pick<Drawn, 'head' | 'body'>): string[] {
-	const { document } = new JSDOM(`<head>${head}</head><body>${body}`).window;
+	const document = documentOf(`<head>${head}</head><body>${body}`);
 	const lines: string[] = [];
 	const visit = (node: Node, depth: string): void => {
 		for (const child of [...node.childNodes])

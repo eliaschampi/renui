@@ -8,6 +8,12 @@
 		"isolatedModules": true,
 		"module": "ESNext",
 		"moduleResolution": "bundler",
+		"paths": {
+			"@renui/svelte": ["./src/lib/index.ts"],
+			"@renui/svelte/bun": ["./src/lib/bun/index.ts"],
+			"@renui/svelte/styles": ["./src/lib/styles/index.css"],
+			"@renui/svelte/*": ["./src/lib/*"]
+		},
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
 		"sourceMap": true,

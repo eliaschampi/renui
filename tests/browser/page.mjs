@@ -10,9 +10,18 @@ export const launch = (engine) => engines[engine].launch();
 export async function visit(
 	browser,
 	url,
-	{ width = 1000, height = 700, touch = false, motion, forced, theme } = {}
+	{
+		width = 1000,
+		height = 700,
+		touch = false,
+		motion,
+		forced,
+		theme,
+		ready = () => document.documentElement.dataset.ready !== undefined
+	} = {}
 ) {
-	const isFirefox = browser.browserType().name() === 'firefox';
+	const engine = browser.browserType().name();
+	const [isFirefox, isSafari] = [engine === 'firefox', engine === 'webkit'];
 	const context = await browser.newContext({
 		viewport: { width, height },
 		hasTouch: touch,
@@ -61,7 +70,7 @@ export async function visit(
 	};
 	const picture = async () => (await page.screenshot()).toString('base64');
 
-	await until(() => document.documentElement.dataset.ready !== undefined);
+	await until(ready);
 	return {
 		run,
 		until,
@@ -88,8 +97,13 @@ export async function visit(
 		/** The window takes another size. */
 		resize: (width, height = 700) => page.setViewportSize({ width, height }),
 		tap: async (at) => page.touchscreen.tap(...(await center(at))),
+		/** Safari walks links too only with Option held, as its users know. */
 		press: (key, { shift } = {}) =>
-			page.keyboard.press(shift ? `Shift+${key}` : key),
+			page.keyboard.press(
+				[isSafari && key === 'Tab' && 'Alt', shift && 'Shift', key]
+					.filter(Boolean)
+					.join('+')
+			),
 		/** What the eye gets in the box of an element: its pixels, edges aside. */
 		async look(selector, edge = 0) {
 			return run(

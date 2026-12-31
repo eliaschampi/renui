@@ -1,0 +1,161 @@
+import { expect, test } from 'bun:test';
+import { resolve } from 'node:path';
+import { compileComponent } from '../../src/lib/bun/emit';
+
+/** Why the app's own component with this source draws no page, if it does not. */
+function refusalOf(source: string): string | undefined {
+	try {
+		return compileComponent(source, resolve('src/Page.svelte'), {
+			own: true,
+			runtime: 'runtime'
+		}).fault;
+	} catch (error) {
+		return (error as Error).message;
+	}
+}
+
+const ISLAND = 'move it into a component whose name ends in .island.svelte';
+const NO_SCRIPT = 'A page sends no script, so this would do nothing';
+const SAME = 'A drawing is the same each time, and this is not';
+const LOADER = 'read it in the loader of the page and pass it';
+
+const REFUSED: [source: string, at: string, problem: string, way: string][] = [
+	['<p>\n\t<b onclick={go}>x</b></p>', '2:5', NO_SCRIPT, ISLAND],
+	['<input bind:value />', '1:8', NO_SCRIPT, ISLAND],
+	['<b bind:this={node}></b>', '1:4', NO_SCRIPT, ISLAND],
+	['<b use:go></b>', '1:4', NO_SCRIPT, ISLAND],
+	['<b {@attach go}></b>', '1:4', NO_SCRIPT, ISLAND],
+	['<b on:click={go}></b>', '1:4', 'A page has no OnDirective', ISLAND],
+	['<svelte:window />', '1:1', 'A page has no SvelteWindow', ISLAND],
+	['<svelte:document />', '1:1', 'A page has no SvelteDocument', ISLAND],
+	['<svelte:body />', '1:1', 'A page has no SvelteBody', ISLAND],
+	[
+		'<script>\n\tlet n = $state(0);\n</script>',
+		'2:10',
+		'A page has no $state',
+		ISLAND
+	],
+	[
+		'<script>\n\t$effect(() => {});\n</script>',
+		'2:2',
+		'A page has no effects',
+		ISLAND
+	],
+	[
+		'<script>let { a = $bindable() } = $props();</script>',
+		'1:19',
+		'A page has no $bindable',
+		ISLAND
+	],
+	[
+		'<script>$inspect(1);</script>',
+		'1:9',
+		'A page has no $inspect',
+		'use a plain value'
+	],
+	['{new Date().getFullYear()}', '1:2', SAME, LOADER],
+	['{Date.now()}', '1:2', SAME, LOADER],
+	['<p>{Math.random()}</p>', '1:5', SAME, LOADER],
+	['{crypto.randomUUID()}', '1:2', SAME, LOADER],
+	[
+		'{#await wait}{:then it}{it}{/await}',
+		'1:1',
+		'A page has no AwaitBlock',
+		'await the data in the loader of the page'
+	],
+	[
+		'<script>const a = await b;</script>',
+		'1:19',
+		'A page is drawn without waiting',
+		'await the data in the loader of the page'
+	],
+	[
+		'{#key a}b{/key}',
+		'1:1',
+		'A page has no KeyBlock',
+		'drop it: a page is drawn once'
+	],
+	[
+		'{@debug a}',
+		'1:1',
+		'A page has no DebugTag',
+		'log it from the loader of the page'
+	],
+	[
+		'<b transition:fade></b>',
+		'1:4',
+		'A page has no TransitionDirective',
+		'animate it with CSS'
+	],
+	[
+		'{#each a as b (b)}<b animate:flip></b>{/each}',
+		'1:22',
+		'A page has no AnimateDirective',
+		'animate it with CSS'
+	],
+	['<slot />', '1:1', 'A page has no SlotElement', 'render a snippet'],
+	[
+		'<svelte:boundary></svelte:boundary>',
+		'1:1',
+		'A page has no SvelteBoundary',
+		'let the error reach the route, which answers it'
+	],
+	[
+		'<script>export let a;</script>',
+		'1:9',
+		'A component takes no `export let`',
+		'read it from $props()'
+	],
+	[
+		'<b style:color|important="red"></b>',
+		'1:4',
+		'A style takes no modifier',
+		'let its layer decide'
+	],
+	[
+		'<A --size="1px" />',
+		'1:4',
+		'A component takes no custom property',
+		'set it with style: on an element around it'
+	],
+	[
+		'<select><option>a</option></select>',
+		'1:9',
+		'An option says nothing of what it stands for',
+		'give it a value'
+	],
+	[
+		'<b {...a} class:on={b}></b>',
+		'1:1',
+		'A spread may bring the classes that class: adds to',
+		'write class={[...]} after it'
+	],
+	[
+		`<script>import A from './A.island.svelte';</script>\n<A onclick={() => {}} />`,
+		'2:4',
+		'An island takes only data',
+		'write what it draws and does inside the island'
+	],
+	[
+		`<script>import A from './A.island.svelte';</script>\n<A>text</A>`,
+		'2:4',
+		'An island takes only data',
+		'write what it draws and does inside the island'
+	]
+];
+
+for (const [source, at, problem, way] of REFUSED)
+	test(`refuses ${source.replaceAll(/\s+/g, ' ')}`, () => {
+		expect(refusalOf(source)).toBe(
+			`src/Page.svelte:${at} ${problem}. Instead, ${way}.`
+		);
+	});
+
+test('takes what a page can keep', () => {
+	const source = `<script lang="ts">
+	const { at }: { at: Date } = $props();
+	const year = $derived(new Date(at).getFullYear());
+</script>
+<form method="post"><input name="q" /><button>{year}</button></form>`;
+	expect(refusalOf(source)).toBeUndefined();
+});

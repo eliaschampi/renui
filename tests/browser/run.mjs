@@ -21,6 +21,8 @@ import { parseArgs } from 'node:util';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { createServer } from 'vite';
 import { allCss } from '../../scripts/all-css.mjs';
+import { PAGES } from '../gallery/pages.mjs';
+import { serveGallery, serveShop } from './native.mjs';
 import { launch, visit, wait } from './page.mjs';
 
 const { values, positionals } = parseArgs({
@@ -323,10 +325,12 @@ check(
 		await page.until(still);
 		await page.press('Escape');
 		await page.closed('dialog .ren-toaster');
-		assert.ok(await page.run(still), 'out');
+		// Safari cannot move an element without starting it over, so it fades in.
+		const moves = await page.run(() => 'moveBefore' in Element.prototype);
+		assert.equal(await page.run(still), moves, 'out');
 		await page.click('#open');
 		await page.until(() => document.querySelector('dialog .ren-toaster'));
-		assert.ok(await page.run(still), 'in');
+		assert.equal(await page.run(still), moves, 'in');
 	}
 );
 
@@ -427,26 +431,21 @@ check(
 	'collapse',
 	{ motion: true },
 	async (page) => {
-		const heights = () =>
-			page.run(() =>
-				[...document.querySelectorAll('details')].map(
-					(details) => details.getBoundingClientRect().height
-				)
-			);
-		const [closed] = await heights();
-		await page.click('summary');
-		await wait(60);
-		const [growing] = await heights();
-		await page.until(
-			() =>
-				!document.getAnimations().length &&
-				document.querySelector('details[open]')
+		const grown = await page.run(async () => {
+			const details = document.querySelector('details');
+			const seen = [details.offsetHeight];
+			details.querySelector('summary').click();
+			do {
+				await new Promise(requestAnimationFrame);
+				seen.push(details.getBoundingClientRect().height);
+			} while (seen.length < 5 || document.getAnimations().length);
+			return seen;
+		});
+		assert.deepEqual(
+			grown,
+			grown.toSorted((a, b) => a - b)
 		);
-		const [open] = await heights();
-		assert.ok(
-			closed < growing && growing < open,
-			`${closed} < ${growing} < ${open}`
-		);
+		assert.ok(new Set(grown).size > 5, `it jumps: ${grown}`);
 		await page.click('details:nth-of-type(2) summary');
 		await page.until(
 			() =>
@@ -1270,6 +1269,12 @@ check(
 			for (const cell of document.querySelectorAll('td:first-child'))
 				cell.style.minWidth = '300px';
 		});
+		await page.until(() =>
+			document
+				.querySelector('.ren-table__wrapper')
+				.getAnimations()
+				.every(({ currentTime }) => currentTime !== null)
+		);
 		for (const theme of ['light', 'dark']) {
 			const looks = [];
 			for (const paint of ['none', LOUD]) {
@@ -1560,11 +1565,26 @@ check(
 				BODY,
 				behavior
 			);
+		// Safari takes this property out of an animation: there the wheel goes on.
+		const animates = await page.run(() => {
+			const probe = document.body.appendChild(document.createElement('i'));
+			const hold = { overscrollBehaviorY: 'contain' };
+			probe.animate([hold, hold], { duration: 1, fill: 'both' });
+			return getComputedStyle(probe).overscrollBehaviorY === 'contain';
+		});
 		await holds('auto');
 		await page.run((at) => {
 			document.querySelector(at).style.paddingBlockEnd = '3000px';
 		}, BODY);
-		await holds('contain');
+		await page.until(
+			(at) =>
+				document
+					.querySelector(at)
+					.getAnimations()
+					.every(({ currentTime }) => currentTime !== null),
+			BODY
+		);
+		await holds(animates ? 'contain' : 'auto');
 	}
 );
 
@@ -1783,6 +1803,35 @@ async function redraw(html, css) {
 	};
 }
 
+/** In the page: how much of two pictures is not the same, and where. */
+async function differ(...pictures) {
+	const [one, other] = await Promise.all(
+		pictures.map(async (png) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${png}`;
+			await image.decode();
+			const { width, height } = image;
+			const pen = new OffscreenCanvas(width, height).getContext('2d');
+			pen.drawImage(image, 0, 0);
+			return pen.getImageData(0, 0, width, height);
+		})
+	);
+	const [w, h] = [one.width, one.height];
+	if (w !== other.width || h !== other.height)
+		return `${w}x${h} against ${other.width}x${other.height}`;
+	const [xs, ys] = [[], []];
+	for (let i = 0; i < one.data.length; i += 4)
+		if ([0, 1, 2].some((c) => one.data[i + c] !== other.data[i + c])) {
+			xs.push((i / 4) % w);
+			ys.push(Math.floor(i / 4 / w));
+		}
+	const ends = (all) =>
+		all.reduce(([a, b], it) => [Math.min(a, it), Math.max(b, it)], [w + h, 0]);
+	return xs.length
+		? `${xs.length} pixels, x ${ends(xs)}, y ${ends(ys)}`
+		: undefined;
+}
+
 /** In the page: those with less than 4.5:1 on any pixel behind them. */
 async function findFaint(texts, png) {
 	const image = new Image();
@@ -1823,14 +1872,18 @@ const LOOKS = here('looks.json');
 const looks = JSON.parse(readFileSync(LOOKS, 'utf8'));
 const seen = {};
 const pictures = here('pictures');
-for (const file of globSync(here('../gallery/*.svelte')).sort())
+/** Keeps a picture for whoever looks into a failure. */
+function keep(name, png) {
+	mkdirSync(pictures, { recursive: true });
+	writeFileSync(join(pictures, `${name}.png`), png);
+}
+for (const { name } of PAGES)
 	for (const [theme, width] of [
 		['light', 1280],
 		['dark', 1280],
 		['light', 390],
 		['dark', 390]
 	]) {
-		const name = basename(file, '.svelte');
 		const id = `${name} ${theme} ${width}`;
 		checks.push({
 			name: `look of ${id}`,
@@ -1843,12 +1896,111 @@ for (const file of globSync(here('../gallery/*.svelte')).sort())
 					.digest('hex')
 					.slice(0, 16);
 				if (seen[id] === looks[id]) return;
-				mkdirSync(pictures, { recursive: true });
-				writeFileSync(join(pictures, `${id}.png`), png);
-				if (!accept) assert.fail(`it changed: see pictures/${id}.png`);
+				keep(id, png);
+				if (!accept) assert.fail(`it changed: now ${seen[id]}`);
 			}
 		});
 	}
+
+for (const { name, client } of PAGES)
+	if (!client)
+		for (const [theme, width] of [
+			['light', 1280],
+			['dark', 390]
+		])
+			checks.push({
+				name: `native ${name} ${theme} ${width}`,
+				query: `look=${name}&theme=${theme}`,
+				options: { width, theme },
+				async task(page) {
+					const native = await visit(browser, `${gallery.url}/${name}`, {
+						width,
+						theme,
+						ready: () => true
+					});
+					await native.run((it) => {
+						document.documentElement.dataset.theme = it;
+					}, theme);
+					const [own, svelte] = [
+						await native.portrait(),
+						await page.portrait()
+					];
+					await native.close();
+					if (own.equals(svelte)) return;
+					const found = await page.run(
+						differ,
+						own.toString('base64'),
+						svelte.toString('base64')
+					);
+					if (!found) return;
+					keep(`${engine} ${name} ${theme} native`, own);
+					keep(`${engine} ${name} ${theme} svelte`, svelte);
+					assert.fail(found);
+				}
+			});
+
+const SHOP = {
+	at: () => shop.url,
+	ready: () => document.querySelector('main')
+};
+check('island goes on where the page left it', '', SHOP, async (page) => {
+	const said = (at, text) =>
+		page.until(
+			(selector, expected) =>
+				document.querySelector(selector).textContent.includes(expected),
+			at,
+			text
+		);
+	const first = (name) =>
+		page.until(
+			(expected) =>
+				document.querySelector('li').textContent.trim().startsWith(expected),
+			name
+		);
+	const ADD = 'li:first-child .ren-button';
+	const GIFT = '[role="switch"]';
+	const gift = (on) =>
+		page.until(
+			(at, expected) => document.querySelector(at).checked === expected,
+			GIFT,
+			on
+		);
+	await page.click(ADD);
+	await said('output', '49.90');
+	await page.press('Enter');
+	await said('output', '99.80');
+	await page.click('.ren-switch');
+	await gift(true);
+	await page.focused(GIFT);
+	await page.press('Space');
+	await gift(false);
+	const SORT = '[aria-haspopup="menu"]';
+	await page.click(SORT);
+	await page.opened(MENU);
+	await page.click(`${MENU} [role="menuitem"]:last-of-type`);
+	await page.closed(MENU);
+	await first('Audífono 1');
+	await page.focused(SORT);
+	await page.press('ArrowDown');
+	await page.focused('[role="menuitem"]:first-of-type');
+	await page.press('ArrowDown');
+	await page.focused('[role="menuitem"]:last-of-type');
+	await page.press('Escape');
+	await page.closed(MENU);
+	await page.focused(SORT);
+	await page.click('section input[type="number"]');
+	await page.press('ArrowUp');
+	await page.until(
+		() => document.querySelector('section input[type="number"]').value === '1'
+	);
+	await page.press('Tab');
+	await page.press('Tab');
+	await page.focused('section .ren-button[type="submit"]');
+	assert.equal(
+		await page.run(() => document.querySelectorAll('ren-island').length),
+		1
+	);
+});
 
 const server = await createServer({
 	configFile: false,
@@ -1858,7 +2010,11 @@ const server = await createServer({
 	logLevel: 'error',
 	server: { host: '127.0.0.1', port: 0, fs: { strict: false } }
 });
-const browser = await launch(engine);
+const [browser, gallery, shop] = await Promise.all([
+	launch(engine),
+	serveGallery(work),
+	serveShop(work)
+]);
 const asked = checks.filter(
 	({ name, options: { engines = [engine] } }) =>
 		name.includes(only) && engines.includes(engine)
@@ -1876,7 +2032,8 @@ try {
 		for (const { name, query, options, task } of queue) {
 			let page;
 			try {
-				page = await visit(browser, `${url}?${query}`, options);
+				const at = options.at?.() ?? `${url}?${query}`;
+				page = await visit(browser, at, options);
 				await task(page);
 				assert.deepEqual(page.errors, [], 'errors in the console');
 				console.log(`✓ ${name}`);
@@ -1892,6 +2049,8 @@ try {
 } finally {
 	await browser.close();
 	await server.close();
+	gallery.stop();
+	shop.stop();
 	rmSync(work, { recursive: true, force: true, maxRetries: 3 });
 }
 if (accept) {

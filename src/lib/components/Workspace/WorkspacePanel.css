@@ -8,12 +8,11 @@
 		z-index: 1;
 		grid-area: panel;
 		display: none;
-		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		padding-block-start: var(--ren-workspace-gap);
 	}
 
 	.ren-workspace--small > .ren-workspace-panel--open {
-		display: grid;
+		display: block;
 	}
 
 	/* It comes from its side when it is called, not with the page. */
@@ -30,7 +29,7 @@
 
 	@media (width > 64rem) {
 		.ren-workspace-panel--open {
-			display: grid;
+			display: block;
 		}
 
 		.ren-workspace-panel__head > .ren-workspace-panel__close {
@@ -42,6 +41,7 @@
 		--ren-surface-radius-local: var(--ren-radius-panel);
 		display: flex;
 		flex-direction: column;
+		block-size: 100%;
 		max-block-size: 45dvh;
 	}
 
@@ -86,7 +86,8 @@
 
 	/* On the rest it stands at its side, as long as it was asked to be: that is the
 	   content the grid takes it to have, so its track goes from the least it can be
-	   to that. Nothing it holds is measured, nor moves what is outside. */
+	   to that. Nothing it holds is measured, nor moves what is outside. A block, for
+	   Safari measures what a grid holds all the same. */
 	@media (width > 40rem) {
 		.ren-workspace-panel {
 			box-sizing: content-box;

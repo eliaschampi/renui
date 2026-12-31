@@ -1,21 +1,19 @@
 import { expect, test } from 'bun:test';
-import { globSync, readFileSync } from 'node:fs';
+import { globSync } from 'node:fs';
 import { basename } from 'node:path';
+import { PAGES } from '../gallery/pages.mjs';
 import { bothSides, domOf } from './draw';
 
-const GALLERY = globSync('tests/gallery/*.svelte').sort();
 const CASES = ['Language', 'Scoped'].map(
 	(name) => `tests/bun/cases/${name}.svelte`
 );
-const { native, svelte, clients } = await bothSides([...GALLERY, ...CASES]);
-
-const useless = [...clients].map((path) => basename(path, '.svelte'));
-/** Whether the page at `path` writes a component that needs script. */
-const refuses = (path: string) =>
-	useless.some((name) => new RegExp(`<${name}\\b`).test(readFileSync(path, 'utf8')));
+const { native, svelte } = await bothSides([
+	...PAGES.map(({ path }) => path),
+	...CASES
+]);
 
 test('the gallery has a page for every component', () => {
-	const shown = GALLERY.map((path) => basename(path, '.svelte'));
+	const shown = PAGES.map(({ name }) => name);
 	const folders = globSync('src/lib/components/*/').map((path) =>
 		basename(path)
 	);
@@ -24,10 +22,9 @@ test('the gallery has a page for every component', () => {
 	).toEqual([]);
 });
 
-for (const path of GALLERY) {
-	const name = basename(path, '.svelte');
+for (const { name, path, client } of PAGES)
 	test(`${name} draws what Svelte draws, or refuses`, async () => {
-		if (refuses(path)) {
+		if (client) {
 			await expect(native(path)).rejects.toThrow('useless without script');
 			return;
 		}
@@ -35,7 +32,6 @@ for (const path of GALLERY) {
 		expect(domOf(own)).toEqual(domOf(theirs));
 		expect(domOf(own).length).toBeGreaterThan(2);
 	});
-}
 
 const HOSTILE = `</title></script><script>alert(1)</script>"'&amp;{\`\${x}\`}`;
 for (const [what, props] of Object.entries({

@@ -1,6 +1,7 @@
 import { basename, join, relative, resolve } from 'node:path';
 import type { BuildConfig, BuildOutput } from 'bun';
 import { ISLAND as WAY_OUT } from './parse';
+import type { Compiled } from './emit';
 import { ISLAND, islands, pages, type PagesOptions } from './plugin';
 
 export interface BuildOptions extends Pick<
@@ -54,12 +55,14 @@ export async function build({
 }: BuildOptions): Promise<void> {
 	const common = { ...rest, minify: true, metafile: true } as const;
 	/** By the path of a component: its scoped styles, and what is built of it. */
+	const compiled = new Map<string, Compiled>();
 	const scoped = new Map<string, string>();
 	const styles = new Map<string, string>();
 	const scripts = new Map<string, string>();
 	const drawings = new Map<string, string>();
 
-	const clients = new Set<string>();
+	/** The components that no page may draw, and why, when the app wrote it. */
+	const faults = new Map<string, string | undefined>();
 	const onstyles = (path: string, css: string) => void scoped.set(path, css);
 	const bundle = (path: string, to?: string) =>
 		Bun.build({
@@ -71,8 +74,10 @@ export async function build({
 				...plugins,
 				pages({
 					own,
+					compiled,
 					onstyles,
-					onclient: (it) => void clients.add(it),
+					onfault: (it, fault, client) =>
+						void faults.set(it, client ? undefined : fault),
 					island: (it) =>
 						drawings.has(it)
 							? `import render from ${JSON.stringify(drawings.get(it))};
@@ -105,10 +110,11 @@ export default (props) => island(it, props);`
 		return sheets;
 	}
 
-	/** Stops at a component that is useless without script, where it is used. */
-	async function refuseClients({ asks, left }: ReturnType<typeof read>) {
-		for (const it of clients) {
+	/** Stops at what a page draws and could not keep, where the app wrote it. */
+	async function refuse({ asks, left }: ReturnType<typeof read>) {
+		for (const [it, fault] of faults) {
 			if (!left.has(it)) continue;
+			if (fault) throw new Error(fault);
 			const tag = new RegExp(`<${basename(it, '.svelte')}\\b`);
 			for (const path of asks.keys()) {
 				if (!own(path) || !path.endsWith('.svelte')) continue;
@@ -168,7 +174,7 @@ export default (props) => island(it, props);`
 	await Promise.all(
 		[...drawn].map(async (path) => {
 			const page = read(await bundle(path));
-			await refuseClients(page);
+			await refuse(page);
 			const sheets = sheetsOf(path, page);
 			for (const [island, its] of worn)
 				if (page.asks.has(island)) for (const it of its) sheets.add(it);
@@ -176,7 +182,7 @@ export default (props) => island(it, props);`
 			const files: Record<string, string> = {};
 			for (const it of sheets)
 				files[`${it}.css`] = scoped.get(it) ?? (await Bun.file(it).text());
-			const all = `${path}.css`;
+			const all = `${path}.all.css`;
 			files[all] = Object.keys(files)
 				.map((it) => `@import ${JSON.stringify(it)};`)
 				.join('\n');

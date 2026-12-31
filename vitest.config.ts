@@ -6,6 +6,8 @@ export default defineConfig({
 	resolve: { conditions: ['browser'] },
 	test: {
 		include: ['tests/**/*.test.{ts,mjs}'],
+		// Those run in Bun, as what they test does.
+		exclude: ['tests/bun/**'],
 		environment: 'jsdom',
 		// It keeps the files that an `import.meta.glob` found, so the tests that read
 		// the sources would never see a new one.

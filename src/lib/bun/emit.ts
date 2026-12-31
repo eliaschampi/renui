@@ -58,6 +58,8 @@ export interface Compiled {
 	css?: string;
 	/** It says that it is useless without script */
 	client: boolean;
+	/** Why no page may draw it */
+	fault?: string;
 }
 
 /** `export const client = true`, in the module of a component. */
@@ -84,11 +86,15 @@ export function compileComponent(
 		(root.module?.content.body ?? []) as unknown as Node[]
 	);
 	const edits = new Edits(source);
-	const script = compileScript(component, edits, own);
+	const script = compileScript(component, edits);
 	const template = new Template(component, edits);
 	const { module, body } = template.page();
 	const [shared, drawing] = [write(module), write(body)];
-	const refusal = `${file} is useless without script, and a page sends none.`;
+	const fault =
+		component.fault ??
+		(client
+			? `${file} is useless without script, and a page sends none.`
+			: undefined);
 	const code = `import * as $ from ${JSON.stringify(runtime)};
 ${script.module}
 const $still = Array.from({ length: ${template.stills} }, () => ({}));
@@ -96,13 +102,13 @@ const $leaves = [${template.leaves.map((it) => `new Set(${it})`).join(', ')}];
 ${shared}
 export default function draw($props) {
 ${
-	client
-		? `throw new Error(${JSON.stringify(refusal)});`
+	fault
+		? `throw new Error(${JSON.stringify(fault)});`
 		: `let $o = '';
 ${script.instance(template.reads)}
 ${drawing}
 return $o;`
 }
 }`;
-	return { code, css: scope?.css, client };
+	return { code, css: scope?.css, client, fault };
 }

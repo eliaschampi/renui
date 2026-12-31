@@ -41,20 +41,29 @@ export function liveRegion(node: HTMLElement): () => void {
 	};
 }
 
+const isField = (element: HTMLElement): boolean =>
+	element.tabIndex >= 0 &&
+	!element.matches(':disabled') &&
+	element.checkVisibility();
+
 /**
- * What scrolls takes the keyboard too, and the browser starts on it before it
- * reaches the first field of a long form. Text alone keeps it, to be read.
+ * The engines do not agree on where a modal that scrolls starts. It is on the
+ * first field of what scrolls; text alone takes the keyboard itself, to be read.
  */
-function startInside(scroller: HTMLElement): void {
-	if (scroller.tabIndex >= 0) return;
-	[...scroller.querySelectorAll<HTMLElement>('*')]
-		.find(
-			(element) =>
-				element.tabIndex >= 0 &&
-				!element.matches(':disabled') &&
-				element.checkVisibility()
-		)
-		?.focus();
+function startInside(dialog: HTMLElement): void {
+	const start = document.activeElement!;
+	const scroller = Array.from(dialog.children as Iterable<HTMLElement>).find(
+		(part) => part.scrollHeight > part.clientHeight
+	);
+	if (!scroller) return;
+	const order = scroller.compareDocumentPosition(start);
+	const { DOCUMENT_POSITION_PRECEDING, DOCUMENT_POSITION_CONTAINED_BY } = Node;
+	if (order & (DOCUMENT_POSITION_PRECEDING | DOCUMENT_POSITION_CONTAINED_BY))
+		return;
+	const fields = scroller.querySelectorAll<HTMLElement>('*');
+	const field = Array.from(fields).find(isField);
+	if (!field) scroller.tabIndex = 0;
+	(field ?? scroller).focus();
 }
 
 export interface ModalOptions {
@@ -91,7 +100,7 @@ export function createModal(options: ModalOptions) {
 		if (window.innerWidth > root.clientWidth)
 			root.style.scrollbarGutter = 'stable';
 		dialog.showModal();
-		startInside(document.activeElement as HTMLElement);
+		startInside(dialog);
 		modals.push(dialog);
 		placeLiveRegions();
 		void settled(dialog).then(() => {
