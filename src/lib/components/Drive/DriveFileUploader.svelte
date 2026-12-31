@@ -23,6 +23,7 @@
 		formatFileSize,
 		MAX_FILE_SIZE
 	} from '../../utils/drive';
+	import './DriveFileUploader.css';
 
 	interface Props {
 		open: boolean;
@@ -188,10 +189,3 @@
 		</Button>
 	{/snippet}
 </Dialog>
-
-<style>
-	.ren-drive-uploader {
-		display: grid;
-		gap: var(--ren-space-md);
-	}
-</style>

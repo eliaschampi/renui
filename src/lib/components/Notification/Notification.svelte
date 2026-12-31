@@ -10,6 +10,7 @@
 	import StatusSurface from './StatusSurface.svelte';
 	import { statusRole } from './status';
 	import type { NotificationProps } from './types';
+	import './Notification.css';
 
 	let {
 		color = 'primary',
@@ -49,16 +50,3 @@
 		onclose={() => (active = false)}
 	/>
 {/if}
-
-<style>
-	:global(.ren-notification.ren-status--leaving) {
-		translate: 0 var(--ren-space-sm);
-	}
-
-	@starting-style {
-		:global(.ren-notification) {
-			opacity: 0;
-			translate: 0 var(--ren-space-sm);
-		}
-	}
-</style>

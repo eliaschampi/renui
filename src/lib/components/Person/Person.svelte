@@ -9,6 +9,7 @@
 	import { useRenLocale } from '../../i18n';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import type { PersonProps } from './types';
+	import './Person.css';
 
 	const {
 		name = '',
@@ -44,44 +45,3 @@
 		</span>
 	{/if}
 </div>
-
-<style>
-	.ren-person {
-		--ren-identity-corner: var(--ren-radius-sm);
-		position: relative;
-		align-items: center;
-	}
-
-	/* No room inside for the ring: it goes around the picture and the name. */
-	.ren-person a {
-		--ren-focus-outline-offset: var(--ren-border-width-thick);
-	}
-
-	/* One line each: a person is found by the start of their name. */
-	.ren-person :is(.ren-identity__name, .ren-identity__detail) {
-		min-inline-size: 0;
-		overflow-x: clip;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	/* A column of names stays calm. */
-	.ren-person:global(.ren-identity--sm) .ren-identity__name {
-		font-weight: var(--ren-font-weight-medium);
-	}
-
-	/* A table squeezes what can be cut: leave a name to read and let it scroll. */
-	:global(td) > .ren-person {
-		min-inline-size: var(--ren-min-width-md);
-	}
-
-	.ren-person:has(> .ren-identity__text > a:hover) .ren-identity__name {
-		text-decoration: underline;
-		text-underline-offset: var(--ren-space-3xs);
-	}
-
-	.ren-person__trailing {
-		position: relative;
-		align-self: center;
-	}
-</style>

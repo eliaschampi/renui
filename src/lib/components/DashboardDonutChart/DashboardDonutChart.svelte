@@ -18,6 +18,7 @@
 	import ChartTooltip from '../DashboardChart/ChartTooltip.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { DashboardDonutChartProps } from './types';
+	import './DashboardDonutChart.css';
 
 	const {
 		data,
@@ -237,7 +238,7 @@
 						style:background={item.fill}
 						aria-hidden="true"
 					></span>
-					<span class="ren-donut-chart__legend-label">{item.label}</span>
+					<span>{item.label}</span>
 					<span class="ren-donut-chart__legend-value"
 						>{item.formattedValue}</span
 					>
@@ -247,122 +248,3 @@
 		</ul>
 	{/if}
 </div>
-
-<style>
-	.ren-donut-chart {
-		flex: 1;
-		inline-size: 100%;
-		min-inline-size: 0;
-		display: flex;
-		flex-wrap: wrap;
-		align-content: center;
-		align-items: center;
-		justify-content: center;
-		gap: var(--ren-space-sm) var(--ren-space-lg);
-	}
-
-	.ren-donut-chart__plot {
-		flex: 0 1 auto;
-		inline-size: min(100%, var(--ren-donut-height));
-		block-size: var(--ren-donut-height);
-		display: flex;
-		align-items: center;
-	}
-
-	.ren-donut-chart__plot:only-child {
-		inline-size: 100%;
-	}
-
-	.ren-donut-chart__ring {
-		inline-size: 100%;
-		aspect-ratio: 1;
-		position: relative;
-	}
-
-	.ren-chart-empty {
-		inline-size: 100%;
-	}
-
-	.ren-donut-chart__slice {
-		transition: opacity var(--ren-duration-base) var(--ren-easing-default);
-	}
-
-	.ren-donut-chart__slice--muted {
-		opacity: var(--ren-opacity-muted);
-	}
-
-	.ren-donut-chart__center {
-		position: absolute;
-		inset: 0;
-		margin: auto;
-		inline-size: var(--ren-donut-center-size);
-		block-size: var(--ren-donut-center-size);
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		text-align: center;
-		overflow: hidden;
-	}
-
-	.ren-donut-chart__center-label,
-	.ren-donut-chart__center-value {
-		overflow-x: clip;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.ren-donut-chart__center-label {
-		color: var(--ren-color-text-muted);
-		font-size: var(--ren-font-size-sm);
-		line-height: var(--ren-line-height-snug);
-	}
-
-	.ren-donut-chart__center-value {
-		color: var(--ren-color-text);
-		font-size: var(--ren-font-size-2xl);
-		font-weight: var(--ren-font-weight-semibold);
-		line-height: var(--ren-line-height-tight);
-	}
-
-	/* Names, values and shares each in their column: they compare without rules. */
-	.ren-donut-chart__legend {
-		flex: 1 1 var(--ren-dashboard-card-grid-min);
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto auto;
-		column-gap: var(--ren-space-xs);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		min-inline-size: 0;
-	}
-
-	.ren-donut-chart__legend-item {
-		grid-column: 1 / -1;
-		display: grid;
-		grid-template-columns: subgrid;
-		align-items: center;
-		padding: var(--ren-space-xs);
-		border-radius: var(--ren-radius-sm);
-		overflow-wrap: anywhere;
-		font-size: var(--ren-font-size-sm);
-		line-height: var(--ren-line-height-tight);
-	}
-
-	.ren-donut-chart__legend-item--active {
-		background: var(--ren-color-hover);
-	}
-
-	.ren-donut-chart__legend-value,
-	.ren-donut-chart__legend-share {
-		text-align: end;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.ren-donut-chart__legend-value {
-		font-weight: var(--ren-font-weight-medium);
-	}
-
-	.ren-donut-chart__legend-share {
-		color: var(--ren-color-text-muted);
-	}
-</style>

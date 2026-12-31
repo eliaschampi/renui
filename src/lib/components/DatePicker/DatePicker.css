@@ -1,0 +1,14 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	/* A month is one piece: it flips rather than scrolls. */
+	.ren-date-picker__surface {
+		--ren-floating-pad: var(--ren-space-sm);
+		max-block-size: none;
+	}
+
+	/* As a sheet, its title starts where the name of the month does. */
+	.ren-date-picker__surface::before {
+		padding-inline: calc(var(--ren-space-xs) + var(--ren-floating-pad));
+	}
+}

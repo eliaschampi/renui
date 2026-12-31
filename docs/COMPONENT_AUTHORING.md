@@ -22,7 +22,8 @@ Then, for authoring specifically:
 
 ```txt
 src/lib/components/MyComponent/
-  MyComponent.svelte   # implementation + scoped styles
+  MyComponent.svelte   # implementation
+  MyComponent.css      # its styles, plain CSS
   types.ts             # public props & related types
   index.ts             # re-exports
 ```
@@ -117,14 +118,20 @@ Use size aliases from `config.ts` intentionally:
 	<button type="button" aria-label={i18n.t.close}><X class="ren-icon" /></button
 	>
 </div>
+```
 
-<style>
+### `.css` template
+
+```css
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
 	.ren-my-component {
 		/* tokens only; the accent arrives through --ren-control-accent */
 		border-radius: var(--ren-radius-control);
 		transition: var(--ren-transition-control);
 	}
-</style>
+}
 ```
 
 ### Rules of thumb
@@ -133,7 +140,7 @@ Use size aliases from `config.ts` intentionally:
 | -------------------------------------------------------------- | ------------------------------------------- |
 | `$props()`, `$state`, `$derived`, `$bindable`                  | Svelte 4 `export let` / stores for new code |
 | Relative imports (`../Icon/Icon.svelte`, `../../utils/roving`) | `$lib`, `$app`                              |
-| BEM `ren-*` classes                                            | Global unscoped class soup                  |
+| BEM `ren-*` classes, each of its own component                 | `<style>`, `:global()`, bare elements       |
 | `class: className` rename                                      | Clash with JS reserved `class`              |
 | Snippets for slots                                             | Legacy `$$slots`                            |
 | `class={[...]}` arrays/objects                                 | `.filter(Boolean).join(' ')` builders       |
@@ -257,7 +264,13 @@ transition:
 
 ### Where CSS lives
 
-A component's required CSS lives in its scoped `<style>`, in `base.css` (recipes every page needs) or in a stylesheet the `.svelte` component imports itself (`Field/field.css`, `styles/identity.css`, `styles/row.css`, `styles/floating.css`…, layer `ren.components`). Never import CSS from an `index.ts` barrel: with `sideEffects: ["**/*.css"]`, bundlers skip re-export-only modules and their CSS. Never depend on `layout.css` or `utilities.css`: pages may not load them.
+The CSS of RenUI is plain CSS. It works with the HTML of any framework, or of none, and no compiler guards its selectors, so these rules do. `tests/css.test.ts` and `tests/browser` hold them:
+
+- **One sheet per component**: `Name.css` beside `Name.svelte`, the only file that imports it, after its other imports. What a few components share is a recipe of `styles/`, imported by each of them; what every page needs is in `base.css`.
+- **Layers.** A sheet starts with the line that orders the six layers, since any of them may load first. Its rules go in `ren.components`, those of a recipe in `ren.recipes`.
+- **Names.** Every rule starts from a class of its own block: `ren-name`, `ren-name__part`, `ren-name--state`. A part that has a style has a class. A bare element is reached only as a direct child (`.ren-name__row > td`), never anywhere below: what the app puts inside is not yours. When a rule must go that deep, it weighs nothing, so whatever is there has the last word: `:where(.ren-name) :where(a)`.
+- **No ties.** Two sheets never decide the same property of the same element with the same weight, because then the one that loads last wins, and that changes with the bundle. To change a component you hold, set a custom property it reads. When there is none, add weight on purpose: `.ren-name > .ren-button`.
+- Never import CSS from an `index.ts` barrel: with `sideEffects: ["**/*.css"]`, bundlers skip re-export-only modules and their CSS. Never depend on `layout.css` or `utilities.css`: pages may not load them.
 
 ### Responsive
 
@@ -364,7 +377,7 @@ Surface roles: [GUIDE §6](./GUIDE.md#6-design-language).
 
 For every touched component:
 
-- [ ] `Component.svelte` + `types.ts` + `index.ts`
+- [ ] `Component.svelte` + `Component.css` + `types.ts` + `index.ts`
 - [ ] `types.ts` complete and exported; root `src/lib/index.ts` updated if public
 - [ ] Props (`color` / `size` / `variant` / state booleans) match peers
 - [ ] No domain words in prop unions, classes, or defaults

@@ -24,19 +24,19 @@ Documentation explains intent; exports, TypeScript contracts, component source, 
 8. Reusable non-primitives → future `src/lib/patterns/`; not `src/lib/components/`. There is no stylesheet of patterns: what apps repeat becomes a component, the rest stays theirs.
 9. Weight is a feature: fixed icons deep-import `@lucide/svelte/icons/<name>` (never string names inside the library), and the marks of RenUI's own controls are paths in `Icon/Glyph.svelte`; `bun run package && bun run size` before merging.
 10. User-visible and `aria-*` defaults come from `src/lib/i18n` (`import * as en` + module `COPY`, `useRenLocale`); keep `en.ts`, `es.ts` and `types.ts` in parity.
-11. A component's CSS lives in its scoped `<style>`, in `base.css` recipes, or in a stylesheet the `.svelte` component imports itself (layer `ren.components`) — never from an `index.ts` barrel, which bundlers drop with its CSS; never depend on `utilities.css`.
+11. A component's CSS is plain CSS in `Name.css`, beside the `Name.svelte` that imports it (layer `ren.components`), plus `base.css` and the shared recipes of `styles/` (layer `ren.recipes`). No `<style>`, no `:global()`, and no import from an `index.ts` barrel, which bundlers drop with its CSS. Every rule starts from a class of its own component, and no two sheets may tie: their order must not matter. Never depend on `utilities.css`. Rules: [Component authoring §5](./docs/COMPONENT_AUTHORING.md#where-css-lives).
 12. The platform before JavaScript: what CSS or HTML does within [Baseline 2026](./README.md#browser-support) gets no script, no polyfill and no fallback.
 
 ## Library Layers
 
-| Path                                                                                                       | Role                                                                                                                                 |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/lib/components`                                                                                       | Public Svelte surface; new entries must be primitive and reusable                                                                    |
-| `src/lib/styles/tokens.base.css`                                                                           | Default token contract and product identity (lavender primary, graphite secondary, canvas and ink of the brand; curated OKLCH seeds) |
-| `src/lib/styles/base.css`                                                                                  | Reset, focus and control contracts, recipes every page needs (spinner, icon, sr-only); `core.css` = base + layout + utilities        |
-| `src/lib/styles/{charts,choice,disclosure,drawer,fade,floating,identity,option,row,skeleton,switcher}.css` | Recipes a few components share; imported by those components, layer `ren.components`                                                 |
-| `src/lib/i18n`                                                                                             | Built-in copy (English default, Spanish) and locale/currency/time-zone context                                                       |
-| `src/lib/utils`                                                                                            | Internal primitives shared by components                                                                                             |
+| Path                                                                                                             | Role                                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/lib/components`                                                                                             | Public Svelte surface; new entries must be primitive and reusable                                                                    |
+| `src/lib/styles/tokens.base.css`                                                                                 | Default token contract and product identity (lavender primary, graphite secondary, canvas and ink of the brand; curated OKLCH seeds) |
+| `src/lib/styles/base.css`                                                                                        | Reset, focus and control contracts, recipes every page needs (spinner, icon, sr-only); `core.css` = base + layout + utilities        |
+| `src/lib/styles/{charts,choice,disclosure,drawer,fade,field,floating,identity,option,row,skeleton,switcher}.css` | Recipes a few components share; imported by those components, layer `ren.recipes`                                                    |
+| `src/lib/i18n`                                                                                                   | Built-in copy (English default, Spanish) and locale/currency/time-zone context                                                       |
+| `src/lib/utils`                                                                                                  | Internal primitives shared by components                                                                                             |
 
 Entry points, ownership, principles: [Guide §7](./docs/GUIDE.md#7-library-design).
 

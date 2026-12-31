@@ -2,6 +2,57 @@
 
 Changes for applications upgrading RenUI, including the package rename from Lumi UI 1.x.
 
+## 4.x → 5.0.0
+
+The CSS of RenUI leaves Svelte. Each component has a plain stylesheet, written with classes of its own and inside a cascade layer, so it draws any HTML that wears them. **No prop, event, export, token or entry point changes.** It is a major release because it changes who wins between your CSS and ours.
+
+### Update to 5.0
+
+1. Save screenshots with the data, the permissions and the theme that you will compare with.
+2. Set `"@renui/svelte": "^5.0.0"` and install. Nothing in your components changes.
+3. Search the CSS of the app for `.ren-` and for rules on bare elements (`button`, `h2`, `table`), with the next two sections at hand.
+
+### Who wins now
+
+|                                               | 4.0                                                    | 5.0                                             |
+| --------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
+| Your CSS against the rules of a component     | The heavier selector, and the hash of Svelte added two | **Yours**, always, unless you put it in a layer |
+| A utility or layout class against a component | The component: the class did nothing                   | **The class**                                   |
+| Two components that change each other         | The heavier selector or, in a tie, the last one loaded | One of them, whatever loads first: no ties      |
+
+- A global rule of yours on a bare element, such as `a { color: inherit }`, reaches the components now, also inside `:where()`. Put your defaults in the layer of ours, below every component: `@layer ren.base { .shop a { color: inherit } }`.
+- A class such as `ren-justify--start` on a `Button` starts to work. Look at the ones you had forgotten.
+- An `!important` that was there to beat a component can go.
+
+### What looks different
+
+Every view was compared with 4.0, style by style. These defects of 4.0 are gone, and nothing else moved:
+
+- A `Table` that a page puts in a cell of another one keeps its own look.
+- A chosen row of a `Table` keeps its color on a stripe and under the pointer.
+- A `Button` that is a link keeps its own ink in a filled `Message`.
+- A `Collapse` inside one of `size="lg"` keeps its own size.
+- A `FileUpload` inside a `Card` that is a link takes files on all of its area.
+- In forced colors a `Checkbox` draws one tick, not two.
+- The name of a field reads 4.5:1 or more with any brand. A red one left it at 4.4:1.
+
+### Class names
+
+A part that borrowed the name of another component, or the tag of its element, has a class of its own now. They are not a contract, but a selector of yours may name one:
+
+| 4.0                                                                        | 5.0                                                                |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `.ren-workspace__panel` and its `--start`, `--end`, `--bottom`, `--open`   | `.ren-workspace-panel` and the same modifiers                      |
+| `.ren-workspace__pane`, `__head`, `__title`, `__body`, `__grip`, `__close` | `.ren-workspace-panel__pane`, and the same for the others          |
+| `.ren-table--stripe`, `--hover`, `--clickable`                             | `.ren-table__grid--stripe`, `--hover`, `--clickable`, on `<table>` |
+| `.ren-table--layout-fixed`                                                 | `.ren-table__grid--fixed`, on `<table>`                            |
+| `.ren-card__above`, `.ren-message__time`, `.ren-donut-chart__legend-label` | Nothing: no rule used them                                         |
+| `.ren-radio-option-list--gap-2xs`                                          | Nothing                                                            |
+
+### New
+
+- `@renui/svelte/styles/all.css`: every stylesheet in one file, for a page [without Svelte](./GUIDE.md#without-svelte).
+
 ## 3.x → 4.0.0
 
 A new look under the same names: glass and light. **No prop, event, export or entry point goes away**, so most apps change the version and read their pages. It is a major release because every screen looks different and some CSS hooks are gone.

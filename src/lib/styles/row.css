@@ -8,9 +8,9 @@
 
    The mark is an avatar or an icon, which gets a bead as wide as a small avatar:
    names start on one line whatever comes before them. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
 
-@layer ren.components {
+@layer ren.recipes {
 	.ren-row {
 		--ren-row-mark: var(--ren-space-xl);
 		position: relative;

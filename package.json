@@ -44,7 +44,7 @@
 	},
 	"scripts": {
 		"build": "bun run package",
-		"package": "svelte-package --input src/lib --output dist --tsconfig ./tsconfig.json",
+		"package": "svelte-package --input src/lib --output dist --tsconfig ./tsconfig.json && bun scripts/all-css.mjs",
 		"check": "svelte-check --tsconfig ./tsconfig.json",
 		"lint": "oxlint src && prettier --check .",
 		"lint:fix": "oxlint --fix src",

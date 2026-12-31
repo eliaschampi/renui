@@ -1,0 +1,43 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-person {
+		--ren-identity-corner: var(--ren-radius-sm);
+		position: relative;
+		align-items: center;
+	}
+
+	/* No room inside for the ring: it goes around the picture and the name. */
+	.ren-person > .ren-identity__text > .ren-identity__link {
+		--ren-focus-outline-offset: var(--ren-border-width-thick);
+
+		&:hover {
+			text-decoration: underline;
+			text-underline-offset: var(--ren-space-3xs);
+		}
+	}
+
+	/* One line each: a person is found by the start of their name. */
+	.ren-person > .ren-identity__text > .ren-identity__name,
+	.ren-person > .ren-identity__text > .ren-identity__detail {
+		min-inline-size: 0;
+		overflow-x: clip;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* A column of names stays calm. */
+	.ren-person.ren-identity--sm > .ren-identity__text > .ren-identity__name {
+		font-weight: var(--ren-font-weight-medium);
+	}
+
+	/* A table squeezes what can be cut: leave a name to read and let it scroll. */
+	td > .ren-person {
+		min-inline-size: var(--ren-min-width-md);
+	}
+
+	.ren-person__trailing {
+		position: relative;
+		align-self: center;
+	}
+}

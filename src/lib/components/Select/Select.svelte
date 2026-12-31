@@ -72,6 +72,7 @@
 	import { formProxy } from '../Field/FormProxy.svelte';
 	import Glyph, { CHECK, CHEVRON_DOWN, CROSS } from '../Icon/Glyph.svelte';
 	import type { SelectProps } from './types';
+	import './Select.css';
 
 	let {
 		id: idProp,
@@ -327,7 +328,7 @@
 	class={className}
 >
 	{#snippet children(field, title)}
-		<div class="ren-field__control ren-anchor">
+		<div class="ren-field__control ren-select ren-anchor">
 			{@render formProxy(name, formValue, required, disabled, input)}
 			{@render title()}
 
@@ -430,65 +431,3 @@
 		</div>
 	{/snippet}
 </Field>
-
-<style>
-	.ren-field__control {
-		cursor: pointer;
-	}
-
-	.ren-select__arrow :global(.ren-icon) {
-		transition: transform var(--ren-duration-fast) var(--ren-easing-default);
-	}
-
-	[aria-expanded='true'] ~ .ren-select__arrow :global(.ren-icon) {
-		transform: rotate(180deg);
-	}
-
-	.ren-select__spinner {
-		--ren-spinner-size: var(--ren-icon-size);
-		grid-area: 1 / 4 / 3;
-		align-self: center;
-		margin-inline-end: var(--ren-field-pad-x);
-	}
-
-	.ren-select__listbox:not(:empty) {
-		min-inline-size: anchor-size(inline, 0px);
-	}
-
-	/* People read what they type, so on a phone this list stays by its field and
-	   ends where the keyboard starts. */
-	@media (pointer: coarse) and (max-width: 40rem) {
-		.ren-field__control:has([aria-expanded='true']) {
-			pointer-events: auto;
-		}
-
-		.ren-select__listbox--typed {
-			inset: 0 0 var(--ren-keyboard, 0px);
-			max-block-size: var(--ren-max-width-sm);
-			margin: var(--ren-floating-gap) 0 var(--ren-floating-edge);
-			translate: none;
-			position-anchor: --ren-anchor;
-			position-area: block-end span-inline-end;
-			position-try-fallbacks: --ren-fit, --ren-select-above;
-		}
-
-		.ren-select__listbox--typed::before,
-		.ren-select__listbox--typed::backdrop {
-			display: none;
-		}
-	}
-
-	@position-try --ren-select-above {
-		inset: 0;
-		max-block-size: calc(100% - 0.75rem);
-		position-area: block-start span-inline-end;
-	}
-
-	.ren-select__empty {
-		padding: var(--ren-space-lg) var(--ren-space-md);
-		font-size: var(--ren-font-size-sm);
-		line-height: var(--ren-line-height-snug);
-		text-align: center;
-		color: var(--ren-color-text-muted);
-	}
-</style>

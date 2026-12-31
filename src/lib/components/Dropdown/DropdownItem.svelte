@@ -4,6 +4,7 @@
 	import Icon from '../Icon/Icon.svelte';
 	import { useMenuClose } from './MenuSurface.svelte';
 	import type { DropdownItemProps } from './types';
+	import './DropdownItem.css';
 
 	const {
 		children,
@@ -54,22 +55,3 @@
 	>
 	{#if selected}<Glyph d={CHECK} />{/if}
 </svelte:element>
-
-<style>
-	/* Room for a badge or a shortcut at the end of the row. */
-	.ren-dropdown-item {
-		display: flex;
-		align-items: center;
-		gap: var(--ren-space-lg);
-	}
-
-	/* A detail goes under the name, over the whole width. */
-	.ren-dropdown-item:has(> :global(small)) {
-		flex-wrap: wrap;
-		row-gap: 0;
-	}
-
-	.ren-dropdown-item > :global(small) {
-		flex-basis: 100%;
-	}
-</style>

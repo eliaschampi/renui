@@ -1,0 +1,20 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	/* Room for a badge or a shortcut at the end of the row. */
+	.ren-dropdown-item {
+		display: flex;
+		align-items: center;
+		gap: var(--ren-space-lg);
+	}
+
+	/* A detail goes under the name, over the whole width. */
+	.ren-dropdown-item:has(> small) {
+		flex-wrap: wrap;
+		row-gap: 0;
+	}
+
+	.ren-dropdown-item > small {
+		flex-basis: 100%;
+	}
+}

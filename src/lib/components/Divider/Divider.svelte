@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { DividerProps } from './types';
+	import './Divider.css';
 
 	const {
 		orientation = 'horizontal',
@@ -46,53 +47,3 @@
 		aria-orientation={vertical}
 	/>
 {/if}
-
-<style>
-	.ren-divider {
-		--ren-divider-line: var(--ren-border-width-thin)
-			var(--ren-divider-style, solid) var(--ren-color-border);
-		flex-shrink: 0;
-		margin-block: var(--ren-divider-space, var(--ren-space-md));
-		border: 0;
-		border-block-start: var(--ren-divider-line);
-		color: var(--ren-color-text-muted);
-	}
-
-	.ren-divider--dashed {
-		--ren-divider-style: dashed;
-	}
-
-	.ren-divider--vertical {
-		align-self: stretch;
-		margin-block: 0;
-		margin-inline: var(--ren-divider-space, var(--ren-space-md));
-		border-block-start: 0;
-		border-inline-start: var(--ren-divider-line);
-	}
-
-	/* Labeled: the line is drawn by the pseudo-elements around the label. */
-	.ren-divider--labeled {
-		display: flex;
-		align-items: center;
-		gap: var(--ren-space-sm);
-		border: 0;
-	}
-
-	.ren-divider--labeled::before,
-	.ren-divider--labeled::after {
-		content: '';
-		flex: 1;
-		border-block-start: var(--ren-divider-line);
-	}
-
-	.ren-divider--start::before,
-	.ren-divider--end::after {
-		display: none;
-	}
-
-	.ren-divider__label {
-		font-size: var(--ren-font-size-sm);
-		line-height: var(--ren-line-height-tight);
-		white-space: nowrap;
-	}
-</style>

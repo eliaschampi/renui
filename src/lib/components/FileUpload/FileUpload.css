@@ -1,0 +1,159 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	/* One well invites, takes the drop anywhere and holds what was chosen. */
+	.ren-file-upload {
+		position: relative;
+		display: grid;
+		gap: var(--ren-space-sm);
+		inline-size: 100%;
+		padding: var(--ren-space-sm);
+		background: var(--ren-color-surface-inset);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
+		border-radius: var(--ren-radius-panel);
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
+		transition: var(--ren-transition-control);
+	}
+
+	.ren-file-upload:hover {
+		background: var(--ren-color-background-secondary);
+	}
+
+	.ren-file-upload:has(.ren-file-upload__input:focus-visible) {
+		outline: var(--ren-focus-outline);
+		outline-offset: var(--ren-focus-outline-offset);
+	}
+
+	.ren-file-upload.ren-file-upload--dragging {
+		background: var(--ren-tone-soft);
+		color: var(--ren-tone-ink);
+	}
+
+	/* The well stays where it is; what it holds fades. */
+	.ren-file-upload--disabled {
+		pointer-events: none;
+
+		.ren-file-upload__list,
+		.ren-file-upload__invite {
+			opacity: var(--ren-opacity-disabled);
+		}
+	}
+
+	.ren-file-upload__list {
+		display: grid;
+		gap: var(--ren-space-sm);
+		list-style: none;
+	}
+
+	.ren-file-upload__file {
+		--ren-identity-detail: var(--ren-font-size-xs);
+		align-items: center;
+	}
+
+	/* A picture, a type or the way in: a key inside the well. */
+	.ren-file-upload__tile {
+		position: relative;
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: var(--ren-space-3xl);
+		aspect-ratio: 1;
+		overflow: hidden;
+		background: var(--ren-color-lit);
+		border-radius: var(--ren-radius-tile);
+		box-shadow: var(--ren-shadow-sm);
+		color: var(--ren-tone-ink);
+		font-size: var(--ren-font-size-xs);
+		font-weight: var(--ren-font-weight-semibold);
+		text-transform: uppercase;
+	}
+
+	.ren-file-upload__tile > img {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	.ren-file-upload__file .ren-identity__name {
+		font-weight: var(--ren-font-weight-medium);
+	}
+
+	.ren-file-upload__file .ren-identity__detail {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		column-gap: var(--ren-space-sm);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ren-file-upload__file.ren-tone--danger .ren-identity__detail {
+		color: var(--ren-control-accent);
+	}
+
+	/* Above the input. A mark stands where the button of another row does. */
+	.ren-file-upload__file .ren-identity__end {
+		position: relative;
+		z-index: 1;
+		justify-content: center;
+		min-inline-size: var(--ren-control-height-sm);
+
+		> :is(.ren-spinner, .ren-icon) {
+			color: var(--ren-control-accent);
+		}
+	}
+
+	.ren-file-upload__invite {
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: var(--ren-space-2xs);
+		min-block-size: calc(var(--ren-space-4xl) * 2.5);
+		text-align: center;
+	}
+
+	.ren-file-upload__title {
+		margin-block-start: var(--ren-space-xs);
+		color: var(--ren-color-text);
+		font-size: var(--ren-font-size-base);
+		font-weight: var(--ren-font-weight-semibold);
+	}
+
+	/* The last row: its tile and its words line up with those of the files. */
+	.ren-file-upload__invite--more {
+		grid-auto-flow: column;
+		justify-content: start;
+		align-items: center;
+		gap: var(--ren-space-sm);
+		min-block-size: 0;
+		font-weight: var(--ren-font-weight-medium);
+		text-align: start;
+	}
+
+	/* Nothing to say, only the input to hold: it takes no row. */
+	.ren-file-upload__invite--swap {
+		display: contents;
+	}
+
+	.ren-file-upload__input {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	/* The whole input opens the picker, not only its own button. */
+	.ren-file-upload__input::file-selector-button {
+		inline-size: 100%;
+		block-size: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		cursor: pointer;
+	}
+}

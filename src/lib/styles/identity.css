@@ -4,9 +4,9 @@
 
    .ren-identity (+ --{size}) > mark, __text (__name, __detail), __end
    A mark is an icon tile, an avatar or a bare glyph (__glyph). */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
 
-@layer ren.components {
+@layer ren.recipes {
 	.ren-identity {
 		--ren-identity-name: var(--ren-font-size-base);
 		--ren-identity-detail: var(--ren-font-size-sm);

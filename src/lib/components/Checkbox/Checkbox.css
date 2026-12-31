@@ -1,0 +1,47 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-checkbox {
+		--ren-choice-size: calc(var(--ren-icon-sm) + var(--ren-space-2xs));
+	}
+
+	.ren-checkbox.ren-choice--sm {
+		--ren-choice-size: var(--ren-icon-sm);
+	}
+
+	.ren-checkbox > .ren-choice__mark {
+		inline-size: var(--ren-choice-size);
+		border-radius: var(--ren-radius-xs);
+	}
+
+	.ren-checkbox > .ren-choice__mark:is(:checked, :indeterminate) {
+		background: var(--ren-control-solid);
+		border-color: var(--ren-control-solid);
+	}
+
+	/* Six points: at rest they wait where the pen starts, checked they draw the
+	   tick, indeterminate they lie flat. The browser moves them in between. */
+	.ren-checkbox > .ren-choice__mark::before {
+		content: '';
+		display: block;
+		block-size: 100%;
+		background: var(--ren-control-foreground);
+		clip-path: polygon(17% 57%, 17% 57%, 17% 57%, 26% 48%, 26% 48%, 26% 48%);
+		transition: clip-path var(--ren-duration-base) var(--ren-easing-default);
+	}
+
+	.ren-checkbox > .ren-choice__mark:checked::before {
+		clip-path: polygon(17% 57%, 41% 81%, 83% 34%, 74% 25%, 40% 63%, 26% 48%);
+	}
+
+	.ren-checkbox > .ren-choice__mark:indeterminate::before {
+		clip-path: polygon(22% 57%, 50% 57%, 78% 57%, 78% 43%, 50% 43%, 22% 43%);
+	}
+
+	/* The system draws its own. */
+	@media (forced-colors: active) {
+		.ren-checkbox > .ren-choice__mark::before {
+			display: none;
+		}
+	}
+}

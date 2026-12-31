@@ -9,6 +9,7 @@
 	import { getInitials } from '../../utils/initials';
 	import { AVATAR_SIZES } from './size';
 	import type { AvatarProps } from './types';
+	import './Avatar.css';
 
 	const {
 		name = '',
@@ -41,6 +42,7 @@
 >
 	{#if src && src !== failedSrc}
 		<img
+			class="ren-avatar__picture"
 			{src}
 			alt=""
 			loading="lazy"
@@ -53,29 +55,3 @@
 		{initials}
 	{/if}
 </span>
-
-<style>
-	.ren-avatar {
-		display: inline-grid;
-		place-items: center;
-		flex-shrink: 0;
-		inline-size: var(--ren-avatar-size);
-		block-size: var(--ren-avatar-size);
-		overflow: hidden;
-		border-radius: var(--ren-radius-full);
-		background: var(--ren-tone-strong);
-		color: var(--ren-tone-ink);
-		/* Initials scale with the diameter, so every size keeps one proportion. */
-		font-size: round(var(--ren-avatar-size) * 0.375, 1px);
-		font-weight: var(--ren-font-weight-semibold);
-		line-height: var(--ren-line-height-none);
-		white-space: nowrap;
-		user-select: none;
-	}
-
-	img {
-		inline-size: 100%;
-		block-size: 100%;
-		object-fit: cover;
-	}
-</style>

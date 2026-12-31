@@ -5,17 +5,24 @@
 //   BROWSER=/path bun run test:browser   that one
 //   bun run test:browser -- menu     only checks whose name contains "menu"
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { createServer } from 'vite';
+import { allCss } from '../../scripts/all-css.mjs';
 import { launch, visit, wait } from './chromium.mjs';
 
 const only = process.argv.slice(2).filter((arg) => arg !== '--')[0] ?? '';
 const work = mkdtempSync(join(tmpdir(), 'ren-browser-'));
 
+/** Every view App.svelte has. */
+const VIEWS = new Set(
+	readFileSync(new URL('App.svelte', import.meta.url), 'utf8').match(
+		/(?<=view === ')\w+/g
+	)
+);
 const MENU = '[role="menu"]:popover-open';
 const LIST = '[role="listbox"]:popover-open';
 const near = (actual, expected, what) =>
@@ -843,14 +850,69 @@ for (const view of ['grid', 'shell', 'wells'])
 		}
 	);
 
+for (const view of VIEWS)
+	check(
+		`stylesheets may arrive in any order: ${view}`,
+		view,
+		{ width: 1280, height: 1300 },
+		async (page) => {
+			// With a menu, a list or a dialog open, where the view has one.
+			const opener = '#open, [data-menu], [role="combobox"], [data-toast]';
+			if (await page.run((at) => !!document.querySelector(at), opener))
+				await page.click(opener);
+			const { read, changed } = await page.run(redraw);
+			assert.ok(read > 1000, `only ${read} values`);
+			assert.deepEqual(changed, []);
+		}
+	);
+
+// Not `live`: the picture there never comes, and only a script can say so.
+for (const view of VIEWS.difference(new Set(['live'])))
+	check(
+		`HTML and one stylesheet draw it, without Svelte: ${view}`,
+		view,
+		{ width: 1280, height: 1300 },
+		async (page) => {
+			const { render } = await server.ssrLoadModule('svelte/server');
+			const { default: App } = await server.ssrLoadModule('/App.svelte');
+			const { body } = render(App, { props: { view } });
+			const css = allCss(
+				fileURLToPath(new URL('../../src/lib', import.meta.url))
+			);
+			// What a script did since: the toaster opened and the workspace moves.
+			await page.run(() => {
+				document.querySelector('.ren-toaster')?.hidePopover();
+				document
+					.querySelector('.ren-workspace--live')
+					?.classList.remove('ren-workspace--live');
+			});
+			const { read, count, changed } = await page.run(redraw, body, css);
+			assert.ok(read > 1000, `only ${read} values`);
+			assert.deepEqual([count, ...changed], [0]);
+		}
+	);
+
 check('card is pressed anywhere but on its actions', 'cards', async (page) => {
 	const card = await page.box('.ren-card');
 	await page.click([card.right - 8, card.bottom - 8]);
 	await page.said('card');
 	await page.click('#inner');
 	await page.said('inner');
+	await page.click('#beside');
+	await page.said('card');
+	await page.click('#deep');
+	await page.said('deep');
+	await page.click('#inner');
 	await page.press('Tab', { shift: true });
 	await page.focused('.ren-card a');
+});
+
+check('link of a filled message takes its ink', 'cards', async (page) => {
+	const ink = (at) =>
+		page.run((x) => getComputedStyle(document.querySelector(x)).color, at);
+	const bubble = await ink('.ren-message__bubble');
+	assert.equal(await ink('#link'), bubble);
+	assert.notEqual(await ink('.ren-message__bubble .ren-button'), bubble);
 });
 
 check('every tab stop shows where the keyboard is', 'grid', async (page) => {
@@ -1435,7 +1497,7 @@ check(
 	'workspace',
 	{ width: 1300 },
 	async (page) => {
-		const BODY = '#start .ren-workspace__body';
+		const BODY = '#start .ren-workspace-panel__body';
 		const holds = (behavior) =>
 			page.until(
 				(at, wanted) =>
@@ -1586,9 +1648,15 @@ check(
 /** In the page: every text on screen, with its ink; then the ink is gone. */
 function listTexts(theme, brand) {
 	const root = document.documentElement;
+	const ink =
+		document.querySelector('#ink') ??
+		document.head.appendChild(
+			Object.assign(document.createElement('style'), { id: 'ink' })
+		);
+	// Without transitions, so each color read is the one that stays.
+	ink.textContent = '* { transition: none !important }';
 	root.dataset.theme = theme;
 	root.style.setProperty('--ren-brand-primary', brand);
-	document.querySelector('#no-ink')?.remove();
 	const texts = [];
 	const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 	while (nodes.nextNode()) {
@@ -1607,12 +1675,58 @@ function listTexts(theme, brand) {
 			texts.push({ data, color, x, y, width, height });
 		}
 	}
-	const style = document.createElement('style');
-	style.id = 'no-ink';
-	style.textContent =
-		'* { color: transparent !important; transition: none !important }';
-	document.head.append(style);
+	ink.textContent += '* { color: transparent !important }';
 	return texts;
+}
+
+/**
+ * In the page: what looks different once its stylesheets swap places or, with
+ * `html` and `css`, once those are all it has.
+ */
+async function redraw(html, css) {
+	const still = document.createElement('style');
+	// Nothing on its way, and nothing left for later because it is out of view.
+	still.textContent =
+		'*, ::before, ::after, ::backdrop { transition: none !important; animation: none !important; content-visibility: visible !important }';
+	document.head.append(still);
+	const look = () =>
+		[...document.querySelectorAll('#app *')].flatMap((element) =>
+			['', '::before', '::after'].flatMap((pseudo) => {
+				const style = getComputedStyle(element, pseudo);
+				if (pseudo && style.content === 'none') return [];
+				// A custom property matters by what it paints.
+				return [...style]
+					.filter((property) => !property.startsWith('--'))
+					.map((property) => [
+						`${element.getAttribute('class') ?? element.tagName}${pseudo} ${property}`,
+						style.getPropertyValue(property)
+					]);
+			})
+		);
+	const before = look();
+	const sheets = [...document.head.querySelectorAll('style')];
+	if (html) {
+		for (const sheet of sheets) if (sheet !== still) sheet.remove();
+		still.before(
+			Object.assign(document.createElement('style'), { textContent: css })
+		);
+		document.querySelector('#app').innerHTML = html;
+		await Promise.allSettled(
+			Array.from(document.images, (image) => image.decode())
+		);
+	} else document.head.append(...sheets.reverse());
+	const after = look();
+	const changed = after.flatMap(([name, value], i) => {
+		const [was, old] = before[i] ?? [];
+		return name === was && value === old
+			? []
+			: [name === was ? `${name}: ${old} -> ${value}` : `${was} -> ${name}`];
+	});
+	return {
+		read: before.length,
+		count: after.length - before.length,
+		changed: changed.slice(0, 20)
+	};
 }
 
 /** In the page: those with less than 4.5:1 on any pixel behind them. */

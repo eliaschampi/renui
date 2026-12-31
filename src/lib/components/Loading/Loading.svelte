@@ -7,6 +7,7 @@
 <script lang="ts">
 	import { useRenLocale } from '../../i18n';
 	import type { LoadingProps } from './types';
+	import './Loading.css';
 
 	const {
 		size = 'md',
@@ -37,33 +38,3 @@
 		</span>
 	{/if}
 </div>
-
-<style>
-	.ren-loading {
-		--ren-spinner-size: var(--ren-space-xl);
-		display: inline-flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: var(--ren-space-sm);
-		color: var(--ren-control-accent);
-	}
-
-	.ren-loading__text {
-		font-size: var(--ren-font-size-sm);
-		font-weight: var(--ren-font-weight-medium);
-		color: var(--ren-color-text-muted);
-		text-align: center;
-		line-height: var(--ren-line-height-normal);
-	}
-
-	.ren-loading--sm {
-		--ren-spinner-size: var(--ren-space-lg);
-		gap: var(--ren-space-xs);
-	}
-
-	.ren-loading--lg {
-		--ren-spinner-size: var(--ren-space-3xl);
-		gap: var(--ren-space-md);
-	}
-</style>

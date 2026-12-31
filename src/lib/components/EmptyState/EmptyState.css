@@ -1,0 +1,61 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-empty-state {
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		gap: var(--ren-space-2xs);
+		padding: var(--ren-space-xl) var(--ren-space-md);
+		text-align: center;
+	}
+
+	/* A light that is off; a tone turns it on: the emptiness means something. */
+	.ren-empty-state__icon {
+		display: grid;
+		place-items: center;
+		inline-size: var(--ren-space-3xl);
+		aspect-ratio: 1;
+		margin-block-end: var(--ren-space-xs);
+		border-radius: var(--ren-radius-full);
+		background: var(--ren-color-hover);
+		color: var(--ren-color-text-muted);
+	}
+
+	.ren-empty-state__icon.ren-tone {
+		background: var(--ren-control-solid);
+		box-shadow: var(--ren-tone-glow);
+		color: var(--ren-control-foreground);
+	}
+
+	.ren-empty-state__image {
+		inline-size: calc(var(--ren-space-4xl) * 2);
+		max-inline-size: 100%;
+		block-size: auto;
+		margin-block-end: var(--ren-space-xs);
+		object-fit: contain;
+	}
+
+	.ren-empty-state__title {
+		font-size: var(--ren-font-size-base);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-snug);
+		text-wrap: balance;
+	}
+
+	.ren-empty-state__description {
+		max-inline-size: var(--ren-max-width-sm);
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-normal);
+		text-wrap: balance;
+	}
+
+	.ren-empty-state__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--ren-space-xs);
+		margin-block-start: var(--ren-space-sm);
+	}
+}

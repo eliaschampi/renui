@@ -1,0 +1,27 @@
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+
+@layer ren.components {
+	.ren-avatar {
+		display: inline-grid;
+		place-items: center;
+		flex-shrink: 0;
+		inline-size: var(--ren-avatar-size);
+		block-size: var(--ren-avatar-size);
+		overflow: hidden;
+		border-radius: var(--ren-radius-full);
+		background: var(--ren-tone-strong);
+		color: var(--ren-tone-ink);
+		/* Initials scale with the diameter, so every size keeps one proportion. */
+		font-size: round(var(--ren-avatar-size) * 0.375, 1px);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-none);
+		white-space: nowrap;
+		user-select: none;
+	}
+
+	.ren-avatar__picture {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+}

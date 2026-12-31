@@ -1,8 +1,8 @@
 /* Shared chart plot + tooltip primitives. Imported by the Dashboard* chart
    components, so only pages that render a chart ship these rules. */
-@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
 
-@layer ren.components {
+@layer ren.recipes {
 	/* ========================================================================== */
 	/* READOUT                                                                    */
 	/* ========================================================================== */

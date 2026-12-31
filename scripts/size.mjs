@@ -1,8 +1,7 @@
 // Re-measures the Lightweight Contract in README.md and fails over budget:
 //   bun run package && bun run size
-// Each cap is 1% above its 4.0.0 measurement, room for the spread between Node
-// and zlib builds. A release raises one only for growth that README.md names.
-// Reference measurements use Node 22.23.3 (zlib 1.3.1).
+// Each cap is 1% above its 5.0.0 measurement with Bun 1.5.0, room for the spread
+// between zlib builds. A release raises one only for growth that README.md names.
 // Fully minified Vite production ES bundles (Rolldown + Lightning CSS) with
 // Svelte external; JavaScript and CSS gzip (level 9) separately, then sum.
 import {
@@ -23,29 +22,30 @@ const named = (...names) =>
 	`export { ${names.join(', ')} } from '@renui/svelte';`;
 
 const CSS = [
-	['Global CSS (`/styles`)', ['index.css'], 6_270],
-	['Lean CSS (`tokens.base` + `base`)', ['tokens.base.css', 'base.css'], 4_780]
+	['Global CSS (`/styles`)', ['index.css'], 6_235],
+	['Lean CSS (`tokens.base` + `base`)', ['tokens.base.css', 'base.css'], 4_750],
+	['Without Svelte (`/styles/all`)', ['all.css'], 24_610]
 ];
 
 const BUNDLES = [
-	['Button', named('Button'), 2_555],
-	['Divider', named('Divider'), 975],
-	['Tooltip', named('Tooltip'), 1_860],
-	['Dropdown', named('Dropdown', 'DropdownItem'), 4_845],
-	['Select', named('Select'), 7_475],
-	['Tabs', named('Tabs'), 3_785],
-	['SegmentedControl', named('SegmentedControl'), 3_125],
-	['ToggleGroup', named('ToggleGroup'), 3_255],
-	['Skeleton', named('Skeleton'), 995],
-	['Loading', named('Loading'), 1_080],
-	['Calendar', named('Calendar'), 5_035],
-	['DatePicker', named('DatePicker'), 9_470],
-	['TimePicker', named('TimePicker'), 8_345],
-	['Message', named('Message'), 1_525],
-	['MessageList', named('MessageList'), 2_475],
-	['App shell', named('AppShell', 'SidebarHeader', 'PageSidebar'), 11_925],
-	['Toolbar', named('Toolbar'), 2_070],
-	['Workspace', named('Workspace', 'WorkspacePanel', 'Toolbar'), 7_860],
+	['Button', named('Button'), 2_520],
+	['Divider', named('Divider'), 995],
+	['Tooltip', named('Tooltip'), 1_870],
+	['Dropdown', named('Dropdown', 'DropdownItem'), 4_780],
+	['Select', named('Select'), 7_380],
+	['Tabs', named('Tabs'), 3_750],
+	['SegmentedControl', named('SegmentedControl'), 3_145],
+	['ToggleGroup', named('ToggleGroup'), 3_270],
+	['Skeleton', named('Skeleton'), 970],
+	['Loading', named('Loading'), 1_100],
+	['Calendar', named('Calendar'), 4_985],
+	['DatePicker', named('DatePicker'), 9_335],
+	['TimePicker', named('TimePicker'), 8_250],
+	['Message', named('Message'), 1_520],
+	['MessageList', named('MessageList'), 2_490],
+	['App shell', named('AppShell', 'SidebarHeader', 'PageSidebar'), 11_590],
+	['Toolbar', named('Toolbar'), 2_035],
+	['Workspace', named('Workspace', 'WorkspacePanel', 'Toolbar'), 7_650],
 	[
 		'Form and table set',
 		named(
@@ -57,14 +57,14 @@ const BUNDLES = [
 			'Input',
 			'Table'
 		),
-		15_705
+		15_290
 	],
 	[
 		'Storefront set',
 		named('Button', 'Card', 'Image', 'Chip', 'Input', 'Icon', 'Divider'),
-		9_530
+		9_200
 	],
-	['All exports', `export * from '@renui/svelte';`, 81_645]
+	['All exports', `export * from '@renui/svelte';`, 78_575]
 ];
 
 const gzip = (path) => gzipSync(readFileSync(path), { level: 9 }).length;
