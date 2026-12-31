@@ -57,9 +57,12 @@ function childrenOf(nodes: Node[], { exact, svg, parent }: Place): Node[] {
 		if (node.type === 'Comment' || DECLARED.has(node.type)) continue;
 		const last = drawn.at(-1);
 		// What stood between two texts is gone, so they are one.
-		if (node.type === 'Text' && last?.type === 'Text')
-			drawn[drawn.length - 1] = { ...last, data: last.data + node.data };
-		else drawn.push(node);
+		if (node.type === 'Text' && last?.type === 'Text') {
+			const data = exact
+				? last.data + node.data
+				: `${last.data}${node.data}`.replace(/[ \t\r\n]+/g, ' ');
+			drawn[drawn.length - 1] = { ...last, data };
+		} else drawn.push(node);
 	}
 	if (exact) return drawn;
 	while (isBlank(drawn[0])) drawn.shift();
@@ -689,11 +692,10 @@ export class Template {
 				);
 			else {
 				let code = 'known' in value ? literal(value.known) : value.code;
-				if (switches.length) code = `[${code}, { ${switches.join(', ')} }]`;
-				parts.push({
-					is: 'html',
-					code: `$.classes(${code}${hash ? `, ${literal(hash)}` : ''})`
-				});
+				if (switches.length)
+					code = `[${code}, ${literal(hash)}, { ${switches.join(', ')} }]`;
+				else if (hash) code += `, ${literal(hash)}`;
+				parts.push({ is: 'html', code: `$.classes(${code})` });
 			}
 		}
 		if (style || styles) {

@@ -36,7 +36,11 @@ export function draw<P>(component: Draw<P>, props: P): Drawn {
 	context = chosen = undefined;
 	scripts = new Set();
 	const body = component(props);
-	return { head: `<title>${title}</title>${head}`, body, scripts };
+	return {
+		head: title ? `${head}<title>${title}</title>` : head,
+		body,
+		scripts
+	};
 }
 
 /** The document takes the last title: the page speaks after its layout. */
