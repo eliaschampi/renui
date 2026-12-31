@@ -1,0 +1,170 @@
+import { basename, join, resolve } from 'node:path';
+import type { BuildConfig, BuildOutput } from 'bun';
+import { ISLAND, islands, pages, type PagesOptions } from './plugin';
+
+export interface BuildOptions extends Pick<
+	BuildConfig,
+	'define' | 'external' | 'plugins'
+> {
+	/** The module that calls `Bun.serve` */
+	entry: string;
+	outdir: string;
+	/** Where the server answers with the files of its pages @default '/_ren/' */
+	base?: string;
+	own?: PagesOptions['own'];
+}
+
+const RUNTIME = Bun.resolveSync('./runtime', import.meta.dir);
+const isPackaged = (path: string): boolean => path.includes('/node_modules/');
+
+/** A bundle by its modules: what each one asks for, and which are left in it. */
+function read({ metafile, outputs }: BuildOutput) {
+	const { inputs, outputs: files } = metafile!;
+	const asks = new Map(
+		Object.entries(inputs).map(([path, { imports }]) => [
+			resolve(path),
+			imports.filter(({ external }) => !external).map((it) => resolve(it.path))
+		])
+	);
+	const left = new Set<string>();
+	const entries = new Map<string, string>();
+	for (const [file, { entryPoint, inputs: parts }] of Object.entries(files)) {
+		for (const [path, { bytesInOutput }] of Object.entries(parts))
+			if (bytesInOutput) left.add(resolve(path));
+		const written = outputs.find(
+			({ path }) => basename(path) === basename(file)
+		);
+		if (entryPoint) entries.set(resolve(entryPoint), written!.path);
+	}
+	return { asks, left, entries };
+}
+
+/**
+ * Builds a server whose routes draw components: each page with one stylesheet,
+ * each island with its script, and nothing of Svelte where there are none.
+ */
+export async function build({
+	entry,
+	outdir,
+	base = '/_ren/',
+	own = (path) => !isPackaged(path),
+	plugins = [],
+	...rest
+}: BuildOptions): Promise<void> {
+	const common = { ...rest, minify: true, metafile: true } as const;
+	/** By the path of a component: its scoped styles, and what is built of it. */
+	const scoped = new Map<string, string>();
+	const styles = new Map<string, string>();
+	const scripts = new Map<string, string>();
+	const drawings = new Map<string, string>();
+
+	const onstyles = (path: string, css: string) => void scoped.set(path, css);
+	const bundle = (path: string, to?: string) =>
+		Bun.build({
+			...common,
+			target: 'bun',
+			entrypoints: [path],
+			outdir: to,
+			plugins: [
+				...plugins,
+				pages({
+					own,
+					onstyles,
+					island: (it) =>
+						drawings.has(it)
+							? `import render from ${JSON.stringify(drawings.get(it))};
+import { island } from ${JSON.stringify(RUNTIME)};
+const it = { src: ${JSON.stringify(scripts.get(it))}, render };
+export default (props) => island(it, props);`
+							: '',
+					ending: (it) =>
+						styles.has(it)
+							? `\ndraw.styles = ${JSON.stringify(styles.get(it))};`
+							: ''
+				})
+			]
+		});
+
+	/** The stylesheets under a module, each after the ones it builds on. */
+	function sheetsOf(path: string, { asks, left }: ReturnType<typeof read>) {
+		const sheets = new Set<string>();
+		const seen = new Set<string>();
+		const visit = (at: string) => {
+			if (seen.has(at)) return;
+			seen.add(at);
+			for (const it of asks.get(at) ?? []) {
+				if (!it.endsWith('.css')) visit(it);
+				else if (left.has(at)) sheets.add(it);
+			}
+			if (left.has(at) && scoped.has(at)) sheets.add(at);
+		};
+		visit(path);
+		return sheets;
+	}
+
+	// A page is a component that a module of the app asks for.
+	const { asks } = read(await bundle(resolve(entry)));
+	const found = [...asks.keys()].filter((path) => ISLAND.test(path));
+	const drawn = new Set(
+		[...asks].flatMap(([path, needs]) =>
+			own(path) && !path.endsWith('.svelte')
+				? needs.filter((it) => it.endsWith('.svelte'))
+				: []
+		)
+	);
+
+	const worn = new Map<string, Set<string>>();
+	if (found.length) {
+		const parts = { ...common, entrypoints: found, splitting: true };
+		const [server, client] = (
+			await Promise.all([
+				Bun.build({
+					...parts,
+					target: 'bun',
+					outdir: join(outdir, 'islands'),
+					plugins: [...plugins, islands('server', onstyles)]
+				}),
+				Bun.build({
+					...parts,
+					target: 'browser',
+					conditions: ['svelte', 'production'],
+					outdir: join(outdir, base),
+					naming: '[name]-[hash].[ext]',
+					plugins: [...plugins, islands('client')]
+				})
+			])
+		).map(read);
+		for (const path of found) {
+			drawings.set(path, server.entries.get(path)!);
+			scripts.set(path, base + basename(client.entries.get(path)!));
+			worn.set(path, sheetsOf(path, server));
+		}
+	}
+
+	await Promise.all(
+		[...drawn].map(async (path) => {
+			const page = read(await bundle(path));
+			const sheets = sheetsOf(path, page);
+			for (const [island, its] of worn)
+				if (page.asks.has(island)) for (const it of its) sheets.add(it);
+
+			const files: Record<string, string> = {};
+			for (const it of sheets)
+				files[`${it}.css`] = scoped.get(it) ?? (await Bun.file(it).text());
+			const all = `${path}.css`;
+			files[all] = Object.keys(files)
+				.map((it) => `@import ${JSON.stringify(it)};`)
+				.join('\n');
+			const { outputs } = await Bun.build({
+				entrypoints: [all],
+				files,
+				minify: true
+			});
+			const css = await outputs[0].text();
+			const name = `${basename(path, '.svelte').replace(/\W/g, '')}-${Bun.hash(css).toString(36)}.css`;
+			await Bun.write(join(outdir, base, name), css);
+			styles.set(path, base + name);
+		})
+	);
+	await bundle(resolve(entry), outdir);
+}

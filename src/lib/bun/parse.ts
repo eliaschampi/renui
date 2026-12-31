@@ -1,0 +1,136 @@
+import { relative } from 'node:path';
+import { compile, parse, type AST } from 'svelte/compiler';
+
+/** A node of either language: both carry their place in the source. */
+export interface Node {
+	type: string;
+	start: number;
+	end: number;
+	// oxlint-disable-next-line typescript/no-explicit-any
+	[key: string]: any;
+}
+
+export interface Component {
+	file: string;
+	source: string;
+	root: AST.Root;
+	/** The class of its `<style>`, and which elements wear it, by position. */
+	scope?: { hash: string; css: string; elements: Set<number> };
+	/** Stops the build: what was found, where, and the way out. */
+	refuse(node: Node, problem: string, wayOut: string): never;
+}
+
+/** Calls `visit` on every node below `node`; what it answers `false` is left. */
+export function walk(
+	node: unknown,
+	visit: (node: Node, parent?: Node, key?: string) => boolean | void,
+	parent?: Node,
+	key?: string
+): void {
+	if (Array.isArray(node)) {
+		for (const item of node) walk(item, visit, parent, key);
+	} else if (node && typeof node === 'object') {
+		const own = 'type' in node ? (node as Node) : undefined;
+		if (own && visit(own, parent, key) === false) return;
+		for (const [name, child] of Object.entries(node))
+			if (typeof child === 'object' && name !== 'loc' && name !== 'comments')
+				walk(child, visit, own ?? parent, own ? name : key);
+	}
+}
+
+const ISLAND = 'move it into a component whose name ends in .island.svelte';
+
+/** Everything the language leaves out, with what to write in its place. */
+const REFUSED: Record<string, string> = {
+	AnimateDirective: 'animate it with CSS',
+	AwaitBlock: 'await the data in the loader of the page',
+	DebugTag: 'log it from the loader of the page',
+	KeyBlock: 'drop it: a page is drawn once',
+	LetDirective: 'take the values as parameters of a snippet',
+	OnDirective: ISLAND,
+	SlotElement: 'render a snippet',
+	SvelteBody: ISLAND,
+	SvelteBoundary: 'let the error reach the route, which answers it',
+	SvelteComponent: 'write the component as a tag: <name.type />',
+	SvelteDocument: ISLAND,
+	SvelteFragment: 'use a snippet',
+	SvelteSelf: 'import the component by its name',
+	SvelteWindow: ISLAND,
+	TransitionDirective: 'animate it with CSS'
+};
+
+/** What only works with script, so a page may not promise it. */
+const INTERACTIVE = new Set(['AttachTag', 'BindDirective', 'UseDirective']);
+const isHandler = (node: Node): boolean =>
+	node.type === 'Attribute' && /^on[a-z]/.test(node.name);
+
+export interface ParseOptions {
+	/** Written by the app: what needs script stops the build here. */
+	own: boolean;
+}
+
+export function parseComponent(
+	source: string,
+	path: string,
+	{ own }: ParseOptions
+): Component {
+	const file = relative(process.cwd(), path);
+	const component: Component = {
+		file,
+		source,
+		root: parse(source, { filename: file, modern: true }),
+		refuse(node, problem, wayOut) {
+			const before = source.slice(0, node.start).split('\n');
+			const place = `${file}:${before.length}:${before.at(-1)!.length + 1}`;
+			throw new Error(`${place} ${problem}. Instead, ${wayOut}.`);
+		}
+	};
+	const { root, refuse } = component;
+	walk([root.module, root.instance, root.fragment], (node) => {
+		if (REFUSED[node.type])
+			refuse(node, `A page has no ${node.type}`, REFUSED[node.type]);
+		if (own && (isHandler(node) || INTERACTIVE.has(node.type)))
+			refuse(node, 'A page sends no script, so this would do nothing', ISLAND);
+	});
+	walk([root.instance, root.fragment], (node) => {
+		if (/^(Arrow)?Function/.test(node.type)) return false;
+		if (node.type === 'AwaitExpression')
+			refuse(node, 'A page is drawn without waiting', REFUSED.AwaitBlock);
+	});
+	if (root.css) component.scope = scopeOf(component);
+	return component;
+}
+
+/**
+ * Svelte's own compiler scopes the styles. It does not tell which elements its
+ * selectors reach, so each one goes in with a mark and is looked up in the code
+ * that comes out.
+ */
+function scopeOf({ source, file, root }: Component): Component['scope'] {
+	const elements: number[] = [];
+	walk(root.fragment, (node) => {
+		if (node.type === 'RegularElement' || node.type === 'SvelteElement')
+			elements.push(node.start);
+	});
+	let marked = '';
+	let from = 0;
+	for (const [index, start] of elements.entries()) {
+		const [tag] = /^<[\w:-]+/.exec(source.slice(start))!;
+		const at = start + tag.length;
+		marked += `${source.slice(from, at)} data-mark-${index}`;
+		from = at;
+	}
+	const { css, js } = compile(marked + source.slice(from), {
+		filename: file,
+		generate: 'server',
+		css: 'external',
+		dev: false
+	});
+	const hash = /svelte-[a-z0-9]+/.exec(css!.code)![0];
+	const reached = js.code
+		.split('data-mark-')
+		.slice(1)
+		.filter((piece) => piece.includes(hash))
+		.map((piece) => elements[Number.parseInt(piece, 10)]);
+	return { hash, css: css!.code, elements: new Set(reached) };
+}
