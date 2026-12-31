@@ -98,14 +98,14 @@ export function compileComponent(
 	const code = `import * as $ from ${JSON.stringify(runtime)};
 ${script.module}
 const $still = Array.from({ length: ${template.stills} }, () => ({}));
-const $leaves = [${template.leaves.map((it) => `new Set(${it})`).join(', ')}];
+const $leaves = [${template.attributes.leaves.map((it) => `new Set(${it})`).join(', ')}];
 ${shared}
 export default function draw($props) {
 ${
 	fault
 		? `throw new Error(${JSON.stringify(fault)});`
 		: `let $o = '';
-${script.instance(template.reads)}
+${script.instance(template.source.reads)}
 ${drawing}
 return $o;`
 }
