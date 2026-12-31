@@ -34,12 +34,13 @@ jobs:
         engine: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v5
+      - run: apt-get update -q && apt-get install -qy unzip
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run test:browser --engine=${{ matrix.engine }}
         env:
           HOME: /root
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: pictures-${{ matrix.engine }}
