@@ -51,9 +51,10 @@ const near = (actual, expected, what) =>
 
 /** A ground nobody could miss, if it were seen through something. */
 const LOUD = 'repeating-linear-gradient(45deg, red 0 20px, lime 20px 40px)';
-/** Two looks at a thing are one, but for the noise a browser adds to a gradient. */
+/** Levels of 255 that a browser adds to a gradient, or not, from one time to the next. */
+const NOISE = 2;
 const same = (one, other) =>
-	one.every((level, i) => Math.abs(level - other[i]) <= 2);
+	one.every((level, i) => Math.abs(level - other[i]) <= NOISE);
 
 const checks = [];
 /** `engines` are those that can take the check, when not all of them do. */
@@ -959,7 +960,7 @@ check('card is pressed anywhere but on its actions', 'cards', async (page) => {
 	await page.said('card');
 	await page.click('#deep');
 	await page.said('deep');
-	await page.click('#inner');
+	await page.run(() => document.querySelector('#inner').focus());
 	await page.press('Tab', { shift: true });
 	await page.focused('.ren-card a');
 });
