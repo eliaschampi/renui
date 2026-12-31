@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // What jsdom cannot see, in a real browser: the top layer, placement, light
 // dismiss, focus, motion and the pixel grid.
-//   pnpm run test:browser             the first Chromium found
-//   BROWSER=/path pnpm run test:browser   that one
-//   pnpm run test:browser -- menu     only checks whose name contains "menu"
+//   bun run test:browser             the first Chromium found
+//   BROWSER=/path bun run test:browser   that one
+//   bun run test:browser -- menu     only checks whose name contains "menu"
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -7,7 +7,7 @@ Compact layout & component usage for consumer web projects. Source `types.ts` / 
 ## 1. Setup
 
 ```bash
-pnpm add @renui/svelte
+bun add @renui/svelte
 ```
 
 ### Entry points

@@ -1,0 +1,7 @@
+# A package sees only what it declares.
+[install]
+linker = "isolated"
+
+# Scripts run on Bun, also the tools whose first line asks for Node.
+[run]
+bun = true

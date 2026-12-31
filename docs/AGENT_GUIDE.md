@@ -36,12 +36,12 @@ rg '\$props|Snippet|aria-|role=' src/lib/components/Button
 | Change                      | Minimum check                                            |
 | --------------------------- | -------------------------------------------------------- |
 | Markdown only               | Links, focused Prettier, `git diff --check`              |
-| Types or Svelte             | `pnpm run check`                                         |
-| Component behavior          | `pnpm run test` (add a regression test in `tests/`)      |
-| Script quality (TS/Svelte)  | `pnpm run lint` (oxlint on `src` + Prettier check)       |
-| Public exports or packaging | `pnpm run check && pnpm run package`                     |
-| Anything that ships bytes   | `pnpm run package && pnpm run size`                      |
-| CSS, tokens, or layout      | `pnpm run check`; visual check only if behavior changed  |
+| Types or Svelte             | `bun run check`                                          |
+| Component behavior          | `bun run test` (add a regression test in `tests/`)       |
+| Script quality (TS/Svelte)  | `bun run lint` (oxlint on `src` + Prettier check)        |
+| Public exports or packaging | `bun run check && bun run package`                       |
+| Anything that ships bytes   | `bun run package && bun run size`                        |
+| CSS, tokens, or layout      | `bun run check`; visual check only if behavior changed   |
 | Overlay interaction         | Checks + keyboard, focus, dismissal, clipping, collision |
 
 Do not start a duplicate dev server. Release checklist: [GUIDE §8](./GUIDE.md#8-release-verification).

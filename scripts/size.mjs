@@ -1,5 +1,5 @@
 // Re-measures the Lightweight Contract in README.md and fails over budget:
-//   pnpm run package && pnpm run size
+//   bun run package && bun run size
 // Each cap is 1% above its 4.0.0 measurement, room for the spread between Node
 // and zlib builds. A release raises one only for growth that README.md names.
 // Reference measurements use Node 22.23.3 (zlib 1.3.1).

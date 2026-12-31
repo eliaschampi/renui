@@ -9,7 +9,7 @@ Complete product documentation. Component selection lives in [Components](./COMP
 ## 1. Install
 
 ```bash
-pnpm add @renui/svelte
+bun add @renui/svelte
 ```
 
 Supported Svelte versions: [`peerDependencies`](../package.json). No Tailwind, Bootstrap, provider, or CSS-in-JS required.
@@ -125,8 +125,8 @@ Built-in copy (accessible names, empty states, pagination, placeholders) default
 ### Local package development
 
 ```bash
-pnpm add @renui/svelte@link:../renui
-cd ../renui && pnpm run package
+cd ../renui && bun run package && bun pm pack --destination /tmp
+cd ../app && bun add /tmp/renui-svelte-<version>.tgz
 ```
 
 Repackage after public export changes. Runnable showcase: [`renweb`](https://github.com/eliaschampi/renweb).
@@ -786,24 +786,24 @@ What opens beside something shares `utils/overlay.svelte.ts` (a popover: top lay
 ## 8. Release verification
 
 ```bash
-pnpm install --ignore-scripts
-pnpm run lint
-pnpm run check
-pnpm run test
-pnpm run test:browser
-pnpm run package
-pnpm run size
+bun install
+bun run lint
+bun run check
+bun run test
+bun run test:browser
+bun run package
+bun run size
 git diff --check
 ```
 
-`pnpm run lint` runs **oxlint** on `src` (including `<script>` blocks inside `.svelte`) then **Prettier** check. Use `pnpm run format` to write Prettier; `pnpm run lint:fix` applies safe oxlint fixes. Type and Svelte diagnostics remain on `pnpm run check`. `pnpm run test` runs the Vitest + jsdom suite in `tests/` (behavior and regression contracts; add a test with every bug fix).
+`bun run lint` runs **oxlint** on `src` (including `<script>` blocks inside `.svelte`) then **Prettier** check. Use `bun run format` to write Prettier; `bun run lint:fix` applies safe oxlint fixes. Type and Svelte diagnostics remain on `bun run check`. `bun run test` runs the Vitest + jsdom suite in `tests/` (behavior and regression contracts; add a test with every bug fix). Every tool runs on the Bun that `packageManager` pins; Vite and Vitest stay, because apps build the library with Vite.
 
 Before a release, also:
 
-1. Re-measure the [Lightweight Contract](../README.md#lightweight-contract) budgets with `pnpm run package && pnpm run size` and `npm pack --dry-run`.
+1. Re-measure the [Lightweight Contract](../README.md#lightweight-contract) budgets with `bun run package && bun run size` and `bun pm pack --dry-run`.
 2. Dry-run the current codemod on each consumer (`node scripts/migrate-3.0.mjs <app>`) until it reports no `error:` or `manual:` line, then `svelte-check` the migrated app against the packaged build.
 3. Check overlays inside a Dialog, keyboard flows and light/dark mode in a browser; SSR output alone does not cover positioning.
-4. Set `version`, commit, run `git tag -a v<version> -m "RenUI <version>"`, then `pnpm publish`: `prepublishOnly` (lint, check, test) and `prepack` (package, size) rerun the gates. Push with `git push origin main v<version>`, naming the tag, since `--tags` pushes every local tag.
-5. Once the version is on npm, run `pnpm install` in each consumer and commit its lockfile.
+4. Set `version`, commit, run `git tag -a v<version> -m "RenUI <version>"`, then `bun publish`: `prepublishOnly` (lint, check, test) and `prepack` (package, size) rerun the gates. Push with `git push origin main v<version>`, naming the tag, since `--tags` pushes every local tag.
+5. Once the version is on npm, install it in each consumer and commit its lockfile.
 
 For a locally linked consumer, package RenUI before checking that app. The [`renweb`](https://github.com/eliaschampi/renweb) showcase consumes the published package and needs no local link. Do not start a duplicate dev server for docs or type-only changes.
