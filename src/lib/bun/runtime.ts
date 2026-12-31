@@ -221,10 +221,10 @@ export function join(all: string, value: unknown): string {
 	if (typeof value === 'object')
 		for (const [key, holds] of Object.entries(value))
 			if (holds) all = join(all, key);
-			else if (holds === false) all = without(all, key);
+			else if (holds === false) all = leave(all, key);
 	return all;
 }
-function without(all: string, key: string): string {
+function leave(all: string, key: string): string {
 	const gone = new Set(key.split(/\s+/));
 	const names = all.split(/\s+/);
 	return names.some((name) => gone.has(name))
@@ -252,21 +252,24 @@ const property = (name: string): string =>
 /** `style` with its directives, which take the place of what the text says. */
 export function styles(value: unknown, directives?: Props): string {
 	if (!directives) return attr('style', value);
-	const set = new Map(
-		Object.entries(directives).map(([name, it]) => [property(name), it])
-	);
-	const all =
-		`${value || ''}`
-			.replace(/\/\*.*?\*\//gs, '')
-			.match(DECLARATION)
-			?.map((it) => it.trim())
-			.filter((it) => {
-				const [name, rest] = it.split(':', 2);
-				return rest !== undefined && !set.has(property(name.trim()));
-			}) ?? [];
-	for (const [name, it] of set)
-		if (it != null && it !== '') all.push(`${name}: ${it}`);
-	return all.length ? attr('style', `${all.join('; ')};`) : '';
+	let all = value ? without(`${value}`, Object.keys(directives)) : '';
+	for (const name in directives) {
+		const it = directives[name];
+		if (it != null && it !== '') all += `${property(name)}: ${it}; `;
+	}
+	return all && attr('style', all.trimEnd());
+}
+/** The declarations of a style but for those with one of these names. */
+function without(style: string, names: string[]): string {
+	const gone = new Set(names.map(property));
+	let kept = '';
+	for (const it of style.replace(/\/\*.*?\*\//gs, '').match(DECLARATION) ??
+		[]) {
+		const [name, value] = it.trim().split(':', 2);
+		if (value !== undefined && !gone.has(property(name.trim())))
+			kept += `${it.trim()}; `;
+	}
+	return kept;
 }
 
 const UNSAFE_NAME = /^$|[\s'">/=]|\p{Noncharacter_Code_Point}/u;
