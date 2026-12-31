@@ -39,7 +39,6 @@
 	import { useRenLocale } from '../../i18n';
 	import Button from '../Button/Button.svelte';
 	import type { PaginationProps } from './types';
-	import './Pagination.css';
 
 	let {
 		page = $bindable(1),
@@ -140,3 +139,83 @@
 
 	{@render step(current + 1, 'next')}
 </nav>
+
+<style>
+	/* Numbers collapse to a "2 / 5" status in narrow containers. */
+	.ren-pagination {
+		container-type: inline-size;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--ren-space-2xs);
+		inline-size: 100%;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ren-pagination--md {
+		--ren-pagination-size: var(--ren-control-height-md);
+	}
+
+	.ren-pagination__pages {
+		display: flex;
+		align-items: center;
+		gap: var(--ren-space-3xs);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ren-pagination :global(.ren-pagination__page) {
+		min-inline-size: var(--ren-pagination-size, var(--ren-control-height-sm));
+		padding-inline: var(--ren-space-xs);
+	}
+
+	.ren-pagination__gap {
+		display: inline-grid;
+		place-items: center;
+		min-inline-size: var(--ren-space-lg);
+		color: var(--ren-color-text-muted);
+	}
+
+	/* Announces page changes only in compact or narrow layouts, where shown. */
+	.ren-pagination__status {
+		display: none;
+		flex: none;
+		padding-inline: var(--ren-space-sm);
+		white-space: nowrap;
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
+		font-weight: var(--ren-font-weight-medium);
+		color: var(--ren-color-text-muted);
+	}
+
+	.ren-pagination--compact .ren-pagination__pages {
+		display: none;
+	}
+
+	.ren-pagination--compact .ren-pagination__status {
+		display: inline;
+	}
+
+	@container (max-width: 30rem) {
+		.ren-pagination__pages {
+			display: none;
+		}
+
+		.ren-pagination__status {
+			display: inline;
+		}
+	}
+
+	/* Too narrow for words: the steps keep their names for assistive tech. */
+	@container (max-width: 19rem) {
+		.ren-pagination__label {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+</style>

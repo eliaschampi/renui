@@ -9,9 +9,6 @@
 	/** Wider bands leave air between the bars instead of making blocks. */
 	const MAX_BAR_WIDTH = 24;
 	const BAR_RADIUS = 6;
-
-	/** It draws itself to the width it measures: a page of `@renui/svelte/bun` refuses it. */
-	export const client = true;
 </script>
 
 <script lang="ts">
@@ -26,7 +23,6 @@
 	import { useRenLocale } from '../../i18n';
 	import ChartPlot from '../DashboardChart/ChartPlot.svelte';
 	import type { DashboardBarChartProps } from './types';
-	import './DashboardBarChart.css';
 
 	const {
 		data,
@@ -120,3 +116,14 @@
 		{/snippet}
 	</ChartPlot>
 </div>
+
+<style>
+	.ren-bar-chart__bars {
+		transition: opacity var(--ren-duration-fast) var(--ren-easing-default);
+	}
+
+	/* The one being read is drawn over the rest, whole. */
+	.ren-bar-chart__bars--muted {
+		opacity: var(--ren-opacity-muted);
+	}
+</style>

@@ -20,7 +20,6 @@
 	import Field from '../Field/Field.svelte';
 	import Glyph, { MINUS, PLUS } from '../Icon/Glyph.svelte';
 	import type { NumberInputProps } from './types';
-	import './NumberInput.css';
 
 	let {
 		value = $bindable(0),
@@ -108,7 +107,7 @@
 	class={className}
 >
 	{#snippet children(field, name)}
-		<div class="ren-field__control ren-number-input">
+		<div class="ren-field__control">
 			{@render name()}
 
 			<button
@@ -153,3 +152,59 @@
 		</div>
 	{/snippet}
 </Field>
+
+<style>
+	.ren-field__input {
+		font-variant-numeric: tabular-nums;
+		appearance: textfield;
+	}
+
+	.ren-field__input::-webkit-inner-spin-button,
+	.ren-field__input::-webkit-outer-spin-button {
+		appearance: none;
+		margin: 0;
+	}
+
+	/* Two lit keys at the end of the well. On its own, without a name, the
+	   number sits between them. */
+	.ren-field__button {
+		--ren-key: calc(var(--ren-field-height) - var(--ren-space-sm));
+		align-self: center;
+		inline-size: var(--ren-key);
+		block-size: var(--ren-key);
+		padding: 0;
+		margin-inline-end: var(--ren-space-3xs);
+		background: var(--ren-color-lit);
+		border-radius: var(--ren-radius-sm);
+		box-shadow: var(--ren-shadow-sm);
+		color: var(--ren-color-text);
+		transition: var(--ren-transition-interactive);
+	}
+
+	.ren-field__button:last-child {
+		grid-column-start: 4;
+		margin-inline-end: calc(var(--ren-space-2xs) + var(--ren-space-3xs));
+	}
+
+	.ren-field__control:not(:has(> .ren-field__label)) {
+		> .ren-field__input {
+			text-align: center;
+		}
+
+		> .ren-field__button:first-child {
+			grid-column-start: 1;
+			margin-inline: calc(var(--ren-space-2xs) + var(--ren-space-3xs)) 0;
+		}
+	}
+
+	.ren-field__button:active {
+		transform: scale(calc(1 - 0.06 * var(--ren-motion-scale)));
+	}
+
+	.ren-field__button:disabled {
+		background: transparent;
+		box-shadow: none;
+		color: var(--ren-color-text-light);
+		cursor: default;
+	}
+</style>

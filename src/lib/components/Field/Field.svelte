@@ -1,7 +1,6 @@
 <script lang="ts">
-	import '../../styles/field.css';
+	import './field.css';
 	import type { FieldProps } from './types';
-	import './Field.css';
 
 	const {
 		for: id,
@@ -67,3 +66,29 @@
 		{/if}
 	</div>
 </div>
+
+<style>
+	.ren-field-message {
+		display: grid;
+		grid-template-rows: 0fr;
+		transition: grid-template-rows var(--ren-duration-base)
+			var(--ren-easing-default);
+	}
+
+	.ren-field-message:has(*) {
+		grid-template-rows: 1fr;
+	}
+
+	.ren-field-message__text {
+		overflow: hidden;
+		padding: var(--ren-space-2xs) var(--ren-field-pad-x) 0;
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-xs);
+		line-height: var(--ren-line-height-tight);
+	}
+
+	.ren-field-message--error {
+		color: var(--ren-color-danger);
+		font-weight: var(--ren-font-weight-medium);
+	}
+</style>

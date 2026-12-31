@@ -1,7 +1,0 @@
-@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
-
-@layer ren.components {
-	.ren-error-state {
-		padding-block: var(--ren-space-4xl);
-	}
-}

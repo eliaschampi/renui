@@ -28,7 +28,6 @@
 	import EmptyState from '../EmptyState/EmptyState.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { ErrorStateProps, ErrorStateStatus } from './types';
-	import './ErrorState.css';
 
 	const {
 		status = 500,
@@ -100,3 +99,9 @@
 		{/snippet}
 	</EmptyState>
 </section>
+
+<style>
+	.ren-error-state {
+		padding-block: var(--ren-space-4xl);
+	}
+</style>

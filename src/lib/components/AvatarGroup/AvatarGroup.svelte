@@ -9,7 +9,6 @@
 	import { AVATAR_SIZES } from '../Avatar/size';
 	import { useRenLocale } from '../../i18n';
 	import type { AvatarGroupProps } from './types';
-	import './AvatarGroup.css';
 
 	const {
 		items = [],
@@ -49,3 +48,37 @@
 		<span class="ren-avatar-group__more">+{count - visible.length}</span>
 	{/if}
 </span>
+
+<style>
+	.ren-avatar-group {
+		--ren-avatar-group-overlap: calc(var(--ren-avatar-size) / 8);
+		display: inline-flex;
+		align-items: center;
+	}
+
+	/* Each one is cut where the next begins, so the ring between them is the
+	   ground itself: glass, a tinted row or a photo. */
+	.ren-avatar-group > :global(span:not(:last-child)) {
+		margin-inline-end: calc(-1 * var(--ren-avatar-group-overlap));
+		mask: radial-gradient(
+			circle calc(var(--ren-avatar-size) / 2 + var(--ren-border-width-thick)) at
+				calc(150% - var(--ren-avatar-group-overlap)),
+			transparent 98%,
+			#000
+		);
+	}
+
+	.ren-avatar-group__more {
+		display: inline-grid;
+		place-items: center;
+		inline-size: var(--ren-avatar-size);
+		block-size: var(--ren-avatar-size);
+		border-radius: var(--ren-radius-full);
+		background: var(--ren-color-border-strong);
+		color: var(--ren-color-text);
+		font-size: round(var(--ren-avatar-size) * 0.34, 1px);
+		font-weight: var(--ren-font-weight-semibold);
+		line-height: var(--ren-line-height-none);
+		user-select: none;
+	}
+</style>

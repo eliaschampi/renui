@@ -2,16 +2,12 @@
 	import * as en from '../../i18n/en';
 
 	const COPY = { contextMenu: en.contextMenu };
-
-	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
-	export const client = true;
 </script>
 
 <script lang="ts">
 	import MenuSurface from '../Dropdown/MenuSurface.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { ContextProps } from './types';
-	import './Context.css';
 
 	const {
 		size = 'md',
@@ -76,3 +72,11 @@
 		{@render children?.({ data: contextData })}
 	</MenuSurface>
 </div>
+
+<style>
+	.ren-context {
+		position: fixed;
+		inset-block-start: var(--ren-context-y);
+		left: var(--ren-context-x);
+	}
+</style>

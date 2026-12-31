@@ -10,9 +10,6 @@
 		const id = requestAnimationFrame(() => (frame.src = src));
 		return () => cancelAnimationFrame(id);
 	};
-
-	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
-	export const client = true;
 </script>
 
 <script
@@ -36,7 +33,6 @@
 		getDriveTypeLabel
 	} from '../../utils/drive';
 	import type { DriveFilePreviewItem, DriveFilePreviewProps } from './types';
-	import './DriveFilePreview.css';
 
 	let {
 		open = $bindable(false),
@@ -177,3 +173,45 @@
 		{/if}
 	{/snippet}
 </Dialog>
+
+<style>
+	/* The file fills the well; everything else about it is below. */
+	.ren-drive-preview {
+		/* As tall as the dialog allows with its title, facts and actions in view. */
+		--ren-drive-preview-height: max(var(--ren-max-width-xs), 100dvh - 18rem);
+		display: grid;
+		place-items: center;
+		min-block-size: var(--ren-max-width-xs);
+		overflow: hidden;
+		background: var(--ren-color-surface-inset);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
+		border-radius: var(--ren-radius-panel);
+	}
+
+	.ren-drive-preview__media {
+		display: block;
+		max-inline-size: 100%;
+		max-block-size: var(--ren-drive-preview-height);
+		object-fit: contain;
+	}
+
+	.ren-drive-preview--aud {
+		align-content: center;
+		gap: var(--ren-space-lg);
+		padding: var(--ren-space-lg);
+	}
+
+	.ren-drive-preview__audio {
+		inline-size: min(var(--ren-max-width-md), 100%);
+	}
+
+	.ren-drive-preview__pdf {
+		inline-size: 100%;
+		block-size: var(--ren-drive-preview-height);
+		border: 0;
+	}
+
+	.ren-drive-preview + :global(.ren-drive-preview__facts) {
+		margin-block-start: var(--ren-space-md);
+	}
+</style>

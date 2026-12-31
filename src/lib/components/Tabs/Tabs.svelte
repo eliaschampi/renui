@@ -2,9 +2,6 @@
 	import * as en from '../../i18n/en';
 
 	const COPY = { tabs: en.tabs };
-
-	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
-	export const client = true;
 </script>
 
 <script lang="ts">
@@ -14,7 +11,6 @@
 	import { centerOn, rovingIndex } from '../../utils/roving';
 	import Icon from '../Icon/Icon.svelte';
 	import type { TabsProps } from './types';
-	import './Tabs.css';
 
 	let {
 		value = $bindable(),
@@ -139,3 +135,39 @@
 		</div>
 	{/if}
 </div>
+
+<style>
+	.ren-tabs {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+		gap: var(--ren-space-md);
+	}
+
+	[role='tablist'] {
+		--ren-switcher-height: var(--ren-control-height-lg);
+		gap: var(--ren-space-2xs);
+	}
+
+	.ren-switcher--vertical > button {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	.ren-tabs--turned > [role='tabpanel'] {
+		transition:
+			opacity var(--ren-duration-base) var(--ren-easing-default),
+			translate var(--ren-duration-base) var(--ren-easing-default);
+
+		@starting-style {
+			opacity: 0;
+			translate: 0 calc(var(--ren-space-2xs) * var(--ren-motion-scale));
+		}
+	}
+
+	@media (width > 48rem) {
+		.ren-tabs:has(> .ren-switcher--vertical) {
+			grid-template-columns: var(--ren-min-width-md) minmax(0, 1fr);
+		}
+	}
+</style>

@@ -1,8 +1,8 @@
 /* A row to choose or to press: menu item, list option, tag. Imported by the
    components that draw one, so they all light up, fill and dim the same way. */
-@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
-@layer ren.recipes {
+@layer ren.components {
 	/* Neutral until it is the chosen one or carries a tone of its own. */
 	.ren-option {
 		--ren-icon-size: var(--ren-icon-sm);

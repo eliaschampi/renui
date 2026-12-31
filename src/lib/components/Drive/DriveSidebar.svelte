@@ -1,8 +1,5 @@
 <script module lang="ts">
 	import { renDriveEn } from '../../i18n/drive';
-
-	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
-	export const client = true;
 </script>
 
 <script lang="ts">
@@ -20,7 +17,6 @@
 		type DriveMenuOption,
 		type DriveScope
 	} from '../../utils/drive';
-	import './DriveSidebar.css';
 
 	interface StorageInfo {
 		used: number;
@@ -114,3 +110,23 @@
 		</p>
 	</div>
 </div>
+
+<style>
+	.ren-drive-sidebar {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ren-space-md);
+	}
+
+	.ren-drive-sidebar__storage {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ren-space-sm);
+		margin-block-start: var(--ren-space-xs);
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

@@ -2,9 +2,9 @@
    components. The mark is the native input itself, drawn here: the browser owns
    its state, focus, keyboard and form behavior, and assistive tech finds it where
    people see it. Each component adds only its shape and its check. */
-@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
-@layer ren.recipes {
+@layer ren.components {
 	.ren-choice {
 		position: relative;
 		display: inline-flex;

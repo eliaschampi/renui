@@ -3,7 +3,6 @@
 	import CloseButton from '../CloseButton/CloseButton.svelte';
 	import type { RenColor } from '../config';
 	import { STATUS_GLYPHS } from './status';
-	import './StatusSurface.css';
 
 	interface Props {
 		color: RenColor;
@@ -103,3 +102,111 @@
 		<CloseButton label={closeLabel} onclick={onclose} />
 	{/if}
 </div>
+
+<style>
+	.ren-status {
+		--ren-status-seal: var(--ren-icon-lg);
+		position: relative;
+		display: flex;
+		align-items: flex-start;
+		gap: var(--ren-space-sm);
+		padding: var(--ren-space-sm);
+		overflow: hidden;
+		color: var(--ren-tone-ink);
+		background: var(--ren-tone-soft);
+		border-radius: var(--ren-radius-panel);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-normal);
+		transition:
+			opacity var(--ren-duration-base) var(--ren-easing-default),
+			translate var(--ren-duration-base) var(--ren-easing-default);
+	}
+
+	.ren-status--leaving {
+		opacity: 0;
+	}
+
+	.ren-status--floating {
+		--ren-status-seal: var(--ren-icon-2xl);
+		inline-size: min(100%, var(--ren-max-width-md));
+		color: var(--ren-color-text);
+		background: var(--ren-sheen) var(--ren-color-surface-raised);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
+		border-radius: var(--ren-radius-floating);
+		box-shadow: var(--ren-shadow-lg);
+	}
+
+	/* The seal: a bead of the tone. */
+	.ren-status__seal {
+		flex-shrink: 0;
+		inline-size: var(--ren-status-seal);
+		block-size: var(--ren-status-seal);
+		padding: calc(var(--ren-status-seal) * 0.2);
+		background: var(--ren-control-solid);
+		border-radius: var(--ren-radius-full);
+	}
+
+	.ren-status__seal path {
+		fill: none;
+		stroke: var(--ren-control-foreground);
+		stroke-width: 2.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* One line centers on the seal; more lines start level with it. */
+	.ren-status__body {
+		flex: 1;
+		align-self: center;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.ren-status__title {
+		font-weight: var(--ren-font-weight-semibold);
+	}
+
+	.ren-status--floating .ren-status__title {
+		font-size: var(--ren-font-size-base);
+	}
+
+	.ren-status--floating .ren-status__text {
+		color: var(--ren-color-text-muted);
+	}
+
+	/* The button is taller than the line it shares; it does not stretch the row. */
+	.ren-status > :global(.ren-close-button) {
+		margin-block: calc(
+			(var(--ren-status-seal) - var(--ren-control-height-sm)) / 2
+		);
+	}
+
+	/* The countdown mirrors the timer, clear of the round corners. */
+	.ren-status--timed::after {
+		content: '';
+		position: absolute;
+		inset: auto var(--ren-space-sm) var(--ren-space-2xs);
+		block-size: var(--ren-space-3xs);
+		border-radius: var(--ren-radius-full);
+		background: var(--ren-control-solid);
+		transform-origin: left;
+		animation: ren-status-countdown var(--ren-status-duration) linear forwards;
+	}
+
+	.ren-status--held::after {
+		animation-play-state: paused;
+	}
+
+	@keyframes ren-status-countdown {
+		to {
+			transform: scaleX(0);
+		}
+	}
+
+	/* The timer still dismisses; the line cannot animate truthfully in 1ms. */
+	@media (prefers-reduced-motion: reduce) {
+		.ren-status--timed::after {
+			display: none;
+		}
+	}
+</style>

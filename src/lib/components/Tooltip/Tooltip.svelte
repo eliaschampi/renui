@@ -1,11 +1,5 @@
-<script module lang="ts">
-	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
-	export const client = true;
-</script>
-
 <script lang="ts">
 	import type { TooltipProps } from './types';
-	import './Tooltip.css';
 
 	const {
 		text = '',
@@ -125,3 +119,85 @@
 		{#if content}{@render content()}{:else}{text}{/if}
 	</span>
 </span>
+
+<style>
+	.ren-tooltip {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	/* Anchor and place cost the browser more than all the rest of a tooltip: one
+	   that nobody has asked for yet has neither. */
+	.ren-tooltip[data-placement] {
+		anchor-name: --ren-tooltip;
+		anchor-scope: --ren-tooltip;
+
+		/* A stretched wrapper is wider than the one control it describes. */
+		> :global(:first-child:nth-last-child(2)) {
+			anchor-name: --ren-tooltip, --ren-anchor;
+		}
+
+		> .ren-tooltip__bubble {
+			position-anchor: --ren-tooltip;
+			position-area: block-start;
+			position-visibility: anchors-visible;
+			position-try-fallbacks: flip-block, flip-inline, --ren-tooltip-above;
+		}
+	}
+
+	.ren-tooltip[data-placement='bottom'] > .ren-tooltip__bubble {
+		position-area: block-end;
+	}
+
+	.ren-tooltip[data-placement='left'] > .ren-tooltip__bubble {
+		position-area: inline-start;
+	}
+
+	.ren-tooltip[data-placement='right'] > .ren-tooltip__bubble {
+		position-area: inline-end;
+	}
+
+	.ren-tooltip__bubble {
+		inset: auto;
+		max-inline-size: var(--ren-max-width-xs);
+		margin: var(--ren-space-xs);
+		padding: var(--ren-space-2xs) var(--ren-space-xs);
+		border: var(--ren-border-width-thin) solid var(--ren-color-edge);
+		border-radius: var(--ren-radius-tooltip);
+		background: var(--ren-color-surface-elevated);
+		color: var(--ren-color-text);
+		font-family: var(--ren-font-family-sans);
+		font-size: var(--ren-font-size-xs);
+		font-weight: var(--ren-font-weight-medium);
+		line-height: var(--ren-line-height-tight);
+		letter-spacing: normal;
+		text-align: center;
+		text-transform: none;
+		text-wrap: balance;
+		white-space: normal;
+		pointer-events: auto;
+		transition:
+			opacity var(--ren-duration-fast) var(--ren-easing-default),
+			display var(--ren-duration-fast) allow-discrete,
+			overlay var(--ren-duration-fast) allow-discrete;
+	}
+
+	.ren-tooltip__bubble:global(.ren-tone) {
+		background: var(--ren-tone-strong);
+		color: var(--ren-tone-ink);
+	}
+
+	.ren-tooltip__bubble:not(:popover-open) {
+		opacity: 0;
+	}
+
+	@starting-style {
+		.ren-tooltip__bubble:popover-open {
+			opacity: 0;
+		}
+	}
+
+	@position-try --ren-tooltip-above {
+		position-area: block-start;
+	}
+</style>

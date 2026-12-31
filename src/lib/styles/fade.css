@@ -7,9 +7,9 @@
    A scroll timeline runs only while there is overflow, so what fits is never
    masked; a browser that has none yet cuts the edge clean. What scrolls down also
    holds the wheel on that timeline, as `.ren-scroll-contain` does (base.css). */
-@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
-@layer ren.recipes {
+@layer ren.components {
 	@supports (animation-timeline: scroll()) {
 		.ren-fade {
 			--ren-fade: var(--ren-space-2xl);

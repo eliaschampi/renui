@@ -6,9 +6,9 @@
 
    Root: .ren-field (+ --{size}, --invalid, --disabled) with .ren-tone;
    well: .ren-field__control > icon, __label, __input, __button. */
-@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
-@layer ren.recipes {
+@layer ren.components {
 	.ren-field {
 		--ren-field-height: var(--ren-control-height-md);
 		--ren-field-font: var(--ren-font-size-base);

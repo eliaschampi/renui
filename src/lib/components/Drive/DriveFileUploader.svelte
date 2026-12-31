@@ -8,9 +8,6 @@
 		fileUploadHint: en.fileUploadHint,
 		fileUploadAddMore: en.fileUploadAddMore
 	};
-
-	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
-	export const client = true;
 </script>
 
 <script lang="ts">
@@ -26,7 +23,6 @@
 		formatFileSize,
 		MAX_FILE_SIZE
 	} from '../../utils/drive';
-	import './DriveFileUploader.css';
 
 	interface Props {
 		open: boolean;
@@ -192,3 +188,10 @@
 		</Button>
 	{/snippet}
 </Dialog>
+
+<style>
+	.ren-drive-uploader {
+		display: grid;
+		gap: var(--ren-space-md);
+	}
+</style>

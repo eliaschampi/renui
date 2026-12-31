@@ -7,7 +7,6 @@
 <script lang="ts">
 	import { useRenLocale } from '../../i18n';
 	import type { ImageProps } from './types';
-	import './Image.css';
 
 	const {
 		src,
@@ -76,7 +75,6 @@
 		</div>
 	{:else}
 		<img
-			class="ren-image__picture"
 			{src}
 			{alt}
 			{srcset}
@@ -94,3 +92,58 @@
 		/>
 	{/if}
 </div>
+
+<style>
+	/* The frame waits as a still pane, which also shows around `contain`: in a long
+	   page most pictures are far from the screen, and a light that crosses each of
+	   them keeps the browser at work all the time. */
+	.ren-image {
+		position: relative;
+		display: inline-block;
+		max-inline-size: 100%;
+		overflow: hidden;
+		background: var(--ren-color-surface-inset);
+		border-radius: var(--ren-image-radius, var(--ren-radius-lg));
+	}
+
+	.ren-image--ratio {
+		display: block;
+		inline-size: 100%;
+	}
+
+	img {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+		transition: transform var(--ren-duration-slow) var(--ren-easing-default);
+	}
+
+	.ren-image--contain img {
+		object-fit: contain;
+	}
+
+	.ren-image--zoom:hover img {
+		transform: scale(var(--ren-interactive-zoom-scale));
+	}
+
+	.ren-image__error {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--ren-space-xs);
+		block-size: 100%;
+		min-block-size: var(--ren-space-4xl);
+		padding: var(--ren-space-md);
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-sm);
+		line-height: var(--ren-line-height-snug);
+		text-align: center;
+	}
+
+	.ren-image__error svg {
+		inline-size: var(--ren-icon-lg);
+		block-size: var(--ren-icon-lg);
+	}
+</style>

@@ -1,8 +1,0 @@
-@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
-
-@layer ren.components {
-	.ren-drive-uploader {
-		display: grid;
-		gap: var(--ren-space-md);
-	}
-}

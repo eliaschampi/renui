@@ -20,9 +20,6 @@
 	}
 
 	export const useWorkspace = () => getContext<Frame>(KEY);
-
-	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
-	export const client = true;
 </script>
 
 <script lang="ts">
@@ -33,7 +30,6 @@
 	import Button from '../Button/Button.svelte';
 	import Toolbar from '../Toolbar/Toolbar.svelte';
 	import type { WorkspaceProps } from './types';
-	import './Workspace.css';
 
 	const {
 		header,
@@ -122,3 +118,156 @@
 		</footer>
 	{/if}
 </div>
+
+<style>
+	/* The window, shared out: that of a phone from top to bottom, the rest also from
+	   side to side. What is not there leaves no gap, so each part brings its own.
+	   All of it is painted glass: it may float over a picture. */
+	.ren-workspace {
+		--ren-surface-bg: var(--ren-sheen) var(--ren-color-surface-raised);
+		--ren-workspace-gap: var(--ren-space-xs);
+		--ren-workspace-top: max(
+			var(--ren-workspace-gap),
+			var(--ren-safe-area-top)
+		);
+		--ren-workspace-left: max(
+			var(--ren-workspace-gap),
+			var(--ren-safe-area-left)
+		);
+		--ren-workspace-right: max(
+			var(--ren-workspace-gap),
+			var(--ren-safe-area-right)
+		);
+		--ren-workspace-bottom: max(
+			var(--ren-workspace-gap),
+			var(--ren-safe-area-bottom)
+		);
+		display: grid;
+		grid-template:
+			'header header' auto
+			'tools stage' minmax(0, 1fr)
+			'panel panel' auto
+			'names names' auto
+			'status status' auto
+			/ auto minmax(0, 1fr);
+		block-size: 100dvh;
+		padding: var(--ren-workspace-top) var(--ren-workspace-right)
+			var(--ren-workspace-bottom) var(--ren-workspace-left);
+		overflow: clip;
+		isolation: isolate;
+	}
+
+	/* The stage gives way first, down to a width of its own; then the panels. */
+	@media (width > 40rem) {
+		.ren-workspace {
+			--ren-workspace-gap: var(--ren-space-sm);
+			grid-template:
+				'header header header header' auto
+				'tools start stage end' minmax(0, 1fr)
+				'bottom bottom bottom bottom' auto
+				'names names names names' auto
+				'status status status status' auto
+				/ auto auto minmax(var(--ren-max-width-sm), 1fr) auto;
+		}
+	}
+
+	:global(:where(.ren-workspace > *)) {
+		position: relative;
+		grid-area: stage;
+		min-inline-size: 0;
+		min-block-size: 0;
+	}
+
+	/* As in a drawing tool: a bar of the stage, at its foot. */
+	.ren-workspace > :global(.ren-toolbar) {
+		place-self: end center;
+	}
+
+	.ren-workspace--bleed
+		> :global(:not([class*='ren-workspace__'], .ren-toolbar)) {
+		grid-area: 1 / 1 / -1 / -1;
+		margin: calc(var(--ren-workspace-top) * -1)
+			calc(var(--ren-workspace-right) * -1)
+			calc(var(--ren-workspace-bottom) * -1)
+			calc(var(--ren-workspace-left) * -1);
+		z-index: -1;
+	}
+
+	/* One at the start, one at the end and what is between them in the middle of the
+	   window, as long as both leave it there. */
+	.ren-workspace__shares {
+		display: grid;
+		grid-template-columns:
+			minmax(max-content, 1fr) max-content
+			minmax(max-content, 1fr);
+		align-items: center;
+		gap: var(--ren-workspace-gap);
+		overflow: auto hidden;
+		scrollbar-width: none;
+
+		> :global(*) {
+			max-inline-size: none;
+		}
+
+		> :global(:nth-child(2)) {
+			justify-self: center;
+		}
+
+		> :global(:last-child) {
+			grid-column: 3;
+			justify-self: end;
+		}
+
+		> :global(:first-child) {
+			grid-column: 1;
+			justify-self: start;
+		}
+	}
+
+	/* From edge to edge of the window, with room under it for the shadows; where
+	   there is no tool, the stage hears the pointer. */
+	.ren-workspace__header {
+		grid-area: header;
+		margin: calc(var(--ren-workspace-top) * -1)
+			calc(var(--ren-workspace-right) * -1)
+			calc(var(--ren-workspace-gap) - var(--ren-space-2xl))
+			calc(var(--ren-workspace-left) * -1);
+		padding: var(--ren-workspace-top) var(--ren-workspace-right)
+			var(--ren-space-2xl) var(--ren-workspace-left);
+		pointer-events: none;
+
+		> :global(*) {
+			pointer-events: auto;
+		}
+	}
+
+	.ren-workspace__tools {
+		grid-area: tools;
+		margin-inline-end: var(--ren-workspace-gap);
+		pointer-events: none;
+
+		> :global(*) {
+			pointer-events: auto;
+		}
+	}
+
+	.ren-workspace__names {
+		grid-area: names;
+		display: grid;
+		justify-items: center;
+		margin-block-start: var(--ren-workspace-gap);
+	}
+
+	.ren-workspace__status {
+		--ren-surface-radius-local: var(--ren-radius-base);
+		grid-area: status;
+		min-block-size: var(--ren-control-height-xs);
+		margin-block-start: var(--ren-workspace-gap);
+		padding-inline: var(--ren-space-md);
+		color: var(--ren-color-text-muted);
+		font-size: var(--ren-font-size-xs);
+		font-variant-numeric: tabular-nums;
+		line-height: var(--ren-line-height-tight);
+		white-space: nowrap;
+	}
+</style>

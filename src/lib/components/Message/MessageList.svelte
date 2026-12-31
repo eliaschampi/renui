@@ -15,7 +15,6 @@
 	import Glyph, { ARROW_DOWN } from '../Icon/Glyph.svelte';
 	import { useRenLocale } from '../../i18n';
 	import type { MessageListProps } from './types';
-	import './MessageList.css';
 
 	const {
 		'aria-label': ariaLabel,
@@ -164,3 +163,94 @@
 		<Glyph d={ARROW_DOWN} />
 	</button>
 </div>
+
+<style>
+	/* Give the list a height (or a flex/grid track); it scrolls inside. */
+	.ren-message-list {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		block-size: 100%;
+		min-block-size: 0;
+	}
+
+	.ren-message-list__viewport {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-block-size: 0;
+		overflow-y: auto;
+		border-radius: inherit;
+	}
+
+	.ren-message-list__sentinel {
+		flex: none;
+		block-size: var(--ren-border-width-thin);
+	}
+
+	/* Short conversations rest at the bottom, like a chat. */
+	.ren-message-list__content {
+		display: flex;
+		flex-direction: column;
+		margin-block-start: auto;
+		padding: var(--ren-space-md);
+	}
+
+	.ren-message-list__status {
+		position: absolute;
+		inset-block-start: var(--ren-space-sm);
+		inset-inline: 0;
+		display: flex;
+		justify-content: center;
+		pointer-events: none;
+	}
+
+	/* Both float over the messages: opaque, also inside a card. */
+	.ren-message-list__pill,
+	.ren-message-list__latest {
+		--ren-surface-bg: var(--ren-color-surface-elevated);
+		--ren-surface-shadow: var(--ren-shadow-md);
+		--ren-surface-radius-local: var(--ren-radius-full);
+	}
+
+	.ren-message-list__pill {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ren-space-xs);
+		padding: var(--ren-space-2xs) var(--ren-space-sm);
+		font-size: var(--ren-font-size-xs);
+		color: var(--ren-color-text-muted);
+	}
+
+	.ren-message-list__latest {
+		--ren-icon-size: var(--ren-icon-sm);
+		position: absolute;
+		inset-block-end: var(--ren-space-md);
+		inset-inline: 0;
+		display: grid;
+		place-items: center;
+		inline-size: var(--ren-control-height-sm);
+		block-size: var(--ren-control-height-sm);
+		margin-inline: auto;
+		padding: 0;
+		color: var(--ren-color-text);
+		cursor: pointer;
+		opacity: 0;
+		scale: 0.9;
+		pointer-events: none;
+		transition:
+			var(--ren-transition-control),
+			opacity var(--ren-duration-fast) var(--ren-easing-default),
+			scale var(--ren-duration-fast) var(--ren-easing-default);
+	}
+
+	.ren-message-list__latest--visible {
+		opacity: 1;
+		scale: 1;
+		pointer-events: auto;
+	}
+
+	.ren-message-list__latest:hover {
+		color: var(--ren-color-primary);
+	}
+</style>

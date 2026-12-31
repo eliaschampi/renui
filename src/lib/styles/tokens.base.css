@@ -18,7 +18,7 @@
 
    Override seeds and dials. Never reassign a derived --ren-color-* token.
    data-theme works on any element: the subtree gets that theme. */
-@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
 @layer ren.tokens {
 	/* ========================================================================== */

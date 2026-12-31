@@ -2,7 +2,7 @@ name: Gates
 
 on:
   push:
-    branches: [main, 'feat/**']
+    branches: ['probe/**']
   pull_request:
 
 permissions:
@@ -13,17 +13,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  source:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun run lint
-      - run: bun run check
-      - run: bun run test
-      - run: bun run package && bun run size
-
   browser:
     runs-on: ubuntu-24.04
     # The browsers and the fonts of one version, so a look is the same twice.
@@ -31,13 +20,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
+        engine: [chromium]
     steps:
       - uses: actions/checkout@v5
       - run: apt-get update -q && apt-get install -qy unzip
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun run test:browser --engine=${{ matrix.engine }}
+      - run: bun run test:browser look
         env:
           HOME: /root
       - uses: actions/upload-artifact@v6

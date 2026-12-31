@@ -8,9 +8,9 @@
                   data-title heads the sheet
 
    A sheet at the bottom of the screen is the base style, which phones get. */
-@layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
+@layer ren.tokens, ren.base, ren.components, ren.layout, ren.utilities;
 
-@layer ren.recipes {
+@layer ren.components {
 	/* Closed, a surface is empty and needs neither anchor nor place: both cost the
 	   browser more than all the rest of a menu, and a table may hold a menu in
 	   every row. */
