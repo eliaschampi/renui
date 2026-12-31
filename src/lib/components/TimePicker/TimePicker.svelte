@@ -104,7 +104,7 @@
 			hour: '2-digit',
 			timeZone: i18n.timeZone
 		});
-		return nearest(times, read(value || hour.format(i18n.now)));
+		return nearest(times, read(value || hour.format(i18n.now ?? new Date())));
 	});
 
 	/** What each column chooses: a `span` of minutes `within` a longer one. */

@@ -14,6 +14,8 @@ export interface PagesOptions {
 	own?: (path: string) => boolean;
 	/** Hears of the scoped styles of a component. */
 	onstyles?: (path: string, css: string) => void;
+	/** Hears of the components that are useless without script. */
+	onclient?: (path: string) => void;
 	/** The module that stands for an island on the server. */
 	island?: (path: string) => string;
 	/** Code a component of a page ends with. */
@@ -24,6 +26,7 @@ export interface PagesOptions {
 export function pages({
 	own = (path) => !path.includes('/node_modules/'),
 	onstyles,
+	onclient,
 	island = (path) => {
 		throw new Error(`${path} is an island, and those need \`build\``);
 	},
@@ -37,12 +40,13 @@ export function pages({
 				loader: 'js'
 			}));
 			build.onLoad({ filter: SVELTE }, async ({ path }) => {
-				const { code, css } = compileComponent(
+				const { code, css, client } = compileComponent(
 					await Bun.file(path).text(),
 					path,
 					{ own: own(path), runtime: RUNTIME }
 				);
 				if (css) onstyles?.(path, css);
+				if (client) onclient?.(path);
 				return { contents: code + ending(path), loader: 'ts' };
 			});
 			build.onLoad({ filter: RUNES }, async ({ path }) => ({

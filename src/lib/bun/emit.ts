@@ -1,5 +1,5 @@
 import { Edits } from './edits';
-import { type ParseOptions, parseComponent, walk, type Node } from './parse';
+import { type Node, type ParseOptions, parseComponent } from './parse';
 import { compileScript } from './script';
 import { type Part, Template } from './template';
 
@@ -56,40 +56,53 @@ export interface Compiled {
 	code: string;
 	/** Its scoped styles */
 	css?: string;
+	/** It says that it is useless without script */
+	client: boolean;
+}
+
+/** `export const client = true`, in the module of a component. */
+function saysClient(module: Node[]): boolean {
+	return module.some(
+		({ type, declaration }) =>
+			type === 'ExportNamedDeclaration' &&
+			declaration?.type === 'VariableDeclaration' &&
+			declaration.declarations.some(
+				({ id, init }: Node) => id.name === 'client' && init?.value === true
+			)
+	);
 }
 
 /** A component as a function of its props that returns HTML. */
 export function compileComponent(
 	source: string,
 	path: string,
-	options: ParseOptions & { runtime: string }
+	{ own, runtime }: ParseOptions & { runtime: string }
 ): Compiled {
-	const component = parseComponent(source, path, options);
-	const { root, scope } = component;
-	for (const node of (root.module?.content.body ?? []) as unknown as Node[])
-		walk(node.type === 'ExportNamedDeclaration' && node.declaration, (it) => {
-			if (it.type === 'VariableDeclarator' && it.id.name === 'client')
-				component.refuse(
-					node,
-					'This component is useless without script, and a page sends none',
-					'use it inside a component whose name ends in .island.svelte'
-				);
-		});
+	const component = parseComponent(source, path, { own });
+	const { root, scope, file } = component;
+	const client = saysClient(
+		(root.module?.content.body ?? []) as unknown as Node[]
+	);
 	const edits = new Edits(source);
-	const script = compileScript(component, edits, options.own);
+	const script = compileScript(component, edits, own);
 	const template = new Template(component, edits);
 	const { module, body } = template.page();
 	const [shared, drawing] = [write(module), write(body)];
-	const code = `import * as $ from ${JSON.stringify(options.runtime)};
+	const refusal = `${file} is useless without script, and a page sends none.`;
+	const code = `import * as $ from ${JSON.stringify(runtime)};
 ${script.module}
 const $still = Array.from({ length: ${template.stills} }, () => ({}));
 const $leaves = [${template.leaves.map((it) => `new Set(${it})`).join(', ')}];
 ${shared}
 export default function draw($props) {
-let $o = '';
+${
+	client
+		? `throw new Error(${JSON.stringify(refusal)});`
+		: `let $o = '';
 ${script.instance(template.reads)}
 ${drawing}
-return $o;
+return $o;`
+}
 }`;
-	return { code, css: scope?.css };
+	return { code, css: scope?.css, client };
 }

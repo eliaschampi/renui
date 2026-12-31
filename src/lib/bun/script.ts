@@ -1,9 +1,6 @@
 import { parse } from 'svelte/compiler';
 import { Edits } from './edits';
-import { type Component, type Node, walk } from './parse';
-
-const ISLAND =
-	'move the state into a component whose name ends in .island.svelte';
+import { type Component, ISLAND, type Node, walk } from './parse';
 
 /** The full name of what a call calls: `$state.raw`. */
 export function calleeOf({ callee }: Node): string {

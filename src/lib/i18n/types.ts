@@ -200,6 +200,6 @@ export interface RenFormatLocale {
 export interface RenLocale<
 	T extends object = RenMessages
 > extends RenFormatLocale {
-	readonly now: Date;
+	readonly now?: Date;
 	readonly t: T;
 }

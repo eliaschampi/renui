@@ -81,7 +81,7 @@
 	let hovered = $state('');
 
 	const isMonth = $derived(type === 'month');
-	const now = $derived(dayOf(i18n.now, i18n.timeZone));
+	const now = $derived(dayOf(i18n.timeZone, i18n.now));
 	const nowKey = $derived(isMonth ? now.slice(0, 7) : now);
 	const minBound = $derived(normalizeBound(min, isMonth));
 	const maxBound = $derived(normalizeBound(max, isMonth));

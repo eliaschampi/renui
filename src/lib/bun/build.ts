@@ -1,5 +1,6 @@
-import { basename, join, resolve } from 'node:path';
+import { basename, join, relative, resolve } from 'node:path';
 import type { BuildConfig, BuildOutput } from 'bun';
+import { ISLAND as WAY_OUT } from './parse';
 import { ISLAND, islands, pages, type PagesOptions } from './plugin';
 
 export interface BuildOptions extends Pick<
@@ -58,6 +59,7 @@ export async function build({
 	const scripts = new Map<string, string>();
 	const drawings = new Map<string, string>();
 
+	const clients = new Set<string>();
 	const onstyles = (path: string, css: string) => void scoped.set(path, css);
 	const bundle = (path: string, to?: string) =>
 		Bun.build({
@@ -70,6 +72,7 @@ export async function build({
 				pages({
 					own,
 					onstyles,
+					onclient: (it) => void clients.add(it),
 					island: (it) =>
 						drawings.has(it)
 							? `import render from ${JSON.stringify(drawings.get(it))};
@@ -100,6 +103,27 @@ export default (props) => island(it, props);`
 		};
 		visit(path);
 		return sheets;
+	}
+
+	/** Stops at a component that is useless without script, where it is used. */
+	async function refuseClients({ asks, left }: ReturnType<typeof read>) {
+		for (const it of clients) {
+			if (!left.has(it)) continue;
+			const tag = new RegExp(`<${basename(it, '.svelte')}\\b`);
+			for (const path of asks.keys()) {
+				if (!own(path) || !path.endsWith('.svelte')) continue;
+				const source = await Bun.file(path).text();
+				const at = tag.exec(source)?.index;
+				if (at === undefined) continue;
+				const line = source.slice(0, at).split('\n').length;
+				throw new Error(
+					`${relative(process.cwd(), path)}:${line} <${basename(it, '.svelte')}> is useless without script, and a page sends none. Instead, ${WAY_OUT}.`
+				);
+			}
+			throw new Error(
+				`A page uses ${it}, which is useless without script. Instead, ${WAY_OUT}.`
+			);
+		}
 	}
 
 	// A page is a component that a module of the app asks for.
@@ -144,6 +168,7 @@ export default (props) => island(it, props);`
 	await Promise.all(
 		[...drawn].map(async (path) => {
 			const page = read(await bundle(path));
+			await refuseClients(page);
 			const sheets = sheetsOf(path, page);
 			for (const [island, its] of worn)
 				if (page.asks.has(island)) for (const it of its) sheets.add(it);

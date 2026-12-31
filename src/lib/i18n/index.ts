@@ -109,14 +109,7 @@ export function useRenLocale<T extends AnyMessages = AnyMessages>(
 ): RenLocale<T> {
 	const read = getContext<LocaleSource | undefined>(KEY);
 	if (!read) {
-		return {
-			t: defaults,
-			locale: DEFAULT_LOCALE,
-			currency: DEFAULT_CURRENCY,
-			get now() {
-				return new Date();
-			}
-		};
+		return { t: defaults, locale: DEFAULT_LOCALE, currency: DEFAULT_CURRENCY };
 	}
 	return {
 		get t() {
@@ -132,7 +125,7 @@ export function useRenLocale<T extends AnyMessages = AnyMessages>(
 			return read().timeZone;
 		},
 		get now() {
-			return read().now ?? new Date();
+			return read().now;
 		}
 	};
 }

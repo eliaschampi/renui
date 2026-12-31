@@ -77,8 +77,8 @@ export function monthGrid(date: Date, weekStart: number): Date[][] {
 	);
 }
 
-/** The day of `now` in `timeZone` (the runtime's own zone when unset). */
-export function dayOf(now: Date, timeZone?: string): string {
+/** The day of an instant in `timeZone` (the runtime's own zone when unset). */
+export function dayOf(timeZone?: string, now = new Date()): string {
 	// Not the shared formatter cache: format.ts reads this module.
 	const parts = new Intl.DateTimeFormat('en-US', {
 		timeZone,

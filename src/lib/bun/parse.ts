@@ -38,7 +38,9 @@ export function walk(
 	}
 }
 
-const ISLAND = 'move it into a component whose name ends in .island.svelte';
+/** The way out of what needs script. */
+export const ISLAND =
+	'move it into a component whose name ends in .island.svelte';
 
 /** Everything the language leaves out, with what to write in its place. */
 const REFUSED: Record<string, string> = {
@@ -61,6 +63,15 @@ const REFUSED: Record<string, string> = {
 
 /** What only works with script, so a page may not promise it. */
 const INTERACTIVE = new Set(['AttachTag', 'BindDirective', 'UseDirective']);
+/** What answers something else each time, so a drawing would not be one. */
+const isClockOrChance = (node: Node): boolean =>
+	(node.type === 'NewExpression' &&
+		node.callee.name === 'Date' &&
+		!node.arguments.length) ||
+	(node.type === 'MemberExpression' &&
+		/^(Date\.now|Math\.random|crypto\.(randomUUID|getRandomValues))$/.test(
+			`${node.object.name}.${node.property.name}`
+		));
 const isHandler = (node: Node): boolean =>
 	node.type === 'Attribute' && /^on[a-z]/.test(node.name);
 
@@ -91,6 +102,12 @@ export function parseComponent(
 			refuse(node, `A page has no ${node.type}`, REFUSED[node.type]);
 		if (own && (isHandler(node) || INTERACTIVE.has(node.type)))
 			refuse(node, 'A page sends no script, so this would do nothing', ISLAND);
+		if (own && isClockOrChance(node))
+			refuse(
+				node,
+				'A drawing is the same each time, and this is not',
+				'read it in the loader of the page and pass it'
+			);
 	});
 	walk([root.instance, root.fragment], (node) => {
 		if (/^(Arrow)?Function/.test(node.type)) return false;
