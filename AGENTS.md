@@ -22,7 +22,7 @@ Documentation explains intent; exports, TypeScript contracts, component source, 
 6. Semantic APIs: `tone`, `color`, `size`, `variant`, `orientation`, `clearable`, `selected`, `disabled`, `loading`, `aria-*`.
 7. What opens over the page lives in the top layer (`popover`, `<dialog>`) through `utils/overlay.svelte.ts` and `utils/modal.svelte.ts`, placed by anchor positioning, and keeps keyboard and focus behavior. No portals and no z-index scale.
 8. Reusable non-primitives → future `src/lib/patterns/`; not `src/lib/components/`. There is no stylesheet of patterns: what apps repeat becomes a component, the rest stays theirs.
-9. Weight is a feature: fixed icons deep-import `@lucide/svelte/icons/<name>` (never string names inside the library), and the marks of RenUI's own controls are paths in `Icon/Glyph.svelte`; `pnpm run package && pnpm run size` before merging.
+9. Weight is a feature: fixed icons deep-import `@lucide/svelte/icons/<name>` (never string names inside the library), and the marks of RenUI's own controls are paths in `Icon/Glyph.svelte`; `bun run package && bun run size` before merging.
 10. User-visible and `aria-*` defaults come from `src/lib/i18n` (`import * as en` + module `COPY`, `useRenLocale`); keep `en.ts`, `es.ts` and `types.ts` in parity.
 11. A component's CSS lives in its scoped `<style>`, in `base.css` recipes, or in a stylesheet the `.svelte` component imports itself (layer `ren.components`) — never from an `index.ts` barrel, which bundlers drop with its CSS; never depend on `utilities.css`.
 12. The platform before JavaScript: what CSS or HTML does within [Baseline 2026](./README.md#browser-support) gets no script, no polyfill and no fallback.
@@ -47,14 +47,14 @@ Every new component: `Component.svelte`, `types.ts`, `index.ts`, tokenized CSS o
 Before release:
 
 ```bash
-pnpm install --ignore-scripts
-pnpm run lint
-pnpm run check
-pnpm run test
-pnpm run test:browser
-pnpm run package
-pnpm run size
+bun install
+bun run lint
+bun run check
+bun run test
+bun run test:browser
+bun run package
+bun run size
 git diff --check
 ```
 
-`pnpm run lint` = **oxlint** on `src` (JS/TS and `<script>` in `.svelte`) + **Prettier** check. Types/a11y stay on `pnpm run check` (`svelte-check`). Format: `pnpm run format`.
+`bun run lint` = **oxlint** on `src` (JS/TS and `<script>` in `.svelte`) + **Prettier** check. Types/a11y stay on `bun run check` (`svelte-check`). Format: `bun run format`.

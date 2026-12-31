@@ -3,7 +3,7 @@
 	"version": "4.0.0",
 	"description": "Svelte 5 components with a design of their own: glass and light, air by default, whole pixels. English and Spanish built in, the platform before JavaScript.",
 	"type": "module",
-	"packageManager": "pnpm@10.33.2",
+	"packageManager": "bun@1.5.0",
 	"license": "MIT",
 	"homepage": "https://eliaschampi.github.io/renweb/",
 	"author": {
@@ -43,17 +43,17 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "pnpm run package",
+		"build": "bun run package",
 		"package": "svelte-package --input src/lib --output dist --tsconfig ./tsconfig.json",
 		"check": "svelte-check --tsconfig ./tsconfig.json",
 		"lint": "oxlint src && prettier --check .",
 		"lint:fix": "oxlint --fix src",
 		"test": "vitest run",
-		"test:browser": "node tests/browser/run.mjs",
-		"size": "node scripts/size.mjs",
+		"test:browser": "bun tests/browser/run.mjs",
+		"size": "bun scripts/size.mjs",
 		"format": "prettier --write .",
-		"prepack": "pnpm run package && pnpm run size",
-		"prepublishOnly": "pnpm run lint && pnpm run check && pnpm run test && pnpm run test:browser"
+		"prepack": "bun run package && bun run size",
+		"prepublishOnly": "bun run lint && bun run check && bun run test && bun run test:browser"
 	},
 	"exports": {
 		".": {

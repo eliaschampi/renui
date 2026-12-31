@@ -80,9 +80,9 @@ The tables leave out the graphics card, the network and hydration. They come fro
 ```bash
 for version in 2.3.1 3.1.0; do
 	git worktree add --detach ../renui-$version v$version
-	pnpm --dir ../renui-$version install --ignore-scripts --frozen-lockfile
+	(cd ../renui-$version && bun install --frozen-lockfile)
 done
-node scripts/benchmark.mjs ../renui-2.3.1 ../renui-3.1.0
+bun scripts/benchmark.mjs ../renui-2.3.1 ../renui-3.1.0
 ```
 
 It takes three minutes and uses the Chromium it finds; `BROWSER=/path/to/chromium` names another. Leave the machine alone meanwhile: what else runs shows in the 95%.

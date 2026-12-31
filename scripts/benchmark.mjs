@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Times other checkouts of the library against this one, in one Chromium:
 //   git worktree add --detach ../renui-3.1.0 v3.1.0   (and install it)
-//   node scripts/benchmark.mjs ../renui-3.1.0
+//   bun scripts/benchmark.mjs ../renui-3.1.0
 // It prints the tables of docs/BENCHMARK.md, which says what they mean.
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

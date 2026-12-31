@@ -1,4 +1,4 @@
 dist
 .svelte-kit
 node_modules
-pnpm-lock.yaml
+bun.lock

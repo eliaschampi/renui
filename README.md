@@ -3,7 +3,7 @@
 Svelte 5 components with a design of their own: glass and light, air by default and every measure on a whole pixel. **English and Spanish built in.** The browser does what used to take JavaScript, so a page pays only for what it renders.
 
 ```bash
-pnpm add @renui/svelte
+bun add @renui/svelte
 ```
 
 ```svelte
@@ -79,7 +79,7 @@ RenUI was published as Lumi UI (`@lumi-ui/svelte`) until 1.2.1; its [migration g
 
 ## Lightweight Contract
 
-Budgets are release gates: `pnpm run package && pnpm run size` measures every surface and fails over budget. The limits include room for variations between Node and zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized. All were measured **2026-12-23**, 2.3.1 with Node 26.13.1 and the others with Node 22.23.3, which agree within 1%.
+Budgets are release gates: `bun run package && bun run size` measures every surface and fails over budget. The limits include room for variations between Node and zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized. All were measured **2026-12-23**, 2.3.1 with Node 26.13.1 and the others with Node 22.23.3, which agree within 1%.
 
 | Surface                                                                                     |  2.3.1 |  3.1.0 |  4.0.0 |   Budget |
 | ------------------------------------------------------------------------------------------- | -----: | -----: | -----: | -------: |
@@ -121,18 +121,18 @@ With everything in it, 4.0 weighs 8% more than 3.1. What grew has a name:
 These are transfer sizes. The [browser benchmark](./docs/BENCHMARK.md) times the versions at work: 4.0 shows a shop of 160 products 27% sooner than 3.1 and scrolls it with a third less work, two charts of a year cost two fifths of what they did, and pages of controls and tables cost about the same.
 
 ```bash
-pnpm run package && pnpm run size
+bun run package && bun run size
 ```
 
 ```bash
-npm pack --dry-run --ignore-scripts --json
+bun pm pack --dry-run
 ```
 
 ## Development
 
 ```bash
-pnpm install --ignore-scripts
-pnpm run lint && pnpm run check && pnpm run test && pnpm run test:browser && pnpm run package && pnpm run size
+bun install
+bun run lint && bun run check && bun run test && bun run test:browser && bun run package && bun run size
 ```
 
 Runnable showcase: [`eliaschampi/renweb`](https://github.com/eliaschampi/renweb) ([live site](https://eliaschampi.github.io/renweb/)). Release checklist: [Guide §8](./docs/GUIDE.md#8-release-verification).

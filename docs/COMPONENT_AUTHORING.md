@@ -378,8 +378,8 @@ For every touched component:
 - [ ] In forced colors, what is on is still told from what is off
 - [ ] Overlay → `createOverlay` or `createModal`, with a case in `tests/browser`
 - [ ] Visual: light theme, and dark seeds if colors touched
-- [ ] `pnpm run check` clean
-- [ ] `pnpm run package` clean, and `pnpm run size` within budget
+- [ ] `bun run check` clean
+- [ ] `bun run package` clean, and `bun run size` within budget
 
 Release command sequence: [GUIDE §8](./GUIDE.md#8-release-verification).
 
