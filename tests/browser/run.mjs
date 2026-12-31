@@ -21,7 +21,7 @@ import { parseArgs } from 'node:util';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { createServer } from 'vite';
 import { allCss } from '../../scripts/all-css.mjs';
-import { PAGES } from '../gallery/pages.mjs';
+import { PAGES } from '../gallery/pages';
 import { serveGallery, serveShop } from './native.mjs';
 import { launch, visit, wait } from './page.mjs';
 
@@ -433,11 +433,15 @@ check(
 	{ motion: true },
 	async (page) => {
 		const grown = await page.run(async () => {
+			const frame = () => new Promise(requestAnimationFrame);
+			// A page that nobody has seen yet has nothing to grow from.
+			await frame();
+			await frame();
 			const details = document.querySelector('details');
 			const seen = [details.offsetHeight];
 			details.querySelector('summary').click();
 			do {
-				await new Promise(requestAnimationFrame);
+				await frame();
 				seen.push(details.getBoundingClientRect().height);
 			} while (seen.length < 5 || document.getAnimations().length);
 			return seen;

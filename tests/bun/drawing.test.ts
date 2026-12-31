@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { globSync } from 'node:fs';
 import { basename } from 'node:path';
-import { PAGES } from '../gallery/pages.mjs';
+import { PAGES } from '../gallery/pages';
 import { bothSides, domOf } from './draw';
 
 const CASES = ['Language', 'Scoped'].map(

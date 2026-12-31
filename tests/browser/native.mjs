@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { build } from '../../src/lib/bun/build';
-import { PAGES } from '../gallery/pages.mjs';
+import { PAGES } from '../gallery/pages';
 
 const lib = resolve(import.meta.dir, '../../src/lib');
 
