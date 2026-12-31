@@ -84,7 +84,7 @@
 		"./styles/*.css": "./dist/src/styles/*.css"
 	},
 	"peerDependencies": {
-		"svelte": "^5.56.4"
+		"svelte": "^5.57.0"
 	},
 	"dependencies": {
 		"@lucide/svelte": "^1.11.0",

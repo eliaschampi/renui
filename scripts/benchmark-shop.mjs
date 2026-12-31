@@ -2,6 +2,7 @@
 // Times the shop of tests/shop, drawn by this library on Bun, against the same
 // files in SvelteKit with other versions of it:
 //   bun scripts/benchmark-shop.mjs 4.0.0 file:/tmp/renui-svelte-5.0.0.tgz
+//   bun scripts/benchmark-shop.mjs 4.0.0+5.56.4     that one with a Svelte of its time
 //   bun scripts/benchmark-shop.mjs 4.0.0 --tap      in Chromium, as a slow phone
 // It prints the tables of docs/BENCHMARK.md, which says what they mean.
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,7 +25,7 @@ const KIT = {
 	'@sveltejs/adapter-node': '5.5.7',
 	'@sveltejs/kit': '2.70.3',
 	'@sveltejs/vite-plugin-svelte': '7.3.0',
-	svelte: '5.56.4',
+	svelte: '5.64.0',
 	typescript: '5.9.3',
 	vite: '8.2.2'
 };
@@ -47,7 +48,8 @@ const run = async (cwd, ...command) => {
 };
 
 /** The shop as an app of SvelteKit: its files, a route for each and no more. */
-async function serveKit(library, index) {
+async function serveKit(name, index) {
+	const [library, svelte = KIT.svelte] = name.split('+');
 	const app = join(work, `kit-${index}`);
 	const write = (path, text) => {
 		mkdirSync(join(app, path, '..'), { recursive: true });
@@ -61,6 +63,7 @@ async function serveKit(library, index) {
 			type: 'module',
 			dependencies: {
 				...KIT,
+				svelte,
 				'@lucide/svelte': '1.55.0',
 				'@renui/svelte': library
 			}
@@ -249,9 +252,9 @@ async function tap(browser, url, network) {
 
 const servers = [];
 const names = [
-	...libraries.map((library) => {
-		const [version] = /\d+\.\d+\.\d+/.exec(library);
-		return `SvelteKit, RenUI ${version}`;
+	...libraries.map((name) => {
+		const [version, svelte = KIT.svelte] = name.match(/\d+\.\d+\.\d+/g);
+		return `SvelteKit, RenUI ${version}, Svelte ${svelte}`;
 	}),
 	'RenUI on Bun'
 ];
