@@ -8,13 +8,23 @@ Requests a second for the same page, drawn by [`@renui/svelte/bun`](./BUN.md) an
 
 |                                    | SvelteKit, 4.0.0 (least–most) | SvelteKit, 5.0.0 (least–most) | On Bun, 5.0.0 (least–most) | Against 4.0.0 |
 | ---------------------------------- | ----------------------------: | ----------------------------: | -------------------------: | ------------: |
-| A shop with one island             |           1,030 (1,000–1,106) |             1,091 (997–1,132) |    **4,971** (4,785–5,249) |          4.8× |
-| The same with new data in each one |           1,042 (1,008–1,109) |           1,087 (1,056–1,120) |    **4,113** (3,631–4,277) |          3.9× |
-| A page without islands             |           7,770 (7,315–8,084) |           7,681 (7,079–8,170) | **78,585** (68,838–79,918) |         10.1× |
+| A shop with one island             |               927 (800–1,013) |               976 (890–1,058) |    **4,180** (3,626–4,479) |          4.5× |
+| The same with new data in each one |                 882 (827–929) |               952 (785–1,051) |    **3,798** (2,981–4,070) |          4.3× |
+| A page without islands             |           6,711 (5,012–7,625) |           6,934 (4,440–7,339) | **59,951** (51,014–73,366) |          8.9× |
 
-The shop is that of [`tests/shop`](../tests/shop/Shop.svelte): 24 products, a search and a cart. Svelte draws the cart, and the last drawing stays for whoever brings the same data, which the second row takes away. The third page is a few lines, so its figure is mostly that of `Bun.serve`.
+The shop is that of [`tests/shop`](../tests/shop/Shop.svelte): 24 products, a search and a cart, which Svelte draws in both. Everything is drawn again for each visitor: nothing is kept from the last one. The third page is a few lines, so its figure is mostly that of `Bun.serve`.
 
-**These pages read nothing.** A page that waits for a database gains what drawing it cost and no more. The public store of Faztore, with PostgreSQL on the same machine, went from 725 to 1,383 requests a second on a page with little to read, from 237 to 302 on its catalog and from 149 to 166 on its home.
+**These pages read nothing.** A page that waits for a database gains what drawing it cost and no more. The public store of Faztore, with PostgreSQL on the same machine, went from 604 to 1,100 requests a second on a page with little to read, from 195 to 257 on its catalog and from 131 to 146 on its home.
+
+### Until a tap counts
+
+Milliseconds from asking for that shop to the first press of **Add** that changes the total, in Chromium 161 with a processor six times slower than the machine, a runner of GitHub. The three stand behind the same proxy, which compresses their HTML. Median of ten rounds by turns, with the least and the most, **2026-12-31**.
+
+|                                           |    SvelteKit, 4.0.0 |    SvelteKit, 5.0.0 |     On Bun, 5.0.0 | Against 4.0.0 |
+| ----------------------------------------- | ------------------: | ------------------: | ----------------: | ------------: |
+| At home, with a network that adds nothing |       655 (604–678) |       634 (624–663) | **398** (356–408) |          −39% |
+| On a mobile network: 150 ms and 1.6 Mb/s  | 1,054 (1,038–1,071) | 1,034 (1,015–1,057) | **762** (754–775) |          −28% |
+| Script that travels                       |             41.9 KB |             41.7 KB |       **24.8 KB** |          −41% |
 
 ### In the browser
 
@@ -115,7 +125,7 @@ These figures add up a trace of the development build, median of 7 runs, and of 
 
 After 10 rounds to warm up it takes 40 samples of every step, the versions by turns so that none pays alone for a machine that heats up. A sample is the processor time of the main thread from the step until two frames later: script, style, layout and paint, without the wait between frames. Nodes, listeners and memory are what the page holds once it is shown and the garbage is collected.
 
-The tables of the browser leave out the graphics card, the network and hydration. They come from one machine and one browser: the time of Safari and of Firefox has not been measured, a few percent are noise, and they say nothing about other libraries.
+The tables of the browser leave out the graphics card, the network and hydration. They come from one machine and one browser, a processor made slower is not a phone, and the time of Safari and of Firefox has not been measured, a few percent are noise, and they say nothing about other libraries.
 
 ## Reproduce
 

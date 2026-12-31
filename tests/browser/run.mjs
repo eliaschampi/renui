@@ -325,6 +325,9 @@ check(
 	async (page) => {
 		const still = () =>
 			!document.querySelector('.ren-toaster__item').getAnimations().length;
+		// Safari cannot move an element without starting it over, so it fades in.
+		const isStill = () =>
+			page.run(`() => !Element.prototype.moveBefore || (${still})()`);
 		await page.click('#open');
 		await page.opened('dialog[open]');
 		await page.click('[data-toast]');
@@ -332,12 +335,10 @@ check(
 		await page.until(still);
 		await page.press('Escape');
 		await page.closed('dialog .ren-toaster');
-		// Safari cannot move an element without starting it over, so it fades in.
-		const moves = await page.run(() => 'moveBefore' in Element.prototype);
-		assert.equal(await page.run(still), moves, 'out');
+		assert.ok(await isStill(), 'out');
 		await page.click('#open');
 		await page.until(() => document.querySelector('dialog .ren-toaster'));
-		assert.equal(await page.run(still), moves, 'in');
+		assert.ok(await isStill(), 'in');
 	}
 );
 

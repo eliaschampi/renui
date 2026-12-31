@@ -22,9 +22,11 @@ A major release with two halves. The CSS leaves Svelte, which changes who decide
 | `Button` is `sm` by default                      | The look of 34 of 232                                   |
 | `Chip.css` is empty                              | The look of the 4 of `Chip`                             |
 
-**Verification.** Lint, type check, the unit tests, those of the compiler and 24 weight budgets pass, and so do the browser checks in the three engines of Playwright 1.66.1. Among them, 58 pages hold every component: Chromium compares their pictures, by day and by night, at 1280 and 390 px, with fingerprints that equal those of the first draft of 5.0.0; and what a page of Bun shows is compared in the three engines with what Svelte shows. The HTML of both is the same in the examples of the tests. The public store of Faztore, 177 addresses with invented data, answers with the same status and the same elements as in SvelteKit.
+**Verification.** Lint, type check, the unit tests, those of the compiler and 24 weight budgets pass, and so do the browser checks in the three engines of Playwright 1.66.1. Among them, 58 pages hold every component: Chromium compares their pictures, by day and by night, at 1280 and 390 px, with the fingerprints kept in the repository; and what a page of Bun shows is compared in the three engines with what Svelte shows. The HTML of both is the same in those pages and in 198 small cases. The public store of Faztore, 177 addresses with invented data, answers with the same status and the same elements as in SvelteKit.
 
-What nobody has tried yet: Safari itself, a real phone, and a server under real visits. The first draft was compared with 4.0.0 by a program that is not in the repository, so that comparison cannot be repeated: what 5.0 promises to keep of 4.0 rests on it.
+The same 58 pages were drawn with the components and the styles of 4.0.0, with its muted text one point firmer. 57 of them give the very same pictures; the other is `Calendar`, which marks the day of the test. That is each component at rest. The first draft compared states and overlays too, with a program that is not in the repository, so that part cannot be repeated.
+
+In Safari a toast fades in again when a dialog opens or closes: it has no way to move an element without starting it over. What nobody has tried yet: Safari itself, a real phone, and a server under real visits.
 
 ## 4.0.0 review — 2026-12-23
 
