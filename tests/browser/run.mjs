@@ -253,6 +253,7 @@ check('dialog fades where more of it waits', 'long', async (page) => {
 	const BODY = '.ren-dialog__content';
 	await page.click('#open');
 	await page.opened('dialog[open]');
+	await page.scrolls(BODY);
 	const seen = [];
 	for (const top of [0, 300, 9999]) {
 		await page.run(
@@ -1269,12 +1270,7 @@ check(
 			for (const cell of document.querySelectorAll('td:first-child'))
 				cell.style.minWidth = '300px';
 		});
-		await page.until(() =>
-			document
-				.querySelector('.ren-table__wrapper')
-				.getAnimations()
-				.every(({ currentTime }) => currentTime !== null)
-		);
+		await page.scrolls('.ren-table__wrapper');
 		for (const theme of ['light', 'dark']) {
 			const looks = [];
 			for (const paint of ['none', LOUD]) {
@@ -1576,14 +1572,7 @@ check(
 		await page.run((at) => {
 			document.querySelector(at).style.paddingBlockEnd = '3000px';
 		}, BODY);
-		await page.until(
-			(at) =>
-				document
-					.querySelector(at)
-					.getAnimations()
-					.every(({ currentTime }) => currentTime !== null),
-			BODY
-		);
+		await page.scrolls(BODY);
 		await holds(animates ? 'contain' : 'auto');
 	}
 );
@@ -1803,6 +1792,21 @@ async function redraw(html, css) {
 	};
 }
 
+/** In the page: leaves it as its HTML says, for one drawn by script to match. */
+function asWritten() {
+	const nodes = document.createTreeWalker(
+		document.body,
+		NodeFilter.SHOW_COMMENT
+	);
+	const comments = [];
+	while (nodes.nextNode()) comments.push(nodes.currentNode);
+	for (const comment of comments) comment.remove();
+	document.body.normalize();
+	// HTML has no word for a box that is half checked.
+	for (const box of document.querySelectorAll('[type="checkbox"]'))
+		box.indeterminate = false;
+}
+
 /** In the page: how much of two pictures is not the same, and where. */
 async function differ(...pictures) {
 	const [one, other] = await Promise.all(
@@ -1918,9 +1922,8 @@ for (const { name, client } of PAGES)
 						theme,
 						ready: () => true
 					});
-					await native.run((it) => {
-						document.documentElement.dataset.theme = it;
-					}, theme);
+					await page.run(asWritten);
+					await native.run(asWritten);
 					const [own, svelte] = [
 						await native.portrait(),
 						await page.portrait()
@@ -1993,7 +1996,6 @@ check('island goes on where the page left it', '', SHOP, async (page) => {
 	await page.until(
 		() => document.querySelector('section input[type="number"]').value === '1'
 	);
-	await page.press('Tab');
 	await page.press('Tab');
 	await page.focused('section .ren-button[type="submit"]');
 	assert.equal(

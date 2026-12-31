@@ -9,6 +9,9 @@
 	/** Wider bands leave air between the bars instead of making blocks. */
 	const MAX_BAR_WIDTH = 24;
 	const BAR_RADIUS = 6;
+
+	/** It draws itself to the width it measures: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts">

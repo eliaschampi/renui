@@ -28,8 +28,10 @@ export function serveGallery(work) {
 			join(from, `${name}.svelte`),
 			`<script lang="ts">
 	import ${JSON.stringify(join(lib, 'styles/index.css'))};
+	import ColorScheme from ${JSON.stringify(join(lib, 'color-scheme/ColorSchemeScript.svelte'))};
 	import Page from ${JSON.stringify(path)};
 </script>
+<ColorScheme />
 <div id="app"><Page /></div>`
 		);
 	const entry = join(from, 'server.ts');

@@ -134,6 +134,16 @@ export async function visit(
 		focused: (selector) =>
 			until((at) => document.activeElement?.matches(at), selector),
 		opened: (selector) => until(topmost, selector),
+		/** What scrolls knows it: a timeline starts on the frame after. */
+		scrolls: (selector) =>
+			until(
+				(at) =>
+					document
+						.querySelector(at)
+						.getAnimations()
+						.every(({ currentTime }) => currentTime !== null),
+				selector
+			),
 		closed: (selector) => until((at) => !document.querySelector(at), selector),
 		/** The whole page as it is, once nothing in it moves. */
 		async portrait() {

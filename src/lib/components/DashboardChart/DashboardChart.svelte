@@ -6,6 +6,9 @@
 		chartEmpty: en.chartEmpty,
 		chartSeries: en.chartSeries
 	};
+
+	/** It draws itself to the width it measures: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts">
