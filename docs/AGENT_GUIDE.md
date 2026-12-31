@@ -12,6 +12,7 @@
 | CSS class family or utility                  | [GUIDE §5](./GUIDE.md#5-core-css-reference)              |
 | Visual language, interaction, minimalism     | [GUIDE §6](./GUIDE.md#6-design-language)                 |
 | Entry points, ownership, “does this belong?” | [GUIDE §7](./GUIDE.md#7-library-design)                  |
+| Pages without a framework, islands           | [Pages on Bun](./BUN.md) → `src/lib/bun`                 |
 | Choose or change a component                 | [Components](./COMPONENTS.md) → `types.ts` → `.svelte`   |
 | Build, fix, or refactor a component          | [Component authoring](./COMPONENT_AUTHORING.md) → source |
 

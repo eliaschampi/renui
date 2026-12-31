@@ -390,6 +390,7 @@ For every touched component:
 - [ ] Solid if it opens over the page or floats on a stage: `--ren-sheen` over `--ren-color-surface-raised`
 - [ ] In forced colors, what is on is still told from what is off
 - [ ] Overlay → `createOverlay` or `createModal`, with a case in `tests/browser`
+- [ ] A page in `tests/gallery`, which is compared with the last look, and with the same page drawn on Bun
 - [ ] Visual: light theme, and dark seeds if colors touched
 - [ ] `bun run check` clean
 - [ ] `bun run package` clean, and `bun run size` within budget

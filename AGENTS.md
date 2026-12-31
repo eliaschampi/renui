@@ -26,6 +26,7 @@ Documentation explains intent; exports, TypeScript contracts, component source, 
 10. User-visible and `aria-*` defaults come from `src/lib/i18n` (`import * as en` + module `COPY`, `useRenLocale`); keep `en.ts`, `es.ts` and `types.ts` in parity.
 11. A component's CSS is plain CSS in `Name.css`, beside the `Name.svelte` that imports it (layer `ren.components`), plus `base.css` and the shared recipes of `styles/` (layer `ren.recipes`). No `<style>`, no `:global()`, and no import from an `index.ts` barrel, which bundlers drop with its CSS. Every rule starts from a class of its own component, and no two sheets may tie: their order must not matter. Never depend on `utilities.css`. Rules: [Component authoring §5](./docs/COMPONENT_AUTHORING.md#where-css-lives).
 12. The platform before JavaScript: what CSS or HTML does within [Baseline 2026](./README.md#browser-support) gets no script, no polyfill and no fallback.
+13. A component draws the same on [Bun](./docs/BUN.md) as in Svelte. One that is useless without script says so with `export const client = true`, and its page in `tests/gallery` shows how it looks.
 
 ## Library Layers
 
@@ -36,6 +37,7 @@ Documentation explains intent; exports, TypeScript contracts, component source, 
 | `src/lib/styles/base.css`                                                                                        | Reset, focus and control contracts, recipes every page needs (spinner, icon, sr-only); `core.css` = base + layout + utilities        |
 | `src/lib/styles/{charts,choice,disclosure,drawer,fade,field,floating,identity,option,row,skeleton,switcher}.css` | Recipes a few components share; imported by those components, layer `ren.recipes`                                                    |
 | `src/lib/i18n`                                                                                                   | Built-in copy (English default, Spanish) and locale/currency/time-zone context                                                       |
+| `src/lib/bun`                                                                                                    | `@renui/svelte/bun`: the compiler, the build and the routes that draw pages without a framework. It names no component and no app    |
 | `src/lib/utils`                                                                                                  | Internal primitives shared by components                                                                                             |
 
 Entry points, ownership, principles: [Guide §7](./docs/GUIDE.md#7-library-design).

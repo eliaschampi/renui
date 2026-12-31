@@ -8,10 +8,11 @@ These documents cover the library. Source remains authoritative for exact APIs.
 | **[Components](./COMPONENTS.md)**                   | Every root-exported component, selection matrix, contracts                                        |
 | **[Component authoring](./COMPONENT_AUTHORING.md)** | How to build or change a component: skeleton, prop contract, CSS, a11y, pre-merge checklist       |
 | **[Consumer reference](./CONSUMER_REFERENCE.md)**   | Compact setup, theming, layout classes, and component usage for product apps                      |
+| **[Pages on Bun](./BUN.md)**                        | Pages without a framework: routes, islands, the build and what it refuses                         |
 | **[Upgrade](./UPGRADE.md)**                         | Migration guide of every release, up to 5.0, and the codemod                                      |
 | **[Release reviews](./REFACTOR_REVIEW.md)**         | Release changes, measured evidence, remaining considerations                                      |
 
-[Browser benchmark](./BENCHMARK.md): what the same four pages cost with each version since 2.3.1, how it is measured and what it leaves out.
+[Benchmark](./BENCHMARK.md): what a shop costs on a server and the same four pages in a browser, how it is measured and what it leaves out.
 
 Coding agents: [AGENTS.md](../AGENTS.md) → [Agent Guide](./AGENT_GUIDE.md). Working pages: the [`renweb`](https://github.com/eliaschampi/renweb) showcase.
 

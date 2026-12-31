@@ -2,15 +2,29 @@
 
 ## 5.0.0 review — 2026-12-31
 
-A major release that changes who decides how a component looks, and leaves the look alone. Svelte scoped the CSS of each component with a hash. So nothing else could wear it, an app had to outweigh it, and two components that changed each other obeyed the one that the bundler loaded last. [Migration guide](./UPGRADE.md#4x--500) · [Weight](../README.md#lightweight-contract) · [Speed](./BENCHMARK.md#500).
+A major release with two halves. The CSS leaves Svelte, which changes who decides how a component looks and leaves the look alone. And a page can be drawn on Bun without a framework, by the same components. [Migration guide](./UPGRADE.md#4x--500) · [Weight](../README.md#lightweight-contract) · [Speed](./BENCHMARK.md#500).
 
-- **Plain CSS.** The 70 `<style>` blocks are 70 stylesheets, each beside its component and written with classes of its own. `styles/all.css` holds them all in one file, and with the HTML of the server it draws every component without Svelte.
+- **Plain CSS.** Svelte scoped the CSS of each component with a hash. So nothing else could wear it, an app had to outweigh it, and two components that changed each other obeyed the one that the bundler loaded last. Each component has now a stylesheet beside it, written with classes of its own, and `styles/all.css` holds them all in one file.
 - **One order.** Six cascade layers, the same line in every sheet. The CSS of the app always wins, a utility wins over a component, and no two sheets tie, so it does not matter which one loads first.
-- **Checks where the compiler was.** `tests/css.test.ts` reads every selector: it starts from a class of its own component, goes no deeper than what the component draws, and names no class that nothing wears. In Chromium the views are drawn again with the sheets in the opposite order, and again from their HTML and one stylesheet, and each style of each element has to be the same.
+- **Pages on Bun.** [`@renui/svelte/bun`](./BUN.md) turns a component into a function that returns HTML. A page has one stylesheet and no script, and what moves is an island that Svelte takes up again. A page that could not keep what it promises does not build, and the message says where and what to write.
 - **One tool.** Bun 1.5 installs, tests and publishes. pnpm and Node are gone from the repository.
-- **Defects of 4.0 that are gone.** They came to light one by one in the comparison, and the [migration guide](./UPGRADE.md#what-looks-different) lists them.
+- **Three engines.** The checks ran in Chromium alone. Now Firefox and WebKit run on every push all of those that do not need the tools of Chromium, and they found two defects: a `WorkspacePanel` that grew with its content in Safari, and a `Dialog` that started on its close button in Safari and Firefox.
+- **Defects of 4.0 that are gone.** The [migration guide](./UPGRADE.md#what-looks-different) lists them.
 
-**Verification.** Lint, type check, 386 unit tests, 131 checks in Chromium and 24 weight budgets pass, all of them on Bun. The 211 views of the showcase, the benchmark and the tests were compared with 4.0.0 at three widths, by day and by night, at rest, in every state and with each overlay open: 2.6 million boxes, property by property, and what differs is on that list or is not displayed. The speed is the same. Faztore was built with this version and its 36 pages were compared with 4.0.0 picture by picture, by day and by night, at 1280 and 390 px. They are the same after one change of its own: a default for links that now goes in `ren.base`. Safari and Firefox are still to be checked.
+**Gates.** Each of the six failures that an audit slipped into the first draft of this release, with every check green, turns one red now:
+
+| What was broken                                  | What notices                                            |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| `Button.css` styles a button inside a card       | `tests/css.test.ts`: a sheet leads with its own classes |
+| `field.css` styles any `input` it is given       | The same: it never reaches into what it is given        |
+| `Card.css` and `StatCard.css` tie on one element | The same: no ties between two stylesheets               |
+| `--ren-space-md` grows a quarter                 | The look of 120 of 232 pictures                         |
+| `Button` is `sm` by default                      | The look of 34 of 232                                   |
+| `Chip.css` is empty                              | The look of the 4 of `Chip`                             |
+
+**Verification.** Lint, type check, the unit tests, those of the compiler and 24 weight budgets pass, and so do the browser checks in the three engines of Playwright 1.66.1. Among them, 58 pages hold every component: Chromium compares their pictures, by day and by night, at 1280 and 390 px, with fingerprints that equal those of the first draft of 5.0.0; and what a page of Bun shows is compared in the three engines with what Svelte shows. The HTML of both is the same in the examples of the tests. The public store of Faztore, 177 addresses with invented data, answers with the same status and the same elements as in SvelteKit.
+
+What nobody has tried yet: Safari itself, a real phone, and a server under real visits. The first draft was compared with 4.0.0 by a program that is not in the repository, so that comparison cannot be repeated: what 5.0 promises to keep of 4.0 rests on it.
 
 ## 4.0.0 review — 2026-12-23
 

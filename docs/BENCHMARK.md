@@ -1,8 +1,24 @@
-# Browser benchmark
+# Benchmark
 
 ## 5.0.0
 
-The CSS left Svelte and the speed stayed where it was. Milliseconds of work on the main thread, measured **2026-12-31** on a MacBook with an Apple M4, Bun 1.5.0 and headless Chromium **159.0.8154.112**. The machine is not that of the tables below, so compare each table only with itself.
+### A shop on the server
+
+Requests a second for the same page, drawn by [`@renui/svelte/bun`](./BUN.md) and by SvelteKit 2.70.3 with each version of the library. One process of Bun 1.5.0 each, on one machine (4 cores of an Intel Xeon at 2.1 GHz, Linux), sixteen visitors at a time, ten rounds of a second taken by turns, **2026-12-31**. The figure is the median, with the least and the most beside it.
+
+|                                    | SvelteKit, 4.0.0 (least–most) | SvelteKit, 5.0.0 (least–most) | On Bun, 5.0.0 (least–most) | Against 4.0.0 |
+| ---------------------------------- | ----------------------------: | ----------------------------: | -------------------------: | ------------: |
+| A shop with one island             |           1,030 (1,000–1,106) |             1,091 (997–1,132) |    **4,971** (4,785–5,249) |          4.8× |
+| The same with new data in each one |           1,042 (1,008–1,109) |           1,087 (1,056–1,120) |    **4,113** (3,631–4,277) |          3.9× |
+| A page without islands             |           7,770 (7,315–8,084) |           7,681 (7,079–8,170) | **78,585** (68,838–79,918) |         10.1× |
+
+The shop is that of [`tests/shop`](../tests/shop/Shop.svelte): 24 products, a search and a cart. Svelte draws the cart, and the last drawing stays for whoever brings the same data, which the second row takes away. The third page is a few lines, so its figure is mostly that of `Bun.serve`.
+
+**These pages read nothing.** A page that waits for a database gains what drawing it cost and no more. The public store of Faztore, with PostgreSQL on the same machine, went from 725 to 1,383 requests a second on a page with little to read, from 237 to 302 on its catalog and from 149 to 166 on its home.
+
+### In the browser
+
+An app that stays in SvelteKit runs at the pace of 4.0: 5.0 is not faster there. Milliseconds of work on the main thread, measured **2026-12-31** on a MacBook with an Apple M4, Bun 1.5.0 and headless Chromium **159.0.8154.112**. The machine is not that of the tables below, so compare each table only with itself.
 
 |                                                    | 4.0.0 | 5.0.0 | Change | 95% 4.0.0 | 95% 5.0.0 |
 | -------------------------------------------------- | ----: | ----: | -----: | --------: | --------: |
@@ -20,7 +36,7 @@ The CSS left Svelte and the speed stayed where it was. Milliseconds of work on t
 | Open the menu of a row                             |   3.8 |   3.8 |    −1% |       4.0 |       4.0 |
 | Take them away                                     |   2.7 |   2.7 |     0% |       2.9 |       2.9 |
 
-Nodes, listeners and memory are the same, to 0.1%. Four per cent is the noise of this machine; the scroll of the shop is the one figure beyond it.
+Nodes, listeners and memory are the same, to 0.1%. Four per cent is the noise of this machine; the scroll of the shop is the one figure beyond it. These are of the first draft of 5.0.0, before the pages on Bun, which left these components as they were but for the panels of `Workspace` and where a dialog starts.
 
 ## 2.3.1, 3.1.0 and 4.0.0
 
@@ -88,6 +104,8 @@ These figures add up a trace of the development build, median of 7 runs, and of 
 
 ## Method
 
+[`scripts/benchmark-shop.mjs`](../scripts/benchmark-shop.mjs) takes the tables of the server, as it says above them.
+
 [`scripts/benchmark.mjs`](../scripts/benchmark.mjs) builds four pages with each version and opens them at 1440 × 1000 with motion on, as most people have it:
 
 - **Controls**: 60 cards, each with a `Button`, a `Chip`, a `Progress` and a `Slider`, in the six colors.
@@ -97,9 +115,18 @@ These figures add up a trace of the development build, median of 7 runs, and of 
 
 After 10 rounds to warm up it takes 40 samples of every step, the versions by turns so that none pays alone for a machine that heats up. A sample is the processor time of the main thread from the step until two frames later: script, style, layout and paint, without the wait between frames. Nodes, listeners and memory are what the page holds once it is shown and the garbage is collected.
 
-The tables leave out the graphics card, the network and hydration. They come from one machine and one browser: Safari and Firefox have not been measured, a few percent are noise, and they say nothing about other libraries.
+The tables of the browser leave out the graphics card, the network and hydration. They come from one machine and one browser: the time of Safari and of Firefox has not been measured, a few percent are noise, and they say nothing about other libraries.
 
 ## Reproduce
+
+The shop on the server, and in a browser that goes as slow as a phone:
+
+```bash
+bun scripts/benchmark-shop.mjs 4.0.0
+bun scripts/benchmark-shop.mjs 4.0.0 --tap
+```
+
+The four pages in the browser:
 
 ```bash
 for version in 3.1.0 4.0.0; do
@@ -109,4 +136,4 @@ done
 bun scripts/benchmark.mjs ../renui-3.1.0 ../renui-4.0.0
 ```
 
-It takes three minutes and uses the Chromium it finds; `BROWSER=/path/to/chromium` names another. Leave the machine alone meanwhile: what else runs shows in the 95%.
+It takes three minutes and uses the Chromium of Playwright (`bunx playwright install chromium`). Leave the machine alone meanwhile: what else runs shows in the 95%.

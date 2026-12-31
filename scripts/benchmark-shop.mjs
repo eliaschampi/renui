@@ -193,11 +193,17 @@ async function race(servers, sample) {
 	return samples;
 }
 
+/** The network a phone asks on: latency in milliseconds, bits in a second. */
+const NETWORKS = {
+	'at home': undefined,
+	'on a mobile network': { latency: 150, down: 1.6e6, up: 0.75e6 }
+};
+
 /**
  * From asking for the page to the first press of a button that counts, on a
- * phone: a processor six times slower and the mobile network of Lighthouse.
+ * phone with a processor six times slower than this one.
  */
-async function tap(browser, url) {
+async function tap(browser, url, network) {
 	const context = await browser.newContext({
 		viewport: { width: 390, height: 844 },
 		isMobile: true,
@@ -206,13 +212,13 @@ async function tap(browser, url) {
 	const page = await context.newPage();
 	const devtools = await context.newCDPSession(page);
 	await devtools.send('Emulation.setCPUThrottlingRate', { rate: 6 });
-	await devtools.send('Network.enable');
-	await devtools.send('Network.emulateNetworkConditions', {
-		offline: false,
-		latency: 150,
-		downloadThroughput: (1.6 * 1024 * 1024) / 8,
-		uploadThroughput: (750 * 1024) / 8
-	});
+	if (network)
+		await devtools.send('Network.emulateNetworkConditions', {
+			offline: false,
+			latency: network.latency,
+			downloadThroughput: network.down / 8,
+			uploadThroughput: network.up / 8
+		});
 	await page.addInitScript(() => {
 		const press = () => {
 			const total = document.querySelector('output')?.textContent;
@@ -258,15 +264,16 @@ try {
 		const browser = await launch('chromium');
 		const proxies = servers.map(serveProxy);
 		const scripts = new Map();
-		table(
-			'Until a tap counts, slow phone',
-			'ms',
-			await race(proxies, async (url) => {
-				const answer = await tap(browser, url);
-				scripts.set(url, answer.scripts);
-				return answer.milliseconds;
-			})
-		);
+		for (const [place, network] of Object.entries(NETWORKS))
+			table(
+				`Until a tap counts, slow phone ${place}`,
+				'ms',
+				await race(proxies, async (url) => {
+					const answer = await tap(browser, url, network);
+					scripts.set(url, answer.scripts);
+					return answer.milliseconds;
+				})
+			);
 		console.log();
 		for (const [side, { url }] of proxies.entries())
 			console.log(`${names[side]}: ${whole(scripts.get(url))} B of script`);

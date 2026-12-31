@@ -33,7 +33,7 @@ An app on 2.3 goes straight to 5.0: the codemod writes the new version. Read [2.
 
 ### What looks different
 
-Every view was compared with 4.0, style by style. These defects of 4.0 are gone, and nothing else moved:
+These defects of 4.0 are gone. Nothing else should look different; [the review](./REFACTOR_REVIEW.md#500-review--2026-12-31) tells what was compared:
 
 - A `Table` that a page puts in a cell of another one keeps its own look.
 - A chosen row of a `Table` keeps its color on a stripe and under the pointer.
@@ -41,7 +41,9 @@ Every view was compared with 4.0, style by style. These defects of 4.0 are gone,
 - A `Collapse` inside one of `size="lg"` keeps its own size.
 - A `FileUpload` inside a `Card` that is a link takes files on all of its area.
 - In forced colors a `Checkbox` draws one tick, not two.
-- The name of a field reads 4.5:1 or more with any brand. A red one left it at 4.4:1.
+- Muted text reads 4.5:1 or more with any brand. A red one left the name of a field at 4.4:1. `--ren-color-text-muted` is one point firmer wherever it is used, in both themes and in your CSS too.
+- `Workspace` gives its panels their measure in Safari, which let what is inside push them wider.
+- `Dialog` starts on its first control in Safari and Firefox too.
 
 ### Class names
 
@@ -58,6 +60,7 @@ A part that borrowed the name of another component, or the tag of its element, h
 
 ### New
 
+- `@renui/svelte/bun`: pages and islands on `Bun.serve`, without a framework. An app that does not import it does not change. [Pages on Bun](./BUN.md).
 - `@renui/svelte/styles/all.css`: every stylesheet in one file, for a page [without Svelte](./GUIDE.md#without-svelte).
 
 ## 3.x → 4.0.0
@@ -119,7 +122,7 @@ Three tokens keep their name and mean something else:
 
 - Everything together weighs 8% more. Three fifths of that are the new components, which only the apps that import them download. [Weight](../README.md#lightweight-contract).
 - Text over glass is smoothed in grays. On Windows with a low-density screen it was smoothed in colors, so letters look slightly lighter.
-- Firefox has no scroll timelines yet: what scrolls ends in a clean cut instead of a fade.
+- A browser without scroll timelines ends what scrolls in a clean cut instead of a fade.
 
 ## 2.3 → 3.0.0
 

@@ -23,6 +23,7 @@ Supported Svelte versions: [`peerDependencies`](../package.json). No Tailwind, B
 | `@renui/svelte`                        | [`src/lib/index.ts`](../src/lib/index.ts)                   | Components, shared types, icon registry API, locale API, formatters, config                                   |
 | `@renui/svelte/icons`                  | [`icons.ts`](../src/lib/icons.ts)                           | Optional curated `renIcons` map for string icon names                                                         |
 | `@renui/svelte/drive`                  | [`drive.ts`](../src/lib/drive.ts)                           | Pure Drive helpers, types and Drive copy (not the UI components)                                              |
+| `@renui/svelte/bun`                    | [`bun/index.ts`](../src/lib/bun/index.ts)                   | Pages of `Bun.serve` without a framework, only on Bun ([Pages on Bun](./BUN.md))                              |
 | `@renui/svelte/color-scheme`           | [`color-scheme/index.ts`](../src/lib/color-scheme/index.ts) | Pre-paint script, controller, pure policy, types                                                              |
 | `@renui/svelte/styles`                 | [`styles/index.css`](../src/lib/styles/index.css)           | Tokens + core (base, layout, utilities)                                                                       |
 | `@renui/svelte/styles/tokens.base.css` | [`tokens.base.css`](../src/lib/styles/tokens.base.css)      | Token contract only                                                                                           |
@@ -732,6 +733,7 @@ consumer application
 src/lib/
 ├── components/     public Svelte surface
 ├── color-scheme/   optional preference lifecycle
+├── bun/            the compiler and the server of pages, only on Bun
 ├── utils/          shared internal and pure helpers
 ├── types/          cross-component public types
 ├── styles/         tokens, core CSS and the recipes components share
@@ -817,7 +819,7 @@ bun run size
 git diff --check
 ```
 
-`bun run lint` runs **oxlint** on `src` (including `<script>` blocks inside `.svelte`) then **Prettier** check. Use `bun run format` to write Prettier; `bun run lint:fix` applies safe oxlint fixes. Type and Svelte diagnostics remain on `bun run check`. `bun run test` runs the Vitest + jsdom suite in `tests/` (behavior and regression contracts; add a test with every bug fix). Every tool runs on the Bun that `packageManager` pins; Vite and Vitest stay, because apps build the library with Vite.
+`bun run lint` runs **oxlint** on `src` (including `<script>` blocks inside `.svelte`) then **Prettier** check. Use `bun run format` to write Prettier; `bun run lint:fix` applies safe oxlint fixes. Type and Svelte diagnostics remain on `bun run check`. `bun run test` runs the Vitest + jsdom suite in `tests/` (behavior and regression contracts; add a test with every bug fix) and that of `tests/bun`, where pages are drawn without Svelte and compared with it. A push runs all of this and the browser checks in Chromium, Firefox and WebKit ([`gates.yml`](../.github/workflows/gates.yml)). There, `bun run test:browser look` compares a picture of every component with the fingerprints of `tests/browser/looks.json`; when a look has to change, `--accept` in the container of the workflow writes the new ones. Every tool runs on the Bun that `packageManager` pins; Vite and Vitest stay, because apps build the library with Vite.
 
 Before a release, also:
 

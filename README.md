@@ -52,6 +52,7 @@ Explicit props (`placeholder`, `closeLabel`, …) always win. Details: [Guide §
 | `@renui/svelte`                               | Components, types, locale API, formatters, icon registry API                            |
 | `@renui/svelte/icons`                         | Optional curated `renIcons` map for string icon names                                   |
 | `@renui/svelte/drive`                         | Pure Drive helpers, types and Drive copy                                                |
+| `@renui/svelte/bun`                           | [Pages drawn on Bun](./docs/BUN.md), without a framework and with no script             |
 | `@renui/svelte/color-scheme`                  | Optional light/dark/system controller and pre-paint script                              |
 | `@renui/svelte/styles`                        | Tokens + core (base, layout, utilities), import once                                    |
 | `@renui/svelte/styles/{tokens.base,base}.css` | Minimum for pages that only render components                                           |
@@ -62,7 +63,7 @@ Brand seeds and color scheme: [Guide §3](./docs/GUIDE.md#3-theming-and-color-sc
 
 ## Browser Support
 
-[Baseline 2026](https://web.dev/baseline): Chrome and Edge 131+, Safari 26+ on macOS and iOS, Firefox 147+. RenUI ships no fallback for older engines.
+[Baseline 2026](https://web.dev/baseline): Chrome and Edge 131+, Safari 26+ on macOS and iOS, Firefox 147+. RenUI ships no fallback for older engines. Every change is tried with Playwright in Chromium 161, Firefox 162 and WebKit 27.2, which is the engine of Safari and not Safari itself: neither it nor a real phone has been tried by hand.
 
 ## Documentation
 
@@ -71,6 +72,7 @@ Brand seeds and color scheme: [Guide §3](./docs/GUIDE.md#3-theming-and-color-sc
 | **[Guide](./docs/GUIDE.md)**                             | Install, styles, icons, language, theming, layouts, CSS, design, release |
 | **[Components](./docs/COMPONENTS.md)**                   | Component catalog and selection                                          |
 | **[Component authoring](./docs/COMPONENT_AUTHORING.md)** | How to build or change a component                                       |
+| **[Pages on Bun](./docs/BUN.md)**                        | Pages without a framework, islands, the build and what it refuses        |
 | **[Consumer reference](./docs/CONSUMER_REFERENCE.md)**   | Compact product integration recipes                                      |
 | **[Upgrade](./docs/UPGRADE.md)**                         | Migration guides, up to 5.0, and the codemod for 2.3                     |
 | **[Reviews](./docs/REFACTOR_REVIEW.md)**                 | Release changes and the evidence behind them                             |
@@ -86,32 +88,32 @@ Budgets are release gates: `bun run package && bun run size` measures every surf
 | ------------------------------------------------------------------------------------------- | -----: | -----: | -----: | -------: |
 | Global CSS `@renui/svelte/styles`                                                           |  6,153 |  6,171 |  +0.3% |  ≤ 6,235 |
 | Lean CSS `tokens.base.css` + `base.css`                                                     |  4,695 |  4,700 |  +0.1% |  ≤ 4,750 |
-| Without Svelte `@renui/svelte/styles/all.css`                                               |      — | 24,363 |      — | ≤ 24,610 |
+| Without Svelte `@renui/svelte/styles/all.css`                                               |      — | 24,384 |      — | ≤ 24,610 |
 | `Button`                                                                                    |  2,520 |  2,494 |  −1.0% |  ≤ 2,520 |
 | `Divider`                                                                                   |    963 |    983 |  +2.1% |    ≤ 995 |
 | `Tooltip`                                                                                   |  1,845 |  1,849 |  +0.2% |  ≤ 1,870 |
 | `Dropdown` + `DropdownItem`                                                                 |  4,799 |  4,728 |  −1.5% |  ≤ 4,780 |
-| `Select`                                                                                    |  7,387 |  7,305 |  −1.1% |  ≤ 7,380 |
-| `Tabs`                                                                                      |  3,762 |  3,710 |  −1.4% |  ≤ 3,750 |
-| `SegmentedControl`                                                                          |  3,104 |  3,109 |  +0.2% |  ≤ 3,145 |
-| `ToggleGroup`                                                                               |  3,229 |  3,234 |  +0.2% |  ≤ 3,270 |
+| `Select`                                                                                    |  7,387 |  7,312 |  −1.0% |  ≤ 7,380 |
+| `Tabs`                                                                                      |  3,762 |  3,719 |  −1.1% |  ≤ 3,750 |
+| `SegmentedControl`                                                                          |  3,104 |  3,117 |  +0.4% |  ≤ 3,145 |
+| `ToggleGroup`                                                                               |  3,229 |  3,242 |  +0.4% |  ≤ 3,270 |
 | `Skeleton`                                                                                  |    984 |    958 |  −2.6% |    ≤ 970 |
-| `Loading`                                                                                   |  1,066 |  1,087 |  +2.0% |  ≤ 1,100 |
-| `Calendar`                                                                                  |  4,966 |  4,931 |  −0.7% |  ≤ 4,985 |
-| `DatePicker` (includes `Calendar`)                                                          |  9,354 |  9,239 |  −1.2% |  ≤ 9,335 |
-| `TimePicker`                                                                                |  8,259 |  8,165 |  −1.1% |  ≤ 8,250 |
+| `Loading`                                                                                   |  1,066 |  1,094 |  +2.6% |  ≤ 1,100 |
+| `Calendar`                                                                                  |  4,966 |  4,944 |  −0.4% |  ≤ 4,985 |
+| `DatePicker` (includes `Calendar`)                                                          |  9,354 |  9,253 |  −1.1% |  ≤ 9,335 |
+| `TimePicker`                                                                                |  8,259 |  8,185 |  −0.9% |  ≤ 8,250 |
 | `Message`                                                                                   |  1,507 |  1,503 |  −0.3% |  ≤ 1,520 |
-| `MessageList`                                                                               |  2,451 |  2,461 |  +0.4% |  ≤ 2,490 |
-| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  | 11,779 | 11,473 |  −2.6% | ≤ 11,590 |
+| `MessageList`                                                                               |  2,451 |  2,469 |  +0.7% |  ≤ 2,490 |
+| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  | 11,779 | 11,482 |  −2.5% | ≤ 11,590 |
 | `Toolbar`                                                                                   |  2,061 |  2,013 |  −2.3% |  ≤ 2,035 |
-| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |  7,779 |  7,572 |  −2.7% |  ≤ 7,650 |
-| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 15,484 | 15,134 |  −2.3% | ≤ 15,290 |
-| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,397 |  9,106 |  −3.1% |  ≤ 9,200 |
-| All exports                                                                                 | 80,659 | 77,797 |  −3.5% | ≤ 78,575 |
+| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |  7,779 |  7,579 |  −2.6% |  ≤ 7,650 |
+| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 15,484 | 15,158 |  −2.1% | ≤ 15,290 |
+| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,397 |  9,114 |  −3.0% |  ≤ 9,200 |
+| All exports                                                                                 | 80,659 | 77,979 |  −3.3% | ≤ 78,575 |
 
-With everything in it, 5.0 weighs 3.5% less than 4.0: the selectors no longer carry the hash that Svelte adds to each class, nor does the HTML that the server sends. What grew has one cause: every stylesheet starts with the line that orders the layers, some 20 bytes that show in a component as small as `Divider` or `Loading`.
+With everything in it, 5.0 weighs 3.3% less than 4.0: the selectors no longer carry the hash that Svelte adds to each class, nor does the HTML that the server sends. What grew has one cause: every stylesheet starts with the line that orders the layers, some 20 bytes that show in a component as small as `Divider` or `Loading`.
 
-These are transfer sizes. The [browser benchmark](./docs/BENCHMARK.md) times the versions at work. 5.0 runs at the pace of 4.0, which shows a shop of 160 products 27% sooner than 3.1 and scrolls it with a third less work, two charts of a year cost two fifths of what they did, and pages of controls and tables cost about the same.
+These are transfer sizes. The [benchmark](./docs/BENCHMARK.md) times the versions at work, on a server and in a browser.
 
 ```bash
 bun run package && bun run size

@@ -1,0 +1,113 @@
+# Pages on Bun
+
+`@renui/svelte/bun` draws `.svelte` components without a framework. The build turns each one into a function that takes its props and returns HTML, and `Bun.serve` answers with it. A page sends one stylesheet and no script, but for what you mark as an island.
+
+It suits what is mostly read: a shop, a landing page, an article, a receipt. An application, with forms on every screen and state that travels between them, stays in SvelteKit. Both can live in one repository and share every component.
+
+It needs Bun 1.5.
+
+## A page
+
+The name of a file decides what it is:
+
+| File              | On the server                   | In the browser                                  |
+| ----------------- | ------------------------------- | ----------------------------------------------- |
+| `*.svelte`        | A function that returns HTML    | HTML and CSS                                    |
+| `*.island.svelte` | Drawn by Svelte, with its props | The same component, which Svelte takes up again |
+
+```svelte
+<!-- Shop.svelte -->
+<script lang="ts">
+	import { Card, Heading } from '@renui/svelte';
+	import '@renui/svelte/styles';
+	import Cart from './Cart.island.svelte';
+
+	const { products }: { products: Product[] } = $props();
+</script>
+
+<svelte:head><title>Shop</title></svelte:head>
+
+<main class="ren-page">
+	<Heading level={1} title="Shop" />
+	<Cart items={products} />
+	{#each products as { id, name, brand } (id)}
+		<Card title={name} description={brand} href="/product/{id}" />
+	{/each}
+</main>
+```
+
+```ts
+// server.ts
+import { files, page } from '@renui/svelte/bun';
+import Shop from './Shop.svelte';
+
+Bun.serve({
+	routes: {
+		'/': page(Shop, async () => ({ products: await allProducts() }), {
+			lang: 'en',
+			headers: { 'cache-control': 'public, max-age=60' }
+		}),
+		...(await files(`${import.meta.dir}/_ren`))
+	}
+});
+```
+
+```ts
+// build.ts
+import { build } from '@renui/svelte/bun';
+
+await build({ entry: 'src/server.ts', outdir: 'build' });
+```
+
+`bun build.ts && bun build/server.js` and the shop is up.
+
+## What each function does
+
+| Function                                      | Use                                                                                                                                 |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `build({ entry, outdir })`                    | Builds the server, a stylesheet for each page it asks for and a script for each island                                              |
+| `page(Component, load, options)`              | A route. `load` reads the request and gives the props, or a `Response` when it is another answer: a redirect, a 404                 |
+| `respond(request, Component, props, options)` | The same answer from a handler of your own. It has an `etag`, and a reader who has the page already gets a 304                      |
+| `drawDocument(Component, props, lang)`        | Only the HTML                                                                                                                       |
+| `files(folder, { base, cache })`              | A route for each file of a folder, held in memory and compressed once with Brotli and gzip. It suits what a build left, not uploads |
+| `pages()`                                     | The plugin alone, to draw components in a test: `Bun.plugin(pages())`                                                               |
+
+`build` takes `define`, `external` and `plugins` as `Bun.build` does, and `own`, which tells the files of the app from those of a package.
+
+The stylesheet of a page has what the components it can draw import, and nothing of the other pages.
+
+## What a page can hold
+
+Elements, components, snippets, `{#if}`, `{#each}`, `{@const}`, `{@render}`, `{@html}`, `class`, `class:`, `style:`, spreads, `<svelte:head>`, `<svelte:element>` and scoped `<style>`. Of the runes, `$props`, `$derived` and `$props.id`. The HTML is the one that Svelte sends, element by element and attribute by attribute, without the comments it leaves to hydrate.
+
+What a page could not keep stops the build. It says where, and the way out:
+
+```txt
+src/Shop.svelte:12:9 A page sends no script, so this would do nothing.
+Instead, move it into a component whose name ends in .island.svelte.
+```
+
+- **What needs script**: a handler, a binding, an action, `$state`, `$effect`, and a component of the library that does nothing without it, such as `Select`. `Dropdown` and `Dialog` open from an island.
+- **What would draw something else each time**: `new Date()`, `Date.now()`, `Math.random()`. Read it in the loader and pass it. The formats and the day take the language and the zone of [`setRenLocale`](./GUIDE.md#language-and-formatting), which the server calls once.
+- **What only makes sense over time**: `{#await}`, `{#key}`, transitions. Wait for the data in the loader; animate with CSS.
+- **An `<option>` without `value`**, a component given a `--custom-property`, and `style:` with `|important`.
+
+A component of the library that has handlers is fine as long as it reads well without them: a `Button` with `href` is a link, a `Collapse` opens by itself and an `Input` sends its form.
+
+## Islands
+
+An island is a component of Svelte like any other, with every rune and every component. It takes data, never a function or a snippet: its props travel as JSON in the page. What it draws on the server is there from the first moment, and Svelte takes it up when its script arrives.
+
+Give it only the data it uses, because all of it goes in the page. If two islands share state, they are one island.
+
+## Trust
+
+Text and attributes are escaped, and so are the props of an island. `{@html}` writes what it is given, as in Svelte. Its name says it, and nothing else skips the escape.
+
+## What it does not do
+
+- It serves no data of its own: a route that answers JSON is a route of `Bun.serve`.
+- It does not navigate without loading the page, and it does not reload while you edit. `bun --watch build.ts` builds again.
+- It compiles the markup itself and leaves the scope of the styles and the islands to Svelte. The tests compare it with the Svelte of the lockfile (5.56.4), component by component, so a new Svelte waits for them to pass.
+
+How much faster it is, and where it is not, is in the [benchmark](./BENCHMARK.md#a-shop-on-the-server).
