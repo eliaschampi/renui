@@ -1,9 +1,17 @@
+import { visitor, welcome } from './visitor';
+
 export class Counter {
 	static readonly start = 1;
 	from = $state(Counter.start);
 	readonly next = $derived([this.from + 1]);
 	#twice = $derived.by(() => this.next[0] * 2);
-	own = $derived(this.#twice + 1);
+	own = $derived(this.#twice + 1) as number;
+	last: number;
+	constructor();
+	constructor(more: number);
+	constructor(more = 0) {
+		this.last = $derived(this.own + more);
+	}
 }
 export const closing = '</script>';
 export default function (count: number) {
@@ -17,8 +25,10 @@ class Store {
 	total = $derived(cart.items.reduce((a, b) => a + b, 0));
 }
 const store = new Store();
-/** What it says of the items of this visitor. */
-export function say(items: number[]): string {
+const who = $derived(visitor);
+/** What it says of a visitor and their items. */
+export function say(name: string, items: number[]): string {
+	welcome(name);
 	cart.items = items;
-	return `${size}: ${store.total}`;
+	return `${who} ${size}: ${store.total}`;
 }

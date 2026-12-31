@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { say } from './counter.svelte';
-	const { items }: { items: number[] } = $props();
+	const { items, name }: { items: number[]; name: string } = $props();
 </script>
 
-{say(items)}
+{say(name, items)}

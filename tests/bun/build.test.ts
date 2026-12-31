@@ -1,5 +1,12 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+	existsSync,
+	globSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { build } from '../../src/lib/bun/build';
@@ -138,6 +145,7 @@ export const route = page(About, () => ({ name: 'Us' }));`
 	);
 	await build({ entry, outdir, own });
 	const code = readFileSync(join(outdir, 'about.js'), 'utf8');
+	expect(await serve(join(outdir, '_ren'))).toBeDefined();
 	// Every message of Svelte's runtime names its place in the documentation.
 	expect(code.includes('svelte.dev/e/')).toBe(false);
 	expect(globSync('_ren/*.js', { cwd: outdir })).toEqual([]);
@@ -208,6 +216,112 @@ test('islands know only their data, and share neither ids nor visitors', async (
 		running.kill();
 		rmSync(outdir, { recursive: true });
 	}
+});
+
+/** Builds a small app, given as its files. The last one is its entry. */
+async function app(sources: Record<string, string>, options = {}) {
+	const root = mkdtempSync(join(tmpdir(), 'ren-small-'));
+	const bun = JSON.stringify(resolve('src/lib/bun/index.ts'));
+	for (const [name, text] of Object.entries(sources))
+		await Bun.write(join(root, name), text.replaceAll('RENUI', bun));
+	symlinkSync(resolve('node_modules'), join(root, 'node_modules'));
+	const outdir = join(root, 'out');
+	const entry = join(root, Object.keys(sources).at(-1)!);
+	const mine = (path: string) => path.startsWith(root);
+	await build({ entry, outdir, own: mine, ...options });
+	return {
+		outdir,
+		scripts: () =>
+			globSync('_ren/*.js', { cwd: outdir })
+				.map((it) => readFileSync(join(outdir, it), 'utf8'))
+				.join('\n')
+	};
+}
+const SHOW = `import { drawDocument } from RENUI;
+import Page from './Page.svelte';
+export const html = drawDocument(Page, {}, 'en');`;
+const PAGE = `<script>import It from './It.island.svelte';</script><It />`;
+
+test('islands of one name in two folders are two', async () => {
+	const { outdir } = await app({
+		'a/Box.island.svelte': `<script>let { a } = $props();</script><b>A {a}</b>`,
+		'b/Box.island.svelte': `<script>let { b } = $props();</script><i>B {b}</i>`,
+		'Page.svelte': `<script>
+	import A from './a/Box.island.svelte';
+	import B from './b/Box.island.svelte';
+</script>
+<A a="1" /><B b="2" />`,
+		'show.ts': SHOW
+	});
+	const { html } = await import(join(outdir, 'show.js'));
+	expect(documentOf(html).body.textContent!.trim()).toBe('A 1B 2');
+	const sources = [...html.matchAll(/data-src="([^"]+)"/g)].map(([, it]) => it);
+	expect(new Set(sources).size).toBe(2);
+	for (const it of sources) expect(existsSync(join(outdir, it))).toBe(true);
+});
+
+test('the script of an island is one that its browsers can run', async () => {
+	const { scripts } = await app({
+		'tsconfig.json': `{ "compilerOptions": { "paths": { "$lib/*": ["./lib/*"] } }, "include": ["*.ts"] }`,
+		'lib/log.ts': `const log = (it: unknown) => it;
+export class Log { @log say() { using end = { [Symbol.dispose]() {} }; return 'said'; } }`,
+		'It.island.svelte': `<script lang="ts">
+	import { Log } from '$lib/log';
+	const it = new Log();
+</script>
+<button onclick={() => it.say()}>Say</button>`,
+		'Page.svelte': PAGE,
+		'show.ts': SHOW
+	});
+	const code = scripts();
+	expect(code).toContain('said');
+	expect(
+		() => new Function(code.replaceAll('import.meta.url', '""'))
+	).not.toThrow();
+	expect(code).not.toMatch(/@\w+ say|using \w+=/);
+});
+
+test('an island that asks for what is not there stops the build', async () => {
+	const sources = {
+		'It.island.svelte': `<script>
+	import value from 'nobody/has-this';
+</script>
+<button onclick={() => value()}>Go</button>`,
+		'Page.svelte': PAGE,
+		'show.ts': SHOW
+	};
+	const plugin: Bun.BunPlugin = {
+		name: 'only-for-bun',
+		setup(it) {
+			it.onResolve({ filter: /^nobody/ }, ({ path }) => ({
+				path,
+				namespace: 'nobody'
+			}));
+			it.onLoad({ filter: /./, namespace: 'nobody' }, () => ({
+				contents: 'export default () => 1',
+				loader: 'js'
+			}));
+		}
+	};
+	await expect(app(sources, { plugins: [plugin] })).rejects.toThrow(
+		/nobody\/has-this/
+	);
+	for (const external of ['nobody', 'nobody/*', '*/has-this']) {
+		const { scripts } = await app(sources, {
+			plugins: [plugin],
+			external: [external]
+		});
+		expect(scripts()).toContain('nobody/has-this');
+	}
+});
+
+test('a mistake in an island says where it is', async () => {
+	const error = await app({
+		'It.island.svelte': `<script>\n\tlet a = 1;\n</script>\n<p>{a b}</p>`,
+		'Page.svelte': PAGE,
+		'show.ts': SHOW
+	}).catch((it) => it);
+	expect(Bun.inspect(error)).toMatch(/It\.island\.svelte:4:7 Expected token }/);
 });
 
 test('files answer at their name, whatever its alphabet', async () => {

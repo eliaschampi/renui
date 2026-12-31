@@ -1,7 +1,8 @@
-import { dirname, relative } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import type { BuildConfig, BunPlugin } from 'bun';
 import { rolldown } from 'rolldown';
-import { compile, compileModule } from 'svelte/compiler';
+import { compile, compileModule, type CompileError } from 'svelte/compiler';
 
 export const ISLAND = /\.island\.svelte$/;
 export const RUNES = /\.svelte\.[jt]s$/;
@@ -38,12 +39,23 @@ async function compileFor(
 		};
 	const path = id.replace(INSIDE, '');
 	if (COMPONENT.test(id)) {
-		const { js, css } = compile(await Bun.file(path).text(), {
-			filename: relative(process.cwd(), path),
-			generate,
-			css: 'external'
-		});
-		return { code: js.code, css: css?.code };
+		const source = await Bun.file(path).text();
+		const filename = relative(process.cwd(), path);
+		try {
+			const { js, css } = compile(source, {
+				filename,
+				generate,
+				css: 'external'
+			});
+			return { code: js.code, css: css?.code };
+		} catch (error) {
+			const { message, start } = error as CompileError;
+			if (!start) throw error;
+			throw new Error(
+				`${filename}:${start.line}:${start.column + 1} ${message}`,
+				{ cause: error }
+			);
+		}
 	}
 	if (RUNES.test(id)) {
 		const source = types.transformSync(await Bun.file(path).text());
@@ -80,6 +92,27 @@ export function islands(
 	};
 }
 
+/** The engines of the library, as in the README. */
+const BROWSERS = ['chrome131', 'firefox147', 'safari26'];
+
+/** The nearest file of that name, from a folder up. */
+function above(dir: string, name: string): string | undefined {
+	const path = join(dir, name);
+	if (existsSync(path)) return path;
+	return dirname(dir) === dir ? undefined : above(dirname(dir), name);
+}
+
+/** Whether `Bun.build` would leave an import as it is: `*` stands for any text. */
+const isOneOf =
+	(names: string[] = []) =>
+	(path: string): boolean =>
+		names.some((name) => {
+			const [start, end] = name.split('*');
+			return end === undefined
+				? path === name || path.startsWith(`${name}/`)
+				: path.startsWith(start) && path.endsWith(end);
+		});
+
 /**
  * Writes the scripts that take islands up in the browser, and tells the file of
  * each. Bun leaves in them what Svelte has for apps that ask for more, and
@@ -88,15 +121,23 @@ export function islands(
 export async function writeScripts(
 	paths: string[],
 	dir: string,
-	{ define, external }: Pick<BuildConfig, 'define' | 'external'>
+	{
+		entry,
+		define,
+		external
+	}: Pick<BuildConfig, 'define' | 'external'> & { entry: string }
 ): Promise<Map<string, string>> {
 	const bundle = await rolldown({
 		input: paths,
 		platform: 'browser',
-		external,
-		tsconfig: true,
-		resolve: { conditionNames: ['svelte', 'browser', 'production', 'import'] },
-		transform: { define },
+		external: isOneOf(external),
+		tsconfig: above(dirname(resolve(entry)), 'tsconfig.json') ?? false,
+		resolve: { conditionNames: ['svelte', 'browser', 'production'] },
+		transform: { define, target: BROWSERS },
+		// A script that asks for what is not there would never start.
+		onLog(level, log, handle) {
+			handle(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log);
+		},
 		plugins: [
 			{
 				name: 'ren-islands',

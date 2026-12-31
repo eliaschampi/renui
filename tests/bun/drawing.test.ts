@@ -86,10 +86,11 @@ test('scoped styles reach the elements that Svelte marks', async () => {
 });
 
 test('a module derives again for each visitor', async () => {
-	for (const items of [[1], [2, 3]])
-		expect((await native(VISIT, { items })).body).toContain(
-			`${items.length}: ${items.length === 1 ? 1 : 5}`
-		);
+	for (const { name, items, says } of [
+		{ name: 'ann', items: [1], says: 'ann 1: 1' },
+		{ name: 'bob', items: [2, 3], says: 'bob 2: 5' }
+	])
+		expect((await native(VISIT, { name, items })).body).toContain(says);
 });
 
 test('the same page gets the same ids', async () => {

@@ -82,36 +82,36 @@ RenUI was published as Lumi UI (`@lumi-ui/svelte`) until 1.2.1; its [migration g
 
 ## Lightweight Contract
 
-Budgets are release gates: `bun run package && bun run size` measures every surface and fails over budget. The limits include room for variations between zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized. Both versions were measured **2026-12-31** with Bun 1.5.0.
+Budgets are release gates: `bun run package && bun run size` measures every surface and fails over budget. The limits include room for variations between zlib builds. A release documents any increase here. Figures are **bytes gzip**: JavaScript and component CSS, gzipped apart (level 9), from fully minified Vite 8 production ES bundles with Svelte externalized, 5.56.4 for 4.0.0 and 5.64.0 for 5.0.0. Both versions were measured **2026-12-31** with Bun 1.5.0.
 
 | Surface                                                                                     |  4.0.0 |  5.0.0 | Change |   Budget |
 | ------------------------------------------------------------------------------------------- | -----: | -----: | -----: | -------: |
 | Global CSS `@renui/svelte/styles`                                                           |  6,153 |  6,171 |  +0.3% |  ≤ 6,235 |
 | Lean CSS `tokens.base.css` + `base.css`                                                     |  4,695 |  4,700 |  +0.1% |  ≤ 4,750 |
 | Without Svelte `@renui/svelte/styles/all.css`                                               |      — | 24,384 |      — | ≤ 24,610 |
-| `Button`                                                                                    |  2,520 |  2,494 |  −1.0% |  ≤ 2,520 |
-| `Divider`                                                                                   |    963 |    983 |  +2.1% |    ≤ 995 |
-| `Tooltip`                                                                                   |  1,845 |  1,849 |  +0.2% |  ≤ 1,870 |
-| `Dropdown` + `DropdownItem`                                                                 |  4,799 |  4,728 |  −1.5% |  ≤ 4,780 |
-| `Select`                                                                                    |  7,387 |  7,312 |  −1.0% |  ≤ 7,380 |
-| `Tabs`                                                                                      |  3,762 |  3,719 |  −1.1% |  ≤ 3,750 |
-| `SegmentedControl`                                                                          |  3,104 |  3,117 |  +0.4% |  ≤ 3,145 |
-| `ToggleGroup`                                                                               |  3,229 |  3,242 |  +0.4% |  ≤ 3,270 |
-| `Skeleton`                                                                                  |    984 |    958 |  −2.6% |    ≤ 970 |
-| `Loading`                                                                                   |  1,066 |  1,094 |  +2.6% |  ≤ 1,100 |
-| `Calendar`                                                                                  |  4,966 |  4,944 |  −0.4% |  ≤ 4,985 |
-| `DatePicker` (includes `Calendar`)                                                          |  9,354 |  9,253 |  −1.1% |  ≤ 9,335 |
-| `TimePicker`                                                                                |  8,259 |  8,185 |  −0.9% |  ≤ 8,250 |
-| `Message`                                                                                   |  1,507 |  1,503 |  −0.3% |  ≤ 1,520 |
-| `MessageList`                                                                               |  2,451 |  2,469 |  +0.7% |  ≤ 2,490 |
-| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  | 11,779 | 11,482 |  −2.5% | ≤ 11,590 |
-| `Toolbar`                                                                                   |  2,061 |  2,013 |  −2.3% |  ≤ 2,035 |
-| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |  7,779 |  7,579 |  −2.6% |  ≤ 7,650 |
-| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 15,484 | 15,158 |  −2.1% | ≤ 15,290 |
-| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,397 |  9,114 |  −3.0% |  ≤ 9,200 |
-| All exports                                                                                 | 80,659 | 77,979 |  −3.3% | ≤ 78,575 |
+| `Button`                                                                                    |  2,520 |  2,506 |  −0.6% |  ≤ 2,520 |
+| `Divider`                                                                                   |    963 |    993 |  +3.1% |    ≤ 995 |
+| `Tooltip`                                                                                   |  1,845 |  1,860 |  +0.8% |  ≤ 1,870 |
+| `Dropdown` + `DropdownItem`                                                                 |  4,799 |  4,743 |  −1.2% |  ≤ 4,780 |
+| `Select`                                                                                    |  7,387 |  7,335 |  −0.7% |  ≤ 7,380 |
+| `Tabs`                                                                                      |  3,762 |  3,738 |  −0.6% |  ≤ 3,750 |
+| `SegmentedControl`                                                                          |  3,104 |  3,133 |  +0.9% |  ≤ 3,145 |
+| `ToggleGroup`                                                                               |  3,229 |  3,258 |  +0.9% |  ≤ 3,270 |
+| `Skeleton`                                                                                  |    984 |    969 |  −1.5% |    ≤ 970 |
+| `Loading`                                                                                   |  1,066 |  1,093 |  +2.5% |  ≤ 1,100 |
+| `Calendar`                                                                                  |  4,966 |  4,978 |  +0.2% |  ≤ 4,985 |
+| `DatePicker` (includes `Calendar`)                                                          |  9,354 |  9,291 |  −0.7% |  ≤ 9,335 |
+| `TimePicker`                                                                                |  8,259 |  8,212 |  −0.6% |  ≤ 8,250 |
+| `Message`                                                                                   |  1,507 |  1,517 |  +0.7% |  ≤ 1,520 |
+| `MessageList`                                                                               |  2,451 |  2,489 |  +1.6% |  ≤ 2,490 |
+| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  | 11,779 | 11,512 |  −2.3% | ≤ 11,590 |
+| `Toolbar`                                                                                   |  2,061 |  2,024 |  −1.8% |  ≤ 2,035 |
+| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |  7,779 |  7,592 |  −2.4% |  ≤ 7,650 |
+| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 15,484 | 15,192 |  −1.9% | ≤ 15,290 |
+| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,397 |  9,136 |  −2.8% |  ≤ 9,200 |
+| All exports                                                                                 | 80,659 | 78,062 |  −3.2% | ≤ 78,575 |
 
-With everything in it, 5.0 weighs 3.3% less than 4.0: the selectors no longer carry the hash that Svelte adds to each class, nor does the HTML that the server sends. What grew has one cause: every stylesheet starts with the line that orders the layers, some 20 bytes that show in a component as small as `Divider` or `Loading`.
+With everything in it, 5.0 weighs 3.2% less than 4.0: the selectors no longer carry the hash that Svelte adds to each class, nor does the HTML that the server sends. What grew has one cause: every stylesheet starts with the line that orders the layers, some 20 bytes that show in a component as small as `Divider` or `Loading`. Svelte 5.64 adds a line of its own to what it compiles, some 13 more.
 
 These are transfer sizes. The [benchmark](./docs/BENCHMARK.md) times the versions at work, on a server and in a browser.
 

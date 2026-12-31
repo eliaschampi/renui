@@ -13,8 +13,16 @@ export function calleeOf({ callee }: Node): string {
 }
 
 const DERIVED = /^\$derived(\.deep)?(\.by)?$/;
-const isDerived = (node?: Node): boolean =>
-	node?.type === 'CallExpression' && DERIVED.test(calleeOf(node));
+/** A value without what TypeScript says of it. */
+const bare = (node?: Node): Node | undefined =>
+	node && /^TS\w+Expression$/.test(node.type) ? bare(node.expression) : node;
+/** The call that makes a value derive. */
+function derivedOf(value?: Node): Node | undefined {
+	const node = bare(value);
+	return node?.type === 'CallExpression' && DERIVED.test(calleeOf(node))
+		? node
+		: undefined;
+}
 /** One that takes a function, not an expression. */
 const isBy = (call: Node): boolean => calleeOf(call).endsWith('.by');
 
@@ -34,19 +42,26 @@ export function plainRunes(
 	edits: Edits,
 	{ names, refuse, blame }: Pick<Component, 'names' | 'refuse' | 'blame'>
 ): void {
-	const lazy = deriveLazily(names, edits);
-	walk(nodes, (node, parent) => {
+	const done = deriveLazily(names, edits);
+	/** The calls that stand where a rune may. */
+	const placed = new Set<Node | undefined>();
+	walk(nodes, (node) => {
 		if (waits(node)) {
 			blame(node, 'A page has no effects', ISLAND);
 			edits.replace(node.start, node.end, ';');
 			return false;
 		}
-		if (node.type === 'ClassBody') deriveMembers(node, edits);
-		if (node.type !== 'CallExpression') return;
-		if (lazy.has(node) || (isDerived(node) && parent && isMember(parent)))
-			return;
+		if (node.type === 'VariableDeclarator') placed.add(bare(node.init));
+		if (node.type === 'ClassBody') deriveMembers(node, edits, placed, done);
+		if (node.type !== 'CallExpression' || done.has(node)) return;
 		const rune = calleeOf(node);
 		if (!rune.startsWith('$')) return;
+		if (/^\$(state|derived)/.test(rune) && !placed.has(node))
+			refuse(
+				node,
+				`${rune} makes no value here`,
+				'give it to a variable, a field of a class or, at the top of a constructor, to `this.name`'
+			);
 		const [value] = node.arguments as Node[];
 		if (/^\$(state(\.raw|\.deep)?|bindable)$/.test(rune)) {
 			blame(node, `A page has no ${rune}`, ISLAND);
@@ -72,33 +87,46 @@ export function readsOf(nodes: unknown, into = new Set<string>()): Set<string> {
 	return into;
 }
 
-/** A field of a class, or what its constructor puts in one. */
-const isMember = ({ type, left }: Node): boolean =>
-	type === 'PropertyDefinition' ||
-	(type === 'AssignmentExpression' && left.object?.type === 'ThisExpression');
-
 /** What derives in a class is two members: one holds it, the other reads it. */
-function deriveMembers({ body }: Node, edits: Edits): void {
+function deriveMembers(
+	{ body }: Node,
+	edits: Edits,
+	placed: Set<Node | undefined>,
+	done: Set<Node>
+): void {
 	const read = (cell: string, name: string, at = '') => `
 ${at}get ${name}() { return this.${cell}.value; }
 ${at}set ${name}($value) { this.${cell}.value = $value; }`;
 	const nameOf = ({ key, computed }: Node): string =>
 		computed ? `[${edits.read(key)}]` : edits.read(key);
 	for (const node of body as Node[]) {
-		if (node.type === 'PropertyDefinition' && isDerived(node.value)) {
+		if (node.type === 'PropertyDefinition') {
+			placed.add(bare(node.value));
+			const call = derivedOf(node.value);
+			if (!call) continue;
+			done.add(call);
 			const at = node.static ? 'static ' : '';
 			const cell = `#$derived${node.start}`;
 			edits.replace(
 				node.start,
 				node.end,
 				() =>
-					`${at}${cell} = ${derivedBy(node.value, edits)};${read(cell, nameOf(node), at)}`
+					`${at}${cell} = ${derivedBy(call, edits)};${read(cell, nameOf(node), at)}`
 			);
 		}
-		if (node.kind !== 'constructor') continue;
+		// One that only says what it takes has no body.
+		if (node.kind !== 'constructor' || !node.value.body) continue;
 		for (const { expression: it } of node.value.body.body) {
-			if (it?.operator !== '=' || !isMember(it) || !isDerived(it.right))
+			if (
+				it?.operator !== '=' ||
+				it.left.object?.type !== 'ThisExpression' ||
+				it.left.computed
+			)
 				continue;
+			placed.add(bare(it.right));
+			const call = derivedOf(it.right);
+			if (!call) continue;
+			done.add(call);
 			const cell = `#$derived${it.start}`;
 			const name = edits.read(it.left.property);
 			const field = body.find(
@@ -112,7 +140,7 @@ ${at}set ${name}($value) { this.${cell}.value = $value; }`;
 			edits.replace(
 				it.start,
 				it.end,
-				() => `this.${cell} = ${derivedBy(it.right, edits)}`
+				() => `this.${cell} = ${derivedBy(call, edits)}`
 			);
 		}
 	}
@@ -149,7 +177,10 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 				if (isLabel(parent, key)) return;
 				const it = names.of(node);
 				settled &&= it
-					? !it.changes && !it.code && (it.isHoisted || it.start < start)
+					? !it.changes &&
+						!it.code &&
+						(it.isHoisted || it.start < start) &&
+						!it.source
 					: node.name === 'undefined';
 			} else
 				settled &&=
@@ -159,19 +190,20 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 		});
 		return settled;
 	};
-	const lazy: [declarator: Node, bindings: Binding[]][] = [];
+	const lazy: [declarator: Node, call: Node, bindings: Binding[]][] = [];
 	for (const by of new Set(names.all.map((it) => it.by))) {
-		if (by.type !== 'VariableDeclarator' || !isDerived(by.init)) continue;
+		const call = by.type === 'VariableDeclarator' && derivedOf(by.init);
+		if (!call) continue;
 		const isWhole = by.id.type === 'Identifier';
-		const [value] = by.init.arguments;
-		if (isWhole && !isBy(by.init) && isSettled(value, by.start)) continue;
+		const [value] = call.arguments;
+		if (isWhole && !isBy(call) && isSettled(value, by.start)) continue;
 		const bindings = names.all.filter((it) => it.by === by);
 		for (const it of bindings)
 			it.code =
 				isWhole || it.changes
 					? `${it.name}.value`
 					: `$derived${by.start}.value.${it.name}`;
-		lazy.push([by, bindings]);
+		lazy.push([by, call, bindings]);
 	}
 	for (const { name, code, uses, by } of names.all)
 		if (code)
@@ -185,8 +217,8 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 					isShort ? `${name}: ${code}` : code
 				);
 			}
-	for (const [{ id, init, start, end }, bindings] of lazy) {
-		done.add(init);
+	for (const [{ id, start, end }, call, bindings] of lazy) {
+		done.add(call);
 		const all = bindings.map(({ name }) => name).join(', ');
 		const cell = `$derived${start}`;
 		// One that takes another value does so without asking for its own.
@@ -195,8 +227,8 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 			.map(({ name }) => `, ${name} = $.derived(() => ${cell}.value.${name})`);
 		edits.replace(start, end, () =>
 			id.type === 'Identifier'
-				? `${id.name} = ${derivedBy(init, edits)}`
-				: `${cell} = ${derivedBy(init, edits, id, all)}${own.join('')}`
+				? `${id.name} = ${derivedBy(call, edits)}`
+				: `${cell} = ${derivedBy(call, edits, id, all)}${own.join('')}`
 		);
 	}
 	return done;
@@ -295,15 +327,25 @@ export function compileModule(
 	const edits = new Edits(wrapped);
 	const body = instance!.content.body as unknown as Node[];
 	const report = reportOn(relative(process.cwd(), path), source);
-	plainRunes(body, edits, {
-		names: new Names(wrapped, body),
-		refuse({ start, ...node }, ...found) {
-			throw new Error(
-				report({ ...node, start: start - open.length } as Node, ...found)
-			);
-		},
-		blame() {}
-	});
+	const names = new Names(wrapped, body);
+	const refuse: Component['refuse'] = ({ start, ...node }, ...found) => {
+		throw new Error(
+			report({ ...node, start: start - open.length } as Node, ...found)
+		);
+	};
+	for (const node of body) {
+		if (!node.type.startsWith('Export') || node.source) continue;
+		const given = node.specifiers?.map(({ local }: Node) => local.name) ?? [];
+		given.push(...namesOf(node.declaration));
+		for (const { name, level, by } of names.all)
+			if (level === 'module' && given.includes(name) && derivedOf(by.init))
+				refuse(
+					node,
+					`${name} derives, and no module can give that away`,
+					'export a function that returns it'
+				);
+	}
+	plainRunes(body, edits, { names, refuse, blame() {} });
 	const code = edits.read({
 		start: open.length,
 		end: open.length + source.length

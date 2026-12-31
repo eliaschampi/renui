@@ -4,27 +4,34 @@
 
 ### A shop on the server
 
-Requests a second for the same page, drawn by [`@renui/svelte/bun`](./BUN.md) and by SvelteKit 2.70.3 with each version of the library. One process of Bun 1.5.0 each, on one machine (4 cores of an Intel Xeon at 2.1 GHz, Linux), sixteen visitors at a time, ten rounds of a second taken by turns, **2026-12-31**. The figure is the median, with the least and the most beside it.
+Requests a second for the same page, drawn by [`@renui/svelte/bun`](./BUN.md) and by SvelteKit 2.70.3 with each version of the library, with the Svelte of its time and with the newest. One process of Bun 1.5.0 each, on one machine (4 cores of an Intel Xeon at 2.1 GHz, Linux), sixteen visitors at a time, ten rounds of a second taken by turns, **2026-12-31**. The figure is the median, with the least and the most beside it.
 
-|                                    | SvelteKit, 4.0.0 (least–most) | SvelteKit, 5.0.0 (least–most) | On Bun, 5.0.0 (least–most) | Against 4.0.0 |
-| ---------------------------------- | ----------------------------: | ----------------------------: | -------------------------: | ------------: |
-| A shop with one island             |               927 (800–1,013) |               976 (890–1,058) |    **4,180** (3,626–4,479) |          4.5× |
-| The same with new data in each one |                 882 (827–929) |               952 (785–1,051) |    **3,798** (2,981–4,070) |          4.3× |
-| A page without islands             |           6,711 (5,012–7,625) |           6,934 (4,440–7,339) | **59,951** (51,014–73,366) |          8.9× |
+|                                                  |  A shop with one island | The same with new data in each one |     A page without islands |
+| ------------------------------------------------ | ----------------------: | ---------------------------------: | -------------------------: |
+| SvelteKit, RenUI 4.0.0 with Svelte 5.56.4        |           883 (796–976) |                      929 (728–992) |        6,590 (5,648–7,665) |
+| SvelteKit, RenUI 4.0.0 with Svelte 5.64.0        |           732 (615–809) |                      778 (593–853) |        6,565 (4,321–7,561) |
+| SvelteKit, RenUI 5.0.0 with Svelte 5.64.0        |           760 (649–841) |                      810 (708–857) |        6,691 (5,212–7,480) |
+| **On Bun, RenUI 5.0.0 with Svelte 5.64.0**       | **3,386** (2,468–3,573) |            **3,296** (3,023–3,811) | **66,191** (57,870–68,148) |
+| Against SvelteKit with the same RenUI and Svelte |                    4.5× |                               4.1× |                       9.9× |
+| Against 4.0.0 with the Svelte of its time        |                    3.8× |                               3.5× |                        10× |
 
-The shop is that of [`tests/shop`](../tests/shop/Shop.svelte): 24 products, a search and a cart, which Svelte draws in both. Everything is drawn again for each visitor: nothing is kept from the last one. The third page is a few lines, so its figure is mostly that of `Bun.serve`.
+**None of it comes from a newer Svelte.** On the server 5.64 draws some 16% fewer of these pages than 5.56.4 did, in SvelteKit and in the island of the page on Bun.
 
-**These pages read nothing.** A page that waits for a database gains what drawing it cost and no more. The public store of Faztore, with PostgreSQL on the same machine, went from 604 to 1,100 requests a second on a page with little to read, from 195 to 257 on its catalog and from 131 to 146 on its home.
+The shop is that of [`tests/shop`](../tests/shop/Shop.svelte): 24 products, a search and a cart, which Svelte draws in all of them. Everything is drawn again for each visitor: nothing is kept from the last one. The third page is a few lines, so its figure is mostly that of `Bun.serve`.
+
+**These pages read nothing.** A page that waits for a database gains what drawing it cost and no more. The public store of Faztore, with PostgreSQL on the same machine, went from 659 to 1,168 requests a second on a page with little to read, from 212 to 281 on its catalog and from 141 to 157 on its home.
 
 ### Until a tap counts
 
 Milliseconds from asking for that shop to the first press of **Add** that changes the total, in Chromium 161 with a processor six times slower than the machine, a runner of GitHub. The three stand behind the same proxy, which compresses their HTML. Median of ten rounds by turns, with the least and the most, **2026-12-31**.
 
-|                                           |    SvelteKit, 4.0.0 |    SvelteKit, 5.0.0 |     On Bun, 5.0.0 | Against 4.0.0 |
-| ----------------------------------------- | ------------------: | ------------------: | ----------------: | ------------: |
-| At home, with a network that adds nothing |       655 (604–678) |       634 (624–663) | **398** (356–408) |          −39% |
-| On a mobile network: 150 ms and 1.6 Mb/s  | 1,054 (1,038–1,071) | 1,034 (1,015–1,057) | **762** (754–775) |          −28% |
-| Script that travels                       |             41.9 KB |             41.7 KB |       **24.8 KB** |          −41% |
+|                                           | SvelteKit, 4.0.0, Svelte 5.56.4 | SvelteKit, 5.0.0, Svelte 5.64.0 |     On Bun, 5.0.0 | Against 4.0.0 |
+| ----------------------------------------- | ------------------------------: | ------------------------------: | ----------------: | ------------: |
+| At home, with a network that adds nothing |                   503 (483–513) |                   505 (489–509) | **291** (281–336) |          −42% |
+| On a mobile network: 150 ms and 1.6 Mb/s  |                   945 (940–966) |                   932 (922–952) | **683** (670–699) |          −28% |
+| Script that travels                       |                         41.9 KB |                         46.4 KB |       **24.4 KB** |          −42% |
+
+The runners differ, so compare each column with the others and not with another day. The script of an island is bundled by Rolldown, the engine of Vite: Bun left 6.9 KB more of Svelte in the same one.
 
 ### In the browser
 

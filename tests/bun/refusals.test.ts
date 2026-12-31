@@ -228,14 +228,33 @@ test('takes what a page can keep', () => {
 	expect(refusalOf(source)).toBeUndefined();
 });
 
-test('a module says where it stops too', () => {
-	expect(() =>
-		compileModule(
-			'const a = 1;\n$inspect(a);',
-			resolve('src/a.svelte.ts'),
-			'runtime'
-		)
-	).toThrow(
-		'src/a.svelte.ts:2:1 A page has no $inspect. Instead, use a plain value.'
-	);
-});
+const LAY =
+	'give it to a variable, a field of a class or, at the top of a constructor, to `this.name`';
+for (const [source, says] of [
+	['$inspect(a);', '2:1 A page has no $inspect. Instead, use a plain value.'],
+	[
+		'export const b = $derived(a);',
+		'2:1 b derives, and no module can give that away. Instead, export a function that returns it.'
+	],
+	[
+		'const { b } = $derived(a);\nexport { b as c };',
+		'3:1 b derives, and no module can give that away. Instead, export a function that returns it.'
+	],
+	[
+		'class B { go() { this.b = $derived(a); } }',
+		`2:27 $derived makes no value here. Instead, ${LAY}.`
+	],
+	[
+		'class B { constructor() { if (a) this.b = $state(a); } }',
+		`2:43 $state makes no value here. Instead, ${LAY}.`
+	],
+	[
+		'class B { constructor() { this[a] = $derived(a); } }',
+		`2:37 $derived makes no value here. Instead, ${LAY}.`
+	]
+])
+	test(`a module says where it stops too: ${source}`, () => {
+		expect(() =>
+			compileModule(`const a = 1;\n${source}`, resolve('src/a.svelte.ts'), 'x')
+		).toThrow(`src/a.svelte.ts:${says}`);
+	});

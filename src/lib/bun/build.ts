@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
 import type { BuildConfig, BuildOutput } from 'bun';
@@ -22,8 +22,8 @@ export interface BuildOptions extends Pick<
 const RUNTIME = Bun.resolveSync('./runtime', import.meta.dir);
 const isPackaged = (path: string): boolean => path.includes('/node_modules/');
 
-/** A bundle by its modules: what each one asks for, and which are left in it. */
-function read({ metafile, outputs }: BuildOutput) {
+/** A bundle by its modules: what each one asks for, which are left in it, and the file of each entry. */
+function read({ metafile }: BuildOutput) {
 	const { inputs, outputs: files } = metafile!;
 	const asks = new Map(
 		Object.entries(inputs).map(([path, { imports }]) => [
@@ -36,10 +36,7 @@ function read({ metafile, outputs }: BuildOutput) {
 	for (const [file, { entryPoint, inputs: parts }] of Object.entries(files)) {
 		for (const [path, { bytesInOutput }] of Object.entries(parts))
 			if (bytesInOutput) left.add(resolve(path));
-		const written = outputs.find(
-			({ path }) => basename(path) === basename(file)
-		);
-		if (entryPoint) entries.set(resolve(entryPoint), written!.path);
+		if (entryPoint) entries.set(resolve(entryPoint), file);
 	}
 	return { asks, left, entries };
 }
@@ -70,6 +67,8 @@ async function buildWith(
 	}: BuildOptions
 ): Promise<void> {
 	const common = { ...rest, minify: true, metafile: true } as const;
+	const folder = join(outdir, base);
+	await mkdir(folder, { recursive: true });
 	/** By the path of a component: its scoped styles, and what is built of it. */
 	const compiled = new Map<string, Compiled>();
 	const scoped = new Map<string, string>();
@@ -173,11 +172,11 @@ export default (props) => island(it, props);`
 				outdir: waiting,
 				plugins: [...plugins, islands(onstyles)]
 			}),
-			writeScripts(found, join(outdir, base), rest)
+			writeScripts(found, folder, { ...rest, entry })
 		]);
 		const server = read(drawing);
 		for (const path of found) {
-			drawings.set(path, server.entries.get(path)!);
+			drawings.set(path, join(waiting, server.entries.get(path)!));
 			scripts.set(path, encodeURI(base + files.get(path)!));
 			worn.set(path, sheetsOf(path, server));
 		}
@@ -206,7 +205,7 @@ export default (props) => island(it, props);`
 			});
 			const css = await outputs[0].text();
 			const name = `${basename(path, '.svelte').replace(/\W/g, '')}-${Bun.hash(css).toString(36)}.css`;
-			await Bun.write(join(outdir, base, name), css);
+			await Bun.write(join(folder, name), css);
 			styles.set(path, base + name);
 		})
 	);
