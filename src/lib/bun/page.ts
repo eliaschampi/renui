@@ -39,6 +39,12 @@ export function drawDocument<P extends object>(
 
 const encoder = new TextEncoder();
 
+/** Whether whoever asks has this already. */
+export const unchanged = (request: Request, etag: string): boolean =>
+	(request.headers.get('if-none-match') ?? '')
+		.split(',')
+		.some((known) => known.trim() === etag);
+
 /** Draws a page as the answer to a request, or says it has not changed. */
 export function respond<P extends object>(
 	request: Request,
@@ -50,7 +56,7 @@ export function respond<P extends object>(
 	const html = encoder.encode(drawDocument(component, props, lang));
 	const etag = `W/"${Bun.hash(html).toString(36)}"`;
 	const all = { ...headers, etag };
-	if (status === 200 && request.headers.get('if-none-match') === etag)
+	if (status === 200 && unchanged(request, etag))
 		return new Response(null, { status: 304, headers: all });
 	return new Response(html, {
 		status,

@@ -1,3 +1,4 @@
+import { rm } from 'node:fs/promises';
 import { basename, join, relative, resolve } from 'node:path';
 import type { BuildConfig, BuildOutput } from 'bun';
 import { ISLAND as WAY_OUT } from './parse';
@@ -17,6 +18,8 @@ export interface BuildOptions extends Pick<
 }
 
 const RUNTIME = Bun.resolveSync('./runtime', import.meta.dir);
+/** Where the islands wait, drawn for the server, until it takes them in. */
+const ISLANDS = 'islands';
 const isPackaged = (path: string): boolean => path.includes('/node_modules/');
 
 /** A bundle by its modules: what each one asks for, and which are left in it. */
@@ -151,7 +154,7 @@ export default (props) => island(it, props);`
 				Bun.build({
 					...parts,
 					target: 'bun',
-					outdir: join(outdir, 'islands'),
+					outdir: join(outdir, ISLANDS),
 					plugins: [...plugins, islands('server', onstyles)]
 				}),
 				Bun.build({
@@ -198,4 +201,6 @@ export default (props) => island(it, props);`
 		})
 	);
 	await bundle(resolve(entry), outdir);
+	// They are in the server now.
+	await rm(join(outdir, ISLANDS), { recursive: true, force: true });
 }

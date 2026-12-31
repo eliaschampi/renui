@@ -1,3 +1,4 @@
+export { files, type FilesOptions } from './files';
 export { build, type BuildOptions } from './build';
 export {
 	drawDocument,

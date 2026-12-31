@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { build } from '../../src/lib/bun/build';
 import { documentOf } from './draw';
 
@@ -43,6 +43,11 @@ test('a page without islands sends no script, and one stylesheet', async () => {
 	expect(css.includes('.ren-chip')).toBe(false);
 });
 
+test('a build leaves a server and the files of its pages', () => {
+	const left = globSync('*', { cwd: work, exclude: ['about*'] }).sort();
+	expect(left).toEqual(['_ren', 'server.js']);
+});
+
 test('a page says when it has not changed', async () => {
 	const etag = (await fetch(`${url}/about`)).headers.get('etag')!;
 	const headers = { 'if-none-match': etag };
@@ -50,6 +55,31 @@ test('a page says when it has not changed', async () => {
 	expect([again.status, await again.text()]).toEqual([304, '']);
 	const other = await fetch(`${url}/about?name=Them`, { headers });
 	expect(other.status).toBe(200);
+});
+
+test('the files of a build are compressed, and kept for good', async () => {
+	const path = `/_ren/${basename(files('.css')[0])}`;
+	const ask = (encoding: string, headers = {}) =>
+		fetch(url + path, {
+			headers: { 'accept-encoding': encoding, ...headers },
+			decompress: false
+		});
+	const [br, gzip, plain] = await Promise.all(
+		['gzip, br', 'gzip', 'identity'].map((it) => ask(it))
+	);
+	expect(
+		[br, gzip, plain].map(({ headers }) => headers.get('content-encoding'))
+	).toEqual(['br', 'gzip', null]);
+	const [small, middle, whole] = await Promise.all(
+		[br, gzip, plain].map((it) => it.bytes())
+	);
+	expect(small.length).toBeLessThan(middle.length);
+	expect(Bun.gunzipSync(middle)).toEqual(whole);
+	expect(br.headers.get('cache-control')).toContain('immutable');
+	expect(br.headers.get('content-type')).toStartWith('text/css');
+	const etag = br.headers.get('etag')!;
+	expect((await ask('br', { 'if-none-match': etag })).status).toBe(304);
+	expect((await fetch(`${url}/_ren/nothing.css`)).status).toBe(404);
 });
 
 test('a loader may answer by itself', async () => {

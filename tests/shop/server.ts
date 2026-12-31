@@ -1,5 +1,5 @@
 // The shop as an app would serve it: `bun server.js`, with PORT, tells its port.
-import { page } from '@renui/svelte/bun';
+import { files, page } from '@renui/svelte/bun';
 import About from './About.svelte';
 import { products } from './products';
 import Shop from './Shop.svelte';
@@ -28,8 +28,7 @@ const { port } = Bun.serve({
 			new Response('<svg xmlns="http://www.w3.org/2000/svg"/>', {
 				headers: { 'content-type': 'image/svg+xml' }
 			}),
-		'/_ren/:file': ({ params }) =>
-			new Response(Bun.file(`${import.meta.dir}/_ren/${params.file}`))
+		...(await files(`${import.meta.dir}/_ren`))
 	}
 });
 console.log(port);

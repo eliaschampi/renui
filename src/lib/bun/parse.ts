@@ -129,6 +129,10 @@ export function parseComponent(
 	return component;
 }
 
+const MARK = 'data-mark-';
+/** A mark in a tag, with the attributes after it. */
+const MARKED = new RegExp(`${MARK}(\\d+)=""((?:"[^"]*"|[^">])*)`, 'g');
+
 /**
  * Svelte's own compiler scopes the styles. It does not tell which elements its
  * selectors reach, so each one goes in with a mark and is looked up in the code
@@ -145,7 +149,7 @@ function scopeOf({ source, file, root }: Component): Component['scope'] {
 	for (const [index, start] of elements.entries()) {
 		const [tag] = /^<[\w:-]+/.exec(source.slice(start))!;
 		const at = start + tag.length;
-		marked += `${source.slice(from, at)} data-mark-${index}`;
+		marked += `${source.slice(from, at)} ${MARK}${index}`;
 		from = at;
 	}
 	const { css, js } = compile(marked + source.slice(from), {
@@ -155,10 +159,40 @@ function scopeOf({ source, file, root }: Component): Component['scope'] {
 		dev: false
 	});
 	const hash = /svelte-[a-z0-9]+/.exec(css!.code)![0];
-	const reached = js.code
-		.split('data-mark-')
-		.slice(1)
-		.filter((piece) => piece.includes(hash))
-		.map((piece) => elements[Number.parseInt(piece, 10)]);
+	const reached = [...wornIn(js.code, hash)].map((index) => elements[index]);
 	return { hash, css: css!.code, elements: new Set(reached) };
+}
+
+/** The marks whose elements wear `hash` in the code that Svelte writes. */
+function wornIn(code: string, hash: string): Set<number> {
+	const worn = new Set<number>();
+	const wrapped = `<script>${code.replaceAll('</', '<\\/')}</script>`;
+	const wears = ({ start, end }: Node) =>
+		wrapped.slice(start, end).includes(hash);
+	walk(parse(wrapped, { modern: true }).instance!.content, (node) => {
+		// A function writes the tag: its attributes come first, and the class after.
+		if (node.type === 'CallExpression') {
+			const [first, ...others] = node.arguments as Node[];
+			for (const { key } of first?.properties ?? [])
+				if (
+					key?.value?.startsWith?.(MARK) &&
+					others.some(({ value }) => value === hash)
+				)
+					worn.add(Number(key.value.slice(MARK.length)));
+		}
+		// The tag is written out, maybe with a function for its class.
+		const text =
+			node.type === 'TemplateLiteral'
+				? node.quasis
+						.map(({ value }: Node, i: number) => {
+							const given = node.expressions[i];
+							return value.cooked + (given && wears(given) ? hash : '');
+						})
+						.join('')
+				: node.value;
+		if (typeof text !== 'string') return;
+		for (const [, index, rest] of text.matchAll(MARKED))
+			if (rest.includes(hash)) worn.add(Number(index));
+	});
+	return worn;
 }

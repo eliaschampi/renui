@@ -37,10 +37,10 @@ export function serveGallery(work) {
 	const entry = join(from, 'server.ts');
 	writeFileSync(
 		entry,
-		`import { page } from ${JSON.stringify(join(lib, 'bun/index.ts'))};
+		`import { files, page } from ${JSON.stringify(join(lib, 'bun/index.ts'))};
 ${pages.map(({ name }) => `import ${name} from './${name}.svelte';`).join('\n')}
 const { port } = Bun.serve({ port: 0, routes: {
-	'/_ren/:file': ({ params }) => new Response(Bun.file(\`\${import.meta.dir}/_ren/\${params.file}\`)),
+	...(await files(\`\${import.meta.dir}/_ren\`)),
 	${pages.map(({ name }) => `'/${name}': page(${name}, () => ({}))`).join(',\n\t')}
 } });
 console.log(port);`
