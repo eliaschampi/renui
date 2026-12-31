@@ -264,7 +264,7 @@ transition:
 
 ### Where CSS lives
 
-The CSS of RenUI is plain CSS. It works with the HTML of any framework, or of none, and no compiler guards its selectors, so these rules do. `tests/css.test.ts` and `tests/browser` hold them:
+The CSS of RenUI is plain CSS. It works with the HTML of any framework, or of none, and no compiler guards its selectors, so these rules do. `tests/css.test.ts` holds what a selector says, and `tests/browser` what comes of it, with the sheets in either order:
 
 - **One sheet per component**: `Name.css` beside `Name.svelte`, the only file that imports it, after its other imports. What a few components share is a recipe of `styles/`, imported by each of them; what every page needs is in `base.css`.
 - **Layers.** A sheet starts with the line that orders the six layers, since any of them may load first. Its rules go in `ren.components`, those of a recipe in `ren.recipes`.

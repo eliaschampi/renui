@@ -208,6 +208,33 @@ describe('component stylesheets', () => {
 		}
 	);
 
+	it.each(sheets)(
+		'$name styles no other component from afar',
+		({ path, source }) => {
+			// The one it draws is its direct child, and those the app puts in it are not.
+			const folder = path.replace(/[^/]+$/, '');
+			const family = sheets
+				.filter((sheet) => sheet.path.startsWith(folder))
+				.map(({ name }) => blockOf(name));
+			const far = rules(source).filter(
+				({ selector, nested, declarations }) =>
+					!weightless(selector) &&
+					[...declarations.keys()].some((it) => !it.startsWith('--')) &&
+					selector.children.some(
+						({ combinator, selectors }) =>
+							(combinator ? combinator.name === ' ' : nested) &&
+							selectors.some(
+								(part) =>
+									part.type === 'ClassSelector' &&
+									owner(part.name) !== undefined &&
+									!family.includes(owner(part.name)!)
+							)
+					)
+			);
+			expect(far.map(({ text }) => text)).toEqual([]);
+		}
+	);
+
 	it.each(sheets)('$name writes no class that nothing wears', ({ source }) => {
 		const unused = [
 			...new Set(rules(source).flatMap(({ text }) => classes(text)))

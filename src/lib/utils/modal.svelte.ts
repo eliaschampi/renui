@@ -51,7 +51,8 @@ const isField = (element: HTMLElement): boolean =>
  * first field of what scrolls; text alone takes the keyboard itself, to be read.
  */
 function startInside(dialog: HTMLElement): void {
-	const start = document.activeElement!;
+	const start = document.activeElement as HTMLElement;
+	if (start.autofocus) return;
 	const scroller = Array.from(dialog.children as Iterable<HTMLElement>).find(
 		(part) => part.scrollHeight > part.clientHeight
 	);

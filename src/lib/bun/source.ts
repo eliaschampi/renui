@@ -5,10 +5,18 @@ import { namesOf, readsOf } from './script';
 export const literal = (value: unknown): string =>
 	JSON.stringify(value) ?? 'undefined';
 
+/** What no operator beside it can take apart. */
+const WHOLE = new Set([
+	'ArrayExpression',
+	'CallExpression',
+	'Identifier',
+	'Literal',
+	'MemberExpression',
+	'TemplateLiteral'
+]);
+
 /** What the source of a component tells before anything is drawn. */
 export class Source {
-	/** Names of the module, the same thing for the whole process. */
-	readonly fixed = new Set<string>();
 	/** Lists of classes that a name stands for. */
 	readonly lists = new Map<string, Node>();
 	readonly islands = new Set<string>();
@@ -24,10 +32,16 @@ export class Source {
 		this.#collectNames();
 	}
 
-	/** The code of an expression of the markup. */
+	/** A piece of the markup as it goes in the code. */
 	read(node: Node): string {
 		readsOf(node, this.reads);
 		return this.edits.read(node);
+	}
+
+	/** An expression of the markup, whatever stands around it. */
+	code(node: Node): string {
+		const code = this.read(node);
+		return WHOLE.has(node.type) ? code : `(${code})`;
 	}
 
 	#collectNames(): void {
@@ -45,12 +59,11 @@ export class Source {
 			if (node.type.startsWith('Import') && node.local)
 				count([node.local.name]);
 		});
-		const top = (nodes: Node[], inModule: boolean) => {
+		const top = (nodes: Node[]) => {
 			for (const outer of nodes) {
 				const node = outer.declaration ?? outer;
 				if (node.type === 'ImportDeclaration')
 					for (const { local } of node.specifiers) {
-						this.fixed.add(local.name);
 						if (node.source.value.endsWith('.island.svelte'))
 							this.islands.add(local.name);
 					}
@@ -58,7 +71,6 @@ export class Source {
 					continue;
 				for (const { id, init } of node.declarations) {
 					if (id.type !== 'Identifier' || times.get(id.name) !== 1) continue;
-					if (inModule) this.fixed.add(id.name);
 					const list = init?.arguments?.[0];
 					if (
 						list?.type === 'ArrayExpression' &&
@@ -70,10 +82,8 @@ export class Source {
 				}
 			}
 		};
-		top((module?.content.body ?? []) as unknown as Node[], true);
-		top((instance?.content.body ?? []) as unknown as Node[], false);
-		for (const name of this.fixed)
-			if (times.get(name) !== 1) this.fixed.delete(name);
+		top((module?.content.body ?? []) as unknown as Node[]);
+		top((instance?.content.body ?? []) as unknown as Node[]);
 	}
 
 	/** The value of an expression when the source alone decides it. */
@@ -110,13 +120,5 @@ export class Source {
 				return this.known(node.expression);
 		}
 		return undefined;
-	}
-
-	/** Whether every drawing passes the same thing here. */
-	isFixed(node: Node): boolean {
-		return (
-			Boolean(this.known(node)) ||
-			(node.type === 'Identifier' && this.fixed.has(node.name))
-		);
 	}
 }

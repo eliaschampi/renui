@@ -233,7 +233,7 @@ check('dialog holds the focus and gives it back', 'dialog', async (page) => {
 });
 
 check(
-	'dialog starts in the first field of a long form, or on a long text',
+	'dialog starts where it is asked to, in the first field of a long form or on a long text',
 	'long',
 	async (page) => {
 		await page.click('#open');
@@ -247,6 +247,11 @@ check(
 		await page.until(
 			() => document.querySelector('.ren-dialog__content').scrollTop > 0
 		);
+		await page.press('Escape');
+		await page.closed('dialog');
+		await page.click('#stay');
+		await page.opened('dialog[open]');
+		await page.focused('#agree');
 	}
 );
 

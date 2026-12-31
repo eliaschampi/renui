@@ -1,16 +1,27 @@
 import { expect, test } from 'bun:test';
-import { globSync } from 'node:fs';
-import { basename } from 'node:path';
+import { cpSync, globSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { PAGES } from '../gallery/pages';
+import { CASES } from './cases';
 import { bothSides, domOf } from './draw';
 
-const CASES = ['Language', 'Scoped'].map(
+const [LANGUAGE, SCOPED] = ['Language', 'Scoped'].map(
 	(name) => `tests/bun/cases/${name}.svelte`
 );
+/** Each case in a file, where it can import Svelte. */
+const work = 'node_modules/.ren-cases';
+const fileOf = (name: string) => join(work, name, 'Case.svelte');
+for (const [name, [source]] of Object.entries(CASES)) {
+	cpSync('tests/bun/cases', join(work, name), { recursive: true });
+	writeFileSync(fileOf(name), source);
+}
 const { native, svelte } = await bothSides([
 	...PAGES.map(({ path }) => path),
-	...CASES
+	LANGUAGE,
+	SCOPED,
+	...Object.keys(CASES).map(fileOf)
 ]);
+rmSync(work, { recursive: true });
 
 test('the gallery has a page for every component', () => {
 	const shown = PAGES.map(({ name }) => name);
@@ -56,8 +67,8 @@ for (const [what, props] of Object.entries({
 }))
 	test(`the language draws what Svelte draws: ${what}`, async () => {
 		const [own, theirs] = [
-			await native(CASES[0], props),
-			await svelte(CASES[0], props)
+			await native(LANGUAGE, props),
+			await svelte(LANGUAGE, props)
 		];
 		expect(domOf(own)).toEqual(domOf(theirs));
 		expect(own.head + own.body).not.toContain('<script>');
@@ -68,8 +79,8 @@ test('scoped styles reach the elements that Svelte marks', async () => {
 		{ on: true, title: 'x' },
 		{ on: false, class: 'z' }
 	])
-		expect(domOf(await native(CASES[1], props))).toEqual(
-			domOf(await svelte(CASES[1], props))
+		expect(domOf(await native(SCOPED, props))).toEqual(
+			domOf(await svelte(SCOPED, props))
 		);
 });
 
@@ -77,3 +88,11 @@ test('the same page gets the same ids', async () => {
 	const path = 'tests/gallery/Input.svelte';
 	expect(await native(path)).toEqual(await native(path));
 });
+
+for (const [name, [, props]] of Object.entries(CASES))
+	test(`draws what Svelte draws: ${name}`, async () => {
+		const path = fileOf(name);
+		expect(domOf(await native(path, props))).toEqual(
+			domOf(await svelte(path, props))
+		);
+	});

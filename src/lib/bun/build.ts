@@ -1,4 +1,5 @@
-import { rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
 import type { BuildConfig, BuildOutput } from 'bun';
 import { ISLAND as WAY_OUT } from './parse';
@@ -18,8 +19,6 @@ export interface BuildOptions extends Pick<
 }
 
 const RUNTIME = Bun.resolveSync('./runtime', import.meta.dir);
-/** Where the islands wait, drawn for the server, until it takes them in. */
-const ISLANDS = 'islands';
 const isPackaged = (path: string): boolean => path.includes('/node_modules/');
 
 /** A bundle by its modules: what each one asks for, and which are left in it. */
@@ -90,7 +89,7 @@ export default (props) => island(it, props);`
 							: '',
 					ending: (it) =>
 						styles.has(it)
-							? `\ndraw.styles = ${JSON.stringify(styles.get(it))};`
+							? `\n$draw.styles = ${JSON.stringify(styles.get(it))};`
 							: ''
 				})
 			]
@@ -121,7 +120,10 @@ export default (props) => island(it, props);`
 			const tag = new RegExp(`<${basename(it, '.svelte')}\\b`);
 			for (const path of asks.keys()) {
 				if (!own(path) || !path.endsWith('.svelte')) continue;
-				const source = await Bun.file(path).text();
+				const source = (await Bun.file(path).text()).replace(
+					/<!--.*?-->/gs,
+					(comment) => comment.replace(/[^\n]/g, ' ')
+				);
 				const at = tag.exec(source)?.index;
 				if (at === undefined) continue;
 				const line = source.slice(0, at).split('\n').length;
@@ -147,6 +149,8 @@ export default (props) => island(it, props);`
 	);
 
 	const worn = new Map<string, Set<string>>();
+	/** Where the islands wait, drawn for the server, until it takes them in. */
+	const waiting = await mkdtemp(join(tmpdir(), 'ren-islands-'));
 	if (found.length) {
 		const parts = { ...common, entrypoints: found, splitting: true };
 		const [server, client] = (
@@ -154,7 +158,7 @@ export default (props) => island(it, props);`
 				Bun.build({
 					...parts,
 					target: 'bun',
-					outdir: join(outdir, ISLANDS),
+					outdir: waiting,
 					plugins: [...plugins, islands('server', onstyles)]
 				}),
 				Bun.build({
@@ -169,7 +173,7 @@ export default (props) => island(it, props);`
 		).map(read);
 		for (const path of found) {
 			drawings.set(path, server.entries.get(path)!);
-			scripts.set(path, base + basename(client.entries.get(path)!));
+			scripts.set(path, encodeURI(base + basename(client.entries.get(path)!)));
 			worn.set(path, sheetsOf(path, server));
 		}
 	}
@@ -201,6 +205,6 @@ export default (props) => island(it, props);`
 		})
 	);
 	await bundle(resolve(entry), outdir);
-	// They are in the server now.
-	await rm(join(outdir, ISLANDS), { recursive: true, force: true });
+	// The islands are in the server now.
+	await rm(waiting, { recursive: true, force: true });
 }
