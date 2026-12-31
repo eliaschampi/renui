@@ -1,8 +1,32 @@
-# Browser benchmark: 2.3.1, 3.1.0 and 4.0.0
+# Browser benchmark
+
+## 5.0.0
+
+The CSS left Svelte and the speed stayed where it was. Milliseconds of work on the main thread, measured **2026-12-31** on a MacBook with an Apple M4, Bun 1.5.0 and headless Chromium **159.0.8154.112**. The machine is not that of the tables below, so compare each table only with itself.
+
+|                                                    | 4.0.0 | 5.0.0 | Change | 95% 4.0.0 | 95% 5.0.0 |
+| -------------------------------------------------- | ----: | ----: | -----: | --------: | --------: |
+| **160 products with their picture**: show them     |  30.5 |  31.4 |    +3% |      36.1 |      37.3 |
+| Scroll ten screens                                 |  14.3 |  12.8 |   −11% |      18.6 |      17.3 |
+| Take them away                                     |   7.2 |   7.1 |    −2% |       8.0 |       7.6 |
+| **A year of days, as a line and as bars**: show it |   8.3 |   8.6 |    +4% |      11.2 |      10.9 |
+| Follow the pointer for 20 frames                   |  48.3 |  49.6 |    +3% |      56.2 |      57.0 |
+| Take it away                                       |   2.3 |   2.3 |    −1% |       2.6 |       2.6 |
+| **60 cards with 300 components**: show them        |  11.7 |  11.7 |     0% |      16.2 |      16.0 |
+| Move the 60 sliders                                |   6.3 |   6.1 |    −3% |       6.8 |       6.8 |
+| Take them away                                     |   1.3 |   1.3 |    +1% |       1.4 |       1.5 |
+| **24 fields and a table of 100 rows**: show them   |  20.4 |  20.6 |    +1% |      27.0 |      27.3 |
+| Turn the page of the table                         |  16.4 |  16.2 |    −1% |      23.4 |      18.2 |
+| Open the menu of a row                             |   3.8 |   3.8 |    −1% |       4.0 |       4.0 |
+| Take them away                                     |   2.7 |   2.7 |     0% |       2.9 |       2.9 |
+
+Nodes, listeners and memory are the same, to 0.1%. Four per cent is the noise of this machine; the scroll of the shop is the one figure beyond it.
+
+## 2.3.1, 3.1.0 and 4.0.0
 
 Measured **2026-12-23** on a laptop with an AMD Ryzen 7 5700U and its Radeon graphics, Linux, Node 22.23.3 and headless Chromium **159.0.8154.113**: the source of every version, built for production with the same Svelte 5.56.4 and Vite. What each one makes a page download is in the [Lightweight Contract](../README.md#lightweight-contract).
 
-## Results
+### Results
 
 Milliseconds of work on the main thread. Half of the samples are under the first figures and 95% under the second. The change is from 3.1.0 to 4.0.0.
 
@@ -78,11 +102,11 @@ The tables leave out the graphics card, the network and hydration. They come fro
 ## Reproduce
 
 ```bash
-for version in 2.3.1 3.1.0; do
+for version in 3.1.0 4.0.0; do
 	git worktree add --detach ../renui-$version v$version
 	(cd ../renui-$version && bun install --frozen-lockfile)
 done
-bun scripts/benchmark.mjs ../renui-2.3.1 ../renui-3.1.0
+bun scripts/benchmark.mjs ../renui-3.1.0 ../renui-4.0.0
 ```
 
 It takes three minutes and uses the Chromium it finds; `BROWSER=/path/to/chromium` names another. Leave the machine alone meanwhile: what else runs shows in the 95%.
