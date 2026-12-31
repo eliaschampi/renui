@@ -172,7 +172,7 @@ try {
 		}
 	}
 	const { product } = await browser.send('Browser.getVersion');
-	console.log(`\n${product}, Node ${process.versions.node}`);
+	console.log(`\n${product}, Bun ${process.versions.bun}`);
 } finally {
 	await browser.close();
 	for (const { httpServer } of servers) httpServer.close();
