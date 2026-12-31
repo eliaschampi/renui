@@ -62,6 +62,9 @@ A part that borrowed the name of another component, or the tag of its element, h
 
 - `@renui/svelte/bun`: pages and islands on `Bun.serve`, without a framework. An app that does not import it does not change. [Pages on Bun](./BUN.md).
 - `@renui/svelte/styles/all.css`: every stylesheet in one file, for a page [without Svelte](./GUIDE.md#without-svelte).
+- TypeScript 6 and 7 accept `import '@renui/svelte/styles'` without a declaration of yours. The types work from 5.9.
+
+The files of the package moved to `dist/src` and `dist/types`. Only a path that goes around its entry points, as in `node_modules/@renui/svelte/dist/styles`, has to change: `dist/src/styles`.
 
 ## 3.x → 4.0.0
 

@@ -6,9 +6,6 @@ const modals: HTMLDialogElement[] = [];
 /** Live regions, each with the comment that keeps its place. */
 const liveRegions = new Map<HTMLElement, Comment>();
 
-/** TypeScript does not know yet the move that restarts nothing inside a node. */
-type Home = Node & { moveBefore?: Node['insertBefore'] };
-
 /**
  * A modal makes everything outside it inert, announcements included, so live
  * regions (toasts) join the top one. They are popovers, raised above it again.
@@ -16,7 +13,7 @@ type Home = Node & { moveBefore?: Node['insertBefore'] };
 function placeLiveRegions(): void {
 	const top = modals.at(-1);
 	for (const [region, place] of liveRegions) {
-		const home: Home | null = top ?? place.parentNode;
+		const home = top ?? place.parentNode;
 		if (!home) continue;
 		(home.moveBefore ?? home.insertBefore).call(
 			home,

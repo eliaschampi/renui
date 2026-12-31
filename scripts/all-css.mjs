@@ -1,5 +1,5 @@
 // Every stylesheet in one file, for a page without Svelte:
-//   bun scripts/all-css.mjs     writes dist/styles/all.css
+//   bun scripts/all-css.mjs     writes dist/src/styles/all.css
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -15,4 +15,5 @@ export function allCss(root) {
 	return order + rules.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '\n');
 }
 
-if (import.meta.main) writeFileSync('dist/styles/all.css', allCss('dist'));
+if (import.meta.main)
+	writeFileSync('dist/src/styles/all.css', allCss('dist/src'));

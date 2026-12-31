@@ -17,7 +17,7 @@ import { gzipSync } from 'node:zlib';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { build } from 'vite';
 
-const dist = resolve('dist');
+const dist = resolve('dist/src');
 const named = (...names) =>
 	`export { ${names.join(', ')} } from '@renui/svelte';`;
 

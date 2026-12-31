@@ -135,7 +135,7 @@ The stylesheets are plain CSS and know nothing of Svelte: the classes say it all
 
 ```html
 <link rel="stylesheet" href="/renui.css" />
-<!-- a copy of node_modules/@renui/svelte/dist/styles/all.css -->
+<!-- a copy of node_modules/@renui/svelte/dist/src/styles/all.css -->
 ```
 
 Take the markup of a component from what it renders on the server. That HTML and this file are enough to draw it, which [`tests/browser`](../tests/browser/run.mjs) proves property by property. The script of a component adds what HTML cannot do alone: the arrow keys of a list, a menu that opens beside its trigger, the readout of a chart.
@@ -819,7 +819,7 @@ bun run size
 git diff --check
 ```
 
-`bun run lint` runs **oxlint** on `src` (including `<script>` blocks inside `.svelte`) then **Prettier** check. Use `bun run format` to write Prettier; `bun run lint:fix` applies safe oxlint fixes. Type and Svelte diagnostics remain on `bun run check`. `bun run test` runs the Vitest + jsdom suite in `tests/` (behavior and regression contracts; add a test with every bug fix) and that of `tests/bun`, where pages are drawn without Svelte and compared with it. A push runs all of this and the browser checks in Chromium, Firefox and WebKit ([`gates.yml`](../.github/workflows/gates.yml)). There, `bun run test:browser look` compares a picture of every component with the fingerprints of `tests/browser/looks.json`; when a look has to change, `--accept` in the container of the workflow writes the new ones. Every tool runs on the Bun that `packageManager` pins; Vite and Vitest stay, because apps build the library with Vite.
+`bun run lint` runs **oxlint** on `src` (including `<script>` blocks inside `.svelte`) then **Prettier** check. Use `bun run format` to write Prettier; `bun run lint:fix` applies safe oxlint fixes. Type and Svelte diagnostics remain on `bun run check`. `bun run test` runs the Vitest + jsdom suite in `tests/` (behavior and regression contracts; add a test with every bug fix) and that of `tests/bun`, where pages are drawn without Svelte and compared with it. A push runs all of this and the browser checks in Chromium, Firefox and WebKit ([`gates.yml`](../.github/workflows/gates.yml)). There, `bun run test:browser look` compares a picture of every component with the fingerprints of `tests/browser/looks.json`; when a look has to change, `--accept` in the container of the workflow writes the new ones. The tests run on the Bun that `packageManager` pins. `check` and `package` need Node 24.22 or later too, because TypeScript 7 reads `.svelte` files through a process of it. Vite and Vitest stay, because apps build the library with Vite.
 
 Before a release, also:
 

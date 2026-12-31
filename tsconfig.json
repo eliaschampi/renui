@@ -3,24 +3,25 @@
 		"allowJs": true,
 		"checkJs": true,
 		"declaration": true,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
 		"isolatedModules": true,
 		"module": "ESNext",
 		"moduleResolution": "bundler",
 		"paths": {
 			"@renui/svelte": ["./src/lib/index.ts"],
 			"@renui/svelte/bun": ["./src/lib/bun/index.ts"],
-			"@renui/svelte/styles": ["./src/lib/styles/index.css"],
+			"@renui/svelte/styles": [
+				"./src/lib/styles/index.css",
+				"./src/lib/styles/index.d.ts"
+			],
 			"@renui/svelte/*": ["./src/lib/*"]
 		},
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
-		"sourceMap": true,
 		"strict": true,
 		"target": "ES2022",
 		"verbatimModuleSyntax": true
 	},
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"include": [
 		"src/**/*.d.ts",
 		"src/**/*.js",

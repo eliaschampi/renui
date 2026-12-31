@@ -48,10 +48,12 @@ document.head.append(
 const popovers = new Set<Element>();
 const invokers = new WeakMap<Element, Element | null>();
 const matches = Element.prototype.matches;
-Element.prototype.matches = function (selector) {
-	if (selector === ':popover-open') return popovers.has(this);
-	return matches.call(this, selector);
-};
+Object.assign(Element.prototype, {
+	matches(this: Element, selector: string) {
+		if (selector === ':popover-open') return popovers.has(this);
+		return matches.call(this, selector);
+	}
+});
 function togglePopover(this: HTMLElement, force?: boolean): boolean {
 	const open = force ?? !popovers.has(this);
 	if (open === popovers.has(this)) return open;
