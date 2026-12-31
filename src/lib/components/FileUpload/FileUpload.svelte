@@ -133,9 +133,9 @@
 	{#if files.length}
 		<ul class="ren-file-upload__list" aria-label={i18n.t.fileUploadList}>
 			{#each files as item (item.id)}
-				{@const file = item.file}
-				{@const uploading = item.status === 'uploading'}
-				{@const failed = item.status === 'error'}
+				{const file = $derived(item.file)}
+				{const uploading = $derived(item.status === 'uploading')}
+				{const failed = $derived(item.status === 'error')}
 				<li class={['ren-file-upload__file ren-identity', TONE[item.status]]}>
 					<span class="ren-file-upload__tile" aria-hidden="true">
 						{fileExtension(file.name)}

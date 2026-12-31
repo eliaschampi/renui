@@ -151,9 +151,9 @@
 >
 	<div class="ren-drive-uploader">
 		{#if errorMessage}
-			<Alert color="warning" closable onclose={() => (errorMessage = '')}
-				>{errorMessage}</Alert
-			>
+			<Alert color="warning" closable onclose={() => (errorMessage = '')}>
+				{errorMessage}
+			</Alert>
 		{/if}
 
 		<FileUpload
@@ -177,9 +177,9 @@
 	</div>
 
 	{#snippet footer()}
-		<Button variant="border" onclick={closeDialog} disabled={uploading}
-			>{i18n.t.cancel}</Button
-		>
+		<Button variant="border" onclick={closeDialog} disabled={uploading}>
+			{i18n.t.cancel}
+		</Button>
 		<Button
 			variant="filled"
 			color="primary"

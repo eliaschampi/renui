@@ -403,7 +403,7 @@
 			>
 				{#if overlay.mounted}
 					{#each loading ? [] : visible as option, index (option.key)}
-						{@const isSelected = option.key === selected?.key}
+						{const isSelected = $derived(option.key === selected?.key)}
 						<!-- The combobox keeps the focus (mousedown is prevented). -->
 						<!-- svelte-ignore a11y_click_events_have_key_events -->
 						<div

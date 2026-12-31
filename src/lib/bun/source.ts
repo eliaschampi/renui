@@ -1,6 +1,6 @@
 import type { Edits } from './edits';
 import { type Component, type Node, walk } from './parse';
-import { readsOf } from './script';
+import { calleeOf, readsOf } from './script';
 
 export const literal = (value: unknown): string =>
 	JSON.stringify(value) ?? 'undefined';
@@ -43,7 +43,11 @@ export class Source {
 		const { names } = this.component;
 		const binding = names.of(node);
 		const value = binding?.by.init?.arguments?.[0];
-		if (!value || binding.changes || binding.by.init.callee.name !== '$derived')
+		if (
+			!value ||
+			binding.changes ||
+			!/^\$derived(\.deep)?$/.test(calleeOf(binding.by.init))
+		)
 			return undefined;
 		// It is written where it is used, so each name has to mean the same there.
 		let isSame = true;

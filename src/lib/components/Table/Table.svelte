@@ -262,7 +262,7 @@
 					<!-- Skeleton rows render below the table, keeping column widths. -->
 				{:else if data}
 					{#each rows as item, index (identity(item))}
-						{@const checked = isSelected(item)}
+						{const checked = $derived(isSelected(item))}
 						<tr
 							class={checked ? 'ren-table__row--selected' : undefined}
 							tabindex={keyboardRows ? 0 : undefined}

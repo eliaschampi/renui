@@ -265,12 +265,14 @@
 							)}
 					>
 						{#each months as name, month (month)}
-							{@const key = monthKey(viewYear, month)}
+							{const key = $derived(monthKey(viewYear, month))}
 							<option
 								value={month}
 								disabled={(!!minScope && key < minScope) ||
-									(!!maxScope && key > maxScope)}>{name}</option
+									(!!maxScope && key > maxScope)}
 							>
+								{name}
+							</option>
 						{/each}
 					</select>
 					<span
@@ -349,17 +351,20 @@
 			{#each rows as row, rowIndex (rowIndex)}
 				<tr>
 					{#each row as cell, column (column)}
-						{@const edge =
-							!!span && (cell.key === span[0] || cell.key === span[1])}
-						{@const band = !!span && span[0] !== span[1]}
+						{const edge = $derived(
+							!!span && (cell.key === span[0] || cell.key === span[1])
+						)}
+						{const band = $derived(
+							span && span[0] !== span[1] ? span : undefined
+						)}
 						<td
 							class={[
 								'ren-calendar__cell',
-								band && cell.key === span[0] && 'ren-calendar__cell--start',
-								band && cell.key === span[1] && 'ren-calendar__cell--end',
+								band && cell.key === band[0] && 'ren-calendar__cell--start',
+								band && cell.key === band[1] && 'ren-calendar__cell--end',
 								band &&
-									cell.key > span[0] &&
-									cell.key < span[1] &&
+									cell.key > band[0] &&
+									cell.key < band[1] &&
 									'ren-calendar__cell--within'
 							]}
 							aria-selected={edge}

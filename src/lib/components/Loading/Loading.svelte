@@ -22,15 +22,14 @@
 
 <div
 	class={[
-		'ren-loading',
+		`ren-loading ren-tone ren-tone--${color}`,
 		size !== 'md' && `ren-loading--${size}`,
-		`ren-tone ren-tone--${color}`,
 		className
 	]}
 	role="status"
 	aria-label={text || children ? undefined : i18n.t.loading}
 >
-	<span class="ren-spinner" aria-hidden="true"></span>
+	<span class="ren-spinner"></span>
 
 	{#if text || children}
 		<span class="ren-loading__text">

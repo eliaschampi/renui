@@ -1056,5 +1056,30 @@ export const CASES: Record<string, [source: string, props?: object]> = {
 	],
 	attrNum: [
 		'<td colspan={2} rowspan="3">x</td><progress value={0} max={1}></progress><meter value={0.5}></meter>'
+	],
+	constTag: [
+		'<script>let {a=[1,2]} = $props();</script>{#each a as n}{@const twice = n * 2}<b>{twice}</b>{/each}'
+	],
+	declared: [
+		'<script>let {a=[{n:1},{}]} = $props();</script>{#each a as it}{const {n = 3} = it, twice = $derived(n * 2)}{const deep = $derived.by(() => twice + 1)}<b class={n}>{twice}{deep}{#if n > 1}{const twice = $derived(it.x.y)}no{/if}</b>{/each}'
+	],
+	scopedSwitch: [
+		'<script>let {on=true} = $props();</script><p class="box" class:on>x</p><i class:on={!on}>y</i><style>.on{color:red}</style>'
+	],
+	classAway: [
+		'<script>let {own} = $props();</script><p class={["a", "b", own, {a: false}, "c"]}>x</p><p class={["a", own]}>y</p><p class={[{a: true}, ["b", {a: false}], {"b c": 1}]}>z</p>',
+		{ own: { b: false, d: 1, a: null } }
+	],
+	weighed: [
+		'<script>let {v,r} = $props();</script><input class="a" value={v} defaultValue="x" style:color="red"><input {...r} defaultValue="y" class={["a", v]}><input type="checkbox" checked={v} defaultChecked><input value="" defaultValue="x"><textarea defaultValue="x"></textarea><p defaultValue="x">z</p>',
+		{ r: { value: null, id: 'i' } }
+	],
+	selFirst: [
+		'<script>let {v,r} = $props();</script><select defaultValue="b"><option value="a">a</option><option value="b">b</option></select><select value={v} defaultValue="b"><option value="a">a</option><option value="b">b</option></select><select {...r} value={["a", "b"]}><option value="a">a</option><option value="b">b</option></select><select value={["a"]}><option value="a">a</option></select>',
+		{ r: { multiple: true } }
+	],
+	deepRunes: [
+		'<script>let {a} = $props(); const b = $derived.deep(a.x), c = $derived.deep.by(() => b + 1);</script>{#if a}{b}{c}{/if}',
+		{ a: { x: 1 } }
 	]
 };

@@ -31,8 +31,10 @@
 				class="ren-identity__link"
 				type="button"
 				{onclick}
-				aria-label={ariaLabel}>{label}</button
+				aria-label={ariaLabel}
 			>
+				{label}
+			</button>
 		{:else}
 			{label}
 		{/if}

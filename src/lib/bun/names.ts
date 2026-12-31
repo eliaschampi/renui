@@ -160,7 +160,8 @@ export class Names {
 		for (const node of nodes as Node[]) {
 			if (node.type === 'SnippetBlock')
 				this.#declare(scope, [node.expression], node, { isHoisted: true });
-			if (node.type === 'ConstTag') this.#block([node.declaration], scope);
+			if (/^(Const|Declaration)Tag$/.test(node.type))
+				this.#block([node.declaration], scope);
 		}
 	}
 

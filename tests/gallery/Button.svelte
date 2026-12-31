@@ -16,8 +16,9 @@
 
 {#each VARIANTS as variant (variant)}
 	<p>
-		{#each COLORS as color (color)}<Button {variant} {color}>Save</Button
-			>{/each}
+		{#each COLORS as color (color)}<Button {variant} {color}>
+				Save
+			</Button>{/each}
 	</p>
 {/each}
 {#each SIZES as size (size)}<Button {size} icon={Plus}>Add</Button>{/each}

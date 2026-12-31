@@ -115,8 +115,9 @@ Use size aliases from `config.ts` intentionally:
 	aria-disabled={disabled || undefined}
 >
 	{@render children?.()}
-	<button type="button" aria-label={i18n.t.close}><X class="ren-icon" /></button
-	>
+	<button type="button" aria-label={i18n.t.close}>
+		<X class="ren-icon" />
+	</button>
 </div>
 ```
 

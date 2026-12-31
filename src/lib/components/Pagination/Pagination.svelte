@@ -80,7 +80,7 @@
 </script>
 
 {#snippet step(target: number, rel: 'prev' | 'next')}
-	{@const outside = target < 1 || target > total}
+	{const outside = $derived(target < 1 || target > total)}
 	<Button
 		variant="ghost"
 		color="secondary"

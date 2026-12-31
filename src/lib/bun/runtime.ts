@@ -14,6 +14,8 @@ let context: Entry | undefined;
 /** A select that says nothing holds none of its options. */
 const NONE = Symbol();
 let chosen: unknown = NONE;
+/** The values that a select holds when it takes several. */
+class Several extends Set {}
 /** The scripts of the islands drawn so far. */
 let scripts: Set<string>;
 
@@ -197,7 +199,7 @@ export function attr(name: string, value: unknown): string {
 	return value == null ? '' : ` ${name}="${quoted(value)}"`;
 }
 export const flag = (name: string, value: unknown): string =>
-	value ? ` ${name}=""` : '';
+	value || value === '' ? ` ${name}=""` : '';
 /** Any of them, with the two whose value reads another way. */
 export function attribute(name: string, value: unknown, svg = false): string {
 	if (name === 'hidden' && value === 'until-found') return attr(name, value);
@@ -206,27 +208,30 @@ export function attribute(name: string, value: unknown, svg = false): string {
 	return !svg && BOOLEAN.has(name) ? flag(name, value) : attr(name, value);
 }
 
-/** The names in a string, a list or the keys of an object that hold. */
-function names(value: unknown): string {
-	if (typeof value === 'string') return value;
-	if (typeof value === 'number') return value ? `${value}` : '';
-	if (!value || typeof value !== 'object') return '';
-	let all = '';
-	for (const item of Array.isArray(value)
-		? value
-		: Object.keys(value).filter((key) => (value as Props)[key])) {
-		const more = names(item);
-		if (more) all += all ? ` ${more}` : more;
-	}
+/**
+ * Classes after those there are: a string, a list, or an object, whose keys
+ * come with what holds and go with `false`.
+ */
+export function join(all: string, value: unknown): string {
+	if (!value) return all;
+	if (typeof value === 'string' || typeof value === 'number')
+		return all ? `${all} ${value}` : `${value}`;
+	if (Array.isArray(value)) return value.reduce(join, all);
+	if (typeof value === 'object')
+		for (const [key, holds] of Object.entries(value))
+			if (holds) all = join(all, key);
+			else if (holds === false) all = without(all, key);
 	return all;
 }
-/** More of them, after the first. */
-export function more(value: unknown): string {
-	const all = names(value);
-	return all && ` ${all}`;
+function without(all: string, key: string): string {
+	const gone = new Set(key.split(/\s+/));
+	const names = all.split(/\s+/);
+	return names.some((name) => gone.has(name))
+		? names.filter((name) => !gone.has(name)).join(' ')
+		: all;
 }
 export function classes(value: unknown, scope = '', switches?: Props): string {
-	const own = typeof value === 'object' ? names(value) : `${value ?? ''}`;
+	const own = typeof value === 'object' ? join('', value) : `${value ?? ''}`;
 	let all = own && scope ? `${own} ${scope}` : own || scope;
 	if (switches) {
 		const on = new Set(all.split(/\s+/).filter(Boolean));
@@ -289,7 +294,8 @@ export function attributes(
 		let name = around.svg ? key : lower;
 		if (around.input && lower in FIRST) {
 			name = FIRST[lower];
-			if (all[name]) continue;
+			const own = Object.keys(all).find((it) => it.toLowerCase() === name);
+			if (own && all[own] != null) continue;
 		}
 		if (name === 'class' || name === 'style' || leaves.has(name)) continue;
 		written += attribute(name, value, around.svg);
@@ -301,13 +307,15 @@ export function attributes(
 }
 
 /** What a `<select>` holds while its options are drawn; answers what was there. */
-export function choose(value: unknown): unknown {
+export function choose(value: unknown, several?: unknown): unknown {
 	const outer = chosen;
-	chosen = value;
+	const isList = Array.isArray(value) && (several || several === '');
+	chosen = isList ? new Several(value) : value;
 	return outer;
 }
 export function option(value: unknown): string {
-	const on = Array.isArray(chosen) ? chosen.includes(value) : chosen === value;
+	const on =
+		chosen instanceof Several ? chosen.has(value) : Object.is(chosen, value);
 	return on ? ' selected=""' : '';
 }
 

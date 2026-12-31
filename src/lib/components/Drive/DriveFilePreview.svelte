@@ -160,20 +160,20 @@
 	{/if}
 
 	{#snippet footer()}
-		<Button variant="border" onclick={() => (open = false)}
-			>{i18n.t.close}</Button
-		>
+		<Button variant="border" onclick={() => (open = false)}>
+			{i18n.t.close}
+		</Button>
 		{#if file && isPdf}
 			<!-- A blocked frame (deployment headers) cannot be detected; this is
 			     the recovery. -->
-			<Button variant="border" href={previewUrl} target="_blank" rel="noopener"
-				>{i18n.t.driveOpenInNewTab}</Button
-			>
+			<Button variant="border" href={previewUrl} target="_blank" rel="noopener">
+				{i18n.t.driveOpenInNewTab}
+			</Button>
 		{/if}
 		{#if file && ondownload}
-			<Button variant="filled" icon={Download} onclick={() => ondownload(file)}
-				>{i18n.t.driveDownload}</Button
-			>
+			<Button variant="filled" icon={Download} onclick={() => ondownload(file)}>
+				{i18n.t.driveDownload}
+			</Button>
 		{/if}
 	{/snippet}
 </Dialog>

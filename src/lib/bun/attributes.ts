@@ -1,6 +1,6 @@
 import { shorthandOf } from './names';
 import type { Node } from './parse';
-import { attribute, BOOLEAN, classes, more, quoted, styles } from './runtime';
+import { attr, attribute, BOOLEAN, classes, styles } from './runtime';
 import { type Source, literal } from './source';
 import type { Part } from './template';
 
@@ -8,8 +8,8 @@ import type { Part } from './template';
 const SHOWN = new Set(['value', 'checked', 'group', 'open']);
 /** Those whose value is not always written as it is. */
 const ODD = new Set(['hidden', 'translate']);
-/** Handlers, and what Svelte sets once the element is there. */
-const NO_ATTRIBUTE = /^(on[a-z].*|default(Value|Checked))$/;
+/** What an <input> starts with when its value says nothing. */
+const FIRST = /^default(Value|Checked)$/;
 
 type Value = { known: unknown } | { code: string };
 
@@ -78,11 +78,24 @@ export class Attributes {
 
 	/** The value that a control shows. */
 	held(node: Node): string | undefined {
-		const value = node.attributes.find((it: Node) => it.name === 'value');
-		if (!value) return undefined;
-		return value.type === 'BindDirective'
-			? this.bound(value)
-			: this.code(value);
+		const [value, first] = ['value', 'defaultValue'].map((name) => {
+			const own = node.attributes.find((it: Node) => it.name === name);
+			return own?.type === 'BindDirective'
+				? this.bound(own)
+				: own && this.code(own);
+		});
+		return value && first
+			? `[${value}, ${first}].find((it) => it !== undefined)`
+			: (value ?? first);
+	}
+	/** Whether a <select> takes several, when something says so. */
+	several(node: Node): string {
+		const says: string[] = [];
+		for (const it of node.attributes as Node[])
+			if (it.name === 'multiple') says.unshift(this.code(it));
+			else if (it.type === 'SpreadAttribute')
+				says.unshift(`${this.source.code(it.expression)}?.multiple`);
+		return says.join(' ?? ');
 	}
 
 	draw(node: Node, name: string, svg: boolean): Drawn {
@@ -92,12 +105,18 @@ export class Attributes {
 		// What is written after a spread wins: the spread leaves it out, and the
 		// rest is drawn as if there were none.
 		const last = written.map(({ type }) => type).lastIndexOf('SpreadAttribute');
-		const after = written.slice(last + 1);
+		// The value of a field and what it starts with are for the page to weigh.
+		const isWeighed = written.some((it) => FIRST.test(it.name));
+		const isAfter = (it: Node, index: number): boolean =>
+			index > last && (!isWeighed || /^(class|style)$/.test(it.name));
+		const after = written.filter(isAfter);
+		const given = written.filter((it, index) => !isAfter(it, index));
 		const own = after.find((it) => it.name === 'class');
 		const style = after.find((it) => it.name === 'style');
 		const parts: Part[] = [];
-		if (last >= 0) {
-			if (switches && !own)
+		const isWhole = last < 0;
+		if (given.length) {
+			if (switches && !own && !isWhole)
 				this.source.component.refuse(
 					node,
 					'A spread may bring the classes that class: adds to',
@@ -119,17 +138,15 @@ export class Attributes {
 					'write value={...} after it'
 				);
 			if (content || name === 'select') leaves.push('value');
+			if (isWhole) leaves.push('class', 'style');
 			const extra = object([
 				...(svg ? ['svg: true'] : []),
 				...(name === 'input' ? ['input: true'] : []),
-				...(hash && !own ? [`scope: ${literal(hash)}`] : []),
-				...(styles && !style ? [`styles: ${styles}`] : [])
+				...(hash && !own && !isWhole ? [`scope: ${literal(hash)}`] : []),
+				...(styles && !style && !isWhole ? [`styles: ${styles}`] : [])
 			]);
-			parts.push(
-				this.#spread(node, written.slice(0, last + 1), svg, leaves, extra)
-			);
+			parts.push(this.#spread(node, given, svg, leaves, extra));
 		}
-		const isWhole = last < 0;
 		if (own || (isWhole && (hash || switches)))
 			parts.push(...this.#class(own, hash, switches));
 		if (style || (isWhole && styles)) parts.push(this.#style(style, styles));
@@ -174,7 +191,9 @@ export class Attributes {
 							`A page has nobody to edit what bind:${it.name} follows`,
 							'write its value inside'
 						);
-					if (isBound ? !SHOWN.has(it.name) : NO_ATTRIBUTE.test(it.name)) break;
+					if (isBound ? !SHOWN.has(it.name) : /^on[a-z]/.test(it.name)) break;
+					// Only a field has them.
+					if (FIRST.test(it.name) && name !== 'input') break;
 					// The options of a select show it, and the text of a text area.
 					if (it.name === 'value' && name === 'select') break;
 					if (it.name === 'value' && name === 'textarea') {
@@ -208,7 +227,9 @@ export class Attributes {
 		});
 		this.leaves.push(literal(leaves));
 		const code = [
-			given.length > 1 ? object(pairs) : this.source.code(given[0].expression),
+			given.length > 1 || !given[0].expression
+				? object(pairs)
+				: this.source.code(given[0].expression),
 			`$leaves[${this.leaves.length - 1}]`,
 			...(more ? [more] : [])
 		];
@@ -257,25 +278,32 @@ export class Attributes {
 		const isOpen = (it: Node | null) => !it || it.type === 'SpreadElement';
 		if (list.elements.some(isOpen)) return undefined;
 		const always = (it: Node): string | undefined => {
-			const known = source.known(it);
-			if (known) return literal(more(known.value));
+			const known = source.known(it)?.value;
+			if (/^(string|number)$/.test(typeof known))
+				return literal(known ? ` ${known}` : '');
 			return it.type === 'TemplateLiteral' && it.quasis[0].value.raw
 				? `\` ${source.read(it).slice(1)}`
 				: undefined;
 		};
 		const [first, ...rest] = list.elements as Node[];
-		const start = first && source.known(first)?.value;
-		if (!start || typeof start !== 'string') return undefined;
-		const pieces = rest.map((it) => {
-			const own = always(it);
-			if (own) return own;
-			if (it.type === 'LogicalExpression' && it.operator === '&&') {
-				const name = always(it.right);
-				if (name) return `(${source.code(it.left)} ? ${name} : '')`;
-			}
-			return `$.more(${source.code(it)})`;
-		});
-		return [literal(start), ...pieces].join(' + ');
+		const text = first && source.known(first)?.value;
+		const isNamed = first?.type === 'TemplateLiteral' && always(first);
+		if (!isNamed && !(text && typeof text === 'string')) return undefined;
+		const all = rest.reduce(
+			(all, it) => {
+				const own = always(it);
+				if (own) return `${all} + ${own}`;
+				if (it.type === 'LogicalExpression' && it.operator === '&&') {
+					const name = always(it.right);
+					if (name) return `${all} + (${source.code(it.left)} ? ${name} : '')`;
+				}
+				// It may take away some of those before.
+				return `$.join(${all}, ${source.code(it)})`;
+			},
+			text ? literal(text) : source.read(first)
+		);
+		// Whoever takes away the first one leaves a blank.
+		return all.includes('$.join(') ? `(${all}).trimStart()` : all;
 	}
 
 	#style(style: Node | undefined, set: string | undefined): Part {
@@ -292,16 +320,18 @@ export class Attributes {
 	#plain(it: Node, node: Node, svg: boolean): Part {
 		const [asked, code] = this.#pair(it, node);
 		const name = svg ? asked : asked.toLowerCase();
+		// An option without a value would stand for its text.
+		if (node.name === 'option' && name === 'value')
+			return { is: 'html', code: `$.attr('value', ${code} ?? '')` };
 		if (it.type === 'Attribute') {
-			// What is written as text is there, whatever it says.
+			if (it.value === true) return ` ${name}=""`;
 			const value = this.value(it);
-			const isText =
-				it.value === true ||
-				[it.value].flat().some(({ type }) => type === 'Text') ||
-				typeof it.value.expression?.value === 'string';
-			if ('known' in value && isText)
-				return ` ${name}="${value.known === true ? '' : quoted(value.known)}"`;
-			if ('known' in value) return attribute(name, value.known, svg);
+			// What is written as text is there, whatever it says.
+			const isText = [it.value].flat().some(({ type }) => type === 'Text');
+			if ('known' in value)
+				return isText
+					? attr(name, value.known)
+					: attribute(name, value.known, svg);
 		}
 		const isFlag = !svg && BOOLEAN.has(name);
 		const kind = ODD.has(name) ? 'attribute' : isFlag ? 'flag' : 'attr';
@@ -318,7 +348,7 @@ export class Attributes {
 		const group = this.bound(it);
 		return [
 			'checked',
-			several ? `${group}.includes(${own})` : `${group} === ${own}`
+			several ? `(${group} ?? []).includes(${own})` : `${group} === ${own}`
 		];
 	}
 }

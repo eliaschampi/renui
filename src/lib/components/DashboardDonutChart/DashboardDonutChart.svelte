@@ -195,14 +195,14 @@
 						style:--ren-donut-center-size="{CENTER_SIZE}%"
 					>
 						{#if centerLabel}
-							<span class="ren-donut-chart__center-label" title={centerLabel}
-								>{centerLabel}</span
-							>
+							<span class="ren-donut-chart__center-label" title={centerLabel}>
+								{centerLabel}
+							</span>
 						{/if}
 						{#if centerValue}
-							<span class="ren-donut-chart__center-value" title={centerValue}
-								>{centerValue}</span
-							>
+							<span class="ren-donut-chart__center-value" title={centerValue}>
+								{centerValue}
+							</span>
 						{/if}
 					</div>
 				{/if}
@@ -239,9 +239,9 @@
 						aria-hidden="true"
 					></span>
 					<span>{item.label}</span>
-					<span class="ren-donut-chart__legend-value"
-						>{item.formattedValue}</span
-					>
+					<span class="ren-donut-chart__legend-value">
+						{item.formattedValue}
+					</span>
 					<span class="ren-donut-chart__legend-share">{item.share}</span>
 				</li>
 			{/each}

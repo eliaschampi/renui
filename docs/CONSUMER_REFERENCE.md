@@ -51,9 +51,9 @@ bun add @renui/svelte
 			<Input bind:value={name} name="name" label="Display name" />
 			<Button disabled={!name.trim()}>Save</Button>
 		</Card>
-		<Card title="Status"
-			>Use components for behavior, utilities for composition.</Card
-		>
+		<Card title="Status">
+			Use components for behavior, utilities for composition.
+		</Card>
 	</div>
 </div>
 ```

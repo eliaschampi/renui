@@ -65,9 +65,9 @@
 				{#if children}{@render children()}{:else}{label}{/if}
 			</span>
 			{#if description}
-				<span id={descriptionId} class="ren-radio__description"
-					>{description}</span
-				>
+				<span id={descriptionId} class="ren-radio__description">
+					{description}
+				</span>
 			{/if}
 		</span>
 	{/if}

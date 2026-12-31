@@ -11,9 +11,9 @@
 <Table data={people}>
 	{#snippet thead()}<th>Name</th><th>City</th><th></th>{/snippet}
 	{#snippet row({ row })}
-		<td>{row.name}</td><td>{row.city}</td><td
-			><Button size="sm">Edit</Button></td
-		>
+		<td>{row.name}</td><td>{row.city}</td><td>
+			<Button size="sm">Edit</Button>
+		</td>
 	{/snippet}
 </Table>
 <Table

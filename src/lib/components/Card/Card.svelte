@@ -40,7 +40,7 @@
 
 <!-- The title is the target when there is one; otherwise the content names it. -->
 {#snippet link(text?: string)}
-	{@const leads = href !== undefined}
+	{const leads = $derived(href !== undefined)}
 	<svelte:element
 		this={leads ? 'a' : 'button'}
 		{...leads
@@ -54,8 +54,10 @@
 		class="ren-identity__link"
 		aria-label={ariaLabel}
 		aria-labelledby={text || ariaLabel ? undefined : contentId}
-		{onclick}>{text}</svelte:element
+		{onclick}
 	>
+		{text}
+	</svelte:element>
 {/snippet}
 
 <div

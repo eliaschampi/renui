@@ -26,6 +26,7 @@ const SVG = new Set(
 );
 const DECLARED = new Set([
 	'ConstTag',
+	'DeclarationTag',
 	'SnippetBlock',
 	'SvelteHead',
 	'TitleElement'
@@ -153,6 +154,7 @@ export class Template {
 	#declare(node: Node): Part[] {
 		switch (node.type) {
 			case 'ConstTag':
+			case 'DeclarationTag':
 				return [{ is: 'code', code: `${this.#read(node.declaration)};` }];
 			case 'SnippetBlock': {
 				const parameters = node.parameters.map((it: Node) => this.#read(it));
@@ -395,10 +397,11 @@ export class Template {
 		const whole = [`<${name}`, ...attributes, '>', ...children, `</${name}>`];
 		const held = name === 'select' && this.attributes.held(node);
 		if (!held) return whole;
+		const several = this.attributes.several(node);
 		return [
 			{
 				is: 'block',
-				open: `{ const $outer = $.choose(${held});`,
+				open: `{ const $outer = $.choose(${several ? `${held}, ${several}` : held});`,
 				parts: whole,
 				close: '$.choose($outer); }'
 			}

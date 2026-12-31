@@ -21,6 +21,6 @@
 <Card title="Chosen" selected level={2}>In use</Card>
 <Card title="Lit" lit color="info">Light</Card>
 <Card href="#b" spaced={false}>Only content</Card>
-<Card
-	>{#snippet header()}Own header{/snippet}{#snippet media()}Own media{/snippet}</Card
->
+<Card>
+	{#snippet header()}Own header{/snippet}{#snippet media()}Own media{/snippet}
+</Card>

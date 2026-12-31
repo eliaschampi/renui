@@ -56,7 +56,8 @@
 	onkeydown={href ? handleLinkKeydown : undefined}
 >
 	{#if icon}<Icon {icon} />{/if}
-	<span class="ren-option__label ren-dropdown-item">{@render children?.()}</span
-	>
+	<span class="ren-option__label ren-dropdown-item">
+		{@render children?.()}
+	</span>
 	{#if selected}<Glyph d={CHECK} />{/if}
 </svelte:element>

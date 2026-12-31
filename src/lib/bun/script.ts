@@ -11,8 +11,11 @@ export function calleeOf({ callee }: Node): string {
 	return '';
 }
 
+const DERIVED = /^\$derived(\.deep)?(\.by)?$/;
 const isDerived = (node?: Node): boolean =>
-	node?.type === 'CallExpression' && /^\$derived(\.by)?$/.test(calleeOf(node));
+	node?.type === 'CallExpression' && DERIVED.test(calleeOf(node));
+/** One that takes a function, not an expression. */
+const isBy = (call: Node): boolean => calleeOf(call).endsWith('.by');
 
 const EFFECT = /^\$effect(\.pre)?$/;
 /** A statement that waits for a browser: it leaves with all it holds. */
@@ -39,7 +42,6 @@ export function plainRunes(
 		}
 		if (node.type === 'PropertyDefinition' && isDerived(node.value)) {
 			// A field that follows others is read again each time.
-			const isBy = calleeOf(node.value) === '$derived.by';
 			const [value] = node.value.arguments;
 			edits.replace(
 				node.start,
@@ -47,19 +49,19 @@ export function plainRunes(
 				node.static ? 'static get ' : 'get '
 			);
 			edits.replace(node.key.end, value.start, '() { return (');
-			edits.replace(value.end, node.end, isBy ? ')(); }' : '); }');
+			edits.replace(value.end, node.end, isBy(node.value) ? ')(); }' : '); }');
 		}
 		if (node.type !== 'CallExpression') return;
 		if (lazy.has(node) || isDerived(parent?.value)) return;
 		const rune = calleeOf(node);
 		if (!rune.startsWith('$')) return;
 		const [value] = node.arguments as Node[];
-		if (/^\$(state(\.raw)?|bindable)$/.test(rune)) {
+		if (/^\$(state(\.raw|\.deep)?|bindable)$/.test(rune)) {
 			blame(node, `A page has no ${rune}`, ISLAND);
 			if (value) edits.unwrap(node, value);
 			else edits.replace(node.start, node.end, 'undefined');
-		} else if (rune === '$derived') edits.unwrap(node, value);
-		else if (rune === '$derived.by') edits.unwrap(node, value, '(', ')()');
+		} else if (DERIVED.test(rune))
+			edits.unwrap(node, value, ...(isBy(node) ? ['(', ')()'] : []));
 		else if (rune === '$props') edits.replace(node.start, node.end, '$props');
 		else if (rune === '$props.id')
 			edits.replace(node.start, node.end, '$.uid()');
@@ -108,8 +110,7 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 		if (by.type !== 'VariableDeclarator' || !isDerived(by.init)) continue;
 		const bindings = names.all.filter((it) => it.by === by);
 		if (bindings.some(({ changes }) => changes)) continue;
-		const isBy = calleeOf(by.init) === '$derived.by';
-		if (!isBy && isSettled(by.init.arguments[0], by.start)) continue;
+		if (!isBy(by.init) && isSettled(by.init.arguments[0], by.start)) continue;
 		for (const it of bindings)
 			it.code =
 				by.id.type === 'Identifier'
@@ -131,19 +132,15 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 	for (const [{ id, init, start, end }, bindings] of lazy) {
 		done.add(init);
 		const [value] = init.arguments;
-		const isBy = calleeOf(init) === '$derived.by';
+		const [open, close] = isBy(init) ? ['', ''] : ['() => (', ')'];
 		const isWhole = id.type === 'Identifier';
 		// Of a pattern, each name is one of what a single function gives.
 		const pick = isWhole
 			? ''
 			: `, (${edits.read(id)}) => ({ ${bindings.map(({ name }) => name).join(', ')} })`;
 		const cell = isWhole ? id.name : `$derived${start}`;
-		edits.replace(
-			start,
-			value.start,
-			`${cell} = $.once(${isBy ? '' : '() => ('}`
-		);
-		edits.replace(value.end, end, `${isBy ? '' : ')'}${pick})`);
+		edits.replace(start, value.start, `${cell} = $.once(${open}`);
+		edits.replace(value.end, end, `${close}${pick})`);
 	}
 	return done;
 }
@@ -186,7 +183,11 @@ export function compileScript(component: Component, edits: Edits): Script {
 			return node.declaration as Node;
 		}
 	);
-	plainRunes([module, body], edits, component);
+	const inMarkup: Node[] = [];
+	walk(root.fragment, (node) => {
+		if (node.type === 'DeclarationTag') inMarkup.push(node.declaration);
+	});
+	plainRunes([module, body, inMarkup], edits, component);
 
 	const imports = body.filter(({ type }) => type === 'ImportDeclaration');
 	const statements = body.filter(

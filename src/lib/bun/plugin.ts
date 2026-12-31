@@ -132,21 +132,21 @@ ${START[generate]}`,
 					? { path: join(dirname(importer), path), sideEffects: false }
 					: undefined
 			);
-			// The bundler folds a constant within its module and not across them, so
-			// the one that marks Svelte's checks for development goes in each.
-			build.onLoad({ filter: /\/svelte\/src\/.*\.js$/ }, async ({ path }) => ({
-				contents: (await Bun.file(path).text()).replace(
+			// The bundler folds a constant within its module and not across them, and
+			// only when it comes first. So the one that marks Svelte's checks for
+			// development goes at the top of each.
+			build.onLoad({ filter: /\/svelte\/src\/.*\.js$/ }, async ({ path }) => {
+				let first = '';
+				const code = (await Bun.file(path).text()).replace(
 					/import \{([^}]+)\} from 'esm-env';/,
-					(_, names: string) =>
-						names
-							.split(',')
-							.map(
-								(name) => `const ${name.trim()} = ${name.trim() === 'BROWSER'};`
-							)
-							.join('')
-				),
-				loader: 'js'
-			}));
+					(_, names: string) => {
+						for (const name of names.split(',').map((it) => it.trim()))
+							first += `const ${name} = ${name === 'BROWSER'};`;
+						return '';
+					}
+				);
+				return { contents: first + code, loader: 'js' };
+			});
 		}
 	};
 }

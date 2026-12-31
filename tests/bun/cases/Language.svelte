@@ -77,7 +77,7 @@
 {:else if items.length}
 	<ul>
 		{#each items as item, i (item.id)}
-			{@const label = item.name?.toUpperCase()}
+			{const label = $derived(item.name?.toUpperCase())}
 			{@render row(item, i)}
 			{#if label}<li>{label}</li>{/if}
 		{:else}
@@ -91,9 +91,9 @@
 {#each { length: 2 }, i}<b>{i}</b>{/each}
 {#each names as name}<i>{name}</i>{:else}<i>nobody</i>{/each}
 
-<a href={url} title={text} hidden={!url} aria-label={undefined} download
-	>{@html html}</a
->
+<a href={url} title={text} hidden={!url} aria-label={undefined} download>
+	{@html html}
+</a>
 <input type="text" value={text} disabled={count > 9} readonly />
 <input type="checkbox" checked={count > 1} />
 <input type="radio" bind:group={chosen} value="b" />
@@ -106,9 +106,7 @@
 	style="color: red; --x: {count}"
 	style:--y={twice}
 	style:width={url && '1px'}
-	class="one {text} two"
-	class:on={count > 1}
-	class:off={count > 5}
+	class={['one', text, 'two', { on: count > 1, two: count > 5 }]}
 ></div>
 <pre>  kept
 	as is  </pre>

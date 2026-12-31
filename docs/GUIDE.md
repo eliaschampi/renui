@@ -172,9 +172,9 @@ Repackage after public export changes. Runnable showcase: [`renweb`](https://git
 			<Input bind:value={name} name="name" label="Display name" />
 			<Button variant="filled" disabled={!name.trim()}>Save</Button>
 		</Card>
-		<Card title="Status"
-			>Use components for behavior and utilities for composition.</Card
-		>
+		<Card title="Status">
+			Use components for behavior and utilities for composition.
+		</Card>
 	</div>
 </div>
 ```
@@ -480,8 +480,10 @@ The frame of a tool that edits something: a drawing, a map, a document, a film. 
 				size="sm"
 				variant="ghost"
 				pressed={layers}
-				onclick={() => (layers = !layers)}>Layers</Button
+				onclick={() => (layers = !layers)}
 			>
+				Layers
+			</Button>
 		</Toolbar>
 	{/snippet}
 	{#snippet tools()}
@@ -501,8 +503,10 @@ The frame of a tool that edits something: a drawing, a map, a document, a film. 
 		side="start"
 		title="Layers"
 		bind:open={layers}
-		bind:size={width}>…</WorkspacePanel
+		bind:size={width}
 	>
+		…
+	</WorkspacePanel>
 	<canvas></canvas>
 	<WorkspacePanel side="end" title="Design">…</WorkspacePanel>
 

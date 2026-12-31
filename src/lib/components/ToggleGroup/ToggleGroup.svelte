@@ -87,7 +87,7 @@
 	aria-label={ariaLabel || i18n.t.options}
 >
 	{#each options as option, index (option.value)}
-		{@const isPressed = pressed.has(option.value)}
+		{const isPressed = $derived(pressed.has(option.value))}
 		<button
 			type="button"
 			class={[

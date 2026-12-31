@@ -123,8 +123,9 @@
 		<Button
 			data-toast
 			onclick={() => toaster.show({ title: 'Saved', message: String(fruit) })}
-			>Save</Button
 		>
+			Save
+		</Button>
 	</Dialog>
 	<Toaster {toaster} />
 {:else if view === 'long'}
@@ -299,8 +300,10 @@
 					size="sm"
 					variant="ghost"
 					pressed={layers}
-					onclick={() => (layers = !layers)}>Layers</Button
+					onclick={() => (layers = !layers)}
 				>
+					Layers
+				</Button>
 			</Toolbar>
 		{/snippet}
 		<WorkspacePanel
@@ -368,8 +371,10 @@
 		tabs={[
 			{ value: 'one', label: 'One' },
 			{ value: 'two', label: 'Two' }
-		]}>Shared</Tabs
+		]}
 	>
+		Shared
+	</Tabs>
 {:else if view === 'layout'}
 	<Heading
 		level={1}
@@ -441,15 +446,12 @@
 			<ListItem title="Two" onclick={() => {}} />
 			<ListItem title="Three" />
 		</List>
-		<Facts
-			><Fact label="Due" value="S/ 250" /><Fact
-				label="Paid"
-				value="S/ 0"
-			/></Facts
-		>
-		<Card title="Card" description="Detail"
-			><Person name="Ana Quispe" description="Detail" /></Card
-		>
+		<Facts>
+			<Fact label="Due" value="S/ 250" /><Fact label="Paid" value="S/ 0" />
+		</Facts>
+		<Card title="Card" description="Detail">
+			<Person name="Ana Quispe" description="Detail" />
+		</Card>
 		<Table data={people} compact />
 	</div>
 {/if}

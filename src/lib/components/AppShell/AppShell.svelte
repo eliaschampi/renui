@@ -103,7 +103,7 @@
 			{#each items as item, index (item.label)}
 				<li>
 					{#if 'items' in item}
-						{@const current = currentIn(item) !== undefined}
+						{const current = $derived(currentIn(item) !== undefined)}
 						<!-- `name` keeps one group open: the one with the current page, until
 						     another is opened. -->
 						<details class="ren-disclosure" name={navId} open={current}>

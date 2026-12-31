@@ -53,8 +53,8 @@
 	aria-live="polite"
 >
 	{#each shown as toast (toast.id)}
-		{@const leaving = !toaster.items.includes(toast)}
-		{@const dismiss = () => toaster.dismiss(toast.id)}
+		{const leaving = $derived(!toaster.items.includes(toast))}
+		{const dismiss = () => toaster.dismiss(toast.id)}
 		<div
 			class={['ren-toaster__item', leaving && 'ren-toaster__item--leaving']}
 			inert={leaving}
