@@ -606,8 +606,8 @@ Glass and light.
 4. **What moves or tells a state is a bead.** A ring of the tone around a point of light: a radio, a slider, a status, a point of a chart. What is off is hollow, so no state hangs on a color alone.
 5. **What is off keeps its ground.** Its words and marks fade; its place does not disappear.
 6. **Color has a job.** The brand lights the page and marks its one action and what is chosen; states mark states, always with a word or an icon. The rest is glass and ink. What should stand out, such as a `lit` card, an icon tile or a `gradient` button, catches the light.
-7. **Air.** A page, a dialog and a page side space what they hold (`.ren-flow`); a surface pads 24px, 20 on a phone, a control is 44px high, 48 under a finger, and a row of a list 48.
-8. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a field and a button of the same step line up.
+7. **Air.** A page, a dialog and a page side space what they hold (`.ren-flow`); a surface pads 24px, 20 on a phone, a medium control is 40px high, 48 under a finger.
+8. **One grid.** Every size, gap and radius is a whole pixel at the default size of text, and heights come from one ladder: a medium button matches a labelled medium field in a `.ren-field-row`. In a regular `.ren-flex` it keeps its own height.
 9. **One grammar.** Page, section, card, person and row are a mark, a name, a detail and what can be done with it (`styles/identity.css`).
 10. **Motion explains.** What opens grows from where it was asked for, and leaves faster than it came. What never stops moving is moved by the compositor alone. With reduced motion, things change at once.
 
@@ -616,17 +616,17 @@ Glass and light.
 | Part        | Is for                                                                | Tokens                                          | At rest                                            |
 | ----------- | --------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------- |
 | Pane        | Holding: `Card`, `Table`, the navigation                              | `--ren-color-pane`                              | The light of the page comes through; a wide shadow |
-| Tile        | Reading: `Fact`, `List`, `Fieldset`, a card inside another            | `--ren-color-tile`                              | Brighter than its pane, without a shadow           |
-| Key         | Pressing: a neutral `Button`, what a switcher has chosen              | `--ren-key-bg`, `--ren-key-shadow`              | The brightest; it stands up                        |
+| Tile        | Reading: `Fact`, `List`, a card inside another                        | `--ren-color-tile`                              | Brighter than its pane, without a shadow           |
+| Key         | Pressing: a `border` button or an unselected `TagOption`              | `--ren-key-bg`                                  | Clear by day, lightly tinted at night              |
 | Well        | Typing: a field, the groove of a switcher                             | `--ren-color-surface-inset`, `--ren-etch`       | A trace of the brand, shaded under its upper edge  |
 | Solid glass | Opening: `Dialog`, menus, drawers, toasts, the parts of a `Workspace` | `--ren-sheen` over `--ren-color-surface-raised` | Nothing shows through                              |
 
-Surfaces and fields have `--ren-color-edge`, the thread of light, as their border. All but the last are translucent, so one token reads on any ground. Where something would show through, as under a column that stays while the rest scrolls or between overlapping avatars, use `--ren-color-surface`, the opaque color of a pane. By day the glass is clear; at night it is smoked and holds the light back, so what is written on it reads.
+A `border` button carries its tone along the bottom edge. A `Fieldset` places its legend on a neutral line drawn with `--ren-color-border-strong`. Surfaces and fields have `--ren-color-edge`, the thread of light, as their border. All but the last are translucent, so one token reads on any ground. Where something would show through, as under a column that stays while the rest scrolls or between overlapping avatars, use `--ren-color-surface`, the opaque color of a pane. By day the glass is clear; at night it is smoked and holds the light back, so what is written on it reads.
 
 ### Contrast and semantics
 
 - Text: full ink (`--ren-color-text`) on surfaces; muted/light for secondary copy.
-- A field in use fills with light and takes its accent around it. Everything else has one owner: `base.css` draws the same outline around whatever the keyboard is on. A component only moves it with `outline-offset`, or draws it on the visible part of a hidden input. Do not write another.
+- A focused field keeps its depth in dark mode. The border takes the accent and the label uses the stronger tone ink. Everything else has one owner: `base.css` draws the same outline around whatever the keyboard is on. A component only moves it with `outline-offset`, or draws it on the visible part of a hidden input. Do not write another.
 - Semantic states pair color with icon or text—never color alone.
 
 Components must not invent `purple`, `teal`, or product names as colors. The public color API is `primary | secondary | success | warning | danger | info` ([§3](#3-theming-and-color-scheme)).

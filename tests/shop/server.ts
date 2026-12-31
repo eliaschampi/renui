@@ -15,6 +15,10 @@ const { port } = Bun.serve({
 			const name = asked(request) ?? first.name;
 			return { products: [{ ...first, name }, ...rest] };
 		}),
+		'/edition': page(About, () => ({ name: 'Us' }), {
+			lang: 'es',
+			headers: { ETag: '"edition-1"' }
+		}),
 		'/about': page(
 			About,
 			(request) => {

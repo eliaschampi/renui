@@ -7,16 +7,40 @@ const FOR_GOOD = 'public, max-age=31536000, immutable';
 const isText = (type: string): boolean =>
 	/^text\/|javascript|json|svg|xml/.test(type);
 
-const accepted = ({ headers }: Request): string =>
-	(headers.get('accept-encoding') ?? '').toLowerCase();
-/** Whether whoever asks takes what is packed this way. */
-const takes = (request: Request, way: string): boolean =>
-	accepted(request)
-		.split(',')
-		.some((it) => {
-			const [name, ...rest] = it.trim().split(/\s*;\s*/);
-			return name === way && !rest.some((rule) => /^q=0(\.0*)?$/.test(rule));
-		});
+interface Copy {
+	way: 'br' | 'gzip' | 'identity';
+	body: Uint8Array<ArrayBuffer>;
+	headers: Record<string, string>;
+}
+
+/** Equal weights follow server order. Implicit identity is the fallback. */
+function negotiate(copies: Copy[], accept: string | null): Copy | undefined {
+	if (!accept) return copies.at(-1);
+	const items = accept
+		.toLowerCase()
+		.trim()
+		.split(/\s*,\s*/);
+	if (!/[;*]/.test(accept))
+		return copies.find(({ way }) => way === 'identity' || items.includes(way));
+	const weights = new Map<string, number>();
+	for (const item of items) {
+		const [name, weight] = item.split(/\s*;\s*q\s*=\s*/);
+		weights.set(name, weight === undefined ? 1 : Number(weight));
+	}
+	const wildcard = weights.get('*');
+	let best: Copy | undefined;
+	let highest = 0;
+	for (const copy of copies) {
+		const weight =
+			weights.get(copy.way) ?? (copy.way === 'identity' ? undefined : wildcard);
+		if (weight !== undefined && weight > highest && weight <= 1) {
+			highest = weight;
+			best = copy;
+		}
+	}
+	if (best || weights.has('identity') || wildcard === 0) return best;
+	return copies.at(-1);
+}
 
 export interface FilesOptions {
 	/** Where they are asked for @default '/_ren/', the files of a build */
@@ -40,39 +64,38 @@ export async function files(
 		const file = Bun.file(join(folder, name));
 		const plain = await file.bytes();
 		const tag = Bun.hash(plain).toString(36);
-		const copies: { way?: string; body: Uint8Array<ArrayBuffer> }[] = [
-			{ body: plain }
-		];
-		const headers: Record<string, string> = {
-			'cache-control': cache,
-			'content-type': file.type
+		const variant = (way: Copy['way'], body: Copy['body']): Copy => {
+			const headers: Record<string, string> = {
+				'cache-control': cache,
+				'content-type': file.type,
+				vary: 'accept-encoding',
+				etag: way === 'identity' ? `"${tag}"` : `"${tag}-${way}"`
+			};
+			if (way !== 'identity') headers['content-encoding'] = way;
+			return { way, body, headers };
 		};
-		if (isText(file.type)) {
-			headers.vary = 'accept-encoding';
+		const copies = [variant('identity', plain)];
+		if (isText(file.type))
 			copies.unshift(
-				{ way: 'br', body: new Uint8Array(brotliCompressSync(plain)) },
-				{ way: 'gzip', body: Bun.gzipSync(plain, { level: 9 }) }
+				variant('br', new Uint8Array(brotliCompressSync(plain))),
+				variant('gzip', Bun.gzipSync(plain, { level: 9 }))
 			);
-		}
 		const answer = (request: Request): Response => {
 			if (!/^(GET|HEAD)$/.test(request.method))
 				return new Response(null, {
 					status: 405,
 					headers: { allow: 'GET, HEAD' }
 				});
-			const { way, body } = copies.find(
-				(copy) => !copy.way || takes(request, copy.way)
-			)!;
-			// Each way of packing it is another answer, so it has a tag of its own.
-			const etag = `"${tag}${way ? `-${way}` : ''}"`;
-			if (unchanged(request, etag))
+			const copy = negotiate(copies, request.headers.get('accept-encoding'));
+			if (!copy)
 				return new Response(null, {
-					status: 304,
-					headers: { ...headers, etag }
+					status: 406,
+					headers: { vary: 'accept-encoding' }
 				});
-			return new Response(body, {
-				headers: { ...headers, etag, ...(way && { 'content-encoding': way }) }
-			});
+			const { body, headers } = copy;
+			return unchanged(request, headers.etag)
+				? new Response(null, { status: 304, headers })
+				: new Response(body, { headers });
 		};
 		return [encodeURI(base + name), answer] as const;
 	});

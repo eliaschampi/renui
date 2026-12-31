@@ -61,9 +61,9 @@
 		inline-size: var(--ren-space-3xl);
 		aspect-ratio: 1;
 		overflow: hidden;
-		background: var(--ren-color-lit);
+		background: var(--ren-key-bg);
 		border-radius: var(--ren-radius-tile);
-		box-shadow: var(--ren-shadow-sm);
+		box-shadow: var(--ren-key-shadow);
 		color: var(--ren-tone-ink);
 		font-size: var(--ren-font-size-xs);
 		font-weight: var(--ren-font-weight-semibold);

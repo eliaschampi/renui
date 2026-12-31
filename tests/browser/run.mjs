@@ -1122,6 +1122,37 @@ check(
 	}
 );
 
+for (const touch of [false, true]) {
+	check(
+		`only a field row aligns the button to a labelled control on ${touch ? 'touch' : 'desktop'}`,
+		'density',
+		{ touch, theme: 'dark' },
+		async (page) => {
+			const button = await page.box('.ren-flex .ren-button');
+			const field = await page.box('.ren-field-row .ren-field__control');
+			near(button.height, touch ? 48 : 40, 'standard button');
+			near(field.height, button.height + 12, 'room for the label');
+			near(
+				(await page.box('.ren-field-row .ren-button')).height,
+				field.height,
+				'aligned action'
+			);
+			const [rest, focused, ink, label] = await page.run(() => {
+				document.documentElement.dataset.theme = 'dark';
+				const control = document.querySelector('.ren-field__control');
+				const before = getComputedStyle(control).backgroundColor;
+				control.querySelector('input').focus();
+				const label = getComputedStyle(control.querySelector('label')).color;
+				control.style.color = 'var(--ren-tone-ink)';
+				const style = getComputedStyle(control);
+				return [before, style.backgroundColor, style.color, label];
+			});
+			assert.equal(focused, rest);
+			assert.equal(label, ink);
+		}
+	);
+}
+
 check(
 	'layout keeps a readable card measure and centers field counts',
 	'layout',

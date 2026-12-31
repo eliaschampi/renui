@@ -8,7 +8,7 @@
 	/* A key before it is chosen; then it is lit, and so is its light. */
 	.ren-tag-option[aria-pressed='false'] {
 		background: var(--ren-key-bg);
-		box-shadow: var(--ren-key-shadow);
+		box-shadow: inset 0 0 0 var(--ren-border-width-thin) var(--ren-color-edge);
 
 		&:hover {
 			background: linear-gradient(var(--ren-color-hover) 0 0) var(--ren-key-bg);

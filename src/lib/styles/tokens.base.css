@@ -342,7 +342,7 @@
 		);
 
 		/* What is pressed stands up from its ground, whatever that is. */
-		--ren-key-bg: var(--ren-color-lit);
+		--ren-key-bg: light-dark(var(--ren-color-lit), var(--ren-color-tile));
 		--ren-key-shadow: var(--ren-shadow-sm);
 		/* What is typed in is carved: shade under its upper edge, light on the lower. */
 		--ren-etch:
@@ -362,7 +362,7 @@
 			transparent
 		);
 
-		/* Rules between rows; nothing is boxed with them. */
+		/* Lines between rows and around groups. */
 		--ren-color-border-light: color-mix(
 			in srgb,
 			var(--ren-color-text) calc(var(--ren-line-strength) * 0.75),
@@ -576,13 +576,13 @@
 			transform var(--ren-duration-fast) var(--ren-easing-default);
 
 		/* ======================================================================== */
-		/* CONTROLS — 28, 36, 44, 52, 60                                            */
+		/* CONTROLS — 28, 32, 40, 48, 56                                            */
 		/* ======================================================================== */
 		--ren-control-height-xs: 1.75rem;
-		--ren-control-height-sm: 2.25rem;
-		--ren-control-height-md: 2.75rem;
-		--ren-control-height-lg: 3.25rem;
-		--ren-control-height-xl: 3.75rem;
+		--ren-control-height-sm: 2rem;
+		--ren-control-height-md: 2.5rem;
+		--ren-control-height-lg: 3rem;
+		--ren-control-height-xl: 3.5rem;
 		--ren-row-height: 2.5rem; /* menu items, options, list and tree rows */
 
 		/* ======================================================================== */
@@ -629,6 +629,8 @@
 			--ren-control-height-xs: 2.25rem;
 			--ren-control-height-sm: 2.5rem;
 			--ren-control-height-md: 3rem;
+			--ren-control-height-lg: 3.25rem;
+			--ren-control-height-xl: 3.75rem;
 			--ren-row-height: 3rem;
 		}
 	}

@@ -5,7 +5,10 @@ import { join } from 'node:path';
 
 /** The stylesheets under `root` as one, without comments or indentation. */
 export function allCss(root) {
-	const sheets = globSync('{styles,components/**}/*.css', { cwd: root })
+	const sheets = globSync('{styles,components/**}/*.css', {
+		cwd: root,
+		exclude: ['styles/all.css']
+	})
 		.sort()
 		.map((path) => readFileSync(join(root, path), 'utf8'))
 		// index.css and core.css only import others.

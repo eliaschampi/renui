@@ -75,6 +75,14 @@ test('a page says when it has not changed', async () => {
 	expect(post.status).toBe(200);
 });
 
+test('a custom ETag replaces the generated validator', async () => {
+	const ask = (tag: string) =>
+		fetch(url + '/edition', { headers: { 'if-none-match': tag } });
+	expect((await ask('W/"edition-1"')).status).toBe(304);
+	const generated = (await fetch(url + '/about')).headers.get('etag')!;
+	expect((await ask(generated)).status).toBe(200);
+});
+
 test('the files of a build are compressed, and kept for good', async () => {
 	const path = `/_ren/${basename(files('.css')[0])}`;
 	const ask = (encoding: string, headers = {}) =>
@@ -103,6 +111,18 @@ test('the files of a build are compressed, and kept for good', async () => {
 		304,
 		'accept-encoding'
 	]);
+	expect((await ask('gzip, br;q=0.2')).headers.get('content-encoding')).toBe(
+		'gzip'
+	);
+	expect(
+		(await ask('identity, gzip;q=0.3')).headers.get('content-encoding')
+	).toBeNull();
+	expect((await ask('br;q=0, *;q=0.8')).headers.get('content-encoding')).toBe(
+		'gzip'
+	);
+	expect((await ask('br;q=0, gzip;q=0, identity;q=0')).status).toBe(406);
+	expect((await ask('*;q=0')).status).toBe(406);
+	expect((await ask('*;q=0, identity')).status).toBe(200);
 	const refused = await ask('br;q=0, gzip');
 	expect(refused.headers.get('content-encoding')).toBe('gzip');
 	expect((await fetch(`${url}/_ren/nothing.css`)).status).toBe(404);

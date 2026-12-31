@@ -375,6 +375,15 @@
 	>
 		Shared
 	</Tabs>
+{:else if view === 'density'}
+	<div class="ren-flex">
+		<Input label="Search" />
+		<Button variant="border">Find</Button>
+	</div>
+	<div class="ren-field-row">
+		<Input label="Filter" />
+		<Button>Apply</Button>
+	</div>
 {:else if view === 'layout'}
 	<Heading
 		level={1}

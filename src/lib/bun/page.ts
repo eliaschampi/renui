@@ -55,9 +55,11 @@ export function respond<P extends object>(
 	{ status = 200, lang, headers }: PageOptions = {}
 ): Response {
 	const html = drawDocument(component, props, lang);
-	const etag = `W/"${Bun.hash(html).toString(36)}"`;
-	const all = new Headers({ 'content-type': 'text/html; charset=utf-8', etag });
-	for (const name in headers) all.set(name, headers[name]);
+	const all = new Headers(headers);
+	if (!all.has('content-type'))
+		all.set('content-type', 'text/html; charset=utf-8');
+	const etag = all.get('etag') ?? `W/"${Bun.hash(html).toString(36)}"`;
+	all.set('etag', etag);
 	if (status === 200 && unchanged(request, etag))
 		return new Response(null, { status: 304, headers: all });
 	return new Response(html, { status, headers: all });

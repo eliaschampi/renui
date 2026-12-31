@@ -86,32 +86,32 @@ Budgets are release gates: `bun run package && bun run size` measures every surf
 
 | Surface                                                                                     |  4.0.0 |  5.0.0 | Change |   Budget |
 | ------------------------------------------------------------------------------------------- | -----: | -----: | -----: | -------: |
-| Global CSS `@renui/svelte/styles`                                                           |  6,153 |  6,171 |  +0.3% |  ≤ 6,235 |
-| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,695 |  4,700 |  +0.1% |  ≤ 4,750 |
-| Without Svelte `@renui/svelte/styles/all.css`                                               |      — | 24,384 |      — | ≤ 24,610 |
-| `Button`                                                                                    |  2,520 |  2,506 |  −0.6% |  ≤ 2,520 |
+| Global CSS `@renui/svelte/styles`                                                           |  6,153 |  6,191 |  +0.6% |  ≤ 6,235 |
+| Lean CSS `tokens.base.css` + `base.css`                                                     |  4,695 |  4,725 |  +0.6% |  ≤ 4,750 |
+| Without Svelte `@renui/svelte/styles/all.css`                                               |      — | 24,409 |      — | ≤ 24,610 |
+| `Button`                                                                                    |  2,520 |  2,507 |  −0.5% |  ≤ 2,520 |
 | `Divider`                                                                                   |    963 |    993 |  +3.1% |    ≤ 995 |
 | `Tooltip`                                                                                   |  1,845 |  1,860 |  +0.8% |  ≤ 1,870 |
 | `Dropdown` + `DropdownItem`                                                                 |  4,799 |  4,743 |  −1.2% |  ≤ 4,780 |
-| `Select`                                                                                    |  7,387 |  7,335 |  −0.7% |  ≤ 7,380 |
+| `Select`                                                                                    |  7,387 |  7,356 |  −0.4% |  ≤ 7,380 |
 | `Tabs`                                                                                      |  3,762 |  3,738 |  −0.6% |  ≤ 3,750 |
 | `SegmentedControl`                                                                          |  3,104 |  3,133 |  +0.9% |  ≤ 3,145 |
 | `ToggleGroup`                                                                               |  3,229 |  3,258 |  +0.9% |  ≤ 3,270 |
 | `Skeleton`                                                                                  |    984 |    969 |  −1.5% |    ≤ 970 |
 | `Loading`                                                                                   |  1,066 |  1,093 |  +2.5% |  ≤ 1,100 |
 | `Calendar`                                                                                  |  4,966 |  4,978 |  +0.2% |  ≤ 4,985 |
-| `DatePicker` (includes `Calendar`)                                                          |  9,354 |  9,291 |  −0.7% |  ≤ 9,335 |
-| `TimePicker`                                                                                |  8,259 |  8,212 |  −0.6% |  ≤ 8,250 |
+| `DatePicker` (includes `Calendar`)                                                          |  9,354 |  9,314 |  −0.4% |  ≤ 9,335 |
+| `TimePicker`                                                                                |  8,259 |  8,232 |  −0.3% |  ≤ 8,250 |
 | `Message`                                                                                   |  1,507 |  1,517 |  +0.7% |  ≤ 1,520 |
 | `MessageList`                                                                               |  2,451 |  2,489 |  +1.6% |  ≤ 2,490 |
-| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  | 11,779 | 11,512 |  −2.3% | ≤ 11,590 |
+| `AppShell`, `SidebarHeader`, `PageSidebar`                                                  | 11,779 | 11,511 |  −2.3% | ≤ 11,590 |
 | `Toolbar`                                                                                   |  2,061 |  2,024 |  −1.8% |  ≤ 2,035 |
-| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |  7,779 |  7,592 |  −2.4% |  ≤ 7,650 |
-| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 15,484 | 15,192 |  −1.9% | ≤ 15,290 |
-| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,397 |  9,136 |  −2.8% |  ≤ 9,200 |
-| All exports                                                                                 | 80,659 | 78,062 |  −3.2% | ≤ 78,575 |
+| `Workspace`, `WorkspacePanel`, `Toolbar`                                                    |  7,779 |  7,585 |  −2.5% |  ≤ 7,650 |
+| Form/table: `Switch`, `Radio`, `Textarea`, `Checkbox`, `SegmentedControl`, `Input`, `Table` | 15,484 | 15,236 |  −1.6% | ≤ 15,290 |
+| Storefront: `Button`, `Card`, `Image`, `Chip`, `Input`, `Icon`, `Divider`                   |  9,397 |  9,150 |  −2.6% |  ≤ 9,200 |
+| All exports                                                                                 | 80,659 | 78,104 |  −3.2% | ≤ 78,575 |
 
-With everything in it, 5.0 weighs 3.2% less than 4.0: the selectors no longer carry the hash that Svelte adds to each class, nor does the HTML that the server sends. What grew has one cause: every stylesheet starts with the line that orders the layers, some 20 bytes that show in a component as small as `Divider` or `Loading`. Svelte 5.64 adds a line of its own to what it compiles, some 13 more.
+With everything in it, 5.0 weighs 3.2% less than 4.0: the selectors no longer carry the hash that Svelte adds to each class, nor does the HTML that the server sends. The layer order adds about 20 bytes per stylesheet, most visible in small components such as `Divider` and `Loading`. Svelte 5.64 adds a line of its own to what it compiles, some 13 more.
 
 These are transfer sizes. The [benchmark](./docs/BENCHMARK.md) times the versions at work, on a server and in a browser.
 

@@ -81,9 +81,11 @@
 		background: var(--ren-tone-soft);
 	}
 
-	/* The well fills with light while it is written in. */
 	.ren-field__control:focus-within {
-		background: var(--ren-color-lit);
+		background: light-dark(
+			var(--ren-color-lit),
+			var(--ren-color-surface-inset)
+		);
 		border-color: var(--ren-control-accent);
 		box-shadow: 0 0 0 var(--ren-space-2xs) var(--ren-tone-halo);
 	}
@@ -110,10 +112,7 @@
 		transition: inherit;
 	}
 
-	.ren-field__control:focus-within > .ren-field__label {
-		color: var(--ren-control-accent);
-	}
-
+	.ren-field__control:focus-within > .ren-field__label,
 	.ren-field--invalid .ren-field__label {
 		color: var(--ren-tone-ink);
 	}

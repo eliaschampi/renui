@@ -4,7 +4,7 @@ Changes for applications upgrading RenUI, including the package rename from Lumi
 
 ## 4.x → 5.0.0
 
-The CSS of RenUI leaves Svelte. Each component has a plain stylesheet, written with classes of its own and inside a cascade layer, so it draws any HTML that wears them. **No prop, event, export, token or entry point changes.** It is a major release because it changes who wins between your CSS and ours.
+The CSS of RenUI leaves Svelte. Each component has a plain stylesheet, written with classes of its own and inside a cascade layer, so it draws any HTML that wears them. **Existing props, events and import paths still work.** It is a major release because it changes who wins between your CSS and ours.
 
 ### Update to 5.0
 
@@ -33,7 +33,11 @@ An app on 2.3 goes straight to 5.0: the codemod writes the new version. Read [2.
 
 ### What looks different
 
-These defects of 4.0 are gone. Nothing else should look different; [the review](./REFACTOR_REVIEW.md#500-review--2026-12-31) tells what was compared:
+Desktop control heights are now 28, 32, 40, 48 and 56px from `xs` through `xl`. Touch sizes are unchanged. A medium field with a label adds 12px. Use `ren-field-row` to align a medium button with that field. In a regular `ren-flex` the button keeps its own height.
+
+A `Fieldset` places its legend on the outline. The `border` button carries its tone along its bottom edge. The gradient stays within its tone. Dark fields retain their inset background on focus, and unselected options use a quieter fill.
+
+These defects of 4.0 are gone; [the review](./REFACTOR_REVIEW.md#500-review--2026-12-31) tells what was compared:
 
 - A `Table` that a page puts in a cell of another one keeps its own look.
 - A chosen row of a `Table` keeps its color on a stripe and under the pointer.

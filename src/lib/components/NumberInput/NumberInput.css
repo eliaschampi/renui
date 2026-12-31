@@ -21,9 +21,9 @@
 		block-size: var(--ren-key);
 		padding: 0;
 		margin-inline-end: var(--ren-space-3xs);
-		background: var(--ren-color-lit);
+		background: var(--ren-key-bg);
 		border-radius: var(--ren-radius-sm);
-		box-shadow: var(--ren-shadow-sm);
+		box-shadow: var(--ren-key-shadow);
 		color: var(--ren-color-text);
 		transition: var(--ren-transition-interactive);
 	}
