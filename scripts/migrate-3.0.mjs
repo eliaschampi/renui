@@ -1,8 +1,8 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // RenUI 2.x → 3.0 in an app; docs/UPGRADE.md tells the reasons.
-//   node scripts/migrate-3.0.mjs <app-dir>           dry run: every change and problem
-//   node scripts/migrate-3.0.mjs <app-dir> --write   rewrite the files
-//   node scripts/migrate-3.0.mjs <app-dir> --list    also name each file and place
+//   bun scripts/migrate-3.0.mjs <app-dir>           dry run: every change and problem
+//   bun scripts/migrate-3.0.mjs <app-dir> --write   rewrite the files
+//   bun scripts/migrate-3.0.mjs <app-dir> --list    also name each file and place
 // Run it from a RenUI checkout, whose source says which names exist. Rules that
 // turn a default around can run only once, so the release the app pins decides:
 // an app on 2.x is migrated, a later one is only checked. Exits 1 while something
@@ -18,9 +18,9 @@ import {
 import { join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'svelte/compiler';
+import manifest from '../package.json' with { type: 'json' };
 
-const PACKAGE = '@renui/svelte';
-const VERSION = '4.0.0';
+const { name: PACKAGE, version: VERSION } = manifest;
 const LIB = fileURLToPath(new URL('../src/lib/', import.meta.url));
 
 /** Exports that have another name. */
@@ -308,7 +308,7 @@ const BARREL = /export\s*\*\s*from\s*['"]@renui\/svelte['"]/;
 const [target, ...flags] = process.argv.slice(2);
 if (!target) {
 	console.error(
-		'usage: node scripts/migrate-3.0.mjs <app-dir> [--write] [--list]'
+		'usage: bun scripts/migrate-3.0.mjs <app-dir> [--write] [--list]'
 	);
 	process.exit(1);
 }
@@ -372,19 +372,21 @@ const pins = files
 		[...sources.get(file).matchAll(PIN)].map(([, , range]) => ({ file, range }))
 	);
 const majors = new Set(
-	pins.map(({ range }) => /^[\^~]?(\d+)\./.exec(range)?.[1])
+	pins.map(({ range }) => parseInt(range.replace(/^[\^~]/, ''), 10))
 );
-if (majors.size !== 1 || !['2', '3', '4'].includes([...majors][0])) {
+const [major] = majors;
+const latest = parseInt(VERSION, 10);
+if (majors.size !== 1 || !(major >= 2 && major <= latest)) {
 	for (const { file, range } of pins)
 		console.error(`error: ${file} pins ${PACKAGE} ${range}`);
 	console.error(
 		pins.length
-			? '  This needs one app on 2.x. An older one goes to 2.3.1 first, with scripts/migrate-2.0.mjs at tag v2.3.1.'
+			? `  This needs one app, from 2.x to ${latest}.x. An older one goes to 2.3.1 first, with scripts/migrate-2.0.mjs at tag v2.3.1.`
 			: `error: no package.json here pins ${PACKAGE}`
 	);
 	process.exit(1);
 }
-const migrating = majors.has('2');
+const migrating = major === 2;
 
 /** Modules that pass on everything RenUI exports, such as `$lib/components`. */
 const moduleOf = (path) => path.replace(/(?:\/index)?(?:\.[cm]?[jt]s)?$/, '');
