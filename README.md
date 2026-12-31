@@ -111,7 +111,7 @@ Budgets are release gates: `bun run package && bun run size` measures every surf
 
 With everything in it, 5.0 weighs 3.5% less than 4.0: the selectors no longer carry the hash that Svelte adds to each class, nor does the HTML that the server sends. What grew has one cause: every stylesheet starts with the line that orders the layers, some 20 bytes that show in a component as small as `Divider` or `Loading`.
 
-These are transfer sizes. The [browser benchmark](./docs/BENCHMARK.md) times the versions at work: 4.0 shows a shop of 160 products 27% sooner than 3.1 and scrolls it with a third less work, two charts of a year cost two fifths of what they did, and pages of controls and tables cost about the same.
+These are transfer sizes. The [browser benchmark](./docs/BENCHMARK.md) times the versions at work. 5.0 runs at the pace of 4.0, which shows a shop of 160 products 27% sooner than 3.1 and scrolls it with a third less work, two charts of a year cost two fifths of what they did, and pages of controls and tables cost about the same.
 
 ```bash
 bun run package && bun run size
