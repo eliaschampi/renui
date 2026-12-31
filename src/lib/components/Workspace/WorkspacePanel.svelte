@@ -6,6 +6,9 @@
 	/** In pixels: what an arrow and a page key move the edge. */
 	const STEP = 16;
 	const PAGE = 64;
+
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts">

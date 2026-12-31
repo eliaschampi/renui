@@ -2,6 +2,9 @@
 	import * as en from '../../i18n/en';
 
 	const COPY = { dialog: en.dialog, dialogClose: en.dialogClose };
+
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts">

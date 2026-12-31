@@ -2,6 +2,9 @@
 	import { renDriveEn } from '../../i18n/drive';
 
 	const COPY = renDriveEn;
+
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts">

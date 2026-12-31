@@ -41,6 +41,9 @@
 	};
 
 	let sequence = 0;
+
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts">

@@ -99,11 +99,12 @@
 
 	/** The time the columns stand at: the one written, or else this hour. */
 	const at = $derived.by(() => {
+		if (!overlay.mounted) return 0;
 		const hour = dateFormat('en-GB', {
 			hour: '2-digit',
 			timeZone: i18n.timeZone
 		});
-		return nearest(times, read(value || hour.format(new Date())));
+		return nearest(times, read(value || hour.format(i18n.now)));
 	});
 
 	/** What each column chooses: a `span` of minutes `within` a longer one. */

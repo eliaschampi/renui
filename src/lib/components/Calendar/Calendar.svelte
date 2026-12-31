@@ -26,6 +26,9 @@
 		if (isMonth && parseMonth(value)) return value;
 		return parseDate(value) ? (isMonth ? value.slice(0, 7) : value) : undefined;
 	}
+
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts">
@@ -39,7 +42,7 @@
 		monthKey,
 		toIsoDate,
 		toIsoMonth,
-		today,
+		dayOf,
 		weekStartOf
 	} from '../../utils/date';
 	import { dateFormat } from '../../utils/format';
@@ -78,7 +81,7 @@
 	let hovered = $state('');
 
 	const isMonth = $derived(type === 'month');
-	const now = $derived(today(i18n.timeZone));
+	const now = $derived(dayOf(i18n.now, i18n.timeZone));
 	const nowKey = $derived(isMonth ? now.slice(0, 7) : now);
 	const minBound = $derived(normalizeBound(min, isMonth));
 	const maxBound = $derived(normalizeBound(max, isMonth));

@@ -20,6 +20,9 @@
 	}
 
 	export const useWorkspace = () => getContext<Frame>(KEY);
+
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts">

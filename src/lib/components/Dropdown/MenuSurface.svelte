@@ -5,6 +5,9 @@
 
 	/** Closes the menu an item sits in; undefined outside of one. */
 	export const useMenuClose = () => getContext<(() => void) | undefined>(KEY);
+
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts">

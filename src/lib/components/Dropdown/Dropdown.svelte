@@ -1,3 +1,8 @@
+<script module lang="ts">
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
+</script>
+
 <script lang="ts">
 	import MenuSurface from './MenuSurface.svelte';
 	import type { DropdownProps, DropdownTriggerProps } from './types';

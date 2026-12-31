@@ -11,13 +11,13 @@
 	.ren-heading--page {
 		align-items: center;
 		gap: var(--ren-space-sm) var(--ren-space-md);
-		padding: var(--ren-space-md) var(--ren-surface-pad);
+		padding: var(--ren-heading-pad, var(--ren-space-md) var(--ren-surface-pad));
 	}
 
 	:is(.ren-card, .ren-dialog) .ren-heading--page {
 		--ren-surface-bg: none;
 		--ren-surface-border: 0;
-		padding: 0;
+		--ren-heading-pad: 0;
 	}
 
 	.ren-heading > .ren-identity__end {

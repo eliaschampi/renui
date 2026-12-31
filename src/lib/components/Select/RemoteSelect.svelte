@@ -6,6 +6,9 @@
 		selectMinQuery: en.selectMinQuery,
 		selectSearchError: en.selectSearchError
 	};
+
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script lang="ts" generics="TItem">

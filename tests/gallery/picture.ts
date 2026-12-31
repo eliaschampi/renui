@@ -1,0 +1,3 @@
+/** A picture that no network serves. */
+export const PICTURE =
+	'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"%3E%3Cpath fill="teal" d="M0 0h4v3H0z"/%3E%3C/svg%3E';

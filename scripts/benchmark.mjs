@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { build, preview } from 'vite';
-import { launch, visit, wait } from '../tests/browser/chromium.mjs';
+import { launch, visit, wait } from '../tests/browser/page.mjs';
 
 const VIEWS = {
 	controls: {
@@ -84,8 +84,10 @@ async function open({ resolvedUrls }) {
 		height: 1000,
 		motion: true
 	});
-	await page.send('Performance.enable', { timeDomain: 'threadTicks' });
-	return page;
+	const devtools = await page.devtools();
+	const send = devtools.send.bind(devtools);
+	await send('Performance.enable', { timeDomain: 'threadTicks' });
+	return { ...page, send };
 }
 
 /** What `page` has used so far; times are those of its main thread. */
@@ -144,7 +146,7 @@ const change = (amounts) => {
 };
 
 const servers = await Promise.all(sources.map(serve));
-const browser = launch(work);
+const browser = await launch('chromium');
 try {
 	// The extensions a browser brings reload the tabs they find as they wake up.
 	await (await open(servers[0])).close();
@@ -171,8 +173,7 @@ try {
 			row([name, ...amounts, change(amounts), ...versions.map(() => '')]);
 		}
 	}
-	const { product } = await browser.send('Browser.getVersion');
-	console.log(`\n${product}, Bun ${process.versions.bun}`);
+	console.log(`\nChromium ${browser.version()}, Bun ${process.versions.bun}`);
 } finally {
 	await browser.close();
 	for (const { httpServer } of servers) httpServer.close();

@@ -24,8 +24,9 @@
 			var(--ren-surface-radius) - var(--ren-radius-control)
 		);
 		--ren-table-line: calc(var(--ren-table-inset) + var(--ren-table-gutter));
-		inline-size: 100%;
+		inline-size: calc(100% + 2 * var(--ren-table-overhang, 0px));
 		min-inline-size: 0;
+		margin-inline: calc(-1 * var(--ren-table-overhang, 0px));
 	}
 
 	.ren-table--compact {
@@ -40,8 +41,7 @@
 		--ren-surface-bg: none;
 		--ren-surface-border: 0;
 		--ren-table-inset: 0px;
-		inline-size: calc(100% + 2 * var(--ren-table-gutter));
-		margin-inline: calc(-1 * var(--ren-table-gutter));
+		--ren-table-overhang: var(--ren-table-gutter);
 	}
 
 	/* Toolbar: wraps on its own when space runs out. */

@@ -10,6 +10,9 @@
 		const id = requestAnimationFrame(() => (frame.src = src));
 		return () => cancelAnimationFrame(id);
 	};
+
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
 </script>
 
 <script

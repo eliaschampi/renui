@@ -13,3 +13,4 @@ examples/dashboard/.svelte-kit
 
 # Local pack output
 *.tgz
+tests/browser/pictures

@@ -1,27 +1,43 @@
 #!/usr/bin/env bun
 // What jsdom cannot see, in a real browser: the top layer, placement, light
-// dismiss, focus, motion and the pixel grid.
-//   bun run test:browser             the first Chromium found
-//   BROWSER=/path bun run test:browser   that one
-//   bun run test:browser -- menu     only checks whose name contains "menu"
+// dismiss, focus, motion, the pixel grid and what each component looks like.
+//   bun run test:browser                         every check in Chromium
+//   bun run test:browser --engine=webkit         or in firefox
+//   bun run test:browser menu                    whose name contains "menu"
+//   bun run test:browser look --accept           takes how things look as right
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+	globSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { createServer } from 'vite';
 import { allCss } from '../../scripts/all-css.mjs';
-import { launch, visit, wait } from './chromium.mjs';
+import { launch, visit, wait } from './page.mjs';
 
-const only = process.argv.slice(2).filter((arg) => arg !== '--')[0] ?? '';
+const { values, positionals } = parseArgs({
+	options: {
+		engine: { type: 'string', default: 'chromium' },
+		accept: { type: 'boolean', default: false }
+	},
+	allowPositionals: true
+});
+const { engine, accept } = values;
+const only = positionals[0] ?? '';
 const work = mkdtempSync(join(tmpdir(), 'ren-browser-'));
+const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 /** Every view App.svelte has. */
 const VIEWS = new Set(
-	readFileSync(new URL('App.svelte', import.meta.url), 'utf8').match(
-		/(?<=view === ')\w+/g
-	)
+	readFileSync(here('App.svelte'), 'utf8').match(/(?<=view === ')\w+/g)
 );
 const MENU = '[role="menu"]:popover-open';
 const LIST = '[role="listbox"]:popover-open';
@@ -38,8 +54,15 @@ const same = (one, other) =>
 	one.every((level, i) => Math.abs(level - other[i]) <= 2);
 
 const checks = [];
+/** `engines` are those that can take the check, when not all of them do. */
 const check = (name, view, options, task = options) =>
-	checks.push({ name, view, options: task === options ? {} : options, task });
+	checks.push({
+		name,
+		query: `view=${view}`,
+		options: task === options ? {} : options,
+		task
+	});
+const CHROMIUM = ['chromium'];
 
 check(
 	'menu hangs from its trigger and closes with it',
@@ -778,7 +801,7 @@ check(
 check(
 	'the colors of the system leave what waits in sight',
 	'live',
-	{ forced: true },
+	{ forced: true, engines: ['chromium', 'firefox'] },
 	async (page) => {
 		for (const mark of [
 			'.ren-loading .ren-spinner',
@@ -796,7 +819,7 @@ check(
 check(
 	'the colors of the system tell what is chosen',
 	'grid',
-	{ forced: true },
+	{ forced: true, engines: ['chromium', 'firefox'] },
 	async (page) => {
 		const ground = async (option) => (await page.look(option, 5)).slice(0, 4);
 		for (const track of ['.ren-segmented-control', '[role=tablist]']) {
@@ -810,7 +833,7 @@ check(
 check(
 	'the colors of the system tell what is pressed',
 	'workspace',
-	{ width: 1300, forced: true },
+	{ width: 1300, forced: true, engines: ['chromium', 'firefox'] },
 	async (page) => {
 		const pressed = await page.look('#layers', 5);
 		await page.click('#layers');
@@ -825,7 +848,7 @@ check(
 	'shell',
 	{ width: 1280 },
 	async (page) => {
-		await page.send('Emulation.setEmulatedMedia', { media: 'print' });
+		await page.print();
 		await page.until(() => !document.querySelector('nav a').checkVisibility());
 		assert.ok(
 			await page.run(() => document.querySelector('h1').checkVisibility())
@@ -843,8 +866,7 @@ for (const view of ['grid', 'shell', 'wells'])
 				for (const brand of ['', 'oklch(0.55 0.2 27)', 'oklch(0.7 0.16 50)']) {
 					const texts = await page.run(listTexts, theme, brand);
 					assert.ok(texts.length > 8, `only ${texts.length} texts`);
-					const { data } = await page.send('Page.captureScreenshot', {});
-					const faint = await page.run(findFaint, texts, data);
+					const faint = await page.run(findFaint, texts, await page.picture());
 					assert.deepEqual(faint, [], `${theme} ${brand}`);
 				}
 		}
@@ -863,6 +885,37 @@ for (const view of VIEWS)
 			const { read, changed } = await page.run(redraw);
 			assert.ok(read > 1000, `only ${read} values`);
 			assert.deepEqual(changed, []);
+		}
+	);
+
+// Two rules may tie only while something is pointed at, pressed or in focus.
+for (const view of VIEWS)
+	check(
+		`stylesheets may arrive in any order, in every state: ${view}`,
+		view,
+		{ width: 1280, height: 1300, engines: CHROMIUM },
+		async (page) => {
+			const devtools = await page.devtools();
+			await devtools.send('DOM.enable');
+			await devtools.send('CSS.enable');
+			const { root } = await devtools.send('DOM.getDocument', { depth: 0 });
+			const { nodeIds } = await devtools.send('DOM.querySelectorAll', {
+				nodeId: root.nodeId,
+				selector: '#app *'
+			});
+			for (const forcedPseudoClasses of [
+				['hover'],
+				['hover', 'active'],
+				['focus', 'focus-visible']
+			]) {
+				for (const nodeId of nodeIds)
+					await devtools.send('CSS.forcePseudoState', {
+						nodeId,
+						forcedPseudoClasses
+					});
+				const { changed } = await page.run(redraw);
+				assert.deepEqual(changed, [], forcedPseudoClasses.join());
+			}
 		}
 	);
 
@@ -1430,13 +1483,14 @@ check(
 check(
 	'panel follows a finger, which is wider than the gap',
 	'workspace',
-	{ width: 900, height: 1100, touch: true },
+	{ width: 900, height: 1100, touch: true, engines: CHROMIUM },
 	async (page) => {
+		const devtools = await page.devtools();
 		await page.tap('[aria-label="Panels"] button');
 		await page.opened('#start');
 		const { right, y } = await page.box(`#start ${EDGE}`);
 		const touch = (type, ...touchPoints) =>
-			page.send('Input.dispatchTouchEvent', { type, touchPoints });
+			devtools.send('Input.dispatchTouchEvent', { type, touchPoints });
 		await touch('touchStart', { x: right + 6, y: y + 90 });
 		for (const by of [30, 70])
 			await touch('touchMove', { x: right + 6 + by, y: y + 90 });
@@ -1761,40 +1815,95 @@ async function findFaint(texts, png) {
 	});
 }
 
+/**
+ * What every component looks like, as a fingerprint of its pixels. They are
+ * those of one machine, the container of the workflow: another has other fonts.
+ */
+const LOOKS = here('looks.json');
+const looks = JSON.parse(readFileSync(LOOKS, 'utf8'));
+const seen = {};
+const pictures = here('pictures');
+for (const file of globSync(here('../gallery/*.svelte')).sort())
+	for (const [theme, width] of [
+		['light', 1280],
+		['dark', 1280],
+		['light', 390],
+		['dark', 390]
+	]) {
+		const name = basename(file, '.svelte');
+		const id = `${name} ${theme} ${width}`;
+		checks.push({
+			name: `look of ${id}`,
+			query: `look=${name}&theme=${theme}`,
+			options: { width, theme, engines: CHROMIUM },
+			async task(page) {
+				const png = await page.portrait();
+				seen[id] = new Bun.CryptoHasher('sha256')
+					.update(png)
+					.digest('hex')
+					.slice(0, 16);
+				if (seen[id] === looks[id]) return;
+				mkdirSync(pictures, { recursive: true });
+				writeFileSync(join(pictures, `${id}.png`), png);
+				if (!accept) assert.fail(`it changed: see pictures/${id}.png`);
+			}
+		});
+	}
+
 const server = await createServer({
 	configFile: false,
-	root: fileURLToPath(new URL('.', import.meta.url)),
+	root: here('.'),
 	plugins: [svelte({ configFile: false })],
 	cacheDir: join(work, 'vite'),
 	logLevel: 'error',
 	server: { host: '127.0.0.1', port: 0, fs: { strict: false } }
 });
-const browser = launch(work);
+const browser = await launch(engine);
+const asked = checks.filter(
+	({ name, options: { engines = [engine] } }) =>
+		name.includes(only) && engines.includes(engine)
+);
 let failed = 0;
 try {
 	await server.listen();
 	const [url] = server.resolvedUrls.local;
 	// The first visit bundles the dependencies, which may load the page twice.
-	await (await visit(browser, `${url}?view=grid`, {})).close();
+	await (await visit(browser, `${url}?view=grid`)).close();
 	await wait(1000);
-	for (const { name, view, options, task } of checks) {
-		if (!name.includes(only)) continue;
-		const page = await visit(browser, `${url}?view=${view}`, options);
-		try {
-			await task(page);
-			assert.deepEqual(page.errors, [], 'errors in the console');
-			console.log(`✓ ${name}`);
-		} catch (error) {
-			failed++;
-			console.log(`✗ ${name}\n  ${error.message.replaceAll('\n', '\n  ')}`);
-		} finally {
-			await page.close();
+	// Each check has a window of its own, so a few go side by side.
+	const queue = asked.values();
+	const worker = async () => {
+		for (const { name, query, options, task } of queue) {
+			let page;
+			try {
+				page = await visit(browser, `${url}?${query}`, options);
+				await task(page);
+				assert.deepEqual(page.errors, [], 'errors in the console');
+				console.log(`✓ ${name}`);
+			} catch (error) {
+				failed++;
+				console.log(`✗ ${name}\n  ${error.message.replaceAll('\n', '\n  ')}`);
+			} finally {
+				await page?.close();
+			}
 		}
-	}
+	};
+	await Promise.all(Array.from({ length: 4 }, worker));
 } finally {
 	await browser.close();
 	await server.close();
 	rmSync(work, { recursive: true, force: true, maxRetries: 3 });
 }
-console.log(failed ? `${failed} failed` : 'All of it works.');
-process.exitCode = failed ? 1 : 0;
+if (accept) {
+	const all = Object.entries({ ...looks, ...seen }).sort(([a], [b]) =>
+		a < b ? -1 : 1
+	);
+	writeFileSync(
+		LOOKS,
+		`${JSON.stringify(Object.fromEntries(all), null, '\t')}\n`
+	);
+}
+console.log(
+	failed ? `${failed} of ${asked.length} failed` : `All ${asked.length} work.`
+);
+process.exitCode = failed || !asked.length ? 1 : 0;

@@ -77,15 +77,15 @@ export function monthGrid(date: Date, weekStart: number): Date[][] {
 	);
 }
 
-/** Today in `timeZone` (the runtime's own zone when unset). */
-export function today(timeZone?: string): string {
+/** The day of `now` in `timeZone` (the runtime's own zone when unset). */
+export function dayOf(now: Date, timeZone?: string): string {
 	// Not the shared formatter cache: format.ts reads this module.
 	const parts = new Intl.DateTimeFormat('en-US', {
 		timeZone,
 		year: 'numeric',
 		month: '2-digit',
 		day: '2-digit'
-	}).formatToParts(new Date());
+	}).formatToParts(now);
 	const part = (type: string) => parts.find((p) => p.type === type)?.value;
 	return `${part('year')}-${part('month')}-${part('day')}`;
 }

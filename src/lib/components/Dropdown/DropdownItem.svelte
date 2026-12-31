@@ -1,3 +1,8 @@
+<script module lang="ts">
+	/** Useless without script: a page of `@renui/svelte/bun` refuses it. */
+	export const client = true;
+</script>
+
 <script lang="ts">
 	import '../../styles/option.css';
 	import Glyph, { CHECK } from '../Icon/Glyph.svelte';

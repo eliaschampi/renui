@@ -180,6 +180,11 @@ export interface RenLocaleOptions {
 	 * hydrated text can differ (and dates near midnight shift a day).
 	 */
 	timeZone?: string;
+	/**
+	 * The instant that counts as now. Set it where the server and the browser
+	 * draw the same thing: each has a clock of its own. @default the clock
+	 */
+	now?: Date;
 	/** Copy overrides; missing keys fall back to English */
 	messages?: Partial<RenMessages & RenDriveMessages>;
 }
@@ -195,5 +200,6 @@ export interface RenFormatLocale {
 export interface RenLocale<
 	T extends object = RenMessages
 > extends RenFormatLocale {
+	readonly now: Date;
 	readonly t: T;
 }
