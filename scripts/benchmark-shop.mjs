@@ -116,6 +116,29 @@ export const load = () => ({ name: 'Us' });`
 	return { url, stop: () => server.kill() };
 }
 
+/** What stands before a server on the internet and compresses its pages. */
+function serveProxy({ url }) {
+	const { port, stop } = Bun.serve({
+		port: 0,
+		async fetch(request) {
+			const { pathname, search } = new URL(request.url);
+			const answer = await fetch(url + pathname + search, {
+				headers: request.headers,
+				decompress: false
+			});
+			if (!answer.headers.get('content-type')?.startsWith('text/html'))
+				return answer;
+			const headers = new Headers(answer.headers);
+			headers.delete('content-length');
+			headers.set('content-encoding', 'gzip');
+			return new Response(Bun.gzipSync(await answer.bytes(), { level: 6 }), {
+				headers
+			});
+		}
+	});
+	return { url: `http://127.0.0.1:${port}`, stop };
+}
+
 /** Requests answered in a second, sixteen at a time. */
 async function load(url, path, milliseconds) {
 	let count = 0;
@@ -156,7 +179,7 @@ function table(name, unit, samples) {
 }
 
 /** Each side by turns, so that none pays alone for a machine that warms up. */
-async function race(sample) {
+async function race(servers, sample) {
 	const samples = servers.map(() => []);
 	for (let round = -1; round < ROUNDS; round++)
 		for (const turn of servers.keys()) {
@@ -230,23 +253,29 @@ try {
 	if (values.tap) {
 		const { launch } = await import('../tests/browser/page.mjs');
 		const browser = await launch('chromium');
+		const proxies = servers.map(serveProxy);
 		const scripts = new Map();
 		table(
 			'Until a tap counts, slow phone',
 			'ms',
-			await race(async (url) => {
+			await race(proxies, async (url) => {
 				const answer = await tap(browser, url);
 				scripts.set(url, answer.scripts);
 				return answer.milliseconds;
 			})
 		);
 		console.log();
-		for (const [side, { url }] of servers.entries())
+		for (const [side, { url }] of proxies.entries())
 			console.log(`${names[side]}: ${whole(scripts.get(url))} B of script`);
 		await browser.close();
+		for (const { stop } of proxies) stop();
 	} else
 		for (const [name, path] of Object.entries(REQUESTS))
-			table(name, 'requests/s', await race((url) => load(url, path, 1000)));
+			table(
+				name,
+				'requests/s',
+				await race(servers, (url) => load(url, path, 1000))
+			);
 	console.log(
 		`\nBun ${process.versions.bun}, SvelteKit ${KIT['@sveltejs/kit']}`
 	);

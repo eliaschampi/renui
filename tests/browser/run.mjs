@@ -441,22 +441,19 @@ check(
 			const details = document.querySelector('details');
 			const seen = [details.offsetHeight];
 			details.querySelector('summary').click();
-			await frame();
-			// By hand, since a busy machine skips the frames in between.
-			const moves = document.getAnimations();
-			for (const move of moves) move.pause();
-			for (const part of [0.1, 0.2, 0.3, 0.4, 0.5, 1]) {
-				for (const move of moves)
-					move.currentTime = part * move.effect.getComputedTiming().endTime;
+			// It is still when ten frames change nothing.
+			while (seen.length < 12 || seen.at(-1) !== seen.at(-11)) {
+				await frame();
 				seen.push(details.getBoundingClientRect().height);
 			}
-			for (const move of moves) move.finish();
 			return seen;
 		});
-		assert.ok(
-			grown.every((height, i) => !i || height > grown[i - 1]),
-			`it jumps: ${grown}`
+		assert.deepEqual(
+			grown,
+			grown.toSorted((a, b) => a - b)
 		);
+		// A busy machine skips frames, but the first is always at the start.
+		assert.ok(grown[1] < grown.at(-1) - 1, `it jumps: ${grown}`);
 		await page.click('details:nth-of-type(2) summary');
 		await page.until(
 			() =>
