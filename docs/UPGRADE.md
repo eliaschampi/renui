@@ -10,7 +10,14 @@ The CSS of RenUI leaves Svelte. Each component has a plain stylesheet, written w
 
 1. Save screenshots with the data, the permissions and the theme that you will compare with.
 2. Set `"@renui/svelte": "^5.0.0"` and install. Nothing in your components changes.
-3. Search the CSS of the app for `.ren-` and for rules on bare elements (`button`, `h2`, `table`), with the next two sections at hand.
+3. Search the CSS of the app for rules on bare elements (`a`, `button`, `table`), with the next section at hand.
+4. From a RenUI checkout, run the codemod. In an app that is past 2.x it changes nothing: it names every class of RenUI that the app uses and that is no longer there.
+
+   ```bash
+   bun scripts/migrate-3.0.mjs <app-dir> --list
+   ```
+
+An app on 2.3 goes straight to 5.0: the codemod writes the new version. Read [2.3 → 3.0.0](#23--300) first, then [3.x → 4.0.0](#3x--400), and this section last.
 
 ### Who wins now
 
@@ -64,13 +71,11 @@ A new look under the same names: glass and light. **No prop, event, export or en
 3. From a RenUI checkout, run the codemod. In an app that is past 2.x it changes nothing: it names every token and class of RenUI that the app uses and that is no longer there.
 
    ```bash
-   node scripts/migrate-3.0.mjs <app-dir> --list
+   bun scripts/migrate-3.0.mjs <app-dir> --list
    ```
 
 4. Look for opaque backgrounds of your own on `<html>` or on whatever wraps the page: they hide the light behind the glass. For a plain page, declare `--ren-ambient: none` after the styles of RenUI.
 5. Read the app in both themes, on a phone and printed, with the next list at hand.
-
-An app on 2.3 goes straight to 4.0: the codemod writes the new version. Follow [2.3 → 3.0.0](#23--300) first and this section after it.
 
 ### What looks different
 
@@ -126,9 +131,9 @@ A **breaking release**: names say what things are, the browser does what used to
 2. From a RenUI checkout, run the codemod. It works on the app's git files, tracked or not, and exits 1 while something needs a decision.
 
    ```bash
-   node scripts/migrate-3.0.mjs <app-dir>           # dry run: every change and problem
-   node scripts/migrate-3.0.mjs <app-dir> --write   # rewrite the files
-   node scripts/migrate-3.0.mjs <app-dir> --list    # name every place, not the first three
+   bun scripts/migrate-3.0.mjs <app-dir>           # dry run: every change and problem
+   bun scripts/migrate-3.0.mjs <app-dir> --write   # rewrite the files
+   bun scripts/migrate-3.0.mjs <app-dir> --list    # name every place, not the first three
    ```
 
 3. Go through its `error:` and `manual:` lines with the recipes below.
@@ -146,12 +151,12 @@ Desde RenUI, elige una de las dos rutas. Mantén el manifiesto en 2.x hasta ejec
 ```bash
 app=../aeduca
 # Para FactSur usa app=../factsur/web
-node scripts/migrate-3.0.mjs "$app" --list
-node scripts/migrate-3.0.mjs "$app" --write --list
+bun scripts/migrate-3.0.mjs "$app" --list
+bun scripts/migrate-3.0.mjs "$app" --write --list
 git -C "$app" diff --stat
 ```
 
-El código de salida 1 indica que quedan decisiones pendientes y puede aparecer tras escribir los archivos. Con la versión nueva en el manifiesto, el script solo comprueba. Revisa cada diagnóstico en su contexto. Si la versión aún no está publicada, prueba un paquete local generado con `pnpm pack` en una copia desechable. Para integrar, instala la versión publicada y confirma el manifiesto y el lockfile juntos, sin rutas locales.
+El código de salida 1 indica que quedan decisiones pendientes y puede aparecer tras escribir los archivos. Con la versión nueva en el manifiesto, el script solo comprueba. Revisa cada diagnóstico en su contexto. Si la versión aún no está publicada, prueba un paquete local generado con `bun pm pack` en una copia desechable. Para integrar, instala la versión publicada y confirma el manifiesto y el lockfile juntos, sin rutas locales.
 
 **Primero el marco compartido.** Carga `@renui/svelte/styles` una vez y conserva las semillas de marca después de los estilos. Retira `styles/patterns.css`. Usa un solo `AppShell` para barra, navegación y contenido. Comprueba navegación móvil, teclado y vuelta atrás antes de continuar. Si falta una capacidad compartida, corrígela en RenUI con una prueba. Evita selectores privados, copias de componentes y ajustes CSS por pantalla.
 
@@ -178,7 +183,7 @@ El código de salida 1 indica que quedan decisiones pendientes y puede aparecer 
 - Migra `FilteredPage` una vez. Usa `Heading` para título y acciones, y `PageSidebar` para filtros y resultados. Con un `id` en `PageSidebar`, el botón de filtros sigue en el encabezado y no aparece dos veces. Comprueba que a 390 px sigan accesibles filtros, menú y acción principal. Conserva la paleta azul y orquídea en `ren-theme.css`.
 - Verifica `MoneyCard` con importes largos, el cambio de empresa y el menú dentro del diálogo de venta. La prueba aislada de una tarjeta no cubre el flujo de venta.
 
-**Cierre.** Repite `node scripts/migrate-3.0.mjs "$app" --list` y resuelve los diagnósticos. Ejecuta los controles del proyecto y `pnpm --dir "$app" run check` y `pnpm --dir "$app" run build`. Compara las mismas capturas y acciones antes de extender el cambio. Mide por separado los bytes transferidos y la respuesta a las interacciones.
+**Cierre.** Repite `bun scripts/migrate-3.0.mjs "$app" --list` y resuelve los diagnósticos. Ejecuta los controles del proyecto y `pnpm --dir "$app" run check` y `pnpm --dir "$app" run build`. Compara las mismas capturas y acciones antes de extender el cambio. Mide por separado los bytes transferidos y la respuesta a las interacciones.
 
 ### Names
 

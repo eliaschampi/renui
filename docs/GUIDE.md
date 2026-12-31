@@ -822,7 +822,7 @@ git diff --check
 Before a release, also:
 
 1. Re-measure the [Lightweight Contract](../README.md#lightweight-contract) budgets with `bun run package && bun run size` and `bun pm pack --dry-run`.
-2. Dry-run the current codemod on each consumer (`node scripts/migrate-3.0.mjs <app>`) until it reports no `error:` or `manual:` line, then `svelte-check` the migrated app against the packaged build.
+2. Dry-run the current codemod on each consumer (`bun scripts/migrate-3.0.mjs <app>`) until it reports no `error:` or `manual:` line, then `svelte-check` the migrated app against the packaged build.
 3. Check overlays inside a Dialog, keyboard flows and light/dark mode in a browser; SSR output alone does not cover positioning.
 4. Set `version`, commit, run `git tag -a v<version> -m "RenUI <version>"`, then `bun publish`: `prepublishOnly` (lint, check, test) and `prepack` (package, size) rerun the gates. Push with `git push origin main v<version>`, naming the tag, since `--tags` pushes every local tag.
 5. Once the version is on npm, install it in each consumer and commit its lockfile.
