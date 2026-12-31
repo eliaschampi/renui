@@ -2,7 +2,6 @@ import { Attributes } from './attributes';
 import type { Edits } from './edits';
 import { type Component, type Node, walk } from './parse';
 import { text, VOID } from './runtime';
-import { namesOf, readsOf } from './script';
 import { literal, Source } from './source';
 
 /**
@@ -38,7 +37,13 @@ interface Place {
 	/** In the text of a drawing, where a blank counts */
 	inText?: boolean;
 	parent?: string;
+	/** The element around it, whatever blocks are between them */
+	within?: string;
 }
+/** The parser of HTML takes out of these what is not one of their own. */
+const HOLDS_ONLY = new Set(
+	'table tbody thead tfoot tr colgroup select'.split(' ')
+);
 const PAGE: Place = { svg: false, exact: false };
 
 const isBlank = (node: Node | undefined): boolean =>
@@ -97,22 +102,26 @@ export class Template {
 	 * drawing: those belong to the module, which may export them.
 	 */
 	page(): { module: Part[]; body: Part[] } {
-		const { instance, fragment } = this.source.component.root;
+		const { fragment } = this.source.component.root;
 		const nodes = fragment.nodes as unknown as Node[];
+		const { all } = this.source.component.names;
+		// What each drawing has for itself, and so what a snippet of the module
+		// cannot read.
 		const own = new Set(
-			((instance?.content.body ?? []) as unknown as Node[])
-				.filter(({ type }) => type !== 'ImportDeclaration')
-				.flatMap((node) => namesOf(node.declaration ?? node))
+			all.filter(
+				({ level, source, by }) =>
+					level === 'instance' && !source && by.type !== 'SnippetBlock'
+			)
 		);
 		let shared = nodes.filter(({ type }) => type === 'SnippetBlock');
 		for (let count = -1; count !== shared.length;) {
 			count = shared.length;
-			shared = shared.filter(({ expression, parameters, body }) => {
-				const free = [...readsOf([parameters, body])].every(
-					(name) => !own.has(name)
-				);
-				if (!free) own.add(expression.name);
-				return free;
+			shared = shared.filter((snippet) => {
+				const isWithin = ({ node }: { node: Node }) =>
+					node.start > snippet.start && node.end < snippet.end;
+				if (![...own].some(({ uses }) => uses.some(isWithin))) return true;
+				own.add(all.find(({ by }) => by === snippet)!);
+				return false;
 			});
 		}
 		const rest = nodes.filter((node) => !shared.includes(node));
@@ -202,7 +211,7 @@ export class Template {
 			case 'EachBlock':
 				return this.#each(node, place);
 			case 'Component':
-				return this.#component(node);
+				return this.#component(node, place);
 			case 'RegularElement':
 			case 'SvelteElement':
 				return this.#element(node, place);
@@ -256,8 +265,15 @@ export class Template {
 	}
 
 	/** An island goes on in the browser with what JSON can carry there. */
-	#checkIsland(node: Node): void {
-		if (!this.source.islands.has(node.name)) return;
+	#checkIsland(node: Node, place: Place): void {
+		const { names } = this.source.component;
+		if (!names.of(node)?.source?.endsWith('.island.svelte')) return;
+		if (HOLDS_ONLY.has(place.within ?? ''))
+			this.source.component.refuse(
+				node,
+				`An island has an element of its own, and <${place.within}> takes none`,
+				'make an island of what is around it'
+			);
 		const strays = [...node.attributes, ...node.fragment.nodes].filter(
 			({ type, value }: Node) =>
 				type === 'SnippetBlock' ||
@@ -272,8 +288,8 @@ export class Template {
 			);
 	}
 
-	#component(node: Node): Part[] {
-		this.#checkIsland(node);
+	#component(node: Node, place: Place): Part[] {
+		this.#checkIsland(node, place);
 		const parts: Part[] = [];
 		const props: string[] = [];
 		for (const attribute of node.attributes as Node[]) {
@@ -315,8 +331,9 @@ export class Template {
 			});
 			props.push('children: $children');
 		}
-		this.source.reads.add(node.name.split('.')[0]);
-		const call = `$.within(${node.name}, { ${props.join(', ')} })`;
+		const name = this.source.component.names.tagOf(node);
+		const path = node.name.slice(name.name.length);
+		const call = `$.within(${this.source.read(name)}${path}, { ${props.join(', ')} })`;
 		if (!parts.length) return [{ is: 'html', code: call }];
 		parts.push({ is: 'html', code: call });
 		return [{ is: 'block', open: '{', parts, close: '}' }];
@@ -330,7 +347,8 @@ export class Template {
 			svg: svg && name !== 'foreignObject',
 			exact: place.exact || name === 'pre' || name === 'textarea',
 			inText: svg && (place.inText || name === 'text'),
-			parent: dynamic ? undefined : name
+			parent: dynamic ? undefined : name,
+			within: dynamic ? undefined : name
 		};
 		const { parts: attributes, content } = this.attributes.draw(
 			node,
@@ -341,6 +359,11 @@ export class Template {
 		const children = isRaw
 			? node.fragment.nodes.map(({ data }: Node) => data)
 			: (content ?? this.#fragment(node.fragment, inside));
+		// A browser drops the first line break of a <pre>. Svelte loses that of an
+		// expression too, and keeps that of a block.
+		const [first] = node.fragment.nodes;
+		if (name === 'pre' && first && !/^(Text|ExpressionTag)$/.test(first.type))
+			children.unshift('\n');
 
 		if (dynamic) {
 			const tag =

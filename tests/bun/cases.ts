@@ -751,5 +751,310 @@ export const CASES: Record<string, [source: string, props?: object]> = {
 		{
 			a: 0
 		}
+	],
+	derGuard1: [
+		'<script>let {user} = $props(); const name = $derived(user.name);</script>{#if user}<b>{name}</b>{:else}anon{/if}'
+	],
+	derGuard2: [
+		'<script>let {items} = $props(); const first = $derived(items[0].title.toUpperCase());</script>{#if items.length}{first}{:else}none{/if}',
+		{ items: [] }
+	],
+	derHoist: [
+		'<script>const total = $derived(sum()); const rows=[1,2]; function sum(){return rows.length}</script>{total}'
+	],
+	derPush: [
+		'<script>const l=[1]; const n=$derived(l.length); l.push(2);</script>{n}'
+	],
+	derMember: [
+		'<script>const o={a:1}; const d=$derived(o.a); o.a=5;</script>{d}'
+	],
+	derFn: [
+		'<script>let n=1; const d=$derived(n*2); function set(){n=4} set();</script>{d}'
+	],
+	derIf: [
+		'<script>let {q}=$props(); let n=1; const d=$derived(n*2); if(q){n=4}</script>{d}',
+		{ q: 1 }
+	],
+	derNested: [
+		'<script>let {a=1}=$props(); const b=$derived(a+1); const c=$derived(b*2); const d=$derived.by(()=>{let s=0; for(const x of [b,c]) s+=x; return s})</script>{b}{c}{d}'
+	],
+	derFnValue: [
+		'<script>const fmt=$derived((x)=>x+unit); const unit="s";</script>{fmt(1)}'
+	],
+	derWrite: [
+		'<script>let {a}=$props(); let d=$derived(a*2); d=9;</script>{d}',
+		{ a: 1 }
+	],
+	derDestrDefault: [
+		'<script>let {o}=$props(); const {a=2,...r}=$derived(o);</script>{a}{JSON.stringify(r)}',
+		{ o: { b: 3 } }
+	],
+	derMap: [
+		'<script>let {o}=$props(); const m=$derived(new Map(o.map(x=>[x,x*2])));</script>{#each m as [k,v]}{k}:{v} {/each}',
+		{ o: [1, 2] }
+	],
+	derShadowParam: [
+		'<script>const f=$derived([1,2].map((rows)=>rows*2)); const rows=3;</script>{f}{rows}'
+	],
+	listCapture: [
+		'<script>let {size="lg"}=$props(); const cls=$derived(["btn",size]);</script><p class={cls}>x</p>{#each ["sm","md"] as size}<i class={cls}>{size}</i>{/each}'
+	],
+	listCaptureSnip: [
+		'<script>let {on=true}=$props(); const cls=$derived(["btn", on && "on"]);</script>{#snippet s(on)}<i class={cls}>{on}</i>{/snippet}{@render s(false)}'
+	],
+	listCaptureConst: [
+		'<script>let {kind="a"}=$props(); const cls=$derived(["btn", `k-${kind}`]);</script>{#if true}{@const kind="z"}<i class={cls}>{kind}</i>{/if}'
+	],
+	listIndex: [
+		'<script>let {i="outer"}=$props(); const cls=$derived(["btn", i]);</script>{#each [1] as x, i}<i class={cls}>{x}</i>{/each}'
+	],
+	listAndNum: [
+		'<script>let {n}=$props();</script><p class={["a", n && "b", n && `c-${n}`, n || "z", n ? "y":"w"]}>x</p>',
+		{ n: 0 }
+	],
+	listTern: [
+		'<script>let {n}=$props();</script><p class={["a", n ? "b" : undefined, {q:n, "r s":!n}, null]}>x</p>',
+		{ n: 0 }
+	],
+	listObjFirst: ['<p class={[{a:1},"b"]}>x</p>'],
+	listEmptyFirst: ['<p class={["", "b"]}>x</p>'],
+	listArrow: [
+		'<script>let {f}=$props();</script><p class={["a", f?.x && f.x.y]}>x</p>'
+	],
+	listQuote: [
+		'<script>let {q} = $props();</script><p class={["a", q]}>x</p>',
+		{ q: '"><b>' }
+	],
+	svgSpreadOwn: [
+		'<script>let {r} = $props();</script><svg {...r} viewBox="0 0 24 24"><path d="M0"/></svg>',
+		{ r: { viewBox: '0 0 1 1', width: 3 } }
+	],
+	svgSpreadOwn2: [
+		'<script>let {...r} = $props();</script><svg viewBox="0 0 24 24" {...r}><path d="M0"/></svg>',
+		{ viewBox: '0 0 1 1' }
+	],
+	svgPAR: [
+		'<script>let {r} = $props();</script><svg {...r} preserveAspectRatio="none"></svg>',
+		{ r: { preserveAspectRatio: 'xMidYMid' } }
+	],
+	svgBool: [
+		'<script>let {h} = $props();</script><svg hidden={h} focusable={h}><g hidden={h}/></svg>',
+		{ h: false }
+	],
+	svgClass: [
+		'<script>let {c} = $props();</script><svg class={c} class:x={true}><g class="{c} q"/></svg>',
+		{ c: 'a' }
+	],
+	svgStyleDir: ['<svg style:width="2px" fill="none"><g style:--x="1"/></svg>'],
+	svgIf: [
+		'<script>let {a} = $props();</script><svg>{#if a}<g><circle r="1"/> <circle r="2"/></g>{/if} {#each [1,2] as n}<rect width={n}/> {/each}</svg>',
+		{ a: 1 }
+	],
+	svgA: [
+		'<svg><a href="/x"><text>a <tspan>b</tspan></text></a> <use xlink:href="#a"/></svg>'
+	],
+	svgFilter: [
+		'<svg><filter id="f"><feGaussianBlur stdDeviation="2"/> <feMerge><feMergeNode/></feMerge></filter></svg>'
+	],
+	spDefEmpty: [
+		'<script>let {r} = $props();</script><input {...r}>',
+		{ r: { defaultValue: 'x', value: '' } }
+	],
+	spDefNull: [
+		'<script>let {r} = $props();</script><input {...r}><input type="checkbox" {...{defaultChecked:true, checked:false}}>',
+		{ r: { defaultValue: 'x', value: null } }
+	],
+	spOwnUndef: [
+		'<script>let {r} = $props();</script><p {...r} title={undefined} class={undefined}>x</p>',
+		{ r: { title: 'a', class: 'b', id: 'c' } }
+	],
+	spStyleObj: [
+		'<script>let {r} = $props();</script><p {...r} style:color="red" class="x">x</p>',
+		{ r: { style: 'color:blue;top:0' } }
+	],
+	spStyleOwn: [
+		'<script>let {r} = $props();</script><p {...r} style="left:0">x</p>',
+		{ r: { style: 'top:0' } }
+	],
+	spSelect: [
+		'<script>let {r,v} = $props();</script><select {...r} value={v}><option value="a">a</option><option value="b">b</option></select>',
+		{ r: { name: 'q', value: 'a' }, v: 'b' }
+	],
+	spArr: [
+		'<script>let {r} = $props();</script><p {...r}>x</p>',
+		{
+			r: {
+				hidden: false,
+				translate: true,
+				'aria-busy': false,
+				draggable: true,
+				data: 0,
+				class: ''
+			}
+		}
+	],
+	spHtmlProps: [
+		'<script>let {r} = $props();</script><div {...r}>x</div>',
+		{ r: { innerHTML: '<b>', textContent: 'q', children: 'z', style: null } }
+	],
+	seGroup: [
+		'<script>let {v} = $props();</script><select value={v}>{#each ["a","b"] as o}<option value={o}>{o}</option>{/each}</select>',
+		{ v: 'b' }
+	],
+	seObj: [
+		'<script>const os=[{id:1},{id:2}]; let v=os[1];</script><select value={v}>{#each os as o}<option value={o}>{o.id}</option>{/each}</select>'
+	],
+	seEmpty: [
+		'<script>let {v} = $props();</script><select value={v}><option value="">-</option><option value="b">b</option></select>',
+		{ v: '' }
+	],
+	seStr: [
+		'<script>let {v} = $props();</script><select value={v}><option value={2}>-</option></select><select><option value="2">b</option></select>',
+		{ v: '2' }
+	],
+	seBind: [
+		'<script>let v=$state("b")</script><select bind:value={v}><option value="a">a</option><option value="b">b</option></select>'
+	],
+	seTplOpt: [
+		'<script>let {v} = $props();</script><select value={v}><option value="{v}">a</option><option value="x-{v}">b</option></select>',
+		{ v: '2' }
+	],
+	seSnippet: [
+		'<script>let {v} = $props();</script>{#snippet o(x)}<option value={x}>{x}</option>{/snippet}<select value={v}>{@render o("a")}{@render o("b")}</select>',
+		{ v: 'b' }
+	],
+	wsA: ['<p>\n\t{1}\n\t{2}\n</p>\n<p>a\n\n{1}</p>'],
+	wsB: [
+		'<script>let {a} = $props();</script><p>Hola, {a}! <a href="/">ver</a>.</p><p>{a}<br>{a} <br> {a}</p>',
+		{ a: 'x' }
+	],
+	wsC: [
+		'<script>let {a} = $props();</script><p>{#if a}<b>1</b>{/if} <i>2</i> {#if a}<b>3</b>{/if}</p>',
+		{ a: 1 }
+	],
+	wsE: [
+		'<p>{"a"} {" b "} c</p><p>{" "}</p><p>{" "}x</p><p>x{" "}</p><p><b>a</b>{" "}<b>c</b></p>'
+	],
+	wsF: [
+		'<script>let {a} = $props();</script><span>{a}</span>\n{a}\n<span>{a}</span>',
+		{ a: 1 }
+	],
+	wsG: [
+		'<script>import K from \'./Kid.svelte\'</script><p>a <K title="x"/> b <K title="y"> in </K>c</p>'
+	],
+	wsH: [
+		'<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n{#each [1,2] as n}\n<tr>\n<td>{n}</td>\n</tr>\n{/each}\n</tbody>\n</table>'
+	],
+	wsI: ['<pre><code>a\n  {"b"}\n</code></pre><pre>{#if true}\n x\n{/if}</pre>'],
+	wsJ: ['<p>a&#32;&#32;b&ensp;c&#10;d</p><p>&#160;{1}&#160;</p>'],
+	wsL: [
+		'<p>{@html "a"} {@html "b"}</p><div>{@html null}{@html undefined}{@html 0}{@html false}</div>'
+	],
+	wsM: [
+		'<dl>{#each [1] as n}<dt>{n}</dt><!-- c --><dd>x</dd>{/each}</dl> tail <!-- z -->'
+	],
+	wsN: [
+		'<button>\n  <b>x</b>\n  Guardar\n</button><label>Nombre\n<input></label>'
+	],
+	wsTextareaPre: ['<textarea>  a {"b"}  </textarea><listing> x </listing>'],
+	cxUndef: [
+		"<script>import {setContext,hasContext} from 'svelte'; setContext('a',undefined);</script>{hasContext('a')}{hasContext('b')}"
+	],
+	cxCreate: [
+		"<script module>import {createContext} from 'svelte'; const [g,s]=createContext();</script><script>s(4)</script>{g()}"
+	],
+	clsx: [
+		"<script>let {c}=$props(); const cls = $derived([c, 'b'])</script><p class={cls}>{cls}</p>",
+		{ c: 'a' }
+	],
+	dis: ['<script>const disabled="";</script><button {disabled}>x</button>'],
+	disLit: ['<button disabled={""}>x</button>'],
+	disTern: [
+		'<script>const a=false</script><button disabled={a ? "x" : ""}>x</button>'
+	],
+	boolSpreadAfter: [
+		'<script>let {r} = $props();</script><button {...r} disabled>x</button>',
+		{ r: { disabled: false } }
+	],
+	xlink: [
+		'<script>let {r} = $props();</script><svg><use {...r} xlink:href="#own"/></svg>',
+		{ r: { 'xlink:href': '#r' } }
+	],
+	svgIcon: [
+		'<script>let {size=24, ...rest}=$props()</script><svg xmlns="http://www.w3.org/2000/svg" {...rest} width={size} height={size} viewBox="0 0 24 24" strokeWidth="2"></svg>',
+		{ viewBox: '0 0 48 48', width: 9 }
+	],
+	dynSvgSpread: [
+		'<script>let {r} = $props();</script><svg><svelte:element this={"rect"} {...r} rX="3"/></svg>',
+		{ r: { rX: 1 } }
+	],
+	kidSnippetUsesSibling: [
+		'<script>import K from \'./Kid.svelte\'</script><K title="t">{#snippet cell(x)}<i>{x}</i>{/snippet}{#snippet header()}{@render cell(1)}{/snippet}{@render cell(2)}</K>'
+	],
+	kidNestedKid: [
+		'<script>import K from \'./Kid.svelte\'</script><K title="a"><K title="b"><K title="c">x</K></K> y <K title="d"/></K>'
+	],
+	eachConstOrder: [
+		'{#each [1] as n}{#snippet s()}{q}{/snippet}{@const q=n+1}{@render s()}{/each}'
+	],
+	mountIf: [
+		"<script>import {onMount} from 'svelte'; let n=1; if (n>2) onMount(()=>{}); n=5</script>{n}"
+	],
+	derGuardProps: [
+		'<script>let {order}=$props(); const total=$derived(order.items.reduce((a,b)=>a+b,0));</script>{#if order}<b>{total}</b>{:else}<p>No existe</p>{/if}'
+	],
+	derUnread: [
+		'<script>let {o}=$props(); const t=$derived(o.a.b); const show=$derived(!!o);</script>{#if show}{t}{/if}'
+	],
+	derCallback: [
+		'<script>let {l=[1,2]}=$props(); const seen=new Set(); l.forEach(x=>seen.add(x)); const n=$derived(seen.size); seen.add(9)</script>{n}'
+	],
+	derFalseRefuse: [
+		'<script>let {a=[1]}=$props(); const n=$derived(a.map(item=>item*2)); for(const item of a){} let item=3;</script>{n}{item}'
+	],
+	derCatchName: [
+		'<script>let {a=1}=$props(); const n=$derived.by(()=>{ try { return a.x.y } catch (err) { return "e" } }); let err=2;</script>{n}{err}'
+	],
+	derFnHoistOk: [
+		'<script>const label=$derived(f(2)); function f(x){return x*K} const K=3;</script>{label}'
+	],
+	onProp: [
+		'<script>import K from \'./Kid.svelte\'</script><K onboarded={true} ondemand="x" title="a"/>'
+	],
+	type$: [
+		'<script lang="ts">let {x}: {x?: {$ref: string}} = $props();</script>{x ? 1 : 2}'
+	],
+	mathInv: [
+		'<script>let {a=2} = $props();</script><p>{a ** 2}{a, 3}{!a}{-a}</p>'
+	],
+	yieldArrowObj: ['<p>{JSON.stringify([1].map(x=>({x})))}</p>'],
+	boolAttrQuoted: [
+		'<script>let {b} = $props();</script><button disabled="{b}" hidden="{b}">x</button>',
+		{ b: false }
+	],
+	mixed: [
+		'<script>let {b} = $props();</script><input checked="a{b}" value="{b}{b}">',
+		{ b: false }
+	],
+	clsDirSpreadOwn: [
+		'<script>let {r,o} = $props();</script><p {...r} class="a" class:o>x</p>',
+		{ r: { class: 'z' }, o: 1 }
+	],
+	inputColor: [
+		'<script>let {r} = $props();</script><input type="checkbox" value="1" {...r} checked={false}>',
+		{ r: { checked: true } }
+	],
+	preNl: [
+		'<script>let t="\\nx"</script><pre>{@html t}</pre><pre class="a">\n\n{t}</pre>'
+	],
+	headIf: [
+		'<script>let {a} = $props();</script><svelte:head>{#if a}<meta name="x" content={a}>{/if}{#each [1,2] as n}<link rel="preload" href="/{n}">{/each}</svelte:head>',
+		{ a: 1 }
+	],
+	labelStmt: [
+		'<script lang="ts">let a: number = 1; type T = typeof a; let b = <T>a; enumLike: { a = 2 }</script>{a}{b}'
+	],
+	attrNum: [
+		'<td colspan={2} rowspan="3">x</td><progress value={0} max={1}></progress><meter value={0.5}></meter>'
 	]
 };

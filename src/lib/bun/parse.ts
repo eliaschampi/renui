@@ -1,5 +1,6 @@
 import { relative } from 'node:path';
 import { compile, parse, type AST } from 'svelte/compiler';
+import { Names } from './names';
 
 /** A node of either language: both carry their place in the source. */
 export interface Node {
@@ -14,6 +15,7 @@ export interface Component {
 	file: string;
 	source: string;
 	root: AST.Root;
+	names: Names;
 	/** Its `<style>`, the class of it and which elements wear it, by position. */
 	scope?: { hash?: string; css: string; elements: Set<number> };
 	/** What in it a page could not keep, for the build to stop where it is drawn. */
@@ -80,14 +82,34 @@ export function isClockOrChance({ type, callee, ...node }: Node): boolean {
 		)
 	);
 }
-/** A name like `onclick`, and not a word like `online`. */
-const HANDLER = /^on(?!(ce|e|ly|line|to|going|ward)$)[a-z]/;
+/** The events of an element, as a component takes their handlers too. */
+const EVENTS = new RegExp(
+	`^on(abort|animation.*|auxclick|before.*|blur|cancel|change|click|close|
+	composition.*|contextmenu|copy|cut|dblclick|dismiss|drag.*|drop|error|focus.*|
+	fullscreen.*|input|invalid|key.*|load.*|mouse.*|paste|pointer.*|progress|reset|
+	resize|scroll.*|search|select.*|submit|toggle|touch.*|transition.*|wheel)$`.replace(
+		/\s+/g,
+		''
+	)
+);
+const isFunction = (node: Node | undefined, names: Names): boolean => {
+	if (node?.type === 'Identifier') {
+		const by = names.of(node)?.by;
+		return /Function/.test(by?.init?.type ?? by?.type ?? '');
+	}
+	return /Function/.test(node?.type ?? '');
+};
 /** In a tag, or in an object on its way to one. */
-const isHandler = ({ type, name, key, value }: Node): boolean =>
-	(type === 'Attribute' && HANDLER.test(name)) ||
-	(type === 'Property' &&
-		HANDLER.test(key.name ?? key.value) &&
-		/Function/.test(value.type));
+function isHandler(node: Node, parent: Node | undefined, names: Names) {
+	if (node.type !== 'Attribute' && node.type !== 'Property') return false;
+	const name = node.name ?? node.key.name ?? node.key.value;
+	if (!/^on[a-z]/i.test(name) || parent?.type === 'ObjectPattern') return false;
+	return (
+		!!parent?.type.endsWith('Element') ||
+		EVENTS.test(name) ||
+		isFunction(node.value.expression ?? node.value, names)
+	);
+}
 /** What Svelte runs in a browser, or once the page is over. */
 const LATER = new Set(
 	`afterUpdate beforeUpdate createEventDispatcher flushSync hydrate mount
@@ -103,18 +125,6 @@ const isLater = ({ type, source, specifiers }: Node): boolean =>
 const RUNES = new Set(
 	'$bindable $derived $effect $host $inspect $props $state'.split(' ')
 );
-/** Whether an identifier is only the name of a member. */
-export const isLabel = (parent?: Node, key?: string): boolean =>
-	(parent?.type === 'MemberExpression' &&
-		key === 'property' &&
-		!parent.computed) ||
-	(parent?.type === 'Property' && key === 'key' && !parent.shorthand);
-const isStore = (node: Node, parent?: Node, key?: string): boolean =>
-	node.type === 'Identifier' &&
-	/^\$./.test(node.name) &&
-	!RUNES.has(node.name) &&
-	!isLabel(parent, key);
-
 export interface ParseOptions {
 	/** Written by the app, which may not count on script. */
 	own: boolean;
@@ -131,10 +141,18 @@ export function parseComponent(
 		const place = `${file}:${before.length}:${before.at(-1)!.length + 1}`;
 		return `${place} ${problem}. Instead, ${wayOut}.`;
 	};
+	const root = parse(source, { filename: file, modern: true });
+	const names = new Names(
+		source,
+		(root.module?.content.body ?? []) as unknown as Node[],
+		(root.instance?.content.body ?? []) as unknown as Node[],
+		root.fragment as unknown as Node
+	);
 	const component: Component = {
 		file,
 		source,
-		root: parse(source, { filename: file, modern: true }),
+		root,
+		names,
 		refuse(...found) {
 			throw new Error(report(...found));
 		},
@@ -142,18 +160,24 @@ export function parseComponent(
 			if (own) component.fault ??= report(...found);
 		}
 	};
-	const { root, refuse, blame } = component;
-	walk([root.module, root.instance, root.fragment], (node, parent, key) => {
+	const { refuse, blame } = component;
+	if (root.options?.preserveWhitespace)
+		refuse(
+			root.options as unknown as Node,
+			'A page keeps no whitespace of its source',
+			'use <pre>, or `white-space` in its CSS'
+		);
+	walk([root.module, root.instance, root.fragment], (node, parent) => {
 		if (REFUSED[node.type])
 			refuse(node, `A page has no ${node.type}`, REFUSED[node.type]);
-		if (isHandler(node) || isLater(node) || INTERACTIVE.has(node.type))
+		if (
+			isHandler(node, parent, names) ||
+			isLater(node) ||
+			INTERACTIVE.has(node.type)
+		)
 			blame(node, 'A page sends no script, so this would do nothing', ISLAND);
-		if (isStore(node, parent, key))
-			refuse(
-				node,
-				`A page does not follow ${node.name}`,
-				'read the store in the loader of the page and pass its value'
-			);
+		if (node.type === 'LabeledStatement' && node.label.name === '$')
+			refuse(node, 'A page has no `$:`', 'write it with $derived');
 		if (isClockOrChance(node))
 			blame(
 				node,
@@ -161,6 +185,13 @@ export function parseComponent(
 				'read it in the loader of the page and pass it'
 			);
 	});
+	for (const node of names.loose)
+		if (/^\$./.test(node.name) && !RUNES.has(node.name))
+			refuse(
+				node,
+				`A page does not follow ${node.name}`,
+				'read the store in the loader of the page and pass its value'
+			);
 	walk([root.instance, root.fragment], (node) => {
 		if (/^(Arrow)?Function/.test(node.type)) return false;
 		if (node.type === 'AwaitExpression')

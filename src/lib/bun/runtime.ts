@@ -52,6 +52,23 @@ export function addHead(html: string): void {
 	head += html;
 }
 
+/** What derives: computed when it is first read, and kept. */
+export function once<T, R = T>(
+	read: () => T,
+	pick?: (value: T) => R
+): () => T | R {
+	let isRead = false;
+	let value: T | R;
+	return () => {
+		if (!isRead) {
+			const all = read();
+			value = pick ? pick(all) : all;
+			isRead = true;
+		}
+		return value;
+	};
+}
+
 /** An id of its own for an instance: the same page always gets the same ones. */
 export function uid(): string {
 	return `s${++ids}`;
@@ -62,8 +79,11 @@ export function getContext<T>(key: unknown): T | undefined {
 		if (entry.key === key) return entry.value as T;
 	return undefined;
 }
-export const hasContext = (key: unknown): boolean =>
-	getContext(key) !== undefined;
+export function hasContext(key: unknown): boolean {
+	for (let entry = context; entry; entry = entry.outer)
+		if (entry.key === key) return true;
+	return false;
+}
 export function setContext<T>(key: unknown, value: T): T {
 	context = { key, value, outer: context };
 	return value;

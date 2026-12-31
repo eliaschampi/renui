@@ -47,14 +47,27 @@ function read({ metafile, outputs }: BuildOutput) {
  * Builds a server whose routes draw components: each page with one stylesheet,
  * each island with its script, and nothing of Svelte where there are none.
  */
-export async function build({
-	entry,
-	outdir,
-	base = '/_ren/',
-	own = (path) => !isPackaged(path),
-	plugins = [],
-	...rest
-}: BuildOptions): Promise<void> {
+export async function build(options: BuildOptions): Promise<void> {
+	// Where the islands wait, drawn for the server, until it takes them in.
+	const waiting = await mkdtemp(join(tmpdir(), 'ren-islands-'));
+	try {
+		await buildWith(waiting, options);
+	} finally {
+		await rm(waiting, { recursive: true, force: true });
+	}
+}
+
+async function buildWith(
+	waiting: string,
+	{
+		entry,
+		outdir,
+		base = '/_ren/',
+		own = (path) => !isPackaged(path),
+		plugins = [],
+		...rest
+	}: BuildOptions
+): Promise<void> {
 	const common = { ...rest, minify: true, metafile: true } as const;
 	/** By the path of a component: its scoped styles, and what is built of it. */
 	const compiled = new Map<string, Compiled>();
@@ -137,20 +150,18 @@ export default (props) => island(it, props);`
 		}
 	}
 
-	// A page is a component that a module of the app asks for.
-	const { asks } = read(await bundle(resolve(entry)));
+	// A page is a component that a module of the app asks for, and uses.
+	const { asks, left } = read(await bundle(resolve(entry)));
 	const found = [...asks.keys()].filter((path) => ISLAND.test(path));
 	const drawn = new Set(
 		[...asks].flatMap(([path, needs]) =>
 			own(path) && !path.endsWith('.svelte')
-				? needs.filter((it) => it.endsWith('.svelte'))
+				? needs.filter((it) => it.endsWith('.svelte') && left.has(it))
 				: []
 		)
 	);
 
 	const worn = new Map<string, Set<string>>();
-	/** Where the islands wait, drawn for the server, until it takes them in. */
-	const waiting = await mkdtemp(join(tmpdir(), 'ren-islands-'));
 	if (found.length) {
 		const parts = { ...common, entrypoints: found, splitting: true };
 		const [server, client] = (
@@ -186,6 +197,7 @@ export default (props) => island(it, props);`
 			for (const [island, its] of worn)
 				if (page.asks.has(island)) for (const it of its) sheets.add(it);
 
+			if (!sheets.size) return;
 			const files: Record<string, string> = {};
 			for (const it of sheets)
 				files[`${it}.css`] = scoped.get(it) ?? (await Bun.file(it).text());
@@ -205,6 +217,4 @@ export default (props) => island(it, props);`
 		})
 	);
 	await bundle(resolve(entry), outdir);
-	// The islands are in the server now.
-	await rm(waiting, { recursive: true, force: true });
 }

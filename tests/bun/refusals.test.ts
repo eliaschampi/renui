@@ -80,23 +80,42 @@ const REFUSED: [source: string, at: string, problem: string, way: string][] = [
 		'A page does not follow $n',
 		'read the store in the loader of the page and pass its value'
 	],
+	['<b {...{ onclick: go }}></b>', '1:10', NO_SCRIPT, ISLAND],
 	[
-		'<script>let n = 1; const a = $derived(n + 1); n = 2;</script>',
-		'1:30',
-		'This derives from `n`, which changes further down',
-		'write it after that'
+		'<script>const go = () => {};</script><A onPick={go} />',
+		'1:41',
+		NO_SCRIPT,
+		ISLAND
 	],
 	[
-		'<script>const a = $derived(b); const b = 1;</script>',
-		'1:19',
-		'This derives from `b`, which changes further down',
-		'write it after that'
+		'<script>$: b = a;</script>',
+		'1:9',
+		'A page has no `$:`',
+		'write it with $derived'
+	],
+	[
+		`<script>import A from './A.island.svelte';</script>\n<table><tbody>{#if a}<A />{/if}</tbody></table>`,
+		'2:22',
+		'An island has an element of its own, and <tbody> takes none',
+		'make an island of what is around it'
+	],
+	[
+		'<p bind:innerHTML={a}></p>',
+		'1:4',
+		'A page has nobody to edit what bind:innerHTML follows',
+		'write its value inside'
+	],
+	[
+		'<select value={a} {...b}></select>',
+		'1:1',
+		'A spread may bring the value that this shows',
+		'write value={...} after it'
 	],
 	[
 		'<select {...a}></select>',
 		'1:1',
 		'A spread may bring the value that this shows',
-		'write value={...} beside it'
+		'write value={...} after it'
 	],
 	[
 		'{#await wait}{:then it}{it}{/await}',
@@ -194,10 +213,13 @@ for (const [source, at, problem, way] of REFUSED)
 
 test('takes what a page can keep', () => {
 	const source = `<script lang="ts">
-	const { at }: { at: Date } = $props();
+	interface Row {
+		$id: string;
+	}
+	const { at }: { at: Date & Row } = $props();
 	const year = $derived(new Date(at).getFullYear());
 </script>
-<A online only={year} />
+<A online only={year} onboarded={at.$id} />
 <form method="post"><input name="q" /><button>{year}</button></form>`;
 	expect(refusalOf(source)).toBeUndefined();
 });

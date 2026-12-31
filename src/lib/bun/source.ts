@@ -1,6 +1,6 @@
 import type { Edits } from './edits';
 import { type Component, type Node, walk } from './parse';
-import { namesOf, readsOf } from './script';
+import { readsOf } from './script';
 
 export const literal = (value: unknown): string =>
 	JSON.stringify(value) ?? 'undefined';
@@ -17,20 +17,13 @@ const WHOLE = new Set([
 
 /** What the source of a component tells before anything is drawn. */
 export class Source {
-	/** Lists of classes that a name stands for. */
-	readonly lists = new Map<string, Node>();
-	readonly islands = new Set<string>();
 	/** Names of the script its markup reads: what no drawing needs stays out. */
 	readonly reads = new Set<string>();
-	/** Names that hold the same value in every drawing. */
-	readonly #constants = new Map<string, unknown>();
 
 	constructor(
 		readonly component: Component,
 		readonly edits: Edits
-	) {
-		this.#collectNames();
-	}
+	) {}
 
 	/** A piece of the markup as it goes in the code. */
 	read(node: Node): string {
@@ -44,58 +37,31 @@ export class Source {
 		return WHOLE.has(node.type) ? code : `(${code})`;
 	}
 
-	#collectNames(): void {
-		const { module, instance, fragment } = this.component.root;
-		const times = new Map<string, number>();
-		const count = (names: string[]) => {
-			for (const name of names) times.set(name, (times.get(name) ?? 0) + 1);
-		};
-		walk([module, instance, fragment], (node) => {
-			if (node.type === 'VariableDeclarator') count(namesOf(node.id));
-			if (node.params) count(node.params.flatMap(namesOf));
-			if (node.type === 'SnippetBlock') count(node.parameters.flatMap(namesOf));
-			if (node.type === 'EachBlock')
-				count([...(node.context ? namesOf(node.context) : []), node.index]);
-			if (node.type.startsWith('Import') && node.local)
-				count([node.local.name]);
+	/** The list of classes that a name stands for. */
+	listOf(node: Node): Node | undefined {
+		if (node.type !== 'Identifier') return node;
+		const { names } = this.component;
+		const binding = names.of(node);
+		const value = binding?.by.init?.arguments?.[0];
+		if (!value || binding.changes || binding.by.init.callee.name !== '$derived')
+			return undefined;
+		// It is written where it is used, so each name has to mean the same there.
+		let isSame = true;
+		walk(value, (it) => {
+			const own = names.of(it);
+			if (own) isSame &&= names.isOnly(own);
 		});
-		const top = (nodes: Node[]) => {
-			for (const outer of nodes) {
-				const node = outer.declaration ?? outer;
-				if (node.type === 'ImportDeclaration')
-					for (const { local } of node.specifiers) {
-						if (node.source.value.endsWith('.island.svelte'))
-							this.islands.add(local.name);
-					}
-				if (node.type !== 'VariableDeclaration' || node.kind !== 'const')
-					continue;
-				for (const { id, init } of node.declarations) {
-					if (id.type !== 'Identifier' || times.get(id.name) !== 1) continue;
-					const list = init?.arguments?.[0];
-					if (
-						list?.type === 'ArrayExpression' &&
-						init.callee.name === '$derived'
-					)
-						this.lists.set(id.name, list);
-					const known = init && this.known(init);
-					if (known) this.#constants.set(id.name, known.value);
-				}
-			}
-		};
-		top((module?.content.body ?? []) as unknown as Node[]);
-		top((instance?.content.body ?? []) as unknown as Node[]);
+		return isSame ? value : undefined;
 	}
 
 	/** The value of an expression when the source alone decides it. */
 	known(node: Node): { value: unknown } | undefined {
 		switch (node.type) {
 			case 'Literal':
-				return node.regex ? undefined : { value: node.value };
+				return node.regex || node.bigint ? undefined : { value: node.value };
 			case 'Identifier':
 				if (node.name === 'undefined') return { value: undefined };
-				return this.#constants.has(node.name)
-					? { value: this.#constants.get(node.name) }
-					: undefined;
+				return this.#constant(node);
 			case 'TemplateLiteral': {
 				const values = node.expressions.map((it: Node) => this.known(it));
 				if (!values.every(Boolean)) return undefined;
@@ -120,5 +86,13 @@ export class Source {
 				return this.known(node.expression);
 		}
 		return undefined;
+	}
+
+	/** What a name holds in every drawing. */
+	#constant(node: Node): { value: unknown } | undefined {
+		const { isConst, by } = this.component.names.of(node) ?? {};
+		return isConst && by?.id?.type === 'Identifier' && by.init
+			? this.known(by.init)
+			: undefined;
 	}
 }

@@ -78,7 +78,7 @@ The stylesheet of a page has what the components it can draw import, and nothing
 
 ## What a page can hold
 
-Elements, components, snippets, `{#if}`, `{#each}`, `{@const}`, `{@render}`, `{@html}`, `class`, `class:`, `style:`, spreads, `<svelte:head>`, `<svelte:element>` and scoped `<style>`. Of the runes, `$props`, `$derived` and `$props.id`. The tests hold its HTML to that of Svelte: the same elements, attributes and texts, without the comments that Svelte leaves to hydrate or an empty `class`. In two places a page shows what Svelte sets once it has script: a `<select multiple>` marks every option its value holds, and an option keeps the `selected` you wrote.
+Elements, components, snippets, `{#if}`, `{#each}`, `{@const}`, `{@render}`, `{@html}`, `class`, `class:`, `style:`, spreads, `<svelte:head>`, `<svelte:element>` and scoped `<style>`. Of the runes, `$props`, `$derived` and `$props.id`. As in Svelte, what derives is computed when somebody reads it, once. The tests hold its HTML to that of Svelte: the same elements, attributes and texts, without the comments that Svelte leaves to hydrate or an empty `class`. In two places a page shows what Svelte sets once it has script: a `<select multiple>` marks every option its value holds, and an option keeps the `selected` you wrote.
 
 What a page could not keep stops the build. It says where, and the way out:
 
@@ -90,7 +90,8 @@ Instead, move it into a component whose name ends in .island.svelte.
 - **What needs script**: a handler, a binding, an action, `$state`, `$effect`, `onMount` and the like, and a component of the library that does nothing without it, such as `Select`. `Dropdown` and `Dialog` open from an island.
 - **What would draw something else each time**: `new Date()`, `Date.now()`, `performance.now()`, `Math.random()`, `crypto.randomUUID()`. Read it in the loader and pass it. The formats and the day take the language and the zone of [`setRenLocale`](./GUIDE.md#language-and-formatting), which the server calls once.
 - **What only makes sense over time**: `{#await}`, `{#key}`, transitions and the `$name` of a store. Wait for the data in the loader; animate with CSS.
-- **A `$derived` written above what it reads.** A page computes it once, where it stands.
+- **An island right inside a `<table>`, its sections or rows, or a `<select>`.** It has an element of its own, which a browser would take out of there. Make an island of the whole table.
+- **`value` before a spread** in a `<select>`, an `<option>` or a `<textarea>`: the spread may bring another. Write it after.
 - **An `<option>` without `value`**, a `<select>` whose value comes in a spread, a component given a `--custom-property`, and `style:` with `|important`.
 
 The build reads your components, not what they call. A clock inside a helper, or a handler in an object that comes from another file, gets through; `window` fails the first time the page is drawn.

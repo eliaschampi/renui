@@ -1,3 +1,4 @@
+import { shorthandOf } from './names';
 import type { Node } from './parse';
 import { attribute, BOOLEAN, classes, more, quoted, styles } from './runtime';
 import { type Source, literal } from './source';
@@ -102,12 +103,20 @@ export class Attributes {
 					'A spread may bring the classes that class: adds to',
 					'write class={[...]} after it'
 				);
-			const leaves = after.map((it) => this.#pair(it, node)[0].toLowerCase());
-			if ((content || name === 'select') && !this.held(node))
+			const leaves = after.map((it) => {
+				const [asked] = this.#pair(it, node);
+				return svg ? asked : asked.toLowerCase();
+			});
+			const all = node.attributes as Node[];
+			const spread = all.map(({ type }) => type).lastIndexOf('SpreadAttribute');
+			const value = all.findIndex((it) => it.name === 'value');
+			const isShown =
+				name === 'select' || (value >= 0 && /^(option|textarea)$/.test(name));
+			if (isShown && value < spread)
 				this.source.component.refuse(
 					node,
 					'A spread may bring the value that this shows',
-					'write value={...} beside it'
+					'write value={...} after it'
 				);
 			if (content || name === 'select') leaves.push('value');
 			const extra = object([
@@ -144,9 +153,8 @@ export class Attributes {
 							'A style takes no modifier',
 							'let its layer decide'
 						);
-					if (it.value === true) this.source.reads.add(it.name);
 					styles.push(
-						`${literal(it.name)}: ${it.value === true ? it.name : this.code(it)}`
+						`${literal(it.name)}: ${it.value === true ? this.source.read(shorthandOf(it)) : this.code(it)}`
 					);
 					break;
 				case 'ClassDirective':
@@ -160,6 +168,12 @@ export class Attributes {
 				case 'Attribute':
 				case 'BindDirective': {
 					const isBound = it.type === 'BindDirective';
+					if (isBound && /^(inner(HTML|Text)|textContent)$/.test(it.name))
+						this.source.component.refuse(
+							it,
+							`A page has nobody to edit what bind:${it.name} follows`,
+							'write its value inside'
+						);
 					if (isBound ? !SHOWN.has(it.name) : NO_ATTRIBUTE.test(it.name)) break;
 					// The options of a select show it, and the text of a text area.
 					if (it.name === 'value' && name === 'select') break;
@@ -238,8 +252,7 @@ export class Attributes {
 	 */
 	#list(node: Node | undefined): string | undefined {
 		const { source } = this;
-		const list =
-			node?.type === 'Identifier' ? source.lists.get(node.name) : node;
+		const list = node && source.listOf(node);
 		if (list?.type !== 'ArrayExpression') return undefined;
 		const isOpen = (it: Node | null) => !it || it.type === 'SpreadElement';
 		if (list.elements.some(isOpen)) return undefined;
@@ -284,7 +297,8 @@ export class Attributes {
 			const value = this.value(it);
 			const isText =
 				it.value === true ||
-				('known' in value && typeof value.known === 'string');
+				[it.value].flat().some(({ type }) => type === 'Text') ||
+				typeof it.value.expression?.value === 'string';
 			if ('known' in value && isText)
 				return ` ${name}="${value.known === true ? '' : quoted(value.known)}"`;
 			if ('known' in value) return attribute(name, value.known, svg);

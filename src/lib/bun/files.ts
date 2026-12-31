@@ -7,12 +7,16 @@ const FOR_GOOD = 'public, max-age=31536000, immutable';
 const isText = (type: string): boolean =>
 	/^text\/|javascript|json|svg|xml/.test(type);
 
+const accepted = ({ headers }: Request): string =>
+	(headers.get('accept-encoding') ?? '').toLowerCase();
 /** Whether whoever asks takes what is packed this way. */
 const takes = (request: Request, way: string): boolean =>
-	(request.headers.get('accept-encoding') ?? '').split(',').some((it) => {
-		const [name, ...rest] = it.trim().split(/\s*;\s*/);
-		return name === way && !rest.some((rule) => /^q=0(\.0*)?$/.test(rule));
-	});
+	accepted(request)
+		.split(',')
+		.some((it) => {
+			const [name, ...rest] = it.trim().split(/\s*;\s*/);
+			return name === way && !rest.some((rule) => /^q=0(\.0*)?$/.test(rule));
+		});
 
 export interface FilesOptions {
 	/** Where they are asked for @default '/_ren/', the files of a build */
@@ -51,6 +55,11 @@ export async function files(
 			);
 		}
 		const answer = (request: Request): Response => {
+			if (!/^(GET|HEAD)$/.test(request.method))
+				return new Response(null, {
+					status: 405,
+					headers: { allow: 'GET, HEAD' }
+				});
 			const { way, body } = copies.find(
 				(copy) => !copy.way || takes(request, copy.way)
 			)!;

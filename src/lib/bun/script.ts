@@ -1,6 +1,7 @@
 import { parse } from 'svelte/compiler';
 import { Edits } from './edits';
-import { type Component, ISLAND, isLabel, type Node, walk } from './parse';
+import { type Binding, isLabel, Names, namesOf } from './names';
+import { type Component, ISLAND, type Node, walk } from './parse';
 
 /** The full name of what a call calls: `$state.raw`. */
 export function calleeOf({ callee }: Node): string {
@@ -22,29 +23,34 @@ const waits = (node: Node): boolean =>
 
 /**
  * Turns runes into the plain values they are while a page is drawn: nothing
- * changes until it is over, so state is its first value and what derives from
- * it is computed once.
+ * changes until it is over, so state is its first value.
  */
 export function plainRunes(
 	nodes: unknown,
 	edits: Edits,
-	{ refuse, blame }: Pick<Component, 'refuse' | 'blame'>
+	{ names, refuse, blame }: Pick<Component, 'names' | 'refuse' | 'blame'>
 ): void {
+	const lazy = deriveLazily(names, edits);
 	walk(nodes, (node, parent) => {
 		if (waits(node)) {
 			blame(node, 'A page has no effects', ISLAND);
-			edits.replace(node.start, node.end);
+			edits.replace(node.start, node.end, ';');
 			return false;
 		}
 		if (node.type === 'PropertyDefinition' && isDerived(node.value)) {
 			// A field that follows others is read again each time.
 			const isBy = calleeOf(node.value) === '$derived.by';
 			const [value] = node.value.arguments;
-			edits.replace(node.start, node.start, 'get ');
+			edits.replace(
+				node.start,
+				node.key.start,
+				node.static ? 'static get ' : 'get '
+			);
 			edits.replace(node.key.end, value.start, '() { return (');
 			edits.replace(value.end, node.end, isBy ? ')(); }' : '); }');
 		}
-		if (node.type !== 'CallExpression' || isDerived(parent?.value)) return;
+		if (node.type !== 'CallExpression') return;
+		if (lazy.has(node) || isDerived(parent?.value)) return;
 		const rune = calleeOf(node);
 		if (!rune.startsWith('$')) return;
 		const [value] = node.arguments as Node[];
@@ -66,70 +72,80 @@ export function plainRunes(
 export function readsOf(nodes: unknown, into = new Set<string>()): Set<string> {
 	walk(nodes, (node, parent, key) => {
 		if (waits(node)) return false;
-		if (node.type !== 'Identifier') return;
-		if (!isLabel(parent, key)) into.add(node.name);
+		if (node.type === 'Identifier' && !isLabel(parent, key))
+			into.add(node.name);
 	});
 	return into;
 }
 
-/** The names a pattern or a declaration brings. */
-export function namesOf(node: Node): string[] {
-	if (node.type === 'Identifier') return [node.name];
-	if (node.type === 'VariableDeclaration')
-		return node.declarations.flatMap(({ id }: Node) => namesOf(id));
-	if (node.type === 'ObjectPattern')
-		return node.properties.flatMap((it: Node) =>
-			namesOf(it.value ?? it.argument)
-		);
-	if (node.type === 'ArrayPattern')
-		return node.elements.flatMap((it: Node | null) => (it ? namesOf(it) : []));
-	if (node.type === 'AssignmentPattern') return namesOf(node.left);
-	if (node.type === 'RestElement') return namesOf(node.argument);
-	return node.id ? [node.id.name] : [];
-}
-
-/** Visits the code that runs with a statement, and not what it only declares. */
-const walkNow = (node: Node, visit: (node: Node) => void): void =>
-	walk(node, (inner) => {
-		if (/^(Arrow)?Function/.test(inner.type)) return false;
-		visit(inner);
-	});
+/** Expressions that cannot fail, and give the same until a name changes. */
+const PLAIN =
+	/^(Literal|Template(Literal|Element)|(Array|Object|Conditional|Logical|Binary|Unary)Expression|Property|TS(As|Satisfies|NonNull)Expression)$/;
 
 /**
- * What derives is computed once, where it is written: Svelte would wait until
- * somebody reads it, so what it reads has to be settled by then.
+ * Svelte computes what derives when somebody reads it, and once. So does a
+ * page: `total` becomes `total()`. Where nothing could tell the difference it
+ * stays a plain value.
  */
-function checkDerived(statements: Node[], { refuse }: Component): void {
-	/** Names that are not ready, from the last statement to the first. */
-	const pending = new Set<string>();
-	for (let i = statements.length - 1; i >= 0; i--) {
-		const node = statements[i];
-		walkNow(node, (inner) => {
-			if (!isDerived(inner)) return;
-			const own = new Set<string>();
-			walk(inner, ({ type, params, id }) => {
-				if (params) for (const name of params.flatMap(namesOf)) own.add(name);
-				if (type === 'VariableDeclarator')
-					for (const name of namesOf(id)) own.add(name);
-			});
-			const late = [...readsOf(inner.arguments)].find(
-				(name) => pending.has(name) && !own.has(name)
-			);
-			if (late)
-				refuse(
-					inner,
-					`This derives from \`${late}\`, which changes further down`,
-					'write it after that'
-				);
+export function deriveLazily(names: Names, edits: Edits): Set<Node> {
+	const done = new Set<Node>();
+	const isSettled = (value: Node, start: number): boolean => {
+		let settled = true;
+		walk(value, (node, parent, key) => {
+			if (node.type.startsWith('TS') && !PLAIN.test(node.type)) return false;
+			if (node.type === 'Identifier') {
+				if (isLabel(parent, key)) return;
+				const it = names.of(node);
+				settled &&= it
+					? !it.changes && !it.code && (it.isHoisted || it.start < start)
+					: node.name === 'undefined';
+			} else settled &&= PLAIN.test(node.type);
 		});
-		walkNow(node, ({ type, left, argument }) => {
-			const target = type === 'UpdateExpression' ? argument : left;
-			if (/^(Assignment|Update)Expression$|^For(Of|In)/.test(type))
-				for (const name of namesOf(target)) pending.add(name);
-		});
-		if (node.type !== 'FunctionDeclaration')
-			for (const name of namesOf(node)) pending.add(name);
+		return settled;
+	};
+	const lazy: [declarator: Node, bindings: Binding[]][] = [];
+	for (const by of new Set(names.all.map((it) => it.by))) {
+		if (by.type !== 'VariableDeclarator' || !isDerived(by.init)) continue;
+		const bindings = names.all.filter((it) => it.by === by);
+		if (bindings.some(({ changes }) => changes)) continue;
+		const isBy = calleeOf(by.init) === '$derived.by';
+		if (!isBy && isSettled(by.init.arguments[0], by.start)) continue;
+		for (const it of bindings)
+			it.code =
+				by.id.type === 'Identifier'
+					? `${it.name}()`
+					: `$derived${by.start}().${it.name}`;
+		lazy.push([by, bindings]);
 	}
+	for (const { name, code, uses } of names.all)
+		if (code)
+			for (const { node, parent, key } of uses) {
+				const isShort = parent?.type === 'Property' && parent.shorthand;
+				const isMade = parent?.type === 'NewExpression' && key === 'callee';
+				edits.replace(
+					node.start,
+					node.end,
+					isShort ? `${name}: ${code}` : isMade ? `(${code})` : code
+				);
+			}
+	for (const [{ id, init, start, end }, bindings] of lazy) {
+		done.add(init);
+		const [value] = init.arguments;
+		const isBy = calleeOf(init) === '$derived.by';
+		const isWhole = id.type === 'Identifier';
+		// Of a pattern, each name is one of what a single function gives.
+		const pick = isWhole
+			? ''
+			: `, (${edits.read(id)}) => ({ ${bindings.map(({ name }) => name).join(', ')} })`;
+		const cell = isWhole ? id.name : `$derived${start}`;
+		edits.replace(
+			start,
+			value.start,
+			`${cell} = $.once(${isBy ? '' : '() => ('}`
+		);
+		edits.replace(value.end, end, `${isBy ? '' : ')'}${pick})`);
+	}
+	return done;
 }
 
 /** Whether to leave out a declaration changes nothing but what it declares. */
@@ -176,7 +192,6 @@ export function compileScript(component: Component, edits: Edits): Script {
 	const statements = body.filter(
 		({ type }) => type !== 'ImportDeclaration' && !type.startsWith('TS')
 	);
-	checkDerived(statements, component);
 	return {
 		module: [...module, ...imports].map((node) => edits.read(node)).join('\n'),
 		instance(reads) {
@@ -202,18 +217,28 @@ export function compileScript(component: Component, edits: Edits): Script {
 }
 
 /** A module of runes, `name.svelte.ts`, as a plain one. */
-export function compileModule(source: string, path: string): string {
+export function compileModule(
+	source: string,
+	path: string,
+	runtime: string
+): string {
 	// Svelte only parses modules on its way to compile them; a component with
 	// nothing but a script is the same program.
 	const open = '<script lang="ts">';
 	const wrapped = `${open}${source}</script>`;
 	const { instance } = parse(wrapped, { modern: true });
 	const edits = new Edits(wrapped);
-	plainRunes(instance!.content.body, edits, {
+	const body = instance!.content.body as unknown as Node[];
+	plainRunes(body, edits, {
+		names: new Names(wrapped, body),
 		refuse(_, problem) {
 			throw new Error(`${path}: ${problem}`);
 		},
 		blame() {}
 	});
-	return edits.read({ start: open.length, end: open.length + source.length });
+	const code = edits.read({
+		start: open.length,
+		end: open.length + source.length
+	});
+	return `import * as $ from ${JSON.stringify(runtime)};\n${code}`;
 }

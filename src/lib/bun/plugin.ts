@@ -58,7 +58,7 @@ export function pages({
 				return { contents: code + ending(path), loader: 'ts' };
 			});
 			build.onLoad({ filter: RUNES }, async ({ path }) => ({
-				contents: compileModule(await Bun.file(path).text(), path),
+				contents: compileModule(await Bun.file(path).text(), path, RUNTIME),
 				loader: 'ts'
 			}));
 			build.onLoad({ filter: /\.css$/ }, () => ({

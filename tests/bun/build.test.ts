@@ -149,8 +149,22 @@ test('what a page draws and could not keep stops the build', async () => {
 		at('Page.svelte'),
 		`<script>\n\timport { Tabs } from ${JSON.stringify(resolve('src/lib/index.ts'))};\n</script>\n<Tabs items={[]} />`
 	);
-	await Bun.write(at('page.ts'), `import Page from './Page.svelte';\nPage;`);
-	expect(
+	await Bun.write(
+		at('Unused.svelte'),
+		`<button onclick={() => {}}>Nobody draws this</button>`
+	);
+	await Bun.write(
+		at('all.ts'),
+		`export { default as Page } from './Page.svelte';
+export { default as Unused } from './Unused.svelte';`
+	);
+	await Bun.write(
+		at('page.ts'),
+		`import { page } from ${JSON.stringify(resolve('src/lib/bun/index.ts'))};
+import { Page } from './all';
+export const route = page(Page, () => ({}));`
+	);
+	await expect(
 		build({
 			entry: at('page.ts'),
 			outdir: at('out'),
