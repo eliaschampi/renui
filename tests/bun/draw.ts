@@ -5,7 +5,8 @@ import { join, relative, resolve } from 'node:path';
 // @ts-expect-error: it comes without types.
 import { JSDOM } from 'jsdom';
 import type { Component } from 'svelte';
-import { islands, pages } from '../../src/lib/bun/plugin';
+import { islands } from '../../src/lib/bun/islands';
+import { pages } from '../../src/lib/bun/plugin';
 import type { Drawn } from '../../src/lib/bun/runtime';
 
 type Side = (path: string, props?: object) => Promise<Drawn>;
@@ -37,7 +38,7 @@ export async function bothSides(files: string[]) {
 	const server = Bun.resolveSync('svelte/server', import.meta.dir);
 	const [native, svelte] = await Promise.all([
 		bundle(paths, RUNTIME, pages({ own: () => false })),
-		bundle(paths, server, islands('server'))
+		bundle(paths, server, islands())
 	]);
 	const { draw } = (await native(
 		RUNTIME

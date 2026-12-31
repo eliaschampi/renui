@@ -5,7 +5,7 @@ import { PAGES } from '../gallery/pages';
 import { CASES } from './cases';
 import { bothSides, domOf } from './draw';
 
-const [LANGUAGE, SCOPED] = ['Language', 'Scoped'].map(
+const [LANGUAGE, SCOPED, VISIT] = ['Language', 'Scoped', 'Visit'].map(
 	(name) => `tests/bun/cases/${name}.svelte`
 );
 /** Each case in a file, where it can import Svelte. */
@@ -19,6 +19,7 @@ const { native, svelte } = await bothSides([
 	...PAGES.map(({ path }) => path),
 	LANGUAGE,
 	SCOPED,
+	VISIT,
 	...Object.keys(CASES).map(fileOf)
 ]);
 rmSync(work, { recursive: true });
@@ -81,6 +82,13 @@ test('scoped styles reach the elements that Svelte marks', async () => {
 	])
 		expect(domOf(await native(SCOPED, props))).toEqual(
 			domOf(await svelte(SCOPED, props))
+		);
+});
+
+test('a module derives again for each visitor', async () => {
+	for (const items of [[1], [2, 3]])
+		expect((await native(VISIT, { items })).body).toContain(
+			`${items.length}: ${items.length === 1 ? 1 : 5}`
 		);
 });
 

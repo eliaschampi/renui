@@ -1322,5 +1322,87 @@ export const CASES: Record<string, [source: string, props?: object]> = {
 	preComment: ['<pre><!-- c -->\nx</pre>'],
 	module: [
 		"<script>import count, { closing, Counter } from './counter.svelte'; const a = new Counter(); a.own = 9; const b = new Counter();</script>{closing}{a.next === a.next}{a.own}{b.own}{count(3).size()}"
+	],
+	l5: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\n</script>{#each items as item}{const { name, price: cost = 0 } = $derived(item)}<p>{name}:{cost}</p>{/each}"
+	],
+	g1: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst name = $derived(user.name); const { mail, role: { title } } = $derived(user);</script>{#if user}<p>{name}{mail}{title}</p>{:else}<a href=\"/in\">in</a>{/if}"
+	],
+	g2: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst name = $derived(user.name); const { mail, role: { title } } = $derived(user);</script>{#if user}<p>{name}{mail}{title}</p>{:else}<a href=\"/in\">in</a>{/if}",
+		{ user: { name: 'N', mail: 'm', role: { title: 'T' } } }
+	],
+	g8: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst { a: q1, b: [q2 = a, ...q3] = [], ...q4 } = $derived(user ?? {});</script>{q1 ?? 'none'}{q2}{q3.length}{JSON.stringify(q4)}"
+	],
+	s10: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nlet { x: p1, y: p2 } = $derived(o); const g = () => { p1 = 9; p2.z = 'mut'; }; g();</script>{p1}{p2.z}{o.x}{o.y.z}"
+	],
+	s11: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nlet { x: p1, y: p2 } = $derived(o); p1++; [p1] = [p1 + 1]; ({ x: p2 } = { x: p1 });</script>{p1}{p2}"
+	],
+	s14: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nlet v = $derived(a); const old = v++; const pre = ++v; const neg = -v; delete o.x;</script>{old}{pre}{neg}{v}{'x' in o}"
+	],
+	m1: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst meta = $derived({ title: b + '!' }); const has = typeof import.meta.url;</script><svelte:head><title>{meta.title}</title><meta name=\"d\" content={meta.title}></svelte:head>{has}{typeof import.meta}{meta.title}"
+	],
+	m4: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst env = $derived(b); const z = import.meta.env ?? 'none';</script>{env}{typeof z}"
+	],
+	k5: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst api = $derived({ get: () => ({ u: 'U' }), n: null }); const { get, n: nn = 'N' } = $derived(api);</script>{api.get().u}{api?.n?.x}{get().u}{nn}{api['get']().u}"
+	],
+	v5: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nvar x = $derived(a + 1); var { x: y } = $derived(o); function g() { return x + y } var z = $state(3);</script>{x}{y}{g()}{z}"
+	],
+	f2: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst errors = $derived({ name: b }); const { name: err, mail: err2 = 'none' } = $derived(errors);</script><input name=\"n\" aria-describedby={err ? 'e' : null} disabled={!err} readonly={f} required={t} maxlength={5} value={null}>{#if err}<p id=\"e\">{err}{err2}</p>{/if}"
+	],
+	z11: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst get = () => ({ v: a }); const { v } = $derived(get()); const { v: v2 } = $derived.by(get); const [p0, , p2 = v] = $derived(['p']);</script>{v}{v2}{p0}{p2}"
+	],
+	d2: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }, { id: 3, name: 'Cam', price: 7, qty: 0, tags: ['c'] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nlet { name } = $derived(user); const set = () => { name = 'set' }; set();</script>{name}"
+	],
+	d3: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }, { id: 3, name: 'Cam', price: 7, qty: 0, tags: ['c'] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst [first, ...others] = $derived(items); const { name: nm, tags: [tag1 = 'none'] } = $derived(first); const { length } = $derived(others);</script>{nm}{tag1}{length}"
+	],
+	d4: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }, { id: 3, name: 'Cam', price: 7, qty: 0, tags: ['c'] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst { x: p, ...rest } = $derived({ ...o, w: a }); const { y: { z: deep }, w = 5 } = $derived(rest);</script>{p}{deep}{w}{Object.keys(rest).join()}"
+	],
+	d5: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }, { id: 3, name: 'Cam', price: 7, qty: 0, tags: ['c'] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst k = 'x'; const { [k]: dyn, [`y`]: { z = dyn } = {} } = $derived(o);</script>{dyn}{z}"
+	],
+	d6: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }, { id: 3, name: 'Cam', price: 7, qty: 0, tags: ['c'] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst { a: a1 = 1, b: b1 = a1 + 1, c: c1 = b1 + a1 } = $derived({});</script>{a1}{b1}{c1}"
+	],
+	d7: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }, { id: 3, name: 'Cam', price: 7, qty: 0, tags: ['c'] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nfunction pick() { const { x: p } = $derived(o); let { y: yy } = $derived(o); yy = 4; return [p, yy].join() } class Z { go() { const { x: p } = $derived(o); return p + this.k } k = 1 }</script>{pick()}{new Z().go()}"
+	],
+	im2: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }, { id: 3, name: 'Cam', price: 7, qty: 0, tags: ['c'] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst meta = $derived({ t: b.length });</script><b title={typeof import.meta.dir}>{meta.t}</b>"
+	],
+	ef2: [
+		"<script lang=\"ts\">let { items = [{ id: 1, name: 'Mouse', price: 10, qty: 2, tags: ['a','b'] }, { id: 2, name: 'Pad', price: 5, qty: 1, tags: [] }, { id: 3, name: 'Cam', price: 7, qty: 0, tags: ['c'] }], q = '', user = null, a = 1, b = 'x', n, t = true, f = false, o = { x: 1, y: { z: 'deep' } } } = $props();\nconst it = [1, 2, 3][Symbol.iterator](); const [skip] = it; const m = new Map(); m.set('k', 1); m.k = 2; const gone = delete o.x; const s3 = 'x' in o;</script>{m.get('k')}{m.k}{s3}"
+	],
+	q1: [
+		"<script lang=\"ts\">class Todo { done = $state(false); text: string; label: string; constructor(text: string) { this.text = $state(text); this.label = $derived((this.done ? '[x] ' : '[ ] ') + this.text) } } const todo = new Todo('milk'); todo.done = true;</script>{todo.label}"
+	],
+	q2: [
+		'<script lang="ts">class Cart { items; total; constructor(items) { this.items = $state(items); this.total = $derived.by(() => this.items.reduce((s, x) => s + x, 0)) } add = (x) => { this.items.push(x) } } const cart = new Cart([1]); cart.add(5);</script>{cart.total}'
+	],
+	q3: [
+		'<script lang="ts">class Cart { items; total; constructor(items) { this.items = $state(items); this.total = $derived(this.items.length) } } const cart = new Cart([1]);</script>{cart.total}'
+	],
+	q4: [
+		"<script lang=\"ts\">class Late { #b; a; constructor(get) { this.#b = $derived(get().name); this.a = $derived(this.#b + '!') } } let u = $state(null); const l = new Late(() => u); const ok = !!u;</script>{ok ? l.a : 'none'}"
+	],
+	q5: [
+		'<script lang="ts">class Late { a; b = $state(1); constructor() { this.a = $derived(this.b); this.b = 4 } }</script>{new Late().a}'
+	],
+	q9: [
+		'<script lang="ts">let a = $state(1); let { b, c } = $derived.by(() => ({ b: a, c: [a] })); a = 2; const w = [b, ...c]; b = 9;</script>{w.join()}{b}'
 	]
 };

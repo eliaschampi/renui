@@ -41,20 +41,10 @@ export function plainRunes(
 			edits.replace(node.start, node.end, ';');
 			return false;
 		}
-		if (node.type === 'PropertyDefinition' && isDerived(node.value)) {
-			// What holds a value and what reads it are two members of the class.
-			const { start, end, key, value } = node;
-			const at = node.static ? 'static ' : '';
-			const cell = `#$derived${start}`;
-			edits.replace(start, end, () => {
-				const name = node.computed ? `[${edits.read(key)}]` : edits.read(key);
-				return `${at}${cell} = ${derivedBy(value, edits)};
-${at}get ${name}() { return this.${cell}.value; }
-${at}set ${name}($value) { this.${cell}.value = $value; }`;
-			});
-		}
+		if (node.type === 'ClassBody') deriveMembers(node, edits);
 		if (node.type !== 'CallExpression') return;
-		if (lazy.has(node) || isDerived(parent?.value)) return;
+		if (lazy.has(node) || (isDerived(node) && parent && isMember(parent)))
+			return;
 		const rune = calleeOf(node);
 		if (!rune.startsWith('$')) return;
 		const [value] = node.arguments as Node[];
@@ -82,6 +72,52 @@ export function readsOf(nodes: unknown, into = new Set<string>()): Set<string> {
 	return into;
 }
 
+/** A field of a class, or what its constructor puts in one. */
+const isMember = ({ type, left }: Node): boolean =>
+	type === 'PropertyDefinition' ||
+	(type === 'AssignmentExpression' && left.object?.type === 'ThisExpression');
+
+/** What derives in a class is two members: one holds it, the other reads it. */
+function deriveMembers({ body }: Node, edits: Edits): void {
+	const read = (cell: string, name: string, at = '') => `
+${at}get ${name}() { return this.${cell}.value; }
+${at}set ${name}($value) { this.${cell}.value = $value; }`;
+	const nameOf = ({ key, computed }: Node): string =>
+		computed ? `[${edits.read(key)}]` : edits.read(key);
+	for (const node of body as Node[]) {
+		if (node.type === 'PropertyDefinition' && isDerived(node.value)) {
+			const at = node.static ? 'static ' : '';
+			const cell = `#$derived${node.start}`;
+			edits.replace(
+				node.start,
+				node.end,
+				() =>
+					`${at}${cell} = ${derivedBy(node.value, edits)};${read(cell, nameOf(node), at)}`
+			);
+		}
+		if (node.kind !== 'constructor') continue;
+		for (const { expression: it } of node.value.body.body) {
+			if (it?.operator !== '=' || !isMember(it) || !isDerived(it.right))
+				continue;
+			const cell = `#$derived${it.start}`;
+			const name = edits.read(it.left.property);
+			const field = body.find(
+				(other: Node) =>
+					other.type === 'PropertyDefinition' &&
+					!other.computed &&
+					edits.source.slice(other.key.start, other.key.end) === name
+			);
+			const { start, end } = field ?? { start: node.start, end: node.start };
+			edits.replace(start, end, `${cell};${read(cell, name)}\n`);
+			edits.replace(
+				it.start,
+				it.end,
+				() => `this.${cell} = ${derivedBy(it.right, edits)}`
+			);
+		}
+	}
+}
+
 /** What makes a value of a call to `$derived`, from which a pattern may pick. */
 function derivedBy(call: Node, edits: Edits, pick?: Node, names = ''): string {
 	const value = edits.read(call.arguments[0]);
@@ -94,9 +130,9 @@ function derivedBy(call: Node, edits: Edits, pick?: Node, names = ''): string {
 
 /** Expressions that cannot fail, and give the same until a name changes. */
 const PLAIN =
-	/^(Literal|Template(Literal|Element)|(Array|Object|Conditional|Logical)Expression|Property|TS(As|Satisfies|NonNull)Expression)$/;
+	/^(Literal|TemplateElement|(Array|Object|Conditional|Logical)Expression|Property|TS(As|Satisfies|NonNull)Expression)$/;
 /** Operators that take whatever they are given. */
-const SAFE = new Set('=== !== == != ! typeof void'.split(' '));
+const SAFE = new Set('=== !== ! typeof void'.split(' '));
 
 /**
  * Svelte computes what derives when somebody reads it, and once. So does a
@@ -115,7 +151,11 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 				settled &&= it
 					? !it.changes && !it.code && (it.isHoisted || it.start < start)
 					: node.name === 'undefined';
-			} else settled &&= PLAIN.test(node.type) || SAFE.has(node.operator);
+			} else
+				settled &&=
+					PLAIN.test(node.type) ||
+					SAFE.has(node.operator) ||
+					node.expressions?.length === 0;
 		});
 		return settled;
 	};
@@ -127,9 +167,10 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 		if (isWhole && !isBy(by.init) && isSettled(value, by.start)) continue;
 		const bindings = names.all.filter((it) => it.by === by);
 		for (const it of bindings)
-			it.code = isWhole
-				? `${it.name}.value`
-				: `$derived${by.start}.value.${it.name}`;
+			it.code =
+				isWhole || it.changes
+					? `${it.name}.value`
+					: `$derived${by.start}.value.${it.name}`;
 		lazy.push([by, bindings]);
 	}
 	for (const { name, code, uses, by } of names.all)
@@ -147,10 +188,15 @@ export function deriveLazily(names: Names, edits: Edits): Set<Node> {
 	for (const [{ id, init, start, end }, bindings] of lazy) {
 		done.add(init);
 		const all = bindings.map(({ name }) => name).join(', ');
+		const cell = `$derived${start}`;
+		// One that takes another value does so without asking for its own.
+		const own = bindings
+			.filter(({ changes }) => changes)
+			.map(({ name }) => `, ${name} = $.derived(() => ${cell}.value.${name})`);
 		edits.replace(start, end, () =>
 			id.type === 'Identifier'
 				? `${id.name} = ${derivedBy(init, edits)}`
-				: `$derived${start} = ${derivedBy(init, edits, id, all)}`
+				: `${cell} = ${derivedBy(init, edits, id, all)}${own.join('')}`
 		);
 	}
 	return done;
@@ -163,7 +209,10 @@ function isQuiet(node: Node): boolean {
 	let quiet = true;
 	walk(node, (inner) => {
 		if (/^(Arrow)?Function/.test(inner.type)) return false;
-		if (/^(New|Assignment|Update|TaggedTemplate)Expression$/.test(inner.type))
+		if (
+			/^(New|Assignment|Update|TaggedTemplate)Expression$/.test(inner.type) ||
+			inner.operator === 'delete'
+		)
 			quiet = false;
 		if (inner.type === 'CallExpression')
 			quiet &&= /^\$(state|derived|props$)/.test(calleeOf(inner));
@@ -205,7 +254,7 @@ export function compileScript(component: Component, edits: Edits): Script {
 		({ type }) => type !== 'ImportDeclaration' && !type.startsWith('TS')
 	);
 	return {
-		module: [...module, ...imports].map((node) => edits.read(node)).join('\n'),
+		module: [...module, ...imports].map((node) => edits.read(node)).join(';\n'),
 		instance(reads) {
 			const kept = new Set<Node>();
 			const names = new Set(reads);
@@ -223,7 +272,7 @@ export function compileScript(component: Component, edits: Edits): Script {
 			return statements
 				.filter((node) => kept.has(node))
 				.map((node) => edits.read(node))
-				.join('\n');
+				.join(';\n');
 		}
 	};
 }

@@ -7,6 +7,7 @@ type Props = Record<string, unknown>;
 /** A component or a snippet, compiled. */
 export type Draw<P = Props> = (props: P) => string;
 
+let isDrawing = false;
 let ids = 0;
 let title: string | undefined;
 let head = '';
@@ -38,7 +39,13 @@ export function draw<P>(component: Draw<P>, props: P): Drawn {
 	title = context = undefined;
 	chosen = NONE;
 	scripts = new Set();
-	const body = component(props);
+	isDrawing = true;
+	let body: string;
+	try {
+		body = component(props);
+	} finally {
+		isDrawing = false;
+	}
 	return {
 		head: title === undefined ? head : `${head}<title>${title}</title>`,
 		body,
@@ -54,18 +61,27 @@ export function addHead(html: string): void {
 	head += html;
 }
 
-/** What derives: computed when it is first read, and kept until it is set. */
+/**
+ * What derives: computed when it is first read, and kept until it is set. One
+ * that no page made, but a module, outlives them, so it is computed each time.
+ */
 class Derived<T> {
 	#read?: () => T;
 	#value?: T;
+	readonly #isKept = isDrawing;
 	constructor(read: () => T) {
 		this.#read = read;
 	}
 	get value(): T {
-		if (this.#read) this.value = this.#read();
-		return this.#value!;
+		if (!this.#read) return this.#value!;
+		const value = this.#read();
+		if (this.#isKept) this.#keep(value);
+		return value;
 	}
 	set value(value: T) {
+		this.#keep(value);
+	}
+	#keep(value: T): void {
 		this.#value = value;
 		this.#read = undefined;
 	}

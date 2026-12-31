@@ -4,7 +4,8 @@ import { basename, join, relative, resolve } from 'node:path';
 import type { BuildConfig, BuildOutput } from 'bun';
 import { ISLAND as WAY_OUT } from './parse';
 import type { Compiled } from './emit';
-import { ISLAND, islands, pages, type PagesOptions } from './plugin';
+import { ISLAND, islands, writeScripts } from './islands';
+import { pages, type PagesOptions } from './plugin';
 
 export interface BuildOptions extends Pick<
 	BuildConfig,
@@ -163,28 +164,21 @@ export default (props) => island(it, props);`
 
 	const worn = new Map<string, Set<string>>();
 	if (found.length) {
-		const parts = { ...common, entrypoints: found, splitting: true };
-		const [server, client] = (
-			await Promise.all([
-				Bun.build({
-					...parts,
-					target: 'bun',
-					outdir: waiting,
-					plugins: [...plugins, islands('server', onstyles)]
-				}),
-				Bun.build({
-					...parts,
-					target: 'browser',
-					conditions: ['svelte', 'production'],
-					outdir: join(outdir, base),
-					naming: '[name]-[hash].[ext]',
-					plugins: [...plugins, islands('client')]
-				})
-			])
-		).map(read);
+		const [drawing, files] = await Promise.all([
+			Bun.build({
+				...common,
+				target: 'bun',
+				entrypoints: found,
+				splitting: true,
+				outdir: waiting,
+				plugins: [...plugins, islands(onstyles)]
+			}),
+			writeScripts(found, join(outdir, base), rest)
+		]);
+		const server = read(drawing);
 		for (const path of found) {
 			drawings.set(path, server.entries.get(path)!);
-			scripts.set(path, encodeURI(base + basename(client.entries.get(path)!)));
+			scripts.set(path, encodeURI(base + files.get(path)!));
 			worn.set(path, sheetsOf(path, server));
 		}
 	}

@@ -91,7 +91,8 @@
 	},
 	"dependencies": {
 		"@lucide/svelte": "^1.11.0",
-		"esm-env": "^1.2.2"
+		"esm-env": "^1.2.2",
+		"rolldown": "^1.2.0"
 	},
 	"devDependencies": {
 		"@sveltejs/package": "^4.0.1",

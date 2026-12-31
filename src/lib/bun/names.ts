@@ -55,6 +55,7 @@ function identifiersOf(node: Node | null | undefined): Node[] {
 
 /** Whether an identifier only labels something, and reads nothing. */
 export const isLabel = (parent?: Node, key?: string): boolean =>
+	parent?.type === 'MetaProperty' ||
 	(key === 'property' &&
 		parent?.type === 'MemberExpression' &&
 		!parent.computed) ||
