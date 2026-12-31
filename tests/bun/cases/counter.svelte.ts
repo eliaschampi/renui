@@ -13,6 +13,21 @@ export class Counter {
 		this.last = $derived(this.own + more);
 	}
 }
+export class Sizes {
+	static zero = 5;
+	zero: number;
+	'odd one';
+	constructor() {
+		this.zero = $derived(1 + 1);
+		this['odd one'] = $derived(this.zero + 1);
+	}
+	toJSON = () => [Sizes.zero, $state.snapshot(this.zero), this['odd one']];
+	watch = () => {
+		$effect(() => {});
+	};
+	stop = $effect.root(() => {});
+	still = $effect.tracking();
+}
 export const closing = '</script>';
 export default function (count: number) {
 	const all = $derived(Array.from({ length: count }, (_, i) => i));

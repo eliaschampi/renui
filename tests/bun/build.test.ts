@@ -263,8 +263,11 @@ test('islands of one name in two folders are two', async () => {
 test('the script of an island is one that its browsers can run', async () => {
 	const { scripts } = await app({
 		'tsconfig.json': `{ "compilerOptions": { "paths": { "$lib/*": ["./lib/*"] } }, "include": ["*.ts"] }`,
+		'lib/tsconfig.json': `{ "compilerOptions": { "paths": { "@/*": ["./deep/*"] } }, "include": ["*.js"] }`,
+		'lib/deep/far.ts': `export const far: string = 'far';`,
 		'lib/log.ts': `const log = (it: unknown) => it;
-export class Log { @log say() { using end = { [Symbol.dispose]() {} }; return 'said'; } }`,
+import { far } from '@/far';
+export class Log { far = far; @log say() { using end = { [Symbol.dispose]() {} }; return 'said'; } }`,
 		'It.island.svelte': `<script lang="ts">
 	import { Log } from '$lib/log';
 	const it = new Log();
@@ -275,6 +278,7 @@ export class Log { @log say() { using end = { [Symbol.dispose]() {} }; return 's
 	});
 	const code = scripts();
 	expect(code).toContain('said');
+	expect(code).toContain('far');
 	expect(
 		() => new Function(code.replaceAll('import.meta.url', '""'))
 	).not.toThrow();
@@ -316,12 +320,24 @@ test('an island that asks for what is not there stops the build', async () => {
 });
 
 test('a mistake in an island says where it is', async () => {
-	const error = await app({
-		'It.island.svelte': `<script>\n\tlet a = 1;\n</script>\n<p>{a b}</p>`,
-		'Page.svelte': PAGE,
-		'show.ts': SHOW
-	}).catch((it) => it);
-	expect(Bun.inspect(error)).toMatch(/It\.island\.svelte:4:7 Expected token }/);
+	const at = async (island: string, runes = '') =>
+		Bun.inspect(
+			await app({
+				'runes.svelte.ts': runes,
+				'It.island.svelte': island,
+				'Page.svelte': PAGE,
+				'show.ts': SHOW
+			}).catch((it) => it)
+		);
+	expect(await at(`<script>\n\tlet a = 1;\n</script>\n<p>{a b}</p>`)).toMatch(
+		/It\.island\.svelte:4:7 Expected token }/
+	);
+	expect(
+		await at(
+			`<script>import { it } from './runes.svelte';</script>{it.a}`,
+			`// One\n\ninterface A {}\nexport const it = { a: $state(1) };`
+		)
+	).toMatch(/runes\.svelte\.ts:4:24 `\$state/);
 });
 
 test('files answer at their name, whatever its alphabet', async () => {

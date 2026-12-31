@@ -203,6 +203,12 @@ const REFUSED: [source: string, at: string, problem: string, way: string][] = [
 		'2:4',
 		'An island takes only data',
 		'write what it draws and does inside the island'
+	],
+	[
+		'<p>{$derived(1)}</p>',
+		'1:5',
+		'$derived makes no value here',
+		'give it to a variable, a field of a class or, at the top of a constructor, to `this.name`'
 	]
 ];
 

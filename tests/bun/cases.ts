@@ -1404,5 +1404,14 @@ export const CASES: Record<string, [source: string, props?: object]> = {
 	],
 	q9: [
 		'<script lang="ts">let a = $state(1); let { b, c } = $derived.by(() => ({ b: a, c: [a] })); a = 2; const w = [b, ...c]; b = 9;</script>{w.join()}{b}'
+	],
+	runes_in_place: [
+		`<script>
+	import { Sizes } from './counter.svelte';
+	const { a = { b: 1 } } = $props();
+	const sizes = new Sizes();
+</script>
+{JSON.stringify(sizes)} {sizes.still} {$state.snapshot(a).b}`,
+		{}
 	]
 };

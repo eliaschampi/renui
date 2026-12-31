@@ -26,7 +26,11 @@ function derivedOf(value?: Node): Node | undefined {
 /** One that takes a function, not an expression. */
 const isBy = (call: Node): boolean => calleeOf(call).endsWith('.by');
 
-const EFFECT = /^\$effect(\.pre)?$/;
+/** What a rune is on a server, where nothing changes. */
+const STILL: Record<string, string> = {
+	'$effect.root': '(() => {})',
+	'$effect.tracking': 'false'
+};
 /** A statement that waits for a browser: it leaves with all it holds. */
 const waits = (node: Node): boolean =>
 	node.type === 'ExpressionStatement' &&
@@ -56,6 +60,10 @@ export function plainRunes(
 		if (node.type !== 'CallExpression' || done.has(node)) return;
 		const rune = calleeOf(node);
 		if (!rune.startsWith('$')) return;
+		if (/^\$state\.(snapshot|eager)$/.test(rune)) {
+			edits.unwrap(node, node.arguments[0]);
+			return;
+		}
 		if (/^\$(state|derived)/.test(rune) && !placed.has(node))
 			refuse(
 				node,
@@ -72,8 +80,8 @@ export function plainRunes(
 		else if (rune === '$props') edits.replace(node.start, node.end, '$props');
 		else if (rune === '$props.id')
 			edits.replace(node.start, node.end, '$.uid()');
-		else if (!EFFECT.test(rune))
-			refuse(node, `A page has no ${rune}`, 'use a plain value');
+		else if (rune in STILL) edits.replace(node.start, node.end, STILL[rune]);
+		else refuse(node, `A page has no ${rune}`, 'use a plain value');
 	});
 }
 
@@ -97,6 +105,8 @@ function deriveMembers(
 	const read = (cell: string, name: string, at = '') => `
 ${at}get ${name}() { return this.${cell}.value; }
 ${at}set ${name}($value) { this.${cell}.value = $value; }`;
+	const labelOf = ({ type, name, value }: Node): string =>
+		`${type === 'PrivateIdentifier' ? '#' : ''}${name ?? value}`;
 	const nameOf = ({ key, computed }: Node): string =>
 		computed ? `[${edits.read(key)}]` : edits.read(key);
 	for (const node of body as Node[]) {
@@ -120,7 +130,7 @@ ${at}set ${name}($value) { this.${cell}.value = $value; }`;
 			if (
 				it?.operator !== '=' ||
 				it.left.object?.type !== 'ThisExpression' ||
-				it.left.computed
+				(it.left.computed && it.left.property.type !== 'Literal')
 			)
 				continue;
 			placed.add(bare(it.right));
@@ -133,7 +143,8 @@ ${at}set ${name}($value) { this.${cell}.value = $value; }`;
 				(other: Node) =>
 					other.type === 'PropertyDefinition' &&
 					!other.computed &&
-					edits.source.slice(other.key.start, other.key.end) === name
+					!other.static &&
+					labelOf(other.key) === labelOf(it.left.property)
 			);
 			const { start, end } = field ?? { start: node.start, end: node.start };
 			edits.replace(start, end, `${cell};${read(cell, name)}\n`);
@@ -275,11 +286,7 @@ export function compileScript(component: Component, edits: Edits): Script {
 			return node.declaration as Node;
 		}
 	);
-	const inMarkup: Node[] = [];
-	walk(root.fragment, (node) => {
-		if (node.type === 'DeclarationTag') inMarkup.push(node.declaration);
-	});
-	plainRunes([module, body, inMarkup], edits, component);
+	plainRunes([module, body, root.fragment], edits, component);
 
 	const imports = body.filter(({ type }) => type === 'ImportDeclaration');
 	const statements = body.filter(

@@ -172,7 +172,7 @@ export default (props) => island(it, props);`
 				outdir: waiting,
 				plugins: [...plugins, islands(onstyles)]
 			}),
-			writeScripts(found, folder, { ...rest, entry })
+			writeScripts(found, folder, rest)
 		]);
 		const server = read(drawing);
 		for (const path of found) {

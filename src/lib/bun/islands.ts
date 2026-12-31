@@ -1,7 +1,8 @@
-import { existsSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { SourceMap, type SourceMapPayload } from 'node:module';
+import { dirname, isAbsolute, relative } from 'node:path';
 import type { BuildConfig, BunPlugin } from 'bun';
 import { rolldown } from 'rolldown';
+import { transformSync } from 'rolldown/utils';
 import { compile, compileModule, type CompileError } from 'svelte/compiler';
 
 export const ISLAND = /\.island\.svelte$/;
@@ -27,7 +28,23 @@ function resolveInside(path: string, importer?: string): string | undefined {
 	return Bun.resolveSync(path, from) + INSIDE;
 }
 
-const types = new Bun.Transpiler({ loader: 'ts', target: 'browser' });
+/** Has Svelte compile a source, and says where in it a mistake is. */
+function compiling<T>(path: string, run: () => T, map?: SourceMap): T {
+	try {
+		return run();
+	} catch (error) {
+		const { message, start } = error as CompileError;
+		if (!start) throw error;
+		const from = map?.findEntry(start.line - 1, start.column);
+		const [line, column] =
+			from && 'originalLine' in from
+				? [from.originalLine + 1, from.originalColumn]
+				: [start.line, start.column];
+		const place = `${relative(process.cwd(), path)}:${line}:${column + 1}`;
+		throw new Error(`${place} ${message}`, { cause: error });
+	}
+}
+
 /** What a file of an island is for one of its sides, when Svelte has a say. */
 async function compileFor(
 	generate: Side,
@@ -41,27 +58,24 @@ async function compileFor(
 	if (COMPONENT.test(id)) {
 		const source = await Bun.file(path).text();
 		const filename = relative(process.cwd(), path);
-		try {
-			const { js, css } = compile(source, {
-				filename,
-				generate,
-				css: 'external'
-			});
-			return { code: js.code, css: css?.code };
-		} catch (error) {
-			const { message, start } = error as CompileError;
-			if (!start) throw error;
-			throw new Error(
-				`${filename}:${start.line}:${start.column + 1} ${message}`,
-				{ cause: error }
-			);
-		}
+		const { js, css } = compiling(path, () =>
+			compile(source, { filename, generate, css: 'external' })
+		);
+		return { code: js.code, css: css?.code };
 	}
 	if (RUNES.test(id)) {
-		const source = types.transformSync(await Bun.file(path).text());
-		return {
-			code: compileModule(source, { filename: path, generate }).js.code
-		};
+		const source = await Bun.file(path).text();
+		// Svelte reads no types in a module.
+		const { code, map, errors } = transformSync(path, source, {
+			target: 'esnext',
+			sourcemap: true
+		});
+		if (errors.length) throw errors[0];
+		return compiling(
+			path,
+			() => compileModule(code, { filename: path, generate }).js,
+			new SourceMap(map as unknown as SourceMapPayload)
+		);
 	}
 	return id.endsWith('.css') ? { code: '' } : undefined;
 }
@@ -95,11 +109,16 @@ export function islands(
 /** The engines of the library, as in the README. */
 const BROWSERS = ['chrome131', 'firefox147', 'safari26'];
 
-/** The nearest file of that name, from a folder up. */
-function above(dir: string, name: string): string | undefined {
-	const path = join(dir, name);
-	if (existsSync(path)) return path;
-	return dirname(dir) === dir ? undefined : above(dirname(dir), name);
+/** A file of the app by the short name that its `tsconfig.json` gives it. */
+function resolvePaths(path: string, importer: string): string | undefined {
+	try {
+		const file = Bun.resolveSync(path, dirname(importer));
+		return isAbsolute(file) && !file.includes('/node_modules/')
+			? file
+			: undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 /** Whether `Bun.build` would leave an import as it is: `*` stands for any text. */
@@ -121,17 +140,13 @@ const isOneOf =
 export async function writeScripts(
 	paths: string[],
 	dir: string,
-	{
-		entry,
-		define,
-		external
-	}: Pick<BuildConfig, 'define' | 'external'> & { entry: string }
+	{ define, external }: Pick<BuildConfig, 'define' | 'external'>
 ): Promise<Map<string, string>> {
 	const bundle = await rolldown({
 		input: paths,
 		platform: 'browser',
 		external: isOneOf(external),
-		tsconfig: above(dirname(resolve(entry)), 'tsconfig.json') ?? false,
+		tsconfig: true,
 		resolve: { conditionNames: ['svelte', 'browser', 'production'] },
 		transform: { define, target: BROWSERS },
 		// A script that asks for what is not there would never start.
@@ -141,7 +156,13 @@ export async function writeScripts(
 		plugins: [
 			{
 				name: 'ren-islands',
-				resolveId: resolveInside,
+				async resolveId(path, importer) {
+					const inside = resolveInside(path, importer);
+					if (inside || !importer || /^[./]/.test(path)) return inside;
+					// It reads the paths of the files a tsconfig names, never a `.svelte`.
+					if (await this.resolve(path, importer, { skipSelf: true })) return;
+					return resolvePaths(path, importer);
+				},
 				async load(id) {
 					const it = await compileFor('client', id);
 					return it && { code: it.code, moduleType: 'js' };
