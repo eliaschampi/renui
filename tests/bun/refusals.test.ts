@@ -53,10 +53,51 @@ const REFUSED: [source: string, at: string, problem: string, way: string][] = [
 		'A page has no $inspect',
 		'use a plain value'
 	],
+	['<b {...{ onclick() {} }}></b>', '1:10', NO_SCRIPT, ISLAND],
+	['<A onclose={go} />', '1:4', NO_SCRIPT, ISLAND],
+	[
+		`<script>import { onMount as later } from 'svelte';</script>`,
+		'1:9',
+		NO_SCRIPT,
+		ISLAND
+	],
+	[
+		`<script>import * as svelte from 'svelte';</script>`,
+		'1:9',
+		NO_SCRIPT,
+		ISLAND
+	],
 	['{new Date().getFullYear()}', '1:2', SAME, LOADER],
+	['{Date()}', '1:2', SAME, LOADER],
+	[`{Date['now']()}`, '1:2', SAME, LOADER],
+	['{performance.now()}', '1:2', SAME, LOADER],
 	['{Date.now()}', '1:2', SAME, LOADER],
 	['<p>{Math.random()}</p>', '1:5', SAME, LOADER],
 	['{crypto.randomUUID()}', '1:2', SAME, LOADER],
+	[
+		'<script>const n = store();</script>{$n}',
+		'1:37',
+		'A page does not follow $n',
+		'read the store in the loader of the page and pass its value'
+	],
+	[
+		'<script>let n = 1; const a = $derived(n + 1); n = 2;</script>',
+		'1:30',
+		'This derives from `n`, which changes further down',
+		'write it after that'
+	],
+	[
+		'<script>const a = $derived(b); const b = 1;</script>',
+		'1:19',
+		'This derives from `b`, which changes further down',
+		'write it after that'
+	],
+	[
+		'<select {...a}></select>',
+		'1:1',
+		'A spread may bring the value that this shows',
+		'write value={...} beside it'
+	],
 	[
 		'{#await wait}{:then it}{it}{/await}',
 		'1:1',
@@ -156,6 +197,7 @@ test('takes what a page can keep', () => {
 	const { at }: { at: Date } = $props();
 	const year = $derived(new Date(at).getFullYear());
 </script>
+<A online only={year} />
 <form method="post"><input name="q" /><button>{year}</button></form>`;
 	expect(refusalOf(source)).toBeUndefined();
 });

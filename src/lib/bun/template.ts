@@ -1,7 +1,7 @@
 import { Attributes } from './attributes';
 import type { Edits } from './edits';
 import { type Component, type Node, walk } from './parse';
-import { text } from './runtime';
+import { text, VOID } from './runtime';
 import { namesOf, readsOf } from './script';
 import { literal, Source } from './source';
 
@@ -16,11 +16,6 @@ export type Part =
 	| { is: 'if'; test: string; yes: Part[]; no: Part[] }
 	| { is: 'block'; open: string; parts: Part[]; close: string };
 
-const VOID = new Set(
-	'area base br col embed hr img input link meta param source track wbr'.split(
-		' '
-	)
-);
 /** Where the parser of HTML drops the blanks between two children. */
 const NO_BLANKS = new Set(
 	'select tr table tbody thead tfoot colgroup datalist'.split(' ')
@@ -40,15 +35,20 @@ interface Place {
 	svg: boolean;
 	/** Blanks are kept as they are */
 	exact: boolean;
+	/** In the text of a drawing, where a blank counts */
+	inText?: boolean;
 	parent?: string;
 }
 const PAGE: Place = { svg: false, exact: false };
 
 const isBlank = (node: Node | undefined): boolean =>
-	node?.type === 'Text' && !/\S/.test(node.data);
+	node?.type === 'Text' && !/[^ \t\r\n]/.test(node.data);
 
 /** The children that draw something, with the blanks HTML would keep. */
-function childrenOf(nodes: Node[], { exact, svg, parent }: Place): Node[] {
+function childrenOf(
+	nodes: Node[],
+	{ exact, svg, inText, parent }: Place
+): Node[] {
 	const drawn: Node[] = [];
 	for (const node of nodes) {
 		if (node.type === 'Comment' || DECLARED.has(node.type)) continue;
@@ -73,14 +73,12 @@ function childrenOf(nodes: Node[], { exact, svg, parent }: Place): Node[] {
 			data = data.replace(/^[ \t\r\n]+/, before ? ' ' : '');
 		if (after?.type !== 'ExpressionTag')
 			data = data.replace(/[ \t\r\n]+$/, after ? ' ' : '');
-		const drops = svg ? parent !== 'text' : NO_BLANKS.has(parent ?? '');
+		const drops = svg ? !inText : NO_BLANKS.has(parent ?? '');
 		return data && !(data === ' ' && drops) ? [{ ...node, data }] : [];
 	});
 }
 
 export class Template {
-	/** Components whose props never change, each with a cell for its drawing. */
-	stills = 0;
 	#loops = 0;
 	readonly source: Source;
 	readonly attributes: Attributes;
@@ -172,7 +170,7 @@ export class Template {
 					{
 						is: 'block',
 						open: `{ let $o = '';`,
-						parts: this.#fragment(node.fragment, PAGE),
+						parts: this.#fragment(node.fragment, { ...PAGE, exact: true }),
 						close: '$.setTitle($o); }'
 					}
 				];
@@ -186,10 +184,14 @@ export class Template {
 			case 'ExpressionTag': {
 				const known = this.source.known(node.expression);
 				if (known) return [text(known.value)];
-				return [{ is: 'html', code: `$.text(${this.#read(node.expression)})` }];
+				return [
+					{ is: 'html', code: `$.text(${this.source.code(node.expression)})` }
+				];
 			}
 			case 'HtmlTag':
-				return [{ is: 'html', code: `$.html(${this.#read(node.expression)})` }];
+				return [
+					{ is: 'html', code: `$.html(${this.source.code(node.expression)})` }
+				];
 			case 'RenderTag': {
 				const call = this.#read(node.expression);
 				const maybe = node.expression.type === 'ChainExpression';
@@ -217,7 +219,7 @@ export class Template {
 		return [
 			{
 				is: 'if',
-				test: this.#read(node.test),
+				test: this.source.code(node.test),
 				yes: this.#fragment(node.consequent, inside),
 				no: node.alternate ? this.#fragment(node.alternate, inside) : []
 			}
@@ -234,11 +236,11 @@ export class Template {
 		const parts: Part[] = [
 			{
 				is: 'code',
-				code: `const ${all} = $.list(${this.#read(node.expression)});`
+				code: `const ${all} = $.list(${this.source.code(node.expression)});`
 			},
 			{
 				is: 'block',
-				open: `for (let ${index} = 0; ${index} < ${all}.length; ${index}++) { ${item}`,
+				open: `for (let ${index} = 0, $end = ${all}.length; ${index} < $end; ${index}++) { ${item}`,
 				parts: this.#fragment(node.body, inside),
 				close: '}'
 			}
@@ -274,13 +276,10 @@ export class Template {
 		this.#checkIsland(node);
 		const parts: Part[] = [];
 		const props: string[] = [];
-		let fixed = true;
 		for (const attribute of node.attributes as Node[]) {
 			if (attribute.type === 'SpreadAttribute') {
-				fixed = false;
-				props.push(`...${this.#read(attribute.expression)}`);
+				props.push(`...${this.source.code(attribute.expression)}`);
 			} else if (attribute.type === 'BindDirective') {
-				fixed = false;
 				if (attribute.name !== 'this')
 					props.push(
 						`${literal(attribute.name)}: ${this.attributes.bound(attribute)}`
@@ -292,12 +291,6 @@ export class Template {
 						'A component takes no custom property',
 						'set it with style: on an element around it'
 					);
-				const value = this.attributes.value(attribute);
-				if (
-					!('known' in value) &&
-					!(value.node && this.source.isFixed(value.node))
-				)
-					fixed = false;
 				props.push(
 					`${literal(attribute.name)}: ${this.attributes.code(attribute)}`
 				);
@@ -306,7 +299,6 @@ export class Template {
 		const { nodes } = node.fragment;
 		const snippets = nodes.filter(({ type }: Node) => type === 'SnippetBlock');
 		for (const snippet of snippets) {
-			fixed = false;
 			parts.push(...this.#declare(snippet));
 			props.push(snippet.expression.name);
 		}
@@ -315,7 +307,6 @@ export class Template {
 			nodes: nodes.filter((it: Node) => !snippets.includes(it))
 		};
 		if (childrenOf(rest.nodes, PAGE).length) {
-			fixed = false;
 			parts.push({
 				is: 'block',
 				open: `const $children = () => { let $o = '';`,
@@ -326,10 +317,6 @@ export class Template {
 		}
 		this.source.reads.add(node.name.split('.')[0]);
 		const call = `$.within(${node.name}, { ${props.join(', ')} })`;
-		if (fixed && this.source.fixed.has(node.name))
-			return [
-				{ is: 'html', code: `$.still($still[${this.stills++}], () => ${call})` }
-			];
 		if (!parts.length) return [{ is: 'html', code: call }];
 		parts.push({ is: 'html', code: call });
 		return [{ is: 'block', open: '{', parts, close: '}' }];
@@ -342,6 +329,7 @@ export class Template {
 		const inside: Place = {
 			svg: svg && name !== 'foreignObject',
 			exact: place.exact || name === 'pre' || name === 'textarea',
+			inText: svg && (place.inText || name === 'text'),
 			parent: dynamic ? undefined : name
 		};
 		const { parts: attributes, content } = this.attributes.draw(
@@ -355,26 +343,27 @@ export class Template {
 			: (content ?? this.#fragment(node.fragment, inside));
 
 		if (dynamic) {
-			const tag = '$tag';
+			const tag =
+				typeof node.tag === 'string'
+					? literal(node.tag)
+					: this.source.code(node.tag);
 			return [
 				{
 					is: 'block',
-					open: '{',
+					open: `{ const $tag = $.tag(${tag}); if ($tag) {`,
 					parts: [
-						{
-							is: 'code',
-							code: `const ${tag} = ${typeof node.tag === 'string' ? literal(node.tag) : this.#read(node.tag)};`
-						},
 						'<',
-						{ is: 'html', code: tag },
+						{ is: 'html', code: '$tag' },
 						...attributes,
 						'>',
-						...children,
-						'</',
-						{ is: 'html', code: tag },
-						'>'
+						{
+							is: 'block',
+							open: 'if (!$.VOID.has($tag)) {',
+							parts: [...children, '</', { is: 'html', code: '$tag' }, '>'],
+							close: '}'
+						}
 					],
-					close: '}'
+					close: '} }'
 				}
 			];
 		}

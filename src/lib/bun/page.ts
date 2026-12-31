@@ -1,5 +1,5 @@
 import type { Component } from 'svelte';
-import { type Draw, draw } from './runtime';
+import { type Draw, draw, quoted } from './runtime';
 
 /** What a build leaves on a component that a route draws. */
 export interface Drawable extends Draw<never> {
@@ -34,16 +34,18 @@ export function drawDocument<P extends object>(
 	let links = styles ? `<link rel="stylesheet" href="${styles}">` : '';
 	for (const src of scripts)
 		links += `<script type="module" src="${src}"></script>`;
-	return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${links}${head}</head><body>${body}</body></html>`;
+	return `<!doctype html><html lang="${quoted(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${links}${head}</head><body>${body}</body></html>`;
 }
 
-const encoder = new TextEncoder();
-
-/** Whether whoever asks has this already. */
-export const unchanged = (request: Request, etag: string): boolean =>
-	(request.headers.get('if-none-match') ?? '')
+/** Whether whoever asks has this already. A proxy may have made its tag weak. */
+export function unchanged(request: Request, etag: string): boolean {
+	const known = request.headers.get('if-none-match');
+	if (!known || !/^(GET|HEAD)$/.test(request.method)) return false;
+	const bare = (tag: string) => tag.trim().replace(/^W\//, '');
+	return known
 		.split(',')
-		.some((known) => known.trim() === etag);
+		.some((tag) => tag.trim() === '*' || bare(tag) === bare(etag));
+}
 
 /** Draws a page as the answer to a request, or says it has not changed. */
 export function respond<P extends object>(
@@ -52,16 +54,13 @@ export function respond<P extends object>(
 	props: P,
 	{ status = 200, lang, headers }: PageOptions = {}
 ): Response {
-	// In bytes once, for the hash and for the answer.
-	const html = encoder.encode(drawDocument(component, props, lang));
+	const html = drawDocument(component, props, lang);
 	const etag = `W/"${Bun.hash(html).toString(36)}"`;
-	const all = { ...headers, etag };
+	const all = new Headers({ 'content-type': 'text/html; charset=utf-8', etag });
+	for (const name in headers) all.set(name, headers[name]);
 	if (status === 200 && unchanged(request, etag))
 		return new Response(null, { status: 304, headers: all });
-	return new Response(html, {
-		status,
-		headers: { ...all, 'content-type': 'text/html; charset=utf-8' }
-	});
+	return new Response(html, { status, headers: all });
 }
 
 /** A route of `Bun.serve` that draws `component` with what `load` reads. */

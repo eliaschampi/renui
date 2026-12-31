@@ -16,8 +16,7 @@ const isInline = (parts: Part[]): boolean =>
 const inline = (parts: Part[]): string =>
 	`\`${parts
 		.map((part) => {
-			if (typeof part === 'string')
-				return part.replace(/[\\`]|\$(?=\{)/g, '\\$&');
+			if (typeof part === 'string') return part.replace(/[\\`$]/g, '\\$&');
 			if (part.is === 'if')
 				return `\${${part.test} ? ${inline(part.yes)} : ${inline(part.no)}}`;
 			return `\${${'code' in part ? part.code : ''}}`;
@@ -97,10 +96,9 @@ export function compileComponent(
 			: undefined);
 	const code = `import * as $ from ${JSON.stringify(runtime)};
 ${script.module}
-const $still = Array.from({ length: ${template.stills} }, () => ({}));
 const $leaves = [${template.attributes.leaves.map((it) => `new Set(${it})`).join(', ')}];
 ${shared}
-export default function draw($props) {
+export default function $draw($props) {
 ${
 	fault
 		? `throw new Error(${JSON.stringify(fault)});`

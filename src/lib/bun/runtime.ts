@@ -8,14 +8,14 @@ type Props = Record<string, unknown>;
 export type Draw<P = Props> = (props: P) => string;
 
 let ids = 0;
-let title = '';
+let title: string | undefined;
 let head = '';
 let context: Entry | undefined;
-let chosen: unknown;
+/** A select that says nothing holds none of its options. */
+const NONE = Symbol();
+let chosen: unknown = NONE;
 /** The scripts of the islands drawn so far. */
 let scripts: Set<string>;
-/** Grows whenever something outside the props of a component is read. */
-let reads = 0;
 
 interface Entry {
 	key: unknown;
@@ -32,12 +32,13 @@ export interface Drawn {
 
 export function draw<P>(component: Draw<P>, props: P): Drawn {
 	ids = 0;
-	title = head = '';
-	context = chosen = undefined;
+	head = '';
+	title = context = undefined;
+	chosen = NONE;
 	scripts = new Set();
 	const body = component(props);
 	return {
-		head: title ? `${head}<title>${title}</title>` : head,
+		head: title === undefined ? head : `${head}<title>${title}</title>`,
 		body,
 		scripts
 	};
@@ -45,22 +46,18 @@ export function draw<P>(component: Draw<P>, props: P): Drawn {
 
 /** The document takes the last title: the page speaks after its layout. */
 export function setTitle(text: string): void {
-	reads++;
 	title = text;
 }
 export function addHead(html: string): void {
-	reads++;
 	head += html;
 }
 
 /** An id of its own for an instance: the same page always gets the same ones. */
 export function uid(): string {
-	reads++;
 	return `s${++ids}`;
 }
 
 export function getContext<T>(key: unknown): T | undefined {
-	reads++;
 	for (let entry = context; entry; entry = entry.outer)
 		if (entry.key === key) return entry.value as T;
 	return undefined;
@@ -68,7 +65,6 @@ export function getContext<T>(key: unknown): T | undefined {
 export const hasContext = (key: unknown): boolean =>
 	getContext(key) !== undefined;
 export function setContext<T>(key: unknown, value: T): T {
-	reads++;
 	context = { key, value, outer: context };
 	return value;
 }
@@ -89,46 +85,40 @@ export function within<P>(
 	return html;
 }
 
-/**
- * A component whose props never change is drawn once for the whole process, as
- * long as nothing but its props had a say in it.
- */
-export function still(cell: { html?: string }, render: () => string): string {
-	if (cell.html !== undefined) return cell.html;
-	const before = reads;
-	const html = render();
-	if (reads === before) cell.html = html;
-	return html;
-}
-
-/** An island as its server module draws it, and the last time it did. */
+/** An island as its server module draws it. */
 export interface Island {
 	src: string;
-	render: (props: unknown) => { head: string; body: string };
-	last?: { data: string; head: string; html: string };
+	render: (props: unknown, idPrefix: string) => { head: string; body: string };
+}
+
+/** Stops at what the browser would get as something else. */
+function onlyData(this: Props, key: string, value: unknown): unknown {
+	const given = this[key];
+	const kind = typeof given;
+	const isPlain =
+		given === null ||
+		(kind === 'object'
+			? Array.isArray(given) ||
+				[Object.prototype, null].includes(Object.getPrototypeOf(given))
+			: kind !== 'function' && kind !== 'symbol' && kind !== 'bigint');
+	if (isPlain) return value;
+	const name = kind === 'object' ? given!.constructor?.name : kind;
+	throw new Error(
+		`An island takes only data that JSON carries, and \`${key}\` is a ${name}`
+	);
 }
 
 /**
  * What Svelte draws for an island, with what it needs to go on in the browser.
- * Its data is all it knows, so the same data is the same HTML.
+ * Both draw from the same data, and its ids are not those of the page.
  */
-export function island(it: Island, props: unknown): string {
-	reads++;
-	scripts.add(it.src);
-	const data = JSON.stringify(props);
-	if (it.last?.data !== data) {
-		const drawn = it.render(props);
-		const quote = data.replace(/[&']/g, (at) =>
-			at === '&' ? '&amp;' : '&#39;'
-		);
-		it.last = {
-			data,
-			head: drawn.head,
-			html: `<ren-island style="display: contents" data-src="${it.src}" data-props='${quote}'>${drawn.body}</ren-island>`
-		};
-	}
-	head += it.last!.head;
-	return it.last!.html;
+export function island({ src, render }: Island, props: unknown): string {
+	scripts.add(src);
+	const data = JSON.stringify(props, onlyData);
+	const drawn = render(JSON.parse(data), uid());
+	head += drawn.head;
+	const quote = data.replace(/[&']/g, (at) => (at === '&' ? '&amp;' : '&#39;'));
+	return `<ren-island style="display: contents" data-src="${src}" data-props='${quote}'>${drawn.body}</ren-island>`;
 }
 
 const TEXT = /[&<]/;
@@ -151,6 +141,18 @@ export function quoted(value: unknown): string {
 				.replaceAll('<', '&lt;')
 		: string;
 }
+export const VOID = new Set(
+	`area base br col command embed hr img input keygen link meta param source
+	track wbr`.split(/\s+/)
+);
+const TAG = /^[a-z][a-z0-9]*(-[\w.\-\u00b7-\u{effff}]*)?$/iu;
+/** The name of an element that the data chooses, or nothing to draw. */
+export function tag(name: unknown): string {
+	if (!name) return '';
+	if (typeof name === 'string' && TAG.test(name)) return name;
+	throw new Error(`<svelte:element> takes the name of a tag, not ${name}`);
+}
+
 /** HTML the source vouches for. */
 export const html = (value: unknown): string => `${value ?? ''}`;
 
@@ -176,6 +178,13 @@ export function attr(name: string, value: unknown): string {
 }
 export const flag = (name: string, value: unknown): string =>
 	value ? ` ${name}=""` : '';
+/** Any of them, with the two whose value reads another way. */
+export function attribute(name: string, value: unknown, svg = false): string {
+	if (name === 'hidden' && value === 'until-found') return attr(name, value);
+	if (name === 'translate' && typeof value === 'boolean')
+		return attr(name, value ? 'yes' : 'no');
+	return !svg && BOOLEAN.has(name) ? flag(name, value) : attr(name, value);
+}
 
 /** The names in a string, a list or the keys of an object that hold. */
 function names(value: unknown): string {
@@ -196,30 +205,49 @@ export function more(value: unknown): string {
 	const all = names(value);
 	return all && ` ${all}`;
 }
-export function classes(value: unknown, scope = ''): string {
-	const own = names(value);
-	const all = own && scope ? `${own} ${scope}` : own || scope;
+export function classes(value: unknown, scope = '', switches?: Props): string {
+	const own = typeof value === 'object' ? names(value) : `${value ?? ''}`;
+	let all = own && scope ? `${own} ${scope}` : own || scope;
+	if (switches) {
+		const on = new Set(all.split(/\s+/).filter(Boolean));
+		for (const name in switches)
+			if (switches[name]) on.add(name);
+			else on.delete(name);
+		all = [...on].join(' ');
+	}
 	return all && ` class="${quoted(all)}"`;
 }
 
-/** `style` with its directives, which win over the text. */
-export function styles(value: unknown, directives: Props = {}): string {
-	let all = '';
-	if (value) {
-		const css = String(value).trim();
-		all = css.endsWith(';') ? css : `${css};`;
-	}
+/** A declaration of CSS, with whatever its quotes and brackets hold. */
+const DECLARATION = /(?:"[^"]*"|'[^']*'|\([^)]*\)|[^;"'(])+/g;
+/** `style` with its directives, which take the place of what the text says. */
+export function styles(value: unknown, directives?: Props): string {
+	if (!directives) return attr('style', value);
+	const all: string[] = [];
+	if (value)
+		for (const it of `${value}`
+			.replace(/\/\*.*?\*\//gs, '')
+			.match(DECLARATION) ?? []) {
+			const own = it.trim();
+			if (own && !(own.split(':')[0].trim() in directives)) all.push(own);
+		}
 	for (const name in directives) {
 		const it = directives[name];
-		if (it != null && it !== '') all += `${all && ' '}${name}: ${it};`;
+		if (it != null && it !== '') all.push(`${name}: ${it}`);
 	}
-	return all && ` style="${quoted(all)}"`;
+	return all.length ? attr('style', `${all.join('; ')};`) : '';
 }
 
-const UNSAFE_NAME = /^$|[\s'">/=]/;
+const UNSAFE_NAME = /^$|[\s'">/=]|\p{Noncharacter_Code_Point}/u;
+const FIRST: Record<string, string> = {
+	defaultvalue: 'value',
+	defaultchecked: 'checked'
+};
 interface Around {
 	/** Names keep their capitals */
 	svg?: boolean;
+	/** A field, whose first value may come by another name */
+	input?: boolean;
 	/** A class to add */
 	scope?: string;
 	/** Style directives */
@@ -236,10 +264,15 @@ export function attributes(
 	for (const key in all) {
 		const value = all[key];
 		if (value == null || typeof value === 'function') continue;
-		const name = around.svg ? key : key.toLowerCase();
+		const lower = key.toLowerCase();
+		if (/^(on.|\$\$)/.test(lower) || UNSAFE_NAME.test(key)) continue;
+		let name = around.svg ? key : lower;
+		if (around.input && lower in FIRST) {
+			name = FIRST[lower];
+			if (all[name]) continue;
+		}
 		if (name === 'class' || name === 'style' || leaves.has(name)) continue;
-		if (name.startsWith('on') || UNSAFE_NAME.test(name)) continue;
-		written += BOOLEAN.has(name) ? flag(name, value) : attr(name, value);
+		written += attribute(name, value, around.svg);
 	}
 	if (!leaves.has('class')) written += classes(all.class, around.scope);
 	return leaves.has('style')
@@ -249,15 +282,13 @@ export function attributes(
 
 /** What a `<select>` holds while its options are drawn; answers what was there. */
 export function choose(value: unknown): unknown {
-	reads++;
 	const outer = chosen;
 	chosen = value;
 	return outer;
 }
 export function option(value: unknown): string {
-	reads++;
 	const on = Array.isArray(chosen) ? chosen.includes(value) : chosen === value;
-	return on && value !== undefined ? ' selected=""' : '';
+	return on ? ' selected=""' : '';
 }
 
 // What a component of Svelte asks of it, and a page has no use for.

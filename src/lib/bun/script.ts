@@ -1,6 +1,6 @@
 import { parse } from 'svelte/compiler';
 import { Edits } from './edits';
-import { type Component, ISLAND, type Node, walk } from './parse';
+import { type Component, ISLAND, isLabel, type Node, walk } from './parse';
 
 /** The full name of what a call calls: `$state.raw`. */
 export function calleeOf({ callee }: Node): string {
@@ -9,6 +9,9 @@ export function calleeOf({ callee }: Node): string {
 		return `${calleeOf({ callee: callee.object } as unknown as Node)}.${callee.property.name}`;
 	return '';
 }
+
+const isDerived = (node?: Node): boolean =>
+	node?.type === 'CallExpression' && /^\$derived(\.by)?$/.test(calleeOf(node));
 
 const EFFECT = /^\$effect(\.pre)?$/;
 /** A statement that waits for a browser: it leaves with all it holds. */
@@ -27,13 +30,21 @@ export function plainRunes(
 	edits: Edits,
 	{ refuse, blame }: Pick<Component, 'refuse' | 'blame'>
 ): void {
-	walk(nodes, (node) => {
+	walk(nodes, (node, parent) => {
 		if (waits(node)) {
 			blame(node, 'A page has no effects', ISLAND);
 			edits.replace(node.start, node.end);
 			return false;
 		}
-		if (node.type !== 'CallExpression') return;
+		if (node.type === 'PropertyDefinition' && isDerived(node.value)) {
+			// A field that follows others is read again each time.
+			const isBy = calleeOf(node.value) === '$derived.by';
+			const [value] = node.value.arguments;
+			edits.replace(node.start, node.start, 'get ');
+			edits.replace(node.key.end, value.start, '() { return (');
+			edits.replace(value.end, node.end, isBy ? ')(); }' : '); }');
+		}
+		if (node.type !== 'CallExpression' || isDerived(parent?.value)) return;
 		const rune = calleeOf(node);
 		if (!rune.startsWith('$')) return;
 		const [value] = node.arguments as Node[];
@@ -56,12 +67,7 @@ export function readsOf(nodes: unknown, into = new Set<string>()): Set<string> {
 	walk(nodes, (node, parent, key) => {
 		if (waits(node)) return false;
 		if (node.type !== 'Identifier') return;
-		const isLabel =
-			(parent?.type === 'MemberExpression' &&
-				key === 'property' &&
-				!parent.computed) ||
-			(parent?.type === 'Property' && key === 'key' && !parent.shorthand);
-		if (!isLabel) into.add(node.name);
+		if (!isLabel(parent, key)) into.add(node.name);
 	});
 	return into;
 }
@@ -82,6 +88,50 @@ export function namesOf(node: Node): string[] {
 	return node.id ? [node.id.name] : [];
 }
 
+/** Visits the code that runs with a statement, and not what it only declares. */
+const walkNow = (node: Node, visit: (node: Node) => void): void =>
+	walk(node, (inner) => {
+		if (/^(Arrow)?Function/.test(inner.type)) return false;
+		visit(inner);
+	});
+
+/**
+ * What derives is computed once, where it is written: Svelte would wait until
+ * somebody reads it, so what it reads has to be settled by then.
+ */
+function checkDerived(statements: Node[], { refuse }: Component): void {
+	/** Names that are not ready, from the last statement to the first. */
+	const pending = new Set<string>();
+	for (let i = statements.length - 1; i >= 0; i--) {
+		const node = statements[i];
+		walkNow(node, (inner) => {
+			if (!isDerived(inner)) return;
+			const own = new Set<string>();
+			walk(inner, ({ type, params, id }) => {
+				if (params) for (const name of params.flatMap(namesOf)) own.add(name);
+				if (type === 'VariableDeclarator')
+					for (const name of namesOf(id)) own.add(name);
+			});
+			const late = [...readsOf(inner.arguments)].find(
+				(name) => pending.has(name) && !own.has(name)
+			);
+			if (late)
+				refuse(
+					inner,
+					`This derives from \`${late}\`, which changes further down`,
+					'write it after that'
+				);
+		});
+		walkNow(node, ({ type, left, argument }) => {
+			const target = type === 'UpdateExpression' ? argument : left;
+			if (/^(Assignment|Update)Expression$|^For(Of|In)/.test(type))
+				for (const name of namesOf(target)) pending.add(name);
+		});
+		if (node.type !== 'FunctionDeclaration')
+			for (const name of namesOf(node)) pending.add(name);
+	}
+}
+
 /** Whether to leave out a declaration changes nothing but what it declares. */
 function isQuiet(node: Node): boolean {
 	if (node.type === 'FunctionDeclaration') return true;
@@ -89,7 +139,8 @@ function isQuiet(node: Node): boolean {
 	let quiet = true;
 	walk(node, (inner) => {
 		if (/^(Arrow)?Function/.test(inner.type)) return false;
-		if (inner.type === 'NewExpression') quiet = false;
+		if (/^(New|Assignment|Update|TaggedTemplate)Expression$/.test(inner.type))
+			quiet = false;
 		if (inner.type === 'CallExpression')
 			quiet &&= /^\$(state|derived|props$)/.test(calleeOf(inner));
 	});
@@ -125,6 +176,7 @@ export function compileScript(component: Component, edits: Edits): Script {
 	const statements = body.filter(
 		({ type }) => type !== 'ImportDeclaration' && !type.startsWith('TS')
 	);
+	checkDerived(statements, component);
 	return {
 		module: [...module, ...imports].map((node) => edits.read(node)).join('\n'),
 		instance(reads) {

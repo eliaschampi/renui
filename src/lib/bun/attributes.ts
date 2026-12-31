@@ -1,13 +1,16 @@
 import type { Node } from './parse';
-import { BOOLEAN, classes, quoted } from './runtime';
+import { attribute, BOOLEAN, classes, more, quoted, styles } from './runtime';
 import { type Source, literal } from './source';
 import type { Part } from './template';
 
-/** Bindings that tell what the browser measured or holds: nothing to draw. */
-const READ_BACK =
-	/^(this|files|indeterminate|(client|offset|content|scroll)[A-Z]\w+)$/;
+/** Bindings that show in the HTML. The others tell what the browser measured. */
+const SHOWN = new Set(['value', 'checked', 'group', 'open']);
+/** Those whose value is not always written as it is. */
+const ODD = new Set(['hidden', 'translate']);
+/** Handlers, and what Svelte sets once the element is there. */
+const NO_ATTRIBUTE = /^(on[a-z].*|default(Value|Checked))$/;
 
-type Value = { known: unknown } | { code: string; node?: Node };
+type Value = { known: unknown } | { code: string };
 
 /** What the attributes of one element come to. */
 interface Drawn {
@@ -42,7 +45,7 @@ export class Attributes {
 			const known = this.source.known(expression);
 			return known
 				? { known: known.value }
-				: { code: this.source.read(expression), node: expression };
+				: { code: this.source.code(expression) };
 		}
 		if (value.length === 1 && value[0].type !== 'Text')
 			return this.value({ ...value[0], value: value[0] });
@@ -54,7 +57,7 @@ export class Attributes {
 		const code = pieces.map((it, i) =>
 			it
 				? literal(`${it.value ?? ''}`)
-				: `(${this.source.read(value[i].expression)} ?? '')`
+				: `(${this.source.code(value[i].expression)} ?? '')`
 		);
 		return { code: `'' + ${code.join(' + ')}` };
 	}
@@ -69,7 +72,7 @@ export class Attributes {
 	bound({ expression }: Node): string {
 		return expression.type === 'SequenceExpression'
 			? `(${this.source.read(expression.expressions[0])})()`
-			: this.source.read(expression);
+			: this.source.code(expression);
 	}
 
 	/** The value that a control shows. */
@@ -100,14 +103,21 @@ export class Attributes {
 					'write class={[...]} after it'
 				);
 			const leaves = after.map((it) => this.#pair(it, node)[0].toLowerCase());
+			if ((content || name === 'select') && !this.held(node))
+				this.source.component.refuse(
+					node,
+					'A spread may bring the value that this shows',
+					'write value={...} beside it'
+				);
 			if (content || name === 'select') leaves.push('value');
-			const more = object([
+			const extra = object([
 				...(svg ? ['svg: true'] : []),
+				...(name === 'input' ? ['input: true'] : []),
 				...(hash && !own ? [`scope: ${literal(hash)}`] : []),
 				...(styles && !style ? [`styles: ${styles}`] : [])
 			]);
 			parts.push(
-				this.#spread(node, written.slice(0, last + 1), svg, leaves, more)
+				this.#spread(node, written.slice(0, last + 1), svg, leaves, extra)
 			);
 		}
 		const isWhole = last < 0;
@@ -141,7 +151,7 @@ export class Attributes {
 					break;
 				case 'ClassDirective':
 					switches.push(
-						`${literal(it.name)}: ${this.source.read(it.expression)}`
+						`${literal(it.name)}: ${this.source.code(it.expression)}`
 					);
 					break;
 				case 'SpreadAttribute':
@@ -150,8 +160,7 @@ export class Attributes {
 				case 'Attribute':
 				case 'BindDirective': {
 					const isBound = it.type === 'BindDirective';
-					if (isBound ? READ_BACK.test(it.name) : /^on[a-z]/.test(it.name))
-						break;
+					if (isBound ? !SHOWN.has(it.name) : NO_ATTRIBUTE.test(it.name)) break;
 					// The options of a select show it, and the text of a text area.
 					if (it.name === 'value' && name === 'select') break;
 					if (it.name === 'value' && name === 'textarea') {
@@ -179,15 +188,13 @@ export class Attributes {
 	): Part {
 		const pairs = given.map((it) => {
 			if (it.type === 'SpreadAttribute')
-				return `...${this.source.read(it.expression)}`;
+				return `...${this.source.code(it.expression)}`;
 			const [key, code] = this.#pair(it, node);
 			return `${literal(svg ? key : key.toLowerCase())}: ${code}`;
 		});
 		this.leaves.push(literal(leaves));
 		const code = [
-			given.length > 1
-				? object(pairs)
-				: `(${this.source.read(given[0].expression)})`,
+			given.length > 1 ? object(pairs) : this.source.code(given[0].expression),
 			`$leaves[${this.leaves.length - 1}]`,
 			...(more ? [more] : [])
 		];
@@ -202,7 +209,7 @@ export class Attributes {
 		const value: Value = own ? this.value(own) : { known: '' };
 		if (switches) {
 			const given = 'known' in value ? literal(value.known) : value.code;
-			const code = `[${given}, ${literal(hash)}, ${switches}]`;
+			const code = `${given}, ${literal(hash)}, ${switches}`;
 			return [{ is: 'html', code: `$.classes(${code})` }];
 		}
 		const list = this.#list(own?.value.expression);
@@ -234,54 +241,57 @@ export class Attributes {
 		const list =
 			node?.type === 'Identifier' ? source.lists.get(node.name) : node;
 		if (list?.type !== 'ArrayExpression') return undefined;
+		const isOpen = (it: Node | null) => !it || it.type === 'SpreadElement';
+		if (list.elements.some(isOpen)) return undefined;
 		const always = (it: Node): string | undefined => {
 			const known = source.known(it);
-			if (known) return known.value ? literal(` ${known.value}`) : `''`;
+			if (known) return literal(more(known.value));
 			return it.type === 'TemplateLiteral' && it.quasis[0].value.raw
 				? `\` ${source.read(it).slice(1)}`
 				: undefined;
 		};
 		const [first, ...rest] = list.elements as Node[];
-		const start = source.known(first)?.value;
+		const start = first && source.known(first)?.value;
 		if (!start || typeof start !== 'string') return undefined;
 		const pieces = rest.map((it) => {
 			const own = always(it);
 			if (own) return own;
 			if (it.type === 'LogicalExpression' && it.operator === '&&') {
 				const name = always(it.right);
-				if (name) return `(${source.read(it.left)} ? ${name} : '')`;
+				if (name) return `(${source.code(it.left)} ? ${name} : '')`;
 			}
-			return `$.more(${source.read(it)})`;
+			return `$.more(${source.code(it)})`;
 		});
 		return [literal(start), ...pieces].join(' + ');
 	}
 
-	#style(style: Node | undefined, styles: string | undefined): Part {
+	#style(style: Node | undefined, set: string | undefined): Part {
 		const value: Value = style ? this.value(style) : { known: undefined };
-		if ('known' in value && !styles) return ` style="${quoted(value.known)}"`;
+		if ('known' in value && !set) return styles(value.known);
 		const code = 'known' in value ? literal(value.known) : value.code;
 		return {
 			is: 'html',
-			code: `$.styles(${styles ? `${code}, ${styles}` : code})`
+			code: `$.styles(${set ? `${code}, ${set}` : code})`
 		};
 	}
 
 	/** One that is only its name and its value. */
 	#plain(it: Node, node: Node, svg: boolean): Part {
-		const key = svg ? it.name : it.name.toLowerCase();
-		const value = it.type === 'Attribute' ? this.value(it) : undefined;
-		if (value && 'known' in value) {
-			const { known } = value;
-			if (BOOLEAN.has(key)) return known ? ` ${key}=""` : '';
-			if (it.value === true) return ` ${key}=""`;
-			return known == null ? '' : ` ${key}="${quoted(known)}"`;
+		const [asked, code] = this.#pair(it, node);
+		const name = svg ? asked : asked.toLowerCase();
+		if (it.type === 'Attribute') {
+			// What is written as text is there, whatever it says.
+			const value = this.value(it);
+			const isText =
+				it.value === true ||
+				('known' in value && typeof value.known === 'string');
+			if ('known' in value && isText)
+				return ` ${name}="${value.known === true ? '' : quoted(value.known)}"`;
+			if ('known' in value) return attribute(name, value.known, svg);
 		}
-		const [name, code] = this.#pair(it, node);
-		const kind = BOOLEAN.has(name) ? 'flag' : 'attr';
-		return {
-			is: 'html',
-			code: `$.${kind}(${literal(svg ? name : name.toLowerCase())}, ${code})`
-		};
+		const isFlag = !svg && BOOLEAN.has(name);
+		const kind = ODD.has(name) ? 'attribute' : isFlag ? 'flag' : 'attr';
+		return { is: 'html', code: `$.${kind}(${literal(name)}, ${code})` };
 	}
 
 	/** An attribute as its name and the code of its value. */

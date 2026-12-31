@@ -130,6 +130,14 @@
 {:else if view === 'long'}
 	<button id="open" onclick={() => (open = true)}>Open</button>
 	<button id="read" onclick={() => (reading = true)}>Read</button>
+	<button id="stay" onclick={() => (persistent = true)}>Agree</button>
+	<Dialog bind:open={persistent} title="Agree">
+		{#each fruits as label (label)}<Input {label} />{/each}
+		{#snippet footer()}
+			<!-- svelte-ignore a11y_autofocus -->
+			<button id="agree" autofocus>Agree</button>
+		{/snippet}
+	</Dialog>
 	<Dialog bind:open title="Enroll">
 		{#each fruits as label (label)}<Input {label} name={label} />{/each}
 	</Dialog>

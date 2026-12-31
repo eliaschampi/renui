@@ -79,7 +79,7 @@ const types = new Bun.Transpiler({ loader: 'ts', target: 'browser' });
 const INSIDE = '?inside';
 const START = {
 	server: `import { render } from 'svelte/server';
-export default (props) => render(Island, { props });`,
+export default (props, idPrefix) => render(Island, { props, idPrefix });`,
 	client: `import { hydrate } from 'svelte';
 const src = new URL(import.meta.url).pathname;
 for (const target of document.querySelectorAll('ren-island[data-src="' + src + '"]'))
@@ -95,6 +95,12 @@ export function islands(
 		name: 'ren-islands',
 		setup(build) {
 			build.onResolve({ filter: /\?inside$/ }, ({ path }) => ({ path }));
+			// Within an island another one is a component like the rest.
+			build.onResolve({ filter: ISLAND }, ({ path, importer }) => {
+				if (!importer) return undefined;
+				const from = dirname(importer.replace(INSIDE, ''));
+				return { path: Bun.resolveSync(path, from) + INSIDE };
+			});
 			build.onLoad({ filter: ISLAND }, ({ path }) => ({
 				contents: `import Island from ${JSON.stringify(path + INSIDE)};
 ${START[generate]}`,

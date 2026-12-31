@@ -14,8 +14,8 @@ export interface Component {
 	file: string;
 	source: string;
 	root: AST.Root;
-	/** The class of its `<style>`, and which elements wear it, by position. */
-	scope?: { hash: string; css: string; elements: Set<number> };
+	/** Its `<style>`, the class of it and which elements wear it, by position. */
+	scope?: { hash?: string; css: string; elements: Set<number> };
 	/** What in it a page could not keep, for the build to stop where it is drawn. */
 	fault?: string;
 	/** Stops the build: what was found, where, and the way out. */
@@ -69,16 +69,51 @@ const REFUSED: Record<string, string> = {
 /** What only works with script, so a page may not promise it. */
 const INTERACTIVE = new Set(['AttachTag', 'BindDirective', 'UseDirective']);
 /** What answers something else each time, so a drawing would not be one. */
-const isClockOrChance = (node: Node): boolean =>
-	(node.type === 'NewExpression' &&
-		node.callee.name === 'Date' &&
-		!node.arguments.length) ||
-	(node.type === 'MemberExpression' &&
-		/^(Date\.now|Math\.random|crypto\.(randomUUID|getRandomValues))$/.test(
-			`${node.object.name}.${node.property.name}`
-		));
-const isHandler = (node: Node): boolean =>
-	node.type === 'Attribute' && /^on[a-z]/.test(node.name);
+export function isClockOrChance({ type, callee, ...node }: Node): boolean {
+	if (type === 'NewExpression' || type === 'CallExpression')
+		return callee.name === 'Date' && !node.arguments.length;
+	const key = node.property?.name ?? node.property?.value;
+	return (
+		type === 'MemberExpression' &&
+		/^((Date|performance)\.now|Math\.random|crypto\.(randomUUID|getRandomValues))$/.test(
+			`${node.object.name}.${key}`
+		)
+	);
+}
+/** A name like `onclick`, and not a word like `online`. */
+const HANDLER = /^on(?!(ce|e|ly|line|to|going|ward)$)[a-z]/;
+/** In a tag, or in an object on its way to one. */
+const isHandler = ({ type, name, key, value }: Node): boolean =>
+	(type === 'Attribute' && HANDLER.test(name)) ||
+	(type === 'Property' &&
+		HANDLER.test(key.name ?? key.value) &&
+		/Function/.test(value.type));
+/** What Svelte runs in a browser, or once the page is over. */
+const LATER = new Set(
+	`afterUpdate beforeUpdate createEventDispatcher flushSync hydrate mount
+	onDestroy onMount tick unmount`.split(/\s+/)
+);
+const isLater = ({ type, source, specifiers }: Node): boolean =>
+	type === 'ImportDeclaration' &&
+	source.value === 'svelte' &&
+	specifiers.some(
+		({ imported }: Node) => !imported || LATER.has(imported.name)
+	);
+
+const RUNES = new Set(
+	'$bindable $derived $effect $host $inspect $props $state'.split(' ')
+);
+/** Whether an identifier is only the name of a member. */
+export const isLabel = (parent?: Node, key?: string): boolean =>
+	(parent?.type === 'MemberExpression' &&
+		key === 'property' &&
+		!parent.computed) ||
+	(parent?.type === 'Property' && key === 'key' && !parent.shorthand);
+const isStore = (node: Node, parent?: Node, key?: string): boolean =>
+	node.type === 'Identifier' &&
+	/^\$./.test(node.name) &&
+	!RUNES.has(node.name) &&
+	!isLabel(parent, key);
 
 export interface ParseOptions {
 	/** Written by the app, which may not count on script. */
@@ -108,11 +143,17 @@ export function parseComponent(
 		}
 	};
 	const { root, refuse, blame } = component;
-	walk([root.module, root.instance, root.fragment], (node) => {
+	walk([root.module, root.instance, root.fragment], (node, parent, key) => {
 		if (REFUSED[node.type])
 			refuse(node, `A page has no ${node.type}`, REFUSED[node.type]);
-		if (isHandler(node) || INTERACTIVE.has(node.type))
+		if (isHandler(node) || isLater(node) || INTERACTIVE.has(node.type))
 			blame(node, 'A page sends no script, so this would do nothing', ISLAND);
+		if (isStore(node, parent, key))
+			refuse(
+				node,
+				`A page does not follow ${node.name}`,
+				'read the store in the loader of the page and pass its value'
+			);
 		if (isClockOrChance(node))
 			blame(
 				node,
@@ -158,9 +199,12 @@ function scopeOf({ source, file, root }: Component): Component['scope'] {
 		css: 'external',
 		dev: false
 	});
-	const hash = /svelte-[a-z0-9]+/.exec(css!.code)![0];
+	if (!css) return undefined;
+	const [hash] = /svelte-[a-z0-9]+/.exec(css.code) ?? [];
+	// Nothing in it is of these elements alone.
+	if (!hash) return { css: css.code, elements: new Set() };
 	const reached = [...wornIn(js.code, hash)].map((index) => elements[index]);
-	return { hash, css: css!.code, elements: new Set(reached) };
+	return { hash, css: css.code, elements: new Set(reached) };
 }
 
 /** The marks whose elements wear `hash` in the code that Svelte writes. */

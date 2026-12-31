@@ -82,6 +82,8 @@ export function domOf({ head, body }: Pick<Drawn, 'head' | 'body'>): string[] {
 			const attributes = [...element.attributes]
 				// How Svelte catches what loads before it wakes up.
 				.filter(({ value }) => value !== 'this.__e=event')
+				// Svelte writes the class of a spread that brings none.
+				.filter(({ name, value }) => name !== 'class' || value)
 				.map(({ name, value }) => `${name}="${tidy[name]?.(value) ?? value}"`)
 				.sort();
 			lines.push(`${depth}<${[element.localName, ...attributes].join(' ')}>`);

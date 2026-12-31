@@ -3,6 +3,7 @@ import { globSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { build } from '../../src/lib/bun/build';
+import { files as serve } from '../../src/lib/bun/files';
 import { documentOf } from './draw';
 
 const work = mkdtempSync(join(tmpdir(), 'ren-shop-'));
@@ -10,14 +11,20 @@ const own = (path: string) => path.startsWith(resolve('tests'));
 let url: string;
 let server: Bun.Subprocess<'ignore', 'pipe', 'inherit'>;
 
-beforeAll(async () => {
-	await build({ entry: 'tests/shop/server.ts', outdir: work, own });
-	server = Bun.spawn(['bun', join(work, 'server.js')], {
+/** Runs a server that a build left. */
+async function start(folder: string) {
+	const running = Bun.spawn(['bun', join(folder, 'server.js')], {
 		env: { ...process.env, NODE_ENV: 'production' },
 		stdout: 'pipe'
 	});
-	const { value } = await server.stdout.getReader().read();
-	url = `http://localhost:${new TextDecoder().decode(value).trim()}`;
+	const { value } = await running.stdout.getReader().read();
+	const port = new TextDecoder().decode(value).trim();
+	return { running, url: `http://localhost:${port}` };
+}
+
+beforeAll(async () => {
+	await build({ entry: 'tests/shop/server.ts', outdir: work, own });
+	({ running: server, url } = await start(work));
 });
 afterAll(() => {
 	server.kill();
@@ -55,6 +62,10 @@ test('a page says when it has not changed', async () => {
 	expect([again.status, await again.text()]).toEqual([304, '']);
 	const other = await fetch(`${url}/about?name=Them`, { headers });
 	expect(other.status).toBe(200);
+	const strong = { 'if-none-match': etag.replace('W/', '') };
+	expect((await fetch(`${url}/about`, { headers: strong })).status).toBe(304);
+	const post = await fetch(`${url}/about`, { method: 'POST', headers });
+	expect(post.status).toBe(200);
 });
 
 test('the files of a build are compressed, and kept for good', async () => {
@@ -78,7 +89,15 @@ test('the files of a build are compressed, and kept for good', async () => {
 	expect(br.headers.get('cache-control')).toContain('immutable');
 	expect(br.headers.get('content-type')).toStartWith('text/css');
 	const etag = br.headers.get('etag')!;
-	expect((await ask('br', { 'if-none-match': etag })).status).toBe(304);
+	const tags = [br, gzip, plain].map(({ headers }) => headers.get('etag'));
+	expect(new Set(tags).size).toBe(3);
+	const again = await ask('br', { 'if-none-match': `W/${etag}` });
+	expect([again.status, again.headers.get('vary')]).toEqual([
+		304,
+		'accept-encoding'
+	]);
+	const refused = await ask('br;q=0, gzip');
+	expect(refused.headers.get('content-encoding')).toBe('gzip');
 	expect((await fetch(`${url}/_ren/nothing.css`)).status).toBe(404);
 });
 
@@ -140,4 +159,52 @@ test('what a page draws and could not keep stops the build', async () => {
 	).rejects.toThrow(
 		/Page\.svelte:4 <Tabs> is useless without script, and a page sends none\. Instead, move it/
 	);
+});
+
+test('islands know only their data, and share neither ids nor visitors', async () => {
+	const outdir = mkdtempSync(join(tmpdir(), 'ren-app-'));
+	// A folder of the app, which a build may not take for one of its own.
+	await Bun.write(join(outdir, 'islands/mine.txt'), 'mine');
+	await build({ entry: 'tests/bun/app/server.ts', outdir, own });
+	expect(await Bun.file(join(outdir, 'islands/mine.txt')).text()).toBe('mine');
+	const { running, url } = await start(outdir);
+	try {
+		const ask = async (query: string) => {
+			const answer = await fetch(`${url}/?${query}`);
+			return { answer, html: await answer.text() };
+		};
+		const { answer, html } = await ask('who=ann');
+		expect(answer.headers.get('content-type')).toBe('text/html');
+		const document = documentOf(html);
+		expect(document.documentElement.lang).toBe('es"><b>');
+		const ids = [...document.querySelectorAll('[id]')].map(({ id }) => id);
+		expect(ids.length).toBeGreaterThan(2);
+		expect(new Set(ids).size).toBe(ids.length);
+		const names = [...document.querySelectorAll('ren-island b')];
+		expect(names.map((it) => it.textContent)).toEqual(['ann', 'same']);
+		expect(document.querySelectorAll('ren-island ren-island')).toHaveLength(0);
+		expect((await ask('who=bob')).html).not.toContain('ann');
+		const sheet = document.querySelector('link')!.getAttribute('href');
+		expect(await (await fetch(url + sheet)).text()).toContain('body{margin:0}');
+		expect((await ask('odd=set')).html).toContain('`data` is a Set');
+		expect((await ask('odd=date')).html).toContain('`data` is a Date');
+		expect((await ask('odd=nested')).html).toContain('`go` is a function');
+		expect((await ask('who=ann')).html).toBe(html);
+	} finally {
+		running.kill();
+		rmSync(outdir, { recursive: true });
+	}
+});
+
+test('files answer at their name, whatever its alphabet', async () => {
+	const folder = mkdtempSync(join(tmpdir(), 'ren-files-'));
+	await Bun.write(join(folder, 'año nuevo.txt'), 'x');
+	const running = Bun.serve({ port: 0, routes: await serve(folder) });
+	expect(
+		(await fetch(new URL('/_ren/año nuevo.txt', running.url))).status
+	).toBe(200);
+	await running.stop(true);
+	await Bun.write(join(folder, ':id.txt'), 'x');
+	await expect(serve(folder)).rejects.toThrow('rename the file');
+	rmSync(folder, { recursive: true });
 });
