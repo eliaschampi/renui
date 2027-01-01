@@ -281,10 +281,12 @@ check('dialog fades where more of it waits', 'long', async (page) => {
 	const seen = [];
 	for (const top of [0, 300, 9999]) {
 		await page.run(
-			(at, y) => {
+			async (at, y) => {
 				const body = document.querySelector(at);
 				body.style.background = 'red';
 				body.scrollTop = y;
+				// A timeline hears of a scroll in the frame after it, which then is drawn.
+				for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
 			},
 			BODY,
 			top
