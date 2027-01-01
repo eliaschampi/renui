@@ -2,6 +2,14 @@
 
 Changes for applications upgrading RenUI, including the package rename from Lumi UI 1.x.
 
+## 5.0.0 → 5.0.1
+
+Patch release: no prop, token, class or entry point changes, and no code of yours has to. Install it with `bun add --exact @renui/svelte@5.0.1`.
+
+- A menu is as tall as what it holds, up to 72% of the window. It stopped at 21rem, so that of an account hid 12px and cut its last action. Its `Divider`s keep the room of a menu, not that of a page.
+- What a `ListItem` has at its end wraps inside the row. On a phone, the last of several buttons was cut.
+- Menus, lists and tooltips name `anchor-visible` beside `anchors-visible`, its name until Chrome 157, Safari 27 and Firefox 162. Chrome says in the console that the old one is deprecated. It has to stay while the [browsers we support](../README.md#browser-support) know no other.
+
 ## 4.x → 5.0.0
 
 The CSS of RenUI leaves Svelte. Each component has a plain stylesheet, written with classes of its own and inside a cascade layer, so it draws any HTML that wears them. **Existing props, events and import paths still work.** It is a major release because it changes who wins between your CSS and ours.

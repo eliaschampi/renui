@@ -1,5 +1,16 @@
 # Reviews
 
+## 5.0.1 review — 2027-01-01
+
+Patch release: what five apps showed in the first day of 5.0. [What changes](./UPGRADE.md#500--501).
+
+- **Three apps and the public site, screen by screen.** Coedula, Aeduca, FactSur and renweb were moved to 5.0 and walked with data, by day and by night, at 1280 and 390 px, with a program that opens menus and dialogs and measures what is cut: more than 4,000 views. Faztore was the first and runs it in production.
+- **Three defects of RenUI, all older than 5.0.** A menu that hid its last action, a row whose actions did not fit a phone, and a name of CSS that browsers changed. The first two have a check that fails without the fix.
+- **From 2.3 to 5.0 in one step.** FactSur did it with the codemod and by hand: `AppShell`, `Card` and `PageSidebar` took the place of its own, and the app has 270 lines fewer.
+- **A check that raced.** The one of the fade of a `Dialog` looked at it a frame too early, and failed in Safari now and then.
+
+**Verification.** Lint, type check, 539 unit tests, 537 of the pages on Bun, 24 weight budgets, and the browser checks in Chromium, Firefox and WebKit. With everything in it the package grows 26 bytes. Not tried: Safari itself and a real phone.
+
 ## 5.0.0 review — 2026-12-31
 
 A major release with two halves. The CSS leaves Svelte, which changes who decides how a component looks and leaves the look alone. And a page can be drawn on Bun without a framework, by the same components. [Migration guide](./UPGRADE.md#4x--500) · [Weight](../README.md#lightweight-contract) · [Speed](./BENCHMARK.md#500).
