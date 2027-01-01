@@ -35,7 +35,10 @@
 		font-weight: var(--ren-font-weight-medium);
 	}
 
+	/* On a line of its own it may still be wider than the row. */
 	.ren-list-item > .ren-identity__end {
+		flex-wrap: wrap;
+		max-inline-size: 100%;
 		margin-inline-start: auto;
 	}
 

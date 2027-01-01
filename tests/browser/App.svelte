@@ -346,6 +346,18 @@
 		<Button variant="gradient" {color}>Save</Button>
 	{/each}
 	<Button variant="gradient" disabled>Off</Button>
+{:else if view === 'actions'}
+	<List>
+		<ListItem title="Algebra" description="Order 1" icon={Users}>
+			{#snippet trailing()}
+				<Button size="sm" icon={Users} aria-label="Fewer" />
+				<Chip>15 questions</Chip>
+				{#each ['More', 'Up', 'Down', 'Remove'] as label (label)}
+					<Button size="sm" icon={Users} aria-label={label} />
+				{/each}
+			{/snippet}
+		</ListItem>
+	</List>
 {:else if view === 'wells'}
 	<Card title="Course">
 		<Message variant="filled">Hello</Message>

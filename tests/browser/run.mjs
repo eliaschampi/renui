@@ -696,6 +696,19 @@ check(
 	}
 );
 
+check(
+	'row of a list keeps what it can do inside it on a phone',
+	'actions',
+	{ width: 320, touch: true },
+	async (page) => {
+		const row = await page.box('.ren-list-item');
+		for (const label of ['Fewer', 'Remove']) {
+			const button = await page.box(`[aria-label="${label}"]`);
+			assert.ok(button.x >= row.x && button.right <= row.right, label);
+		}
+	}
+);
+
 check('rows of a list are walked with the arrows', 'grid', async (page) => {
 	await page.click('.ren-list li:nth-child(1) button');
 	await page.said('');
