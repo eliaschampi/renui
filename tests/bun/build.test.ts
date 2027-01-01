@@ -4,6 +4,7 @@ import {
 	globSync,
 	mkdtempSync,
 	readFileSync,
+	realpathSync,
 	rmSync,
 	symlinkSync
 } from 'node:fs';
@@ -13,7 +14,8 @@ import { build } from '../../src/lib/bun/build';
 import { files as serve } from '../../src/lib/bun/files';
 import { documentOf } from './draw';
 
-const work = mkdtempSync(join(tmpdir(), 'ren-shop-'));
+// A build names files by their real path, and macOS links to its folder of these.
+const work = realpathSync(mkdtempSync(join(tmpdir(), 'ren-shop-')));
 const own = (path: string) => path.startsWith(resolve('tests'));
 let url: string;
 let server: Bun.Subprocess<'ignore', 'pipe', 'inherit'>;
