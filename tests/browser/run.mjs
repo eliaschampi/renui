@@ -434,6 +434,42 @@ check(
 	}
 );
 
+for (const motion of [true, false])
+	check(
+		`switch ${motion ? 'stretches its bead under a press' : 'holds its bead still without motion'}`,
+		'grid',
+		{ motion },
+		async (page) => {
+			/** Where the bead starts, how wide it is and its room, once it rests. */
+			const bead = () =>
+				page.until(() => {
+					const mark = document.querySelector('[role="switch"]');
+					if (mark.getAnimations({ subtree: true }).length) return null;
+					const { translate, width } = getComputedStyle(mark, '::before');
+					const start = parseFloat(translate) || 0;
+					const { paddingLeft } = getComputedStyle(mark);
+					const room = mark.clientWidth - 2 * parseFloat(paddingLeft);
+					return { start, width: parseFloat(width), room };
+				});
+			// On first and then off: it always keeps to the side it is on.
+			for (const on of [true, false]) {
+				const rest = await bead();
+				const drop = await page.drag('.ren-switch', [0, 0], { hold: true });
+				await page.until(() => document.querySelector('.ren-switch:active'));
+				const held = await bead();
+				near(held.width, rest.width * (motion ? 1.25 : 1), 'width');
+				if (on) near(held.start + held.width, held.room, 'end');
+				else near(held.start, 0, 'start');
+				await drop();
+				await page.until(
+					(was) => document.querySelector('[role="switch"]').checked !== was,
+					on
+				);
+				near((await bead()).width, rest.width, 'width after');
+			}
+		}
+	);
+
 check(
 	'collapse keeps one of a name open and grows smoothly',
 	'collapse',

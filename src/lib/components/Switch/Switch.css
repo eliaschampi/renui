@@ -15,6 +15,9 @@
 	}
 
 	.ren-switch > .ren-choice__mark {
+		/* How much longer the bead is, in its own widths. */
+		--ren-switch-stretch: 0;
+
 		inline-size: calc(var(--ren-choice-size) * 1.7);
 		padding: var(--ren-space-3xs);
 		background: var(--ren-color-text-light);
@@ -26,13 +29,12 @@
 		content: '';
 		display: block;
 		block-size: 100%;
-		aspect-ratio: 1;
+		aspect-ratio: calc(1 + var(--ren-switch-stretch));
 		border-radius: var(--ren-radius-full);
 		background: var(--ren-color-white);
 		box-shadow: var(--ren-shadow-sm);
-		transition:
-			translate var(--ren-duration-base) var(--ren-easing-spring),
-			scale var(--ren-duration-fast) var(--ren-easing-default);
+		transition: var(--ren-duration-base) var(--ren-easing-spring);
+		transition-property: translate, aspect-ratio;
 	}
 
 	.ren-switch > .ren-choice__mark:checked {
@@ -40,7 +42,10 @@
 	}
 
 	.ren-switch > .ren-choice__mark:checked::before {
-		translate: calc(var(--ren-choice-size) * 0.7);
+		translate: calc(
+			var(--ren-choice-size) * 0.7 - var(--ren-switch-stretch) *
+				(var(--ren-choice-size) - 2 * var(--ren-space-3xs))
+		);
 	}
 
 	/* The system draws a box to check, which is as wide as it is tall. */
@@ -54,12 +59,11 @@
 		}
 	}
 
-	/* Pressing a switch presses its bead, not the track. */
+	/* Pressing a switch presses its bead, not the track: it reaches for the side
+	   it will go to. */
 	.ren-switch:active > .ren-choice__mark:enabled {
-		transform: none;
+		--ren-switch-stretch: calc(0.25 * var(--ren-motion-scale));
 
-		&::before {
-			scale: 0.88;
-		}
+		transform: none;
 	}
 }
