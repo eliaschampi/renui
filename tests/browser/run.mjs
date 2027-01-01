@@ -49,6 +49,15 @@ const near = (actual, expected, what) =>
 		`${what}: ${actual}, expected ${expected}`
 	);
 
+/** How light a pixel is, and how far apart two of them are. */
+const luminanceOf = ([r, g, b]) =>
+	[r, g, b]
+		.map((x) => x / 255)
+		.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+		.reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
+const contrastOf = (one, other) =>
+	(Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
+
 /** A ground nobody could miss, if it were seen through something. */
 const LOUD = 'repeating-linear-gradient(45deg, red 0 20px, lime 20px 40px)';
 /** Levels of 255 that a browser adds to a gradient, or not, from one time to the next. */
@@ -1152,6 +1161,35 @@ for (const touch of [false, true]) {
 		}
 	);
 }
+
+for (const theme of ['light', 'dark'])
+	for (const contrast of [false, true])
+		check(
+			`the outline of a border button is seen all around in ${theme}${contrast ? ', and firm for who asks' : ''}`,
+			`density&theme=${theme}`,
+			{ theme, contrast },
+			async (page) => {
+				const FIND = '.ren-flex .ren-button';
+				const { width, height } = await page.box(FIND);
+				const pixels = await page.look(FIND);
+				const [w, h] = [Math.round(width), Math.round(height)];
+				const at = (x, y) => luminanceOf(pixels.slice((y * w + x) * 4));
+				const [cx, cy] = [w >> 1, h >> 1];
+				const fill = at(6, cy);
+				// The width is that of a word, so a side may share two pixels.
+				const sides = [
+					[at(cx, 0), at(cx, 1)],
+					[at(cx, h - 1), at(cx, h - 2)],
+					[at(0, cy), at(1, cy)],
+					[at(w - 1, cy), at(w - 2, cy)]
+				].map((ends) => Math.max(...ends.map((it) => contrastOf(it, fill))));
+				const least = contrast ? 3 : 1.5;
+				assert.ok(
+					sides.every((it) => it >= least),
+					`${sides.map((it) => it.toFixed(2))} against its fill`
+				);
+			}
+		);
 
 check(
 	'layout keeps a readable card measure and centers field counts',
