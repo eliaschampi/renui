@@ -1,3 +1,21 @@
 # A package sees only what it declares.
 [install]
 linker = "isolated"
+
+[fmt]
+useTabs = true
+singleQuote = true
+trailingComma = "none"
+
+[lint]
+# Bun has two, and only this one reads the script of a `.svelte`.
+flavor = "oxlint"
+
+[lint.categories]
+correctness = "error"
+suspicious = "warn"
+
+[lint.rules]
+"no-shadow" = "off"
+"no-underscore-dangle" = "off"
+"unicorn/consistent-function-scoping" = "off"

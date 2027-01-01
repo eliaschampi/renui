@@ -59,4 +59,4 @@ bun run size
 git diff --check
 ```
 
-`bun run lint` = **oxlint** on `src` (JS/TS and `<script>` in `.svelte`) + **Prettier** check. Types/a11y stay on `bun run check` (`svelte-check`). Format: `bun run format`.
+`bun run lint` = **`bun lint`** on `src` (JS/TS and `<script>` in `.svelte`) + **`bun fmt`** check, both set in `bunfig.toml`. Types/a11y stay on `bun run check` (`svelte-check`). Format: `bun run format`.

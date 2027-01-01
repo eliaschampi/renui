@@ -7,7 +7,7 @@ export interface Node {
 	type: string;
 	start: number;
 	end: number;
-	// oxlint-disable-next-line typescript/no-explicit-any
+	// eslint-disable-next-line typescript/no-explicit-any
 	[key: string]: any;
 }
 

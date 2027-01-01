@@ -13,7 +13,7 @@
 	<select class="plain" value="y"><option value="y">by both</option></select>
 	<i title="a > b" class="quoted">x</i><textarea value="z"></textarea>
 	{#each [1, 2] as n}<b title="{n} > 1">{n}</b><u>{n}</u>{/each}
-	<svelte:element this={'strong'} class={['x', on && 'y']}>
+	<svelte:element this={"strong"} class={['x', on && 'y']}>
 		dynamic
 	</svelte:element>
 </div>

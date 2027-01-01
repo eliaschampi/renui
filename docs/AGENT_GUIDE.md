@@ -36,10 +36,10 @@ rg '\$props|Snippet|aria-|role=' src/lib/components/Button
 
 | Change                      | Minimum check                                            |
 | --------------------------- | -------------------------------------------------------- |
-| Markdown only               | Links, focused Prettier, `git diff --check`              |
+| Markdown only               | Links, `bun fmt` on the file, `git diff --check`         |
 | Types or Svelte             | `bun run check`                                          |
 | Component behavior          | `bun run test` (add a regression test in `tests/`)       |
-| Script quality (TS/Svelte)  | `bun run lint` (oxlint on `src` + Prettier check)        |
+| Script quality (TS/Svelte)  | `bun run lint` (`bun lint` on `src` + `bun fmt` check)   |
 | Public exports or packaging | `bun run check && bun run package`                       |
 | Anything that ships bytes   | `bun run package && bun run size`                        |
 | CSS, tokens, or layout      | `bun run check`; visual check only if behavior changed   |

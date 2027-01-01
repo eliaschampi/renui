@@ -20,7 +20,7 @@ function cached<T>(
 	create: () => T
 ): T {
 	// Sorted keys: { a, b } and { b, a } share one formatter.
-	// oxlint-disable-next-line unicorn/no-array-sort -- Object.keys returns a fresh array
+	// eslint-disable-next-line unicorn/no-array-sort -- Object.keys returns a fresh array
 	const key = `${locale}|${JSON.stringify(options, Object.keys(options).sort())}`;
 	let formatter = cache.get(key);
 	if (!formatter) {
