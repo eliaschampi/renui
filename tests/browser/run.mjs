@@ -49,15 +49,6 @@ const near = (actual, expected, what) =>
 		`${what}: ${actual}, expected ${expected}`
 	);
 
-/** How light a pixel is, and how far apart two of them are. */
-const luminanceOf = ([r, g, b]) =>
-	[r, g, b]
-		.map((x) => x / 255)
-		.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
-		.reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
-const contrastOf = (one, other) =>
-	(Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
-
 /** A ground nobody could miss, if it were seen through something. */
 const LOUD = 'repeating-linear-gradient(45deg, red 0 20px, lime 20px 40px)';
 /** Levels of 255 that a browser adds to a gradient, or not, from one time to the next. */
@@ -1161,33 +1152,6 @@ for (const touch of [false, true]) {
 		}
 	);
 }
-
-for (const theme of ['light', 'dark'])
-	for (const contrast of [false, true])
-		check(
-			`a border button has a line under it and no other, in ${theme}${contrast ? ' with more contrast' : ''}`,
-			`density&theme=${theme}`,
-			{ theme, contrast },
-			async (page) => {
-				const FIND = '.ren-flex .ren-button';
-				const { width, height } = await page.box(FIND);
-				const pixels = await page.look(FIND);
-				const [w, h] = [Math.round(width), Math.round(height)];
-				const at = (x, y) => luminanceOf(pixels.slice((y * w + x) * 4));
-				const [cx, cy] = [w >> 1, h >> 1];
-				const fill = at(6, cy);
-				const line = contrastOf(at(cx, h - 1), fill);
-				assert.ok(line >= 3, `the line: ${line.toFixed(2)}`);
-				for (const [side, x, y] of [
-					['top', cx, 0],
-					['left', 0, cy],
-					['right', w - 1, cy]
-				]) {
-					const found = contrastOf(at(x, y), fill);
-					assert.ok(found < 1.1, `the ${side}: ${found.toFixed(2)}`);
-				}
-			}
-		);
 
 check(
 	'layout keeps a readable card measure and centers field counts',

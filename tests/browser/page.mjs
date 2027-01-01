@@ -21,7 +21,6 @@ export async function visit(
 		touch = false,
 		motion,
 		forced,
-		contrast,
 		theme,
 		ready = () => document.documentElement.dataset.ready !== undefined
 	} = {}
@@ -35,7 +34,6 @@ export async function visit(
 		...(isFirefox ? {} : { isMobile: touch }),
 		reducedMotion: motion ? 'no-preference' : 'reduce',
 		forcedColors: forced ? 'active' : 'none',
-		contrast: contrast ? 'more' : 'no-preference',
 		colorScheme: theme ?? 'light',
 		timezoneId: 'UTC'
 	});
