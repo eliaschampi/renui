@@ -344,7 +344,6 @@
 		/* What is pressed stands up from its ground, whatever that is. */
 		--ren-key-bg: light-dark(var(--ren-color-lit), var(--ren-color-tile));
 		--ren-key-shadow: var(--ren-shadow-sm);
-		--ren-key-edge: color-mix(in srgb, currentColor 30%, transparent);
 		/* What is typed in is carved: shade under its upper edge, light on the lower. */
 		--ren-etch:
 			inset 0 1px 2px
@@ -655,7 +654,6 @@
 		[data-theme] {
 			--ren-line-strength: 30%;
 			--ren-color-edge: var(--ren-color-text-light);
-			--ren-key-edge: var(--ren-color-edge);
 			--ren-color-text-muted: color-mix(
 				in srgb,
 				var(--ren-color-text) 86%,

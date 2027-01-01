@@ -35,7 +35,7 @@ An app on 2.3 goes straight to 5.0: the codemod writes the new version. Read [2.
 
 Desktop control heights are now 28, 32, 40, 48 and 56px from `xs` through `xl`. Touch sizes are unchanged. A medium field with a label adds 12px. Use `ren-field-row` to align a medium button with that field. In a regular `ren-flex` the button keeps its own height.
 
-A `Fieldset` places its legend on the outline. The `border` button is outlined in its tone, where 4.0 gave it a line of light that hardly showed by day. For another outline of what is pressed, set `--ren-key-edge`. The gradient stays within its tone. Dark fields retain their inset background on focus, and unselected options use a quieter fill.
+A `Fieldset` places its legend on the outline. The `border` button carries its tone along its bottom edge, where 4.0 gave it a line of light all around that hardly showed by day. The gradient stays within its tone. Dark fields retain their inset background on focus, and unselected options use a quieter fill.
 
 These defects of 4.0 are gone; [the review](./REFACTOR_REVIEW.md#500-review--2026-12-31) tells what was compared:
 

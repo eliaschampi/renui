@@ -107,7 +107,7 @@
 	.ren-button--border {
 		color: var(--ren-tone-ink);
 		background: var(--ren-key-bg);
-		border-color: var(--ren-key-edge);
+		border-block-end-color: color-mix(in srgb, currentColor 55%, transparent);
 	}
 
 	.ren-button--flat {

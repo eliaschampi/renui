@@ -1165,7 +1165,7 @@ for (const touch of [false, true]) {
 for (const theme of ['light', 'dark'])
 	for (const contrast of [false, true])
 		check(
-			`the outline of a border button is seen all around in ${theme}${contrast ? ', and firm for who asks' : ''}`,
+			`a border button has a line under it and no other, in ${theme}${contrast ? ' with more contrast' : ''}`,
 			`density&theme=${theme}`,
 			{ theme, contrast },
 			async (page) => {
@@ -1176,18 +1176,16 @@ for (const theme of ['light', 'dark'])
 				const at = (x, y) => luminanceOf(pixels.slice((y * w + x) * 4));
 				const [cx, cy] = [w >> 1, h >> 1];
 				const fill = at(6, cy);
-				// The width is that of a word, so a side may share two pixels.
-				const sides = [
-					[at(cx, 0), at(cx, 1)],
-					[at(cx, h - 1), at(cx, h - 2)],
-					[at(0, cy), at(1, cy)],
-					[at(w - 1, cy), at(w - 2, cy)]
-				].map((ends) => Math.max(...ends.map((it) => contrastOf(it, fill))));
-				const least = contrast ? 3 : 1.5;
-				assert.ok(
-					sides.every((it) => it >= least),
-					`${sides.map((it) => it.toFixed(2))} against its fill`
-				);
+				const line = contrastOf(at(cx, h - 1), fill);
+				assert.ok(line >= 3, `the line: ${line.toFixed(2)}`);
+				for (const [side, x, y] of [
+					['top', cx, 0],
+					['left', 0, cy],
+					['right', w - 1, cy]
+				]) {
+					const found = contrastOf(at(x, y), fill);
+					assert.ok(found < 1.1, `the ${side}: ${found.toFixed(2)}`);
+				}
 			}
 		);
 
