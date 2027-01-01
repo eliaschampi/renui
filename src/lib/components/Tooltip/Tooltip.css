@@ -21,6 +21,7 @@
 			position-anchor: --ren-tooltip;
 			position-area: block-start;
 			position-visibility: anchors-visible;
+			position-visibility: anchor-visible;
 			position-try-fallbacks: flip-block, flip-inline, --ren-tooltip-above;
 		}
 	}

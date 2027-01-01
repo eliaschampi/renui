@@ -119,7 +119,9 @@
 		.ren-floating:not(:empty) {
 			position-anchor: --ren-anchor;
 			position-area: block-end span-inline-end;
+			/* Its name until Chrome 157, and the one it has now. */
 			position-visibility: anchors-visible;
+			position-visibility: anchor-visible;
 			position-try-fallbacks:
 				flip-block,
 				flip-inline,
