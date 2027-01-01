@@ -117,6 +117,22 @@ check(
 	}
 );
 
+check('menu of an account hides none of it', 'account', async (page) => {
+	await page.click('[data-menu]');
+	const menu = await page.opened(MENU);
+	const last = await page.box(`${MENU} form`);
+	const { hidden, pad } = await page.run((at) => {
+		const surface = document.querySelector(at);
+		return {
+			hidden: surface.scrollHeight - surface.clientHeight,
+			pad: parseFloat(getComputedStyle(surface).paddingBottom)
+		};
+	}, MENU);
+	assert.equal(hidden, 0);
+	// Under the last action, the room of the edge.
+	near(menu.y + menu.height - last.bottom, pad + 1, 'room under it');
+});
+
 check('menu chooses with a press', 'menu', async (page) => {
 	await page.click('[data-menu]');
 	await page.opened(MENU);

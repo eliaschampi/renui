@@ -12,6 +12,7 @@
 		createToaster,
 		DatePicker,
 		Dialog,
+		Divider,
 		Dropdown,
 		DropdownItem,
 		Facts,
@@ -90,6 +91,22 @@
 	<p style:margin-top="200px">
 		<button id="after" onclick={() => (said = 'outside')}>After</button>
 	</p>
+{:else if view === 'account'}
+	<Dropdown>
+		{#snippet trigger(props)}<Button {...props} data-menu>Ana</Button>{/snippet}
+		<Person name="Ana Quispe" description="ana@example.com" />
+		<Divider />
+		{#each ['System', 'Light', 'Dark'] as theme (theme)}
+			<DropdownItem icon={Users} selected={theme === 'Light'}>
+				{theme}
+			</DropdownItem>
+		{/each}
+		<Divider />
+		<DropdownItem icon={Users} href="#profile">Profile</DropdownItem>
+		<form>
+			<DropdownItem icon={Users} color="danger" submit>Sign out</DropdownItem>
+		</form>
+	</Dropdown>
 {:else if view === 'clipped'}
 	<div
 		id="scroller"

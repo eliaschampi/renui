@@ -1,8 +1,12 @@
 @layer ren.tokens, ren.base, ren.recipes, ren.components, ren.layout, ren.utilities;
 
 @layer ren.components {
+	/* As tall as what it holds: a menu that scrolls hides an action. Its lines keep
+	   the room of its edge, not that of a page. */
 	.ren-menu {
 		--ren-menu-width: var(--ren-min-width-md);
+		--ren-divider-space: var(--ren-floating-pad);
+		max-block-size: 72dvh;
 	}
 
 	.ren-menu--sm {
@@ -19,9 +23,8 @@
 		}
 	}
 
-	/* Whose menu it is: a Person at the top, in line with the icons and with room
-	   under it. */
+	/* Whose menu it is: a Person at the top, in line with the icons. */
 	.ren-menu > .ren-person {
-		padding: var(--ren-space-sm) var(--ren-space-sm) var(--ren-space-md);
+		padding: var(--ren-space-sm);
 	}
 }
