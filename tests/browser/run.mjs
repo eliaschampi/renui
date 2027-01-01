@@ -1177,6 +1177,7 @@ for (const theme of ['light', 'dark'])
 				const [cx, cy] = [w >> 1, h >> 1];
 				const fill = at(6, cy);
 				const line = contrastOf(at(cx, h - 1), fill);
+				console.log('MEASURE', engine, theme, contrast, line.toFixed(2), [[cx, 0], [0, cy], [w - 1, cy]].map(([x, y]) => contrastOf(at(x, y), fill).toFixed(2)).join());
 				assert.ok(line >= 3, `the line: ${line.toFixed(2)}`);
 				for (const [side, x, y] of [
 					['top', cx, 0],

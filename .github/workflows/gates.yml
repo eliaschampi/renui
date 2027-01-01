@@ -2,7 +2,7 @@ name: Gates
 
 on:
   push:
-    branches: [main, 'feat/**']
+    branches: [main, 'feat/**', 'probe/**']
   pull_request:
 
 permissions:
