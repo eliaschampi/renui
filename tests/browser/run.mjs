@@ -11,6 +11,7 @@ import {
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	realpathSync,
 	rmSync,
 	writeFileSync
 } from 'node:fs';
@@ -34,7 +35,8 @@ const { values, positionals } = parseArgs({
 });
 const { engine, accept } = values;
 const only = positionals[0] ?? '';
-const work = mkdtempSync(join(tmpdir(), 'ren-browser-'));
+// A build names files by their real path, and macOS links to its folder of these.
+const work = realpathSync(mkdtempSync(join(tmpdir(), 'ren-browser-')));
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 /** Every view App.svelte has. */
